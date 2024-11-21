@@ -1,0 +1,72 @@
+const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
+const Employee = require("../models/employeeModel");
+const Module = require("../models/moduleModel");
+const ErrorHandler = require("../utils/errorHandler");
+
+// For Create the Module
+exports.createModule = catchAsyncErrors(async (req, res, next) => {
+  const { name } = req.body;
+
+  const existingModule = await Module.findOne({ name: name });
+  if (existingModule) {
+    return next(
+      new ErrorHandler("Module with Provided Name is Already Exists"),
+      409
+    );
+  }
+
+  const module = await Module.create({
+    name: name,
+  });
+
+  console.log("The Module value is:", module);
+  const updatePermissionsForNewModule = async (module) => {
+    const employees = await Employee.find({ permissionType: "default" });
+    const moduleId = module._id;
+
+    await Promise.all(
+      employees.map(async (employee) => {
+        console.log("The Employee name is:", employee.name);
+        employee.permissions.push({
+          moduleId,
+          ...module.defaultPermissions,
+        });
+        await employee.save();
+      })
+    );
+  };
+
+  await updatePermissionsForNewModule(module);
+
+  res.status(201).json({
+    success: true,
+    message: "Module is Created Successfully",
+    module,
+  });
+});
+
+// For Delete the Module and Update the All Employee Models
+exports.deleteModule = catchAsyncErrors(async (req, res, next) => {
+  const moduleId = req.params.moduleId;
+
+  const existingModule = await Module.findById(moduleId);
+  if (!existingModule) {
+    return next(new ErrorHandler("Module Doesn't Find By ID", 404));
+  }
+
+  const deleteModule = await Module.findByIdAndDelete(moduleId);
+  if (!deleteModule) {
+    return next(new ErrorHandler("Module Doesn't Find To Delete", 404));
+  }
+
+  // Remove the Module from Each Employee Schema's
+  await Employee.updateMany(
+    { "permissions.moduleId": moduleId },
+    { $pull: { permissions: { moduleId } } }
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Module and their related permission is Deleted Successfully ",
+  });
+});

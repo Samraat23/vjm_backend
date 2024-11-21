@@ -1,0 +1,39 @@
+const express = require("express");
+const app = express();
+const cookieParser = require("cookie-parser");
+const compression = require("compression");
+const cors = require("cors");
+const errorMiddleware = require("./middlewares/error");
+
+// Middleware to parse JSON and URL-encoded data
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(compression());
+app.use(cookieParser());
+
+// CORS ORIGIN
+app.use(
+  cors({
+    origin: [
+      "http://localhost:3008",
+      "http://localhost:3008/s",
+      "http://localhost:3000/",
+    ],
+    methods: "GET,POST,PUT,DELETE,PATCH",
+    credentials: true,
+    allowedHeaders: "Content-Type,Authorization",
+  })
+);
+
+// Routes Import
+const employeeRoutes = require("./routes/employeeRoutes");
+const departmentRoutes = require("./routes/departmentRoutes");
+const moduleRoutes = require("./routes/moduleRoutes");
+
+app.use("/api/V1", employeeRoutes);
+app.use("/api/V1", departmentRoutes);
+app.use("/api/V1", moduleRoutes);
+// Middle ware for Errors
+app.use(errorMiddleware);
+
+module.exports = app;
