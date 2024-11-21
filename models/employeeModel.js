@@ -54,7 +54,7 @@ const employeeSchema = new mongoose.Schema(
     bio: {
       type: String,
     },
-    status: {
+    active: {
       type: Boolean,
       default: false,
     },

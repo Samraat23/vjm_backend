@@ -6,7 +6,7 @@ const departmentSchema = new mongoose.Schema(
       type: String,
       required: [true, "Please Enter the Department Name"],
     },
-    status: {
+    active: {
       type: Boolean,
       default: false,
     },

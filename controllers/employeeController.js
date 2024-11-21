@@ -23,15 +23,23 @@ exports.createEmployee = catchAsyncErrors(async (req, res, next) => {
     createdBy,
   } = req.body;
 
-  const { image } = req.files;
-  console.log("The createEmployee Request Body", name, image);
+  let imageURL;
+  if (req.files && req.files.image) {
+    const { image } = req.files;
+
+    console.log("the image value is:", image)
+    imageURL = `/images/${image[0].filename}`;
+  }
+
+  console.log("Thee final Image URL is:", imageURL);
+  console.log("The createEmployee Request Body", name);
   const employee = await Employee.create({
     name,
     phone,
     countryCode,
     email,
     department,
-    image,
+    image: imageURL,
     password,
     isVerfied,
     role,
@@ -41,12 +49,12 @@ exports.createEmployee = catchAsyncErrors(async (req, res, next) => {
     createdBy,
   });
 
-  const token = await employee.getJWTToken();
+  // const token = await employee.getJWTToken();
 
   res.status(201).json({
     success: true,
     message: "Employee is Created Successfully",
-    token,
+    // token,
   });
 });
 
