@@ -74,7 +74,7 @@ exports.getAllModule = catchAsyncErrors(async (req, res, next) => {
 // Update Existing Module
 exports.updateModule = catchAsyncErrors(async (req, res, next) => {
   const moduleId = req.params.moduleId;
-  const { name } = req.body;
+  const { name, active } = req.body;
 
   const existingModule = await Module.findById(moduleId);
   console.log("existingModule value is:", existingModule);
@@ -84,11 +84,29 @@ exports.updateModule = catchAsyncErrors(async (req, res, next) => {
   }
 
   if (name) existingModule.name = name;
+  if (active !== null && active !== undefined) existingModule.active = active; 
 
   await existingModule.save();
   res.status(200).json({
     success: true,
     message: "Module is Updated Successfully",
     existingModule,
+  });
+});
+
+// Get Single Module
+exports.getSingleModule = catchAsyncErrors(async (req, res, next) => {
+  const moduleId = req.params.moduleid;
+
+  const existingModule = await Module.findById(moduleId);
+
+  if (!existingModule) {
+    return new ErrorHandler("Module Doesn't Exists or Found", 404);
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Module is Fetched Successfully",
+    module: existingModule,
   });
 });

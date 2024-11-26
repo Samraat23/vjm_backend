@@ -18,13 +18,6 @@ const departmentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "employees",
     },
-    permissions: {
-      add: { type: Boolean, default: false },
-      update: { type: Boolean, default: false },
-      download: { type: Boolean, default: false },
-      delete: { type: Boolean, default: false },
-      view: { type: Boolean, default: true },
-    },
   },
   {
     timestamps: true,

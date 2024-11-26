@@ -18,7 +18,7 @@ exports.createEmployee = catchAsyncErrors(async (req, res, next) => {
     isVerfied,
     role,
     bio,
-    status,
+    active,
     permissionType,
     createdBy,
   } = req.body;
@@ -44,7 +44,7 @@ exports.createEmployee = catchAsyncErrors(async (req, res, next) => {
     isVerfied,
     role,
     bio,
-    status,
+    active,
     permissionType,
     createdBy,
   });
@@ -228,7 +228,7 @@ exports.updateEmployee = catchAsyncErrors(async (req, res, next) => {
     password,
     role,
     bio,
-    status,
+    active,
     permissionType,
   } = req.body;
 
@@ -245,7 +245,7 @@ exports.updateEmployee = catchAsyncErrors(async (req, res, next) => {
   if (password) existingEmployee.password = password;
   if (role) existingEmployee.role = role;
   if (bio) existingEmployee.bio = bio;
-  if (status !== null && status !== undefined) existingEmployee.status = status;
+  if (active !== null && active !== undefined) existingEmployee.active = active;
   if (permissionType) existingEmployee.permissionType = permissionType;
 
   await existingEmployee.save();
