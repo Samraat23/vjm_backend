@@ -7,7 +7,7 @@ const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
 
 // Create Department
 exports.createDepartment = catchAsyncErros(async (req, res, next) => {
-  const { name, modulePermissionsList } = req.body;
+  const { name, modulePermissionsList, contentPermissions } = req.body;
 
   console.log("The Department request body is:", req.body);
 
@@ -19,6 +19,11 @@ exports.createDepartment = catchAsyncErros(async (req, res, next) => {
   }
   const department = await Department.create({
     name,
+    contentPermissions: {
+      app: contentPermissions?.app,
+      web: contentPermissions?.web,
+      seo: contentPermissions?.seo,
+    },
     // createdBy: req.employee._id,
   });
 
@@ -56,15 +61,18 @@ exports.createDepartment = catchAsyncErros(async (req, res, next) => {
 exports.getAllDepartment = catchAsyncErros(async (req, res, next) => {
   const url = req.protocol + "://" + req.get("host");
   const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 10;
+  const limit = parseInt(req.query.limit) || 5;
   const skip = limit * (page - 1);
 
-  //   console.log("The URL value is:", url, page, limit, skip);
+  console.log("The URL value is:", url, page, limit, skip);
   const totalDepartmentCounts = await Department.find().countDocuments();
-  const allDepartmentList = await Department.find().populate({
-    path: "createdBy",
-    select: "name active",
-  });
+  const allDepartmentList = await Department.find()
+    .populate({
+      path: "createdBy",
+      select: "name active",
+    })
+    .limit(limit)
+    .skip(skip);
   if (!allDepartmentList) {
     return next(new ErrorHandler("No Departments are Found to Fetched", 400));
   }
@@ -84,7 +92,7 @@ exports.getAllDepartment = catchAsyncErros(async (req, res, next) => {
 // Update Department
 exports.updateDepartment = catchAsyncErros(async (req, res, next) => {
   const departmentId = req.params.departmentId;
-  const { name, active, modulePermissionsList } = req.body;
+  const { name, active, modulePermissionsList, contentPermissions } = req.body;
 
   console.log("Test1", req.body);
   // Fetch the existing department
@@ -98,6 +106,12 @@ exports.updateDepartment = catchAsyncErros(async (req, res, next) => {
   if (name) existingDepartment.name = name;
   if (active !== null && active !== undefined)
     existingDepartment.active = active;
+  if (contentPermissions.app)
+    existingDepartment.contentPermissions.app = contentPermissions.app;
+  if (contentPermissions.web)
+    existingDepartment.contentPermissions.web = contentPermissions.web;
+  if (contentPermissions.seo)
+    existingDepartment.contentPermissions.seo = contentPermissions.seo;
 
   // Iterate through the modulePermissionsList
 
@@ -185,7 +199,7 @@ exports.getSingleDepartment = catchAsyncErrors(async (req, res, next) => {
   }
 
   // Fetched its Department Permission
-  const modulesList = await Module.find({ active: true }).lean();
+  const modulesList = await Module.find().lean();
 
   const modulePermissionsList = [];
   for (const moduleItem of modulesList) {
@@ -218,7 +232,7 @@ exports.getSingleDepartment = catchAsyncErrors(async (req, res, next) => {
 
   const departmentData = {
     name: existingDepartment?.name,
-    //...existingDepartment.toObject(),
+    contentPermissions: existingDepartment?.contentPermissions,
     modulePermissionsList,
   };
   res.status(200).json({

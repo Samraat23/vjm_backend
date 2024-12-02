@@ -10,6 +10,11 @@ const departmentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    contentPermissions: {
+      app: { type: Boolean, default: false },
+      web: { type: Boolean, default: false },
+      seo: { type: Boolean, default: false },
+    },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "employees",

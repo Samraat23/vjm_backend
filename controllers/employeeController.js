@@ -27,7 +27,7 @@ exports.createEmployee = catchAsyncErrors(async (req, res, next) => {
   if (req.files && req.files.image) {
     const { image } = req.files;
 
-    console.log("the image value is:", image)
+    console.log("the image value is:", image);
     imageURL = `/images/${image[0].filename}`;
   }
 
@@ -91,17 +91,32 @@ exports.loginEmployee = catchAsyncErrors(async (req, res, next) => {
 
 // Get All Employee
 exports.getAllEmployee = catchAsyncErrors(async (req, res, next) => {
-  const allEmployees = await Employee.find({});
+  console.log("The Request value is:", req);
+  const url = req.protocol + "://" + req.get("host");
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 5;
+  const skip = (page - 1) * limit;
+
+  const totalCount = await Employee.find({}).countDocuments();
+  const allEmployees = await Employee.find({})
+    .populate({
+      path: "department",
+      select: "name active contentPermissions",
+    })
+    .skip(skip)
+    .limit(limit);
 
   if (!allEmployees) {
     return next(new ErrorHandler("No Employees Found", 400));
   }
 
-  const totalCount = await Employee.countDocuments();
   res.status(200).json({
     success: true,
     message: "All Employees Fetched Successfully",
     allEmployees,
+    limit: limit,
+    skip: skip,
+    totalPages: Math.ceil(totalCount / limit),
     totalCount,
   });
 });
