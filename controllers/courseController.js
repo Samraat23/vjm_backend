@@ -17,3 +17,18 @@ exports.createCourse = catchAsyncErrors(async (req, res, next) => {
         course
     })
 })
+
+exports.getAllCourses = catchAsyncErrors(async (req, res, next) => {
+
+    const course = await Course.find();
+
+
+    if (!course){
+        return next(new ErrorHandler("No, course are not Found", 404));
+    }
+
+    res.status(200).json({
+        success:true,
+        course
+    })
+})
