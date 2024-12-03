@@ -29,10 +29,12 @@ app.use(
 const employeeRoutes = require("./routes/employeeRoutes");
 const departmentRoutes = require("./routes/departmentRoutes");
 const moduleRoutes = require("./routes/moduleRoutes");
+const courseRoutes = require("./routes/courseRoutes")
 
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
 app.use("/api/V1", moduleRoutes);
+app.use("/api/v1",courseRoutes)
 // Middle ware for Errors
 app.use(errorMiddleware);
 
