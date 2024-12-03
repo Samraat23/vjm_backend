@@ -1,5 +1,6 @@
 const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
 const Course = require("../models/courseModel");
+const ErrorHandler = require("../utils/errorHandler");
 
 exports.createCourse = catchAsyncErrors(async (req, res, next) => {
     const {
@@ -35,6 +36,20 @@ exports.getSingleCourse = catchAsyncErrors(async(req, res, next) => {
     if (!course){
          return next(new ErrorHandler("No, course are not Found", 404))
     }
+    res.status(200).json({
+        succuss:true,
+        course
+    })
+})
+
+
+exports.updateSingleCourse = catchAsyncErrors(async(req, res, next) => {
+    let course = await Course.findById(req.params.id);
+
+    if (!course){
+        return next(new ErrorHandler("no course found", 404))
+    }
+    course = await Course.findByIdAndUpdate(req.params.id, req.body, {new:true, runValidators:true, useFindAndModify:false})
     res.status(200).json({
         succuss:true,
         course
