@@ -55,3 +55,18 @@ exports.updateSingleCourse = catchAsyncErrors(async(req, res, next) => {
         course
     })
 })
+
+exports.deleteSingleCourse = catchAsyncErrors(async(req,res,next) => {
+    let course = await Course.findById(req.params.id);
+
+    if (!course){
+        return next(new ErrorHandler("no course found", 404))
+    }
+
+    await course.deleteOne();
+
+    res.status(200).json({
+        success:true,
+        massage:"Course Deleted Succefully"
+    })
+})
