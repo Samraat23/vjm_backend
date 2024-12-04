@@ -4,13 +4,24 @@ const ErrorHandler = require("../utils/errorHandler");
 
 exports.createCourse = catchAsyncErrors(async (req, res, next) => {
     const {
+        web_eng_title,
+        web_hin_title,
         web_eng_text,
         web_hin_text,
     } = req.body
 
+    let imageURL;
+    console.log("State");
+    if (req.files && req.files.web_eng_image){
+        const {web_eng_image} = req.files;
+        console.log("Sate ")
+        console.log("The Web eng image is", web_eng_image); 
+    }
     const course = await Course.create({
         web_eng_text,
         web_hin_text,
+        web_eng_title,
+        web_hin_title,
     })
 
     res.status(201).json({
