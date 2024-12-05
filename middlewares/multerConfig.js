@@ -62,26 +62,18 @@ const storage = multer.diskStorage({
 const upload = multer({
   storage: storage,
   fileFilter: (req, file, cb) => {
-    console.log("The file value is:", file);
     let mimeTypeMap = null;
-    console.log("Test1");
     if (file.fieldname.toLowerCase().includes("image")) {
       mimeTypeMap = MIME_TYPE_IMAGE;
-      console.log("Test2");
     } else if (file.fieldname.toLowerCase().includes("video")) {
       mimeTypeMap = MIME_TYPE_VIDEO;
     } else if (file.fieldname.toLowerCase().includes("audio")) {
       mimeTypeMap = MIME_TYPE_AUDIO;
     }
-
-    console.log("Test3");
     const isValid = mimeTypeMap == null || !!mimeTypeMap[file.mimetype];
-
-    console.log("Test4", isValid);
     let error = isValid
       ? null
       : new Error(`Invalid mime type for field '${file.fieldname}'!!`);
-    console.log("Test5", error);
     cb(error, isValid);
   },
 });

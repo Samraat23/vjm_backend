@@ -4,10 +4,13 @@ const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
 const ErrorHandler = require("../utils/errorHandler");
 const sendToken = require("../utils/jwtToken");
 const crypto = require("crypto");
+const EmployeePermission = require("../models/employePermissionModel");
+const { permission } = require("process");
+const Module = require("../models/moduleModel");
+const DepartmentPermission = require("../models/departmentPermissionModel");
 
 // Create a Employee
 exports.createEmployee = catchAsyncErrors(async (req, res, next) => {
-  console.log("The Create Employee Controller is Called");
   const {
     name,
     phone,
@@ -21,18 +24,14 @@ exports.createEmployee = catchAsyncErrors(async (req, res, next) => {
     active,
     permissionType,
     createdBy,
+    modulePermissionsList,
   } = req.body;
 
   let imageURL;
   if (req.files && req.files.image) {
     const { image } = req.files;
-
-    console.log("the image value is:", image);
     imageURL = `/images/${image[0].filename}`;
   }
-
-  console.log("Thee final Image URL is:", imageURL);
-  console.log("The createEmployee Request Body", name);
   const employee = await Employee.create({
     name,
     phone,
@@ -49,6 +48,29 @@ exports.createEmployee = catchAsyncErrors(async (req, res, next) => {
     createdBy,
   });
 
+  const parseModulePermissionsList = JSON.parse(modulePermissionsList);
+
+  if (employee?.permissionType === "custom") {
+    if (
+      Array.isArray(parseModulePermissionsList) &&
+      parseModulePermissionsList?.length > 0
+    ) {
+      const modulePermissionData = parseModulePermissionsList.map((module) => ({
+        employeeId: employee?._id,
+        moduleId: module.id,
+        permission: {
+          view: module.view || false,
+          add: module.add || false,
+          edit: module.edit || false,
+          delete: module.delete || false,
+          download: module.download || false,
+        },
+      }));
+
+      await EmployeePermission.insertMany(modulePermissionData);
+    }
+  }
+
   // const token = await employee.getJWTToken();
 
   res.status(201).json({
@@ -62,14 +84,12 @@ exports.createEmployee = catchAsyncErrors(async (req, res, next) => {
 exports.loginEmployee = catchAsyncErrors(async (req, res, next) => {
   const { email, password } = req.body;
   // Checking if the User is Given Email and Password Both
-
-  console.log("The email and password value is:", req.body);
   if (!email || !password) {
     return next(new ErrorHandler("Please Enter Your Email & Password", 400));
   }
 
   const employee = await Employee.findOne({ email }).select("+password");
-  console.log("employee password", employee);
+
   if (!employee) {
     return next(new ErrorHandler("Invalid Email or Password!!", 401));
   }
@@ -91,7 +111,6 @@ exports.loginEmployee = catchAsyncErrors(async (req, res, next) => {
 
 // Get All Employee
 exports.getAllEmployee = catchAsyncErrors(async (req, res, next) => {
-  console.log("The Request value is:", req);
   const url = req.protocol + "://" + req.get("host");
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
@@ -163,8 +182,6 @@ exports.forgotPasswordEmployee = catchAsyncErrors(async (req, res, next) => {
 // Reset Password Employee
 exports.resetPasswordEmployee = catchAsyncErrors(async (req, res, next) => {
   const resetToken = req.params.token;
-
-  console.log("The Token value is: ", resetToken);
   // Creating Token Hash Received from the Employee
   const forgotPasswordToken = crypto
     .createHash("sha256")
@@ -199,12 +216,61 @@ exports.resetPasswordEmployee = catchAsyncErrors(async (req, res, next) => {
 
 // Get Employee Details
 exports.getSingleEmployeeDetails = catchAsyncErrors(async (req, res, next) => {
-  const employee = await Employee.findById(req.employee._id);
+  const url = req.protocol + "://" + req.get("host");
+  const employeeId = req.params.employeeId;
+  const employee = await Employee.findById(employeeId)
+    .populate({
+      path: "department",
+      select: "name active contentPermissions",
+    })
+    .lean();
+
+  if (!employee) {
+    return next(new ErrorHandler("Employee not found or exisits", 404));
+  }
+
+  if (employee?.image) {
+    employee.image = `${url}/public${employee?.image}`;
+  }
+
+  const modulePermissionList = [];
+  const modulesList = await Module.find({}).lean();
+
+  for (const moduleItem of modulesList) {
+    const modulePermissionForEmployee = await EmployeePermission.findOne({
+      moduleId: moduleItem._id,
+      employeeId: employee._id,
+    });
+
+    let permission = {
+      id: moduleItem._id,
+      name: moduleItem.name,
+      view: false,
+      add: false,
+      edit: false,
+      delete: false,
+      download: false,
+    };
+
+    if (modulePermissionForEmployee) {
+      permission = {
+        id: moduleItem._id,
+        name: moduleItem.name,
+        ...modulePermissionForEmployee.permission,
+      };
+    }
+    modulePermissionList.push(permission);
+  }
+
+  const employeeData = {
+    ...employee,
+    modulePermissionList,
+  };
 
   res.status(200).json({
     success: true,
     message: "Employee Details are Fetched Successfully",
-    employee,
+    employee: employeeData,
   });
 });
 
@@ -234,6 +300,7 @@ exports.updateEmployeePassword = catchAsyncErrors(async (req, res, next) => {
 
 // Update Employee Through Admin
 exports.updateEmployee = catchAsyncErrors(async (req, res, next) => {
+  const employeeId = req.params.employeeId;
   const {
     name,
     phone,
@@ -245,9 +312,10 @@ exports.updateEmployee = catchAsyncErrors(async (req, res, next) => {
     bio,
     active,
     permissionType,
+    modulePermissionList,
   } = req.body;
 
-  const existingEmployee = await Employee.findById(req.params.employeeId);
+  const existingEmployee = await Employee.findById(employeeId);
   if (!existingEmployee) {
     return next(new ErrorHandler("No Employee Exists or Found", 400));
   }
@@ -257,13 +325,55 @@ exports.updateEmployee = catchAsyncErrors(async (req, res, next) => {
   if (countryCode) existingEmployee.countryCode = countryCode;
   if (email) existingEmployee.email = email;
   if (department) existingEmployee.department = department;
-  if (password) existingEmployee.password = password;
   if (role) existingEmployee.role = role;
   if (bio) existingEmployee.bio = bio;
   if (active !== null && active !== undefined) existingEmployee.active = active;
   if (permissionType) existingEmployee.permissionType = permissionType;
 
+  // Handling Password Case if Password is Provided Created Hash and Save
+  if (password) existingEmployee.password = password;
+
+  if (existingEmployee?.permissionType === "custom" && modulePermissionList) {
+    for (const moduleItem of modulePermissionList) {
+      const {
+        id: moduleId,
+        view,
+        add,
+        edit,
+        delete: del,
+        download,
+      } = moduleItem;
+
+      const existingModulePermission = await EmployeePermission.findOne({
+        employeeId,
+        moduleId,
+      });
+
+      if (existingModulePermission) {
+        existingModulePermission.permission.view = view;
+        existingModulePermission.permission.add = add;
+        existingModulePermission.permission.edit = edit;
+        existingModulePermission.permission.delete = del;
+        existingModulePermission.permission.download = download;
+        await existingModulePermission.save();
+      } else {
+        await EmployeePermission.create({
+          employeeId: employeeId,
+          moduleId: moduleId,
+          permission: {
+            add: add,
+            view: view,
+            edit: edit,
+            delete: del,
+            download: download,
+          },
+        });
+      }
+    }
+  }
+
   await existingEmployee.save();
+
   res.status(200).json({
     success: true,
     message: "Employee is Updated Successfully",
@@ -276,7 +386,6 @@ exports.deleteEmployee = catchAsyncErrors(async (req, res, next) => {
   const employeeId = req.params.employeeId;
 
   const existingEmployee = await Employee.findById(employeeId);
-  console.log("The Employee to be delete value is:", existingEmployee);
 
   if (!existingEmployee) {
     return next(new ErrorHandler("Employee not Found", 400));
@@ -288,3 +397,52 @@ exports.deleteEmployee = catchAsyncErrors(async (req, res, next) => {
     message: "Employee is Deleted Successfully",
   });
 });
+
+// Get Employee Specific Module Permission Controller
+exports.getEmployeeModuleSpecificPermission = catchAsyncErrors(
+  async (req, res, next) => {
+    const moduleId = req.params.moduleId;
+    const employeeId = req.employee._id;
+    const departmentId = req.employee.department;
+    const permissionType = req.employee.permissionType;
+
+    let employeePermission;
+    if (permissionType === "default") {
+      employeePermission = await DepartmentPermission.findOne({
+        departmentId,
+        moduleId,
+      })
+        .populate({
+          path: "departmentId",
+          select: "name active",
+        })
+        .populate({
+          path: "moduleId",
+          select: "name",
+        });
+    } else if (permissionType === "custom") {
+      employeePermission = await EmployeePermission.findOne({
+        employeeId,
+        moduleId,
+      })
+        .populate({
+          path: "employeeId",
+          select: "name department active permissionType",
+        })
+        .populate({
+          path: "moduleId",
+          select: "name",
+        });
+    } else {
+      return next(
+        new ErrorHandler("Not Allowed to Access this Resourse Contact Admin")
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Employee Specific Permission is Fetched Successfully",
+      employeePermission,
+    });
+  }
+);

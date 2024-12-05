@@ -11,10 +11,14 @@ const sendToken = (employee, statusCode, res) => {
     ),
   };
 
+  employee = {
+    ...employee?.toObject(),
+    token
+  }
+
   res.status(statusCode).cookie("token", token, options).json({
     success: true,
     employee,
-    token,
   });
 };
 
