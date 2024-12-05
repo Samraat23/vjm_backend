@@ -4,12 +4,12 @@ const courseSchema = new mongoose.Schema(
     {
         web_eng_title:{
             type:String,
-            required:[true, "Please Enter the Title"],
+            // required:[true, "Please Enter the Title"],
             default:"This is a title"
         },
         web_hin_title:{
             type:String,
-            required:[true, "Please Enter the Title"],
+            // required:[true, "Please Enter the Title"],
             default:'This is a hindi title'
         },
         web_eng_text:{

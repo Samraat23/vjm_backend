@@ -10,12 +10,12 @@ exports.createCourse = catchAsyncErrors(async (req, res, next) => {
         web_hin_text,
     } = req.body
 
+    console.log("The req.body course value is:",req.body);
+
     let imageURL;
     console.log("State");
     if (req.files && req.files.web_eng_image){
         const {web_eng_image} = req.files;
-        console.log("Sate ")
-        console.log("The Web eng image is", web_eng_image); 
     }
     const course = await Course.create({
         web_eng_text,
