@@ -33,10 +33,13 @@ exports.createCourse = catchAsyncErrors(async (req, res, next) => {
 exports.getAllCourses = catchAsyncErrors(async (req, res, next) => {
 
     const course = await Course.find();
+    const totalCount = await Course.find({}).countDocuments();
+    console.log("This is a TotalCount", totalCount);
 
     res.status(200).json({
         success:true,
-        course
+        course,
+        totalCount
     })
 })
 
