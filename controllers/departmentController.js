@@ -99,12 +99,15 @@ exports.updateDepartment = catchAsyncErros(async (req, res, next) => {
   if (name) existingDepartment.name = name;
   if (active !== null && active !== undefined)
     existingDepartment.active = active;
-  if (contentPermissions.app)
-    existingDepartment.contentPermissions.app = contentPermissions.app;
-  if (contentPermissions.web)
-    existingDepartment.contentPermissions.web = contentPermissions.web;
-  if (contentPermissions.seo)
-    existingDepartment.contentPermissions.seo = contentPermissions.seo;
+
+  if (contentPermissions) {
+    if (contentPermissions.app)
+      existingDepartment.contentPermissions.app = contentPermissions.app;
+    if (contentPermissions.web)
+      existingDepartment.contentPermissions.web = contentPermissions.web;
+    if (contentPermissions.seo)
+      existingDepartment.contentPermissions.seo = contentPermissions.seo;
+  }
 
   // Iterate through the modulePermissionsList
 
