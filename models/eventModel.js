@@ -57,7 +57,8 @@ const userDataSchema = new mongoose.Schema({
         default:Date.now(),
     },
     gender:{
-        type:["m","f","Other"]
+        type:String,
+        enum:["m","f","Other"]
     }
 })
 
