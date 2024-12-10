@@ -19,7 +19,6 @@ exports.createModule = catchAsyncErrors(async (req, res, next) => {
     name: name,
   });
 
-  console.log("The Module value is:", module);
 
   res.status(201).json({
     success: true,
@@ -77,7 +76,6 @@ exports.updateModule = catchAsyncErrors(async (req, res, next) => {
   const { name, active } = req.body;
 
   const existingModule = await Module.findById(moduleId);
-  console.log("existingModule value is:", existingModule);
 
   if (!existingModule) {
     return new ErrorHandler(`No Module Exists with Provided ${moduleId}`, 409);

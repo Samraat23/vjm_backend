@@ -1,5 +1,5 @@
 const express = require("express");
-const { isAuthenticatedUser } = require("../middlewares/auth");
+const { isAuthenticatedEmployee } = require("../middlewares/auth");
 const {
   createModule,
   deleteModule,
@@ -15,7 +15,7 @@ router.route("/module/create").post(createModule);
 // Route for Deleting the Module
 router
   .route("/module/delete/:moduleId")
-  .delete(isAuthenticatedUser, deleteModule);
+  .delete(isAuthenticatedEmployee(), deleteModule);
 
 // Route for Getting All Module
 router.route("/module/all").get(getAllModule);

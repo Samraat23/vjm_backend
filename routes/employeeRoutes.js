@@ -10,9 +10,10 @@ const {
   updateEmployeePassword,
   updateEmployee,
   deleteEmployee,
+  getEmployeeModuleSpecificPermission,
 } = require("../controllers/employeeController");
 const upload = require('../middlewares/multerConfig');
-const { isAuthenticatedUser, authorizeRoles } = require("../middlewares/auth");
+const { isAuthenticatedEmployee, authorizeRoles } = require("../middlewares/auth");
 const router = express.Router();
 
 // Route to create an Employee
@@ -30,13 +31,16 @@ router.route("/employee/forgetpassword").get(forgotPasswordEmployee);
 // Route for Reset Password
 router.route("/employee/resetpassword/:token").put(resetPasswordEmployee);
 // Route for Get Single Employee Details
-router.route("/employee/me").get(isAuthenticatedUser, getSingleEmployeeDetails);
+router.route("/employee/get/:employeeId").get( getSingleEmployeeDetails);
 // Route for Updating the Employee Password
 router
   .route("/employee/updatepassword")
-  .put(isAuthenticatedUser, updateEmployeePassword);
+  .put(isAuthenticatedEmployee(), updateEmployeePassword);
 // Route for Updating the Exisitng Employee Through Admin
-router.route("/employee/:employeeId").put(isAuthenticatedUser, updateEmployee);
+router.route("/employee/update/:employeeId").put(upload.fields([{name: 'image', maxCount: 5}]),updateEmployee);
 // Route for Delete Employee
 router.route("/employee/delete/:employeeId").delete(deleteEmployee);
+
+// Route for Module Specific Permission
+router.route("/employee/permission/:moduleId").get(isAuthenticatedEmployee(), getEmployeeModuleSpecificPermission);
 module.exports = router;

@@ -16,8 +16,10 @@ app.use(
   cors({
     origin: [
       "http://localhost:3008",
-      "http://localhost:3008/s",
+      "http://localhost:3008/",
       "http://localhost:3000/",
+      "http://vjmpanel.aarvytechnologies.in",
+      "https://vjmpanel.aarvytechnologies.in",
     ],
     methods: "GET,POST,PUT,DELETE,PATCH",
     credentials: true,

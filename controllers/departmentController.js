@@ -9,8 +9,6 @@ const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
 exports.createDepartment = catchAsyncErros(async (req, res, next) => {
   const { name, modulePermissionsList, contentPermissions } = req.body;
 
-  console.log("The Department request body is:", req.body);
-
   const existingDepartment = await Department.findOne({ name: name });
   if (existingDepartment) {
     return next(
@@ -26,8 +24,6 @@ exports.createDepartment = catchAsyncErros(async (req, res, next) => {
     },
     // createdBy: req.employee._id,
   });
-
-  console.log("The department value is", department);
 
   // Validate Module Permission and Create Department Permission
   if (
@@ -64,7 +60,6 @@ exports.getAllDepartment = catchAsyncErros(async (req, res, next) => {
   const limit = parseInt(req.query.limit) || 5;
   const skip = limit * (page - 1);
 
-  console.log("The URL value is:", url, page, limit, skip);
   const totalDepartmentCounts = await Department.find().countDocuments();
   const allDepartmentList = await Department.find()
     .populate({
@@ -94,28 +89,28 @@ exports.updateDepartment = catchAsyncErros(async (req, res, next) => {
   const departmentId = req.params.departmentId;
   const { name, active, modulePermissionsList, contentPermissions } = req.body;
 
-  console.log("Test1", req.body);
   // Fetch the existing department
   const existingDepartment = await Department.findById(departmentId);
   if (!existingDepartment) {
     return next(new ErrorHandler("Department Not Found", 400));
   }
 
-  console.log("Test2", existingDepartment.name);
   // Update department details
   if (name) existingDepartment.name = name;
   if (active !== null && active !== undefined)
     existingDepartment.active = active;
-  if (contentPermissions.app)
-    existingDepartment.contentPermissions.app = contentPermissions.app;
-  if (contentPermissions.web)
-    existingDepartment.contentPermissions.web = contentPermissions.web;
-  if (contentPermissions.seo)
-    existingDepartment.contentPermissions.seo = contentPermissions.seo;
+
+  if (contentPermissions) {
+    if (contentPermissions.app)
+      existingDepartment.contentPermissions.app = contentPermissions.app;
+    if (contentPermissions.web)
+      existingDepartment.contentPermissions.web = contentPermissions.web;
+    if (contentPermissions.seo)
+      existingDepartment.contentPermissions.seo = contentPermissions.seo;
+  }
 
   // Iterate through the modulePermissionsList
 
-  console.log("Test3");
   if (modulePermissionsList && modulePermissionsList?.length > 0) {
     for (const modulePermission of modulePermissionsList) {
       const {
@@ -132,8 +127,6 @@ exports.updateDepartment = catchAsyncErros(async (req, res, next) => {
         departmentId,
         moduleId,
       });
-
-      console.log("Test4");
 
       if (existingPermission) {
         // Update existing permission
@@ -157,7 +150,6 @@ exports.updateDepartment = catchAsyncErros(async (req, res, next) => {
           },
         });
       }
-      console.log("Test6");
     }
   }
 
@@ -227,8 +219,6 @@ exports.getSingleDepartment = catchAsyncErrors(async (req, res, next) => {
 
     modulePermissionsList.push(permission);
   }
-
-  //console.log("The modulePermission value is:", modulePermissions);
 
   const departmentData = {
     name: existingDepartment?.name,

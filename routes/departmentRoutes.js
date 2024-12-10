@@ -1,5 +1,5 @@
 const express = require("express");
-const { isAuthenticatedUser } = require("../middlewares/auth");
+const { isAuthenticatedEmployee } = require("../middlewares/auth");
 const {
   createDepartment,
   getAllDepartment,
