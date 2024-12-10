@@ -8,12 +8,31 @@ const ErrorHandler = require("../utils/errorHandler")
 
 exports.createEvent = catchAsyncErrors(async (req, res, next) => {
 
-    console.log("this is a req.body data", req.body);
     const events = await Events.create(req.body)
 
     res.status(200).json({
         success:true,
         events,
     })
+})
 
+exports.updateEvent = catchAsyncErrors(async (req, res, next) => {
+
+    
+    let event = await Events.findById(req.params.id);
+
+    if (!event){
+        return next(new ErrorHandler("no event found",404))
+    }
+
+    event = await Events.findByIdAndUpdate(req.params.id,req.body, {
+        new:true, 
+        runValidators:true,
+        useFindAndModify:false,
+    })
+
+    res.status(200).json({
+        success:true,
+        event,
+    })
 })
