@@ -27,7 +27,7 @@ const eventsSchema = new mongoose.Schema({
         type:Date,
         default:Date.now(),
     },
-    idPaid:{
+    isPaid:{
         type:Boolean,
         default:false,
     },
