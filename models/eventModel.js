@@ -13,7 +13,7 @@ const eventsSchema = new mongoose.Schema({
     },
     eventType:{
         type:String,
-        enum:["online", "Offline"]
+        enum:["online", "offline"]
     },
     start_Date:{
       type:Date,
