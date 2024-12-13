@@ -29,11 +29,15 @@ const eventsSchema = new mongoose.Schema({
     },
     isPaid:{
         type:Boolean,
-        default:false,
+        enum:['free', 'paid'],
     },
     image:{
         type:String,
         default:"Image....",
+    },
+    eventSchedule:{
+        type:String,
+        enum:['year', 'months', 'date' ]
     }
 })
 
