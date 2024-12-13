@@ -40,11 +40,13 @@ exports.updateEvent = catchAsyncErrors(async (req, res, next) => {
 exports.getAllEvent = catchAsyncErrors(async (req, res, next) => {
     
     const event = await Events.find()
-    const totalEvent = await Events.find().countDocuments()
+    const totalCount = await Events.find().countDocuments()
+    console.log("This is a Toltal count", totalCount)
+
     
     res.status(200).json({
-        succuss:true,
-        totalEvent,
+        success:true,
+        totalCount,
         event,
     })
 
