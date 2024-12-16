@@ -23,12 +23,16 @@ const eventsSchema = new mongoose.Schema({
         type:Date,
         default:Date.now(),
     },
+    Shidule_date:{
+        type:Date,
+        default:Date.now(),
+    },
     createdAt:{
         type:Date,
         default:Date.now(),
     },
     isPaid:{
-        type:Boolean,
+        type:String,
         enum:['free', 'paid'],
     },
     image:{
