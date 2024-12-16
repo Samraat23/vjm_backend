@@ -8,44 +8,67 @@ const ErrorHandler = require("../utils/errorHandler")
 
 exports.createEvent = catchAsyncErrors(async (req, res, next) => {
 
-    const events = await Events.create(req.body)
+    const {
+        title,
+        shortdescription,
+        start_Date,
+        eventType,
+        isPaid,
+        eventSchedule,
+    } = req.body;
+
+    let bannerImageURL;
+    if(req.files && req.files.banner_image){
+        const {banner_image} = req.files;
+        bannerImageURL = `/images/${banner_image[0].filename}`;
+    }
+
+    const events = await Events.create({
+        title,
+        shortdescription,
+        start_Date,
+        eventType,
+        isPaid,
+        eventSchedule,
+        banner_image: bannerImageURL
+    })
 
     res.status(200).json({
-        success:true,
+        success: true,
         events,
     })
 })
 
 exports.updateEvent = catchAsyncErrors(async (req, res, next) => {
 
-    
+
     let event = await Events.findById(req.params.id);
 
-    if (!event){
-        return next(new ErrorHandler("no event found",404))
+    if (!event) {
+        return next(new ErrorHandler("no event found", 404))
     }
 
-    event = await Events.findByIdAndUpdate(req.params.id,req.body, {
-        new:true, 
-        runValidators:true,
-        useFindAndModify:false,
+    event = await Events.findByIdAndUpdate(req.params.id, req.body, {
+        new: true,
+        runValidators: true,
+        useFindAndModify: false,
     })
 
     res.status(200).json({
-        success:true,
+        success: true,
         event,
     })
 })
 
 exports.getAllEvent = catchAsyncErrors(async (req, res, next) => {
-    
+
     const event = await Events.find()
     const totalCount = await Events.find().countDocuments()
     console.log("This is a Toltal count", totalCount)
 
-    
+
     res.status(200).json({
-        success:true,
+        success: true,
         totalCount,
         event,
     })
@@ -57,11 +80,11 @@ exports.getSingleEvent = catchAsyncErrors(async (req, res, next) => {
     const event = await Events.findById(req.params.id);
 
     if (!event) {
-        return next(new ErrorHandler("Not Found"),404);
+        return next(new ErrorHandler("Not Found"), 404);
     }
 
     res.status(200).json({
-        succuss:true,
+        succuss: true,
         event,
     })
 })
@@ -69,12 +92,12 @@ exports.getSingleEvent = catchAsyncErrors(async (req, res, next) => {
 exports.deleteEvent = catchAsyncErrors(async (req, res, next) => {
     console.log("req.params.id 1", req.params.id)
     await Events.findByIdAndDelete(req.params.id)
-    
+
     res.status(200).json({
-        success:true,
-        message:"Deleted Succefully"
+        success: true,
+        message: "Deleted Succefully"
     })
-    
+
 })
 
 
@@ -84,38 +107,38 @@ exports.createEventUser = catchAsyncErrors(async (req, res, next) => {
     const user = await UserData.create(req.body)
 
     res.status(200).json({
-        success:true,
+        success: true,
         user,
     })
 })
-exports.updateEventUser= catchAsyncErrors(async (req, res, next) => {
+exports.updateEventUser = catchAsyncErrors(async (req, res, next) => {
 
     let user = await UserData.findById(req.params.id);
 
-    if (!user){
-        return next(new ErrorHandler("no event found",404))
+    if (!user) {
+        return next(new ErrorHandler("no event found", 404))
     }
 
-    user = await UserData.findByIdAndUpdate(req.params.id,req.body, {
-        new:true, 
-        runValidators:true,
-        useFindAndModify:false,
+    user = await UserData.findByIdAndUpdate(req.params.id, req.body, {
+        new: true,
+        runValidators: true,
+        useFindAndModify: false,
     })
 
     res.status(200).json({
-        success:true,
+        success: true,
         user,
     })
 
 })
 
 exports.getAllEventUser = catchAsyncErrors(async (req, res, next) => {
-    
+
     const user = await UserData.find()
     const totalEvent = await UserData.find().countDocuments()
-    
+
     res.status(200).json({
-        succuss:true,
+        succuss: true,
         totalEvent,
         user,
     })
@@ -127,11 +150,11 @@ exports.getSingleEventUser = catchAsyncErrors(async (req, res, next) => {
     const user = await UserData.findById(req.params.id);
 
     if (!user) {
-        return next(new ErrorHandler("Not Found"),404);
+        return next(new ErrorHandler("Not Found"), 404);
     }
 
     res.status(200).json({
-        succuss:true,
+        succuss: true,
         user,
     })
 })
@@ -139,10 +162,10 @@ exports.getSingleEventUser = catchAsyncErrors(async (req, res, next) => {
 exports.deleteEventUser = catchAsyncErrors(async (req, res, next) => {
     console.log("req.params.id 1", req.params.id)
     await UserData.findByIdAndDelete(req.params.id)
-    
+
     res.status(200).json({
-        success:true,
-        message:"Deleted Succefully"
+        success: true,
+        message: "Deleted Succefully"
     })
-    
+
 })
