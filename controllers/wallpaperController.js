@@ -3,6 +3,7 @@ const Wallpaper = require("../models/wallpaperModel");
 const fs = require("fs");
 const path = require("path");
 
+//Create Wallpaper
 exports.createWellpaper = catchAsyncErrors(async (req, res, next) => {
     const {
         payment_type,
@@ -43,8 +44,7 @@ exports.createWellpaper = catchAsyncErrors(async (req, res, next) => {
     })
 })
 
-
-//Update API
+//Update Wallpaper
 exports.updateWallpaper = catchAsyncErrors(async (req, res, next) => {
     const { id } = req.params; 
     const { payment_type, category } = req.body;
@@ -84,7 +84,7 @@ exports.updateWallpaper = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
-
+//Delete Wallpaer
 exports.deleteWallpaper = catchAsyncErrors(async (req, res, next) => {
     const { id } = req.params;
 
@@ -130,6 +130,7 @@ exports.deleteWallpaper = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
+// Get all Wallpaper
 exports.getAllWallpapers = catchAsyncErrors(async (req, res, next) => {
     // Destructure query parameters for filtering and pagination
     const { category, payment_type, page = 1, limit = 10 } = req.query;
@@ -163,6 +164,7 @@ exports.getAllWallpapers = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
+// Get Single Wallpaper
 exports.getSingleWallpaper = catchAsyncErrors(async (req, res, next) => {
     const { id } = req.params;
 

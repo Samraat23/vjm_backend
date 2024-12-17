@@ -4,6 +4,7 @@ const upload = require("../middlewares/multerConfig");
 
 const router = express.Router();
 
+// Create Wallpaer route
 router.route("/wallpaper/create").post(upload.fields([
     {name: "thumbnail_image", maxCount: 1},
     {name: "files", maxCount: 5},
