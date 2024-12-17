@@ -162,3 +162,22 @@ exports.getAllWallpapers = catchAsyncErrors(async (req, res, next) => {
         wallpapers,
     });
 });
+
+exports.getSingleWallpaper = catchAsyncErrors(async (req, res, next) => {
+    const { id } = req.params;
+
+    // Fetch the wallpaper by ID and populate the category field
+    const wallpaper = await Wallpaper.findById(id).populate("category", "name");
+
+    if (!wallpaper) {
+        return res.status(404).json({
+            success: false,
+            message: "Wallpaper not found",
+        });
+    }
+
+    res.status(200).json({
+        success: true,
+        wallpaper,
+    });
+});
