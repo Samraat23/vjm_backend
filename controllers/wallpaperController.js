@@ -1,5 +1,7 @@
 const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
 const Wallpaper = require("../models/wallpaperModel");
+const fs = require("fs");
+const path = require("path");
 
 exports.createWellpaper = catchAsyncErrors(async (req, res, next) => {
     const {
@@ -125,5 +127,38 @@ exports.deleteWallpaper = catchAsyncErrors(async (req, res, next) => {
     res.status(200).json({
         success: true,
         message: "Wallpaper deleted successfully",
+    });
+});
+
+exports.getAllWallpapers = catchAsyncErrors(async (req, res, next) => {
+    // Destructure query parameters for filtering and pagination
+    const { category, payment_type, page = 1, limit = 10 } = req.query;
+
+    const filter = {};
+
+    // Apply filters if they are provided
+    if (category) {
+        filter.category = category; // Filter by category ID
+    }
+    if (payment_type) {
+        filter.payment_type = payment_type; // Filter by payment type (free/paid)
+    }
+
+    // Fetch wallpapers with optional filters, pagination, and population of the category
+    const wallpapers = await Wallpaper.find(filter)
+        .populate("category", "name") // Populate the 'category' field and include only 'name'
+        .skip((page - 1) * limit) // Pagination: skip documents for previous pages
+        .limit(parseInt(limit)) // Limit the number of documents per page
+        .sort({ createdAt: -1 }); // Optional: Sort by creation date (newest first)
+
+    // Count total wallpapers for pagination
+    const total = await Wallpaper.countDocuments(filter);
+
+    res.status(200).json({
+        success: true,
+        total,
+        page: parseInt(page),
+        limit: parseInt(limit),
+        wallpapers,
     });
 });

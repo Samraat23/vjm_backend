@@ -1,5 +1,5 @@
 const express = require("express");
-const { createWellpaper, updateWallpaper, deleteWallpaper } = require("../controllers/wallpaperController");
+const { createWellpaper, updateWallpaper, deleteWallpaper, getAllWallpapers } = require("../controllers/wallpaperController");
 const upload = require("../middlewares/multerConfig");
 
 const router = express.Router();
@@ -20,5 +20,8 @@ router.route("/wallpaper/update/:id").put(
 
 // Delete wallpaper route
 router.route("/wallpaper/delete/:id").delete(deleteWallpaper);
+
+// Get all wallpapers route
+router.route("/wallpapers").get(getAllWallpapers);
 
 module.exports = router;
