@@ -33,12 +33,14 @@ const departmentRoutes = require("./routes/departmentRoutes");
 const moduleRoutes = require("./routes/moduleRoutes");
 const courseRoutes = require("./routes/courseRoutes")
 const eventRoutes = require("./routes/eventRoutes");
+const wallpaperRoutes = require("./routes/wallpaperRoutes");
 
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
 app.use("/api/V1", moduleRoutes);
-app.use("/api/v1",courseRoutes);
-app.use("/api/v1",eventRoutes);
+app.use("/api/v1", courseRoutes);
+app.use("/api/v1", eventRoutes);
+app.use("/api/v1", wallpaperRoutes);
 // Middle ware for Errors
 app.use(errorMiddleware);
 
