@@ -2,6 +2,7 @@ const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
 const Wallpaper = require("../models/wallpaperModel");
 const fs = require("fs");
 const path = require("path");
+const ErrorHandler = require("../utils/errorHandler");
 
 //Create Wallpaper
 exports.createWellpaper = catchAsyncErrors(async (req, res, next) => {
@@ -51,10 +52,7 @@ exports.updateWallpaper = catchAsyncErrors(async (req, res, next) => {
 
     const wallpaper = await Wallpaper.findById(id);
     if (!wallpaper) {
-        return res.status(404).json({
-            success: false,
-            message: "Wallpaper not found",
-        });
+        return next(new ErrorHandler("Wallpaper not Found", 400));
     }
 
     if (req.files && req.files.thumbnail_image) {
@@ -91,10 +89,7 @@ exports.deleteWallpaper = catchAsyncErrors(async (req, res, next) => {
     // Find the wallpaper by ID
     const wallpaper = await Wallpaper.findById(id);
     if (!wallpaper) {
-        return res.status(404).json({
-            success: false,
-            message: "Wallpaper not found",
-        });
+        return next(new ErrorHandler("Wallpaper not Found", 400));
     }
 
     // Helper function to delete files
@@ -172,10 +167,7 @@ exports.getSingleWallpaper = catchAsyncErrors(async (req, res, next) => {
     const wallpaper = await Wallpaper.findById(id).populate("category", "name");
 
     if (!wallpaper) {
-        return res.status(404).json({
-            success: false,
-            message: "Wallpaper not found",
-        });
+        return next(new ErrorHandler("Wallpaper not Found", 400));
     }
 
     res.status(200).json({
