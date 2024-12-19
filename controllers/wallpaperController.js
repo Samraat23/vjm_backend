@@ -148,11 +148,11 @@ exports.getAllWallpapers = catchAsyncErrors(async (req, res, next) => {
         .sort({ createdAt: -1 }); // Optional: Sort by creation date (newest first)
 
     // Count total wallpapers for pagination
-    const total = await Wallpaper.countDocuments(filter);
+    const totalCount = await Wallpaper.countDocuments(filter);
 
     res.status(200).json({
         success: true,
-        total,
+        totalCount,
         page: parseInt(page),
         limit: parseInt(limit),
         wallpapers,
