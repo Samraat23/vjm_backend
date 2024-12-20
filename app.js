@@ -4,12 +4,14 @@ const cookieParser = require("cookie-parser");
 const compression = require("compression");
 const cors = require("cors");
 const errorMiddleware = require("./middlewares/error");
+const path = require("path");
 
 // Middleware to parse JSON and URL-encoded data
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(compression());
 app.use(cookieParser());
+app.use('/public', express.static(path.join(__dirname, "public")));
 
 // CORS ORIGIN
 app.use(
