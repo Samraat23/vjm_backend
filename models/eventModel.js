@@ -35,7 +35,7 @@ const eventsSchema = new mongoose.Schema({
         type:String,
         enum:['free', 'paid'],
     },
-    image:{
+    banner_image:{
         type:String,
         default:"Image....",
     },

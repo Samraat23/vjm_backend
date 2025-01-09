@@ -4,8 +4,8 @@ const upload = require("../middlewares/multerConfig");
 const router = express.Router();
 
 // Event Routes
-router.route("/event/create").post(upload.fields([{name: "image", maxCount: 5}]), createEvent);
-router.route("/event/update/:id").put(upload.fields([{name: "image", maxCount: 5}]),updateEvent)
+router.route("/event/create").post(upload.fields([{name: "banner_image", maxCount: 5}]), createEvent);
+router.route("/event/update/:id").put(upload.fields([{name: "banner_image", maxCount: 5}]),updateEvent)
 router.route("/event/:id").get(getSingleEvent);
 router.route("/events/all").get(getAllEvent);
 router.route("/events/delete/:id").delete(deleteEvent);
