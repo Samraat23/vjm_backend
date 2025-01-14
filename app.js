@@ -11,7 +11,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(compression());
 app.use(cookieParser());
-app.use('/public', express.static(path.join(__dirname, "public")));
+app.use("/public", express.static(path.join(__dirname, "public")));
 
 // CORS ORIGIN
 app.use(
@@ -37,14 +37,17 @@ const courseRoutes = require("./routes/courseRoutes");
 const eventRoutes = require("./routes/eventRoutes");
 const wallpaperRoutes = require("./routes/wallpaperRoutes");
 const wisdomRoutes = require("./routes/wisdomRoutes");
+const tagsRoutes = require("./routes/tagsRoutes");
 
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
 app.use("/api/V1", moduleRoutes);
-app.use("/api/V1",  courseRoutes);
-app.use("/api/V1",  eventRoutes);
+app.use("/api/V1", courseRoutes);
+app.use("/api/V1", eventRoutes);
 app.use("/api/v1", wallpaperRoutes);
 app.use("/api/V1/wisdom", wisdomRoutes);
+app.use("/api/V1/tags", tagsRoutes);
+
 // Middle ware for Errors
 app.use(errorMiddleware);
 

@@ -25,7 +25,7 @@ const wisdomCategorySchema = new mongoose.Schema(
       type: String,
     },
     sequence: {
-      type: Number
+      type: Number,
     },
     banner_image: {
       type: String,
@@ -101,7 +101,350 @@ const wisdomCategorySchema = new mongoose.Schema(
   }
 );
 
-const WisdomCategory =
-  mongoose.model.wisdomcategories ||
-  mongoose.model("wisdomcategories", wisdomCategorySchema);
-module.exports = WisdomCategory;
+const wisdomListSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: [true, "Please Provide a Valid Wisdom Category Name"],
+    },
+    active: {
+      type: Boolean,
+      default: false,
+    },
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+    },
+    tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
+    category: [{ type: mongoose.Schema.ObjectId, ref: "wisdomcategories" }],
+    prefered_language: {
+      type: String,
+      enum: ["hi", "en"],
+      default: "en",
+    },
+    content_type: {
+      type: String,
+      enum: ["general", "prayer", "quotes", "jaago"],
+      required: [true, "Please Select the Content Type"],
+    },
+    general_prayer_content_type: {
+      article: { type: Boolean, default: false },
+      audio: { type: Boolean, default: false },
+      video: { type: Boolean, default: false },
+    },
+    general_prayer_content: {
+      article: {
+        banner_image: {
+          type: String,
+        },
+        thumbnail_image: {
+          type: String,
+        },
+      },
+      video: {
+        banner_image: {
+          type: String,
+        },
+        thumbnail_image: {
+          type: String,
+        },
+        video_link: {
+          type: String,
+        },
+      },
+      audio: {
+        banner_image: {
+          type: String,
+        },
+        thumbnail_image: {
+          type: String,
+        },
+        audiofile: {
+          type: String,
+        },
+      },
+    },
+    jaago_content: {
+      banner_image: {
+        type: String,
+      },
+      thumbnail_image: {
+        type: String,
+      },
+    },
+    metaTitle: {
+      type: String,
+    },
+    metaDescription: {
+      type: String,
+    },
+    metaKeyword: {
+      type: String,
+    },
+    sequence: {
+      type: Number,
+    },
+    banner_image: {
+      type: String,
+    },
+    logo_image: {
+      type: String,
+    },
+    thumbnail_image: {
+      type: String,
+    },
+    web: {
+      gereral_prayer_article: {
+        title: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        description: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        shortDescription: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+      },
+      general_prayer_video: {
+        title: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        description: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        shortDescription: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+      },
+      general_prayer_audio: {
+        title: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        description: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        shortDescription: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+      },
+      quotes: {
+        by: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        quote: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+      },
+      jaagoo: {
+        title: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        description: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+      },
+      active: {
+        type: Boolean,
+        default: false,
+      },
+    },
+    app: {
+      gereral_prayer_article: {
+        title: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        description: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        shortDescription: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+      },
+      general_prayer_video: {
+        title: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        description: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        shortDescription: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+      },
+      general_prayer_audio: {
+        title: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        description: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        shortDescription: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+      },
+      quotes: {
+        by: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        quote: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+      },
+      jaagoo: {
+        title: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+        description: {
+          en: {
+            type: String,
+          },
+          hi: {
+            type: String,
+          },
+        },
+      },
+      active: {
+        type: Boolean,
+        default: false,
+      },
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+module.exports = {
+  WisdomCategory:
+    mongoose.model.wisdomcategories ||
+    mongoose.model("wisdomcategories", wisdomCategorySchema),
+  WisdomList:
+    mongoose.model.wisdomlists ||
+    mongoose.model("wisdomlists", wisdomListSchema),
+};

@@ -1,6 +1,8 @@
 const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
-const WisdomCategory = require("../models/wisdomModel");
+const { WisdomCategory, WisdomList } = require("../models/wisdomModel");
 const ErrorHandler = require("../utils/errorHandler");
+
+// Wisdom Category API's
 
 exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   const {
@@ -34,10 +36,13 @@ exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 
   const existingWisdomCategory = await WisdomCategory.findOne({
     name: name,
+    slug: slug,
   });
   if (existingWisdomCategory) {
     return next(
-      new ErrorHandler("Wisdom Category is Already Exists with Provided Name")
+      new ErrorHandler(
+        "Wisdom Category is Already Exists with Provided Name or Slug"
+      )
     );
   }
 
@@ -193,5 +198,82 @@ exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     success: true,
     message: "Wisdom Category is Updated Successfully",
     existingCategory,
+  });
+});
+
+// Wisdom List API's
+exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
+  const {
+    name,
+    slug,
+    sequence,
+    tags,
+    category,
+    prefered_language,
+    content_type,
+    general_prayer_content_type,
+    general_prayer_content,
+    jaago_content,
+    metaTitle,
+    metaKeywords,
+    metaDescription,
+    web,
+    app,
+  } = req.body;
+
+  console.log("The req.files value is:", req.flies);
+  let logoImgURL;
+  let bannerImgURL;
+  let thumbnailImgURL;
+  if (req.files) {
+    const { logo_image, banner_image, thumbnail_image } = req.files;
+
+    if (logo_image) {
+      logoImgURL = `/images/${logo_image[0]?.filename}`;
+    }
+    if (banner_image) {
+      bannerImgURL = `/images/${banner_image[0]?.filename}`;
+    }
+    if (thumbnail_image) {
+      thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`;
+    }
+  }
+
+  const existingWisdomList = await WisdomList.findOne({
+    name: name,
+    slug: slug,
+  });
+  if (existingWisdomList) {
+    return next(
+      new ErrorHandler(
+        "Wisdom List is Already Exists with Provided Name or Slug"
+      )
+    );
+  }
+
+  const wisdomList = await WisdomCategory.create({
+    name: name,
+    slug: slug,
+    tags: tags,
+    category: category,
+    prefered_language: prefered_language,
+    content_type: content_type,
+    general_prayer_content_type: general_prayer_content_type,
+    general_prayer_content: general_prayer_content,
+    jaago_content: general_prayer_content,
+    metaTitle: metaTitle,
+    metaDescription: metaDescription,
+    metaKeywords: metaKeywords,
+    web: web && JSON.parse(web),
+    app: app && JSON.parse(app),
+    banner_image: bannerImgURL,
+    thumbnail_image: thumbnailImgURL,
+    sequence: sequence,
+  });
+
+  res.status(200).json({
+    success: true,
+    wisdomList,
+    message: "Wisdom List is Created Successfully",
   });
 });
