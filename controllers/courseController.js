@@ -3,29 +3,59 @@ const Course = require("../models/courseModel");
 const ErrorHandler = require("../utils/errorHandler");
 
 exports.createCourse = catchAsyncErrors(async (req, res, next) => {
+    console.log("Create Course Controller is Called")
     const {
         web_eng_title,
-        web_hin_title,
         web_eng_text,
+        web_hin_title,
         web_hin_text,
     } = req.body
 
-    console.log("The req.body course value is:",req.body);
+    console.log("The req.body value is:", req.body);
 
-    let imageURL;
-    console.log("State");
-    if (req.files && req.files.web_eng_image){
-        const {web_eng_image} = req.files;
+    // Web English Images URL
+    let WebEngImageURL;
+    if (req.files && req.files.web_eng_img){
+        const {web_eng_img} = req.files;
+        WebEngImageURL = `/images/${web_eng_img[0].filename}`;
     }
+
+    // Web Hindi Images URL
+    let WebHinImageURL;
+    if (req.files && req.files.web_hin_img){
+        const {web_hin_img} = req.files;
+        WebHinImageURL = `/images/${web_hin_img[0].filename}`;
+    }
+
+    // web English Audio Url
+    let WebEngAudioURL;
+    if (req.files && req.files.web_eng_audio){
+        const {web_eng_audio} = req.files;
+        WebEngAudioURL = `/audios/${web_eng_audio[0].filename}`;
+    }
+
+    // Web hindi Audio URL
+    let WebHinAudioURL;
+    if (req.files && req.files.web_hin_audio){
+        const {web_hin_audio} = req.files;
+        WebHinAudioURL = `/audios/${web_hin_audio[0].filename}`;
+    }
+
+    // Create a Course List
     const course = await Course.create({
         web_eng_text,
-        web_hin_text,
         web_eng_title,
+        web_eng_img: WebEngImageURL,
+        web_eng_audio: WebEngAudioURL,
+        web_hin_text,
         web_hin_title,
+        web_hin_img: WebHinImageURL,
+        web_hin_audio: WebHinAudioURL,
     })
 
     res.status(201).json({
         success:true,
+        message: "Course is Created Successfully",
         course
     })
 })
