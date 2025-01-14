@@ -225,6 +225,9 @@ exports.getSingleEmployeeDetails = catchAsyncErrors(async (req, res, next) => {
     })
     .lean();
 
+
+    console.log("The Employee value is:",employee);
+
   if (!employee) {
     return next(new ErrorHandler("Employee not found or exisits", 404));
   }

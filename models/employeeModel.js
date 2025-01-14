@@ -28,12 +28,11 @@ const employeeSchema = new mongoose.Schema(
     },
     department: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "departments"
+      ref: "departments",
     },
     image: {
       type: String,
-      default:
-        "https://api.drarchikadidi.com/public/images/image-1731643357647-384507168.png",
+      default: "",
     },
     password: {
       type: String,
