@@ -69,7 +69,7 @@ exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Get Wisdom Category
 exports.getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
-  const url = req.protocol + "://" + req.get("host");
+  const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
 
@@ -103,6 +103,21 @@ exports.getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
       new ErrorHandler("No Wisdom Category are Found to Fetched", 400)
     );
   }
+
+
+  for (let wisdomCategory of wisdomCategoryList) {
+
+    if (wisdomCategory.banner_image) {
+      wisdomCategory.banner_image = `${url}public${wisdomCategory.banner_image}`;
+    }
+    if (wisdomCategory.logo_image) {
+      wisdomCategory.logo_image = `${url}public${wisdomCategory.logo_image}`;
+    }
+    if (wisdomCategory.thumbnail_image) {
+      wisdomCategory.thumbnail_image = `${url}public${wisdomCategory.thumbnail_image}`;
+    }
+  }
+
 
   res.status(200).json({
     success: true,
