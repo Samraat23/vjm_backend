@@ -5,6 +5,9 @@ const {
   updateWisdomCategory,
   getSingleWisdomCategory,
   createWisdomList,
+  getWisdomList,
+  updateWisdomList,
+  getSingleWisdomList,
 } = require("../controllers/wisdomController");
 const upload = require("../middlewares/multerConfig");
 const router = express.Router();
@@ -37,5 +40,15 @@ router.route("/list/create").post(
   ]),
   createWisdomList
 );
+
+router.route("/list/all").get(getWisdomList);
+router.route("/list/update/:listId").put(
+  upload.fields([
+    { name: "banner_image", maxCount: 5 },
+    { name: "thumbnail_image", maxCount: 5 },
+  ]),
+  updateWisdomList
+);
+router.route("/list/get/:listId").get(getSingleWisdomList);
 
 module.exports = router;

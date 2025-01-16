@@ -38,16 +38,19 @@ const eventRoutes = require("./routes/eventRoutes");
 const wallpaperRoutes = require("./routes/wallpaperRoutes");
 const wisdomRoutes = require("./routes/wisdomRoutes");
 const tagsRoutes = require("./routes/tagsRoutes");
+const uploadFileRoutes = require("./routes/uploadFileRoutes");
+const configRoutes = require("./routes/configRoutes");
 
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
 app.use("/api/V1", moduleRoutes);
 app.use("/api/V1", courseRoutes);
 app.use("/api/V1", eventRoutes);
-app.use("/api/v1", wallpaperRoutes);
+app.use("/api/V1", wallpaperRoutes);
 app.use("/api/V1/wisdom", wisdomRoutes);
 app.use("/api/V1/tags", tagsRoutes);
-
+app.use("/api/V1", uploadFileRoutes)
+app.use("/api/V1/config", configRoutes);
 // Middle ware for Errors
 app.use(errorMiddleware);
 
