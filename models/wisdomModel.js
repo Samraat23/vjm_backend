@@ -103,9 +103,13 @@ const wisdomCategorySchema = new mongoose.Schema(
 
 const wisdomListSchema = new mongoose.Schema(
   {
-    name: {
+    title: {
       type: String,
-      required: [true, "Please Provide a Valid Wisdom Category Name"],
+      required: [true, "Please Provide a Valid Wisdom List Title"],
+    },
+    shortDescription: {
+      type: String,
+      required: [true, "Please Provide the Wisdom List Description"],
     },
     active: {
       type: Boolean,
@@ -117,7 +121,7 @@ const wisdomListSchema = new mongoose.Schema(
       unique: true,
     },
     tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
-    category: [{ type: mongoose.Schema.ObjectId, ref: "wisdomcategories" }],
+    categories: [{ type: mongoose.Schema.ObjectId, ref: "wisdomcategories" }],
     prefered_language: {
       type: String,
       enum: ["hi", "en"],
@@ -127,6 +131,14 @@ const wisdomListSchema = new mongoose.Schema(
       type: String,
       enum: ["general", "prayer", "quotes", "jaago"],
       required: [true, "Please Select the Content Type"],
+    },
+    prefered_content_type: {
+      type: String,
+      enum: ["article", "audio", "video"],
+    },
+    google_speech: {
+      type: Boolean,
+      default: false,
     },
     general_prayer_content_type: {
       article: { type: Boolean, default: false },
@@ -188,14 +200,11 @@ const wisdomListSchema = new mongoose.Schema(
     banner_image: {
       type: String,
     },
-    logo_image: {
-      type: String,
-    },
     thumbnail_image: {
       type: String,
     },
     web: {
-      gereral_prayer_article: {
+      general_prayer_article: {
         title: {
           en: {
             type: String,
@@ -315,7 +324,7 @@ const wisdomListSchema = new mongoose.Schema(
       },
     },
     app: {
-      gereral_prayer_article: {
+      general_prayer_article: {
         title: {
           en: {
             type: String,
