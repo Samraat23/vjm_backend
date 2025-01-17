@@ -11,30 +11,6 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
     if (app) {
       app = JSON.parse(app);
     }
-    let deskBannerImageUrl, mobBannerImageUrl, appBannerImageUrl;
-
-    const { desk_banner_image, mob_banner_image, app_banner_image } =
-      req.files || {};
-
-    if (req.files) {
-      if (desk_banner_image) {
-        deskBannerImageUrl = `/images/${desk_banner_image[0]?.filename}`;
-      } else {
-        deskBannerImageUrl = req.body.desk_banner_image?.split("public")[1];
-      }
-
-      if (mob_banner_image) {
-        mobBannerImageUrl = `/images/${mob_banner_image[0]?.filename}`;
-      } else {
-        mobBannerImageUrl = req.body.mob_banner_image?.split("public")[1];
-      }
-
-      if (app_banner_image) {
-        appBannerImageUrl = `/images/${app_banner_image[0]?.filename}`;
-      } else {
-        appBannerImageUrl = req.body.app_banner_image?.split("public")[1];
-      }
-    }
 
     const wisdomPageConfig = await WisdomPageConfig.findOneAndUpdate(
       {},
@@ -43,10 +19,11 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
-          desk_banner_image: deskBannerImageUrl,
-          mob_banner_image: mobBannerImageUrl,
-          app_banner_image: appBannerImageUrl,
           web: {
+            web_images: {
+              desk_banner_image: web?.web_images?.desk_banner_image,
+              mob_banner_image: web?.web_images?.mob_banner_image,
+            },
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -57,6 +34,9 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
             },
           },
           app: {
+            app_image: {
+              app_banner_image: app?.app_image?.app_banner_image,
+            },
             title: app?.title,
             description: app?.description,
           },
