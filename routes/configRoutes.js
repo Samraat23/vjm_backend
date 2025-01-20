@@ -8,6 +8,8 @@ const {
   getWisdomCategoryConfig,
   createOrUpdateWisdomCategoryConfig,
   createOrUpdateWisdomDetailsConfig,
+  createOrUpdateWisdomPodcastPageConfig,
+  getWisdomPodcastPageConfig,
 } = require("../controllers/configController");
 const upload = require("../middlewares/multerConfig");
 const router = express.Router();
@@ -50,7 +52,19 @@ router.route("/createorupdatewisdomcategory").post(
   ]),
   createOrUpdateWisdomCategoryConfig
 );
+
 router.route("/getwisdomcategoryconfig").get(getWisdomCategoryConfig);
+
+router.route("/createorupdatewisdompodcastconfig").post(
+  upload.fields([
+    { name: "desk_banner_image", maxCount: 5 },
+    { name: "mob_banner_image", maxCount: 5 },
+    { name: "app_banner_image", maxCount: 5 },
+  ]),
+  createOrUpdateWisdomPodcastPageConfig
+);
+
+router.route("/getwisdompodcastconfig").get(getWisdomPodcastPageConfig);
 
 
 module.exports = router;

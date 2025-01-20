@@ -41,7 +41,7 @@ const employeePermissionSchema = new mongoose.Schema(
 );
 
 const EmployeePermission =
-  mongoose.model.employeepermissions ||
+  mongoose.models.employeepermissions ||
   mongoose.model("employeepermission", employeePermissionSchema);
 
 module.exports = EmployeePermission;

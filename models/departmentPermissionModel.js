@@ -41,6 +41,6 @@ const departmentPermissionSchema = new mongoose.Schema(
 );
 
 const DepartmentPermission =
-  mongoose.model.departmentpermissions ||
+  mongoose.models.departmentpermissions ||
   mongoose.model("departmentpermissions", departmentPermissionSchema);
 module.exports = DepartmentPermission;

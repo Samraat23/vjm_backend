@@ -1,5 +1,5 @@
 const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
-const { WisdomPageConfig, WisdomPrayerConfig, WisdomDetailsConfig, WisdomCategoryConfig } = require("../models/configModel");
+const { WisdomPageConfig, WisdomPrayerConfig, WisdomDetailsConfig, WisdomCategoryConfig, WisdomPodcastPageConfig } = require("../models/configModel");
 
 exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
   async (req, res, next) => {
@@ -79,7 +79,6 @@ exports.getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
     wisdomPageData: wisdomPage,
   });
 });
-
 
 exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
   async (req, res, next) => {
@@ -318,5 +317,85 @@ exports.getWisdomCategoryConfig = catchAsyncErrors(async (req, res, next) => {
     success: true,
     message: "Wisdom Config Category Data is Fetched Successfully",
     wisdomCategoryData: wisdomCategory,
+  });
+});
+
+
+exports.createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
+  async (req, res, next) => {
+    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+
+    if (web) {
+      web = JSON.parse(web);
+    }
+    if (app) {
+      app = JSON.parse(app);
+    }
+
+    const wisdomPodcastPageConfig = await WisdomPodcastPageConfig.findOneAndUpdate(
+      {},
+      {
+        $set: {
+          metaTitle,
+          metaDescription,
+          metaKeyword,
+          web: {
+            web_images: {
+              desk_banner_image: web?.web_images?.desk_banner_image,
+              mob_banner_image: web?.web_images?.mob_banner_image,
+            },
+            desk: {
+              title: web?.desk?.title,
+              description: web?.desk?.description,
+            },
+            mob: {
+              title: web?.mob?.title,
+              description: web?.mob?.description,
+            },
+          },
+          app: {
+            app_image: {
+              app_banner_image: app?.app_image?.app_banner_image,
+            },
+            title: app?.title,
+            description: app?.description,
+          },
+        },
+      },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Wisdom Podcast Page Configuration Updated Successfully",
+      data: wisdomPodcastPageConfig,
+    });
+  }
+);
+
+exports.getWisdomPodcastPageConfig = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
+
+  const wisdomPodcastPage = await WisdomPodcastPageConfig.findOne({});
+  if (!wisdomPodcastPage) {
+    return next(
+      new ErrorHandler("NO Wisdom Podcast Page Config is Found or Fetched", 404)
+    );
+  }
+
+  if (wisdomPodcastPage.desk_banner_image) {
+    wisdomPodcastPage.desk_banner_image = `${url}public${wisdomPodcastPage.desk_banner_image}`;
+  }
+  if (wisdomPodcastPage.mob_banner_image) {
+    wisdomPodcastPage.mob_banner_image = `${url}public${wisdomPodcastPage.mob_banner_image}`;
+  }
+  if (wisdomPodcastPage.app_banner_image) {
+    wisdomPodcastPage.app_banner_image = `${url}public${wisdomPodcastPage.app_banner_image}`;
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Wisdom Podcast Config Page Data is Fetched Successfully",
+    wisdomPodcastPageData: wisdomPodcastPage,
   });
 });

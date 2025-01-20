@@ -3,6 +3,7 @@ const {
   WisdomCategory,
   WisdomList,
   WisdomPodcastAlbumList,
+  WisdomPodcastEpisodeList,
 } = require("../models/wisdomModel");
 const ErrorHandler = require("../utils/errorHandler");
 
@@ -300,7 +301,7 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Get Wisdom List
 exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
-  const url = req.protocol + "://" + req.get("host");
+  const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
 
@@ -329,6 +330,46 @@ exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
 
   if (!wisdomList) {
     return next(new ErrorHandler("No Wisdom List are Found to Fetched", 400));
+  }
+
+  for (let wisdomData of wisdomList) {
+    console.log(
+      "The wisdomData content Type value is:",
+      wisdomData.content_type
+    );
+
+    if (
+      wisdomData?.content_type === "general" ||
+      wisdomData?.content_type === "prayer"
+    ) {
+      const types = wisdomData?.general_prayer_content_type;
+
+      if (types.article) {
+        wisdomData.general_prayer_content.article.banner_image = `${url}public${wisdomData.general_prayer_content.article.banner_image}`;
+        wisdomData.general_prayer_content.article.thumbnail_image = `${url}public${wisdomData.general_prayer_content.article.thumbnail_image}`;
+      }
+      if (types.audio) {
+        wisdomData.general_prayer_content.audio.banner_image = `${url}public${wisdomData.general_prayer_content.audio.banner_image}`;
+        wisdomData.general_prayer_content.audio.thumbnail_image = `${url}public${wisdomData.general_prayer_content.audio.thumbnail_image}`;
+        wisdomData.general_prayer_content.audio.audiofile = `${url}public${wisdomData.general_prayer_content.audio.audiofile}`;
+      }
+      if (types.video) {
+        wisdomData.general_prayer_content.video.banner_image = `${url}public${wisdomData.general_prayer_content.video.banner_image}`;
+        wisdomData.general_prayer_content.video.thumbnail_image = `${url}public${wisdomData.general_prayer_content.video.thumbnail_image}`;
+      }
+    }
+
+    if (wisdomData?.content_type === "jaago") {
+      wisdomData.jaago_content.banner_image = `${url}public${wisdomData.jaago_content.banner_image}`;
+      wisdomData.jaago_content.thumbnail_image = `${url}public${wisdomData.jaago_content.thumbnail_image}`;
+    }
+
+    if (wisdomData?.banner_image) {
+      wisdomData.banner_image = `${url}public${wisdomData.banner_image}`;
+    }
+    if (wisdomData?.thumbnail_image) {
+      wisdomData.thumbnail_image = `${url}public${wisdomData.thumbnail_image}`;
+    }
   }
 
   res.status(200).json({
@@ -686,3 +727,258 @@ exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
     existingWisdomPodcastAlbum,
   });
 });
+
+// Wisdom Podcast Episode List API's
+exports.createWisdomPodcastEpisodeList = catchAsyncErrors(
+  async (req, res, next) => {
+    const {
+      title,
+      shortDescription,
+      slug,
+      sequence,
+      parentAlbum,
+      tags,
+      categories,
+      prefered_language,
+      content_type,
+      episodeContent,
+      metaTitle,
+      metaDescription,
+      metaKeywords,
+      web,
+      app,
+    } = req.body;
+
+    let episodeLogoImgURL;
+    let bannerImgURL;
+    let thumbnailImgURL;
+    if (req.files) {
+      const { episodeLogo_image, banner_image, thumbnail_image } = req.files;
+
+      if (episodeLogo_image) {
+        episodeLogoImgURL = `/images/${episodeLogo_image[0]?.filename}`;
+      }
+
+      if (banner_image) {
+        bannerImgURL = `/images/${banner_image[0]?.filename}`;
+      }
+      if (thumbnail_image) {
+        thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`;
+      }
+    }
+
+    const existingWisdomPodcastEpisode = await WisdomPodcastEpisodeList.findOne(
+      {
+        title: title,
+        slug: slug,
+      }
+    );
+    if (existingWisdomPodcastEpisode) {
+      return next(
+        new ErrorHandler(
+          "Wisdom Podcast Episode is Already Exists with Provided Title or Slug"
+        )
+      );
+    }
+
+    const wisdomPodcastEpisode = await WisdomPodcastEpisodeList.create({
+      title: title,
+      shortDescription: shortDescription,
+      slug: slug,
+      tags: tags,
+      parentAlbum: parentAlbum,
+      categories: categories,
+      prefered_language: prefered_language,
+      content_type: content_type && JSON.parse(content_type),
+      episodeContent: episodeContent && JSON.parse(episodeContent),
+      metaTitle: metaTitle,
+      metaDescription: metaDescription,
+      metaKeywords: metaKeywords,
+      web: web && JSON.parse(web),
+      app: app && JSON.parse(app),
+      episodeLogo_image: episodeLogoImgURL,
+      banner_image: bannerImgURL,
+      thumbnail_image: thumbnailImgURL,
+      sequence: sequence,
+    });
+
+    res.status(200).json({
+      success: true,
+      wisdomPodcastEpisode,
+      message: "Wisdom Podcast Episode is Created Successfully",
+    });
+  }
+);
+
+// Controller To Get Wisdom Podcast Episode List
+exports.getWisdomPodcastEpisodeList = catchAsyncErrors(
+  async (req, res, next) => {
+    const url = req.protocol + "://" + req.get("host");
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 5;
+
+    console.log("The req.query value is:", req.query);
+    const skip = (page - 1) * limit;
+
+    let query = {};
+    if (req.query.field && req.query.text) {
+      const field = req.query.field;
+      query[field] = { $regex: req.query.text, $options: "i" };
+    }
+
+    if (req.query.active) {
+      query.active = req.query.active === "true";
+    }
+
+    console.log("The Query value is:", query);
+
+    let wisdomPodcastEpisodeList;
+    if (req.query.exportData === "true") {
+      wisdomPodcastEpisodeList = await WisdomPodcastEpisodeList.find(query);
+    } else {
+      wisdomPodcastEpisodeList = await WisdomPodcastEpisodeList.find(query)
+        .limit(limit)
+        .skip(skip);
+    }
+    const totalCount = await WisdomPodcastEpisodeList.find(
+      query
+    ).countDocuments();
+
+    if (!wisdomPodcastEpisodeList) {
+      return next(
+        new ErrorHandler("No Wisdom Podcast Episode are Found to Fetched", 400)
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "All Wisdom Podcast Episode is Fetched Successfully",
+      wisdomPodcastEpisodeList,
+      currentPage: page,
+      limit: limit,
+      skip: skip,
+      totalPage: Math.ceil(totalCount / limit),
+      totalWisdomPodcastEpisode: totalCount,
+    });
+  }
+);
+
+// Controller To Get the SingleWisdom Podcast Episode
+exports.getSingleWisdomPodcastEpisode = catchAsyncErrors(
+  async (req, res, next) => {
+    const url = req.protocol + "://" + req.get("host");
+    const episodeId = req.params.episodeId;
+
+    const existingWisdomPodcastEpisode =
+      await WisdomPodcastEpisodeList.findById(episodeId).lean();
+
+    console.log(
+      "The episdoeId and existingWisdomPodcastEpisode value is:",
+      episodeId,
+      existingWisdomPodcastEpisode
+    );
+
+    if (!existingWisdomPodcastEpisode) {
+      return new ErrorHandler(
+        "Wisdom Podcast Episode List Doesn't Existing or Found",
+        404
+      );
+    }
+
+    if (existingWisdomPodcastEpisode) {
+      existingWisdomPodcastEpisode.banner_image
+        ? (existingWisdomPodcastEpisode.banner_image = `${url}/public${existingWisdomPodcastEpisode?.banner_image}`)
+        : existingWisdomPodcastEpisode?.banner_image;
+      existingWisdomPodcastEpisode.episodeLogo_image
+        ? (existingWisdomPodcastEpisode.episodeLogo_image = `${url}/public${existingWisdomPodcastEpisode?.episodeLogo_image}`)
+        : existingWisdomPodcastEpisode?.episodeLogo_image;
+      existingWisdomPodcastEpisode.thumbnail_image
+        ? (existingWisdomPodcastEpisode.thumbnail_image = `${url}/public${existingWisdomPodcastEpisode?.thumbnail_image}`)
+        : existingWisdomPodcastEpisode?.thumbnail_image;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Wisdom Podcast Episode is Fetched Successfully",
+      listData: existingWisdomPodcastEpisode,
+    });
+  }
+);
+
+//Controller To Update Wisdom Podcast Episdoe List
+exports.updateWisdomPodcastEpisode = catchAsyncErrors(
+  async (req, res, next) => {
+    const episodeId = req.params.episodeId;
+    const {
+      title,
+      shortDescription,
+      slug,
+      sequence,
+      parentAlbum,
+      active,
+      tags,
+      categories,
+      prefered_language,
+      content_type,
+      episodeContent,
+      metaTitle,
+      metaKeywords,
+      metaDescription,
+      web,
+      app,
+    } = req.body;
+    console.log("The active Value is:", active);
+
+    // Fetch the existing Wisdom Podcast Episode
+    const existingWisdomPodcastEpisode =
+      await WisdomPodcastEpisodeList.findById(episodeId);
+    if (!existingWisdomPodcastEpisode) {
+      return next(new ErrorHandler("Wisdom Podcast Episode is Not Found", 400));
+    }
+
+    // Update List details
+    if (title) existingWisdomPodcastEpisode.title = title;
+    if (shortDescription)
+      existingWisdomPodcastEpisode.shortDescription = shortDescription;
+    if (active !== null && active !== undefined)
+      existingWisdomPodcastEpisode.active = active;
+    if (parentAlbum) existingWisdomPodcastEpisode.parentAlbum = parentAlbum;
+    if (tags) existingWisdomPodcastEpisode.tags = tags;
+    if (categories) existingWisdomPodcastEpisode.categories = categories;
+    if (slug) existingWisdomPodcastEpisode.slug = slug;
+    if (prefered_language)
+      existingWisdomPodcastEpisode.prefered_language = prefered_language;
+    if (content_type)
+      existingWisdomPodcastEpisode.content_type = JSON.parse(content_type);
+    if (episodeContent)
+      existingWisdomPodcastEpisode.episodeContent = JSON.parse(episodeContent);
+    if (metaTitle) existingWisdomPodcastEpisode.metaTitle = metaTitle;
+    if (metaDescription)
+      existingWisdomPodcastEpisode.metaDescription = metaDescription;
+    if (metaKeywords) existingWisdomPodcastEpisode.metaKeywords = metaKeywords;
+    if (sequence) existingWisdomPodcastEpisode.sequence = sequence;
+    if (web) existingWisdomPodcastEpisode.web = JSON.parse(web);
+    if (app) existingWisdomPodcastEpisode.app = JSON.parse(app);
+
+    if (req.files) {
+      const { thumbnail_image, banner_image, episodeLogo_image } = req.files;
+      if (thumbnail_image) {
+        existingWisdomPodcastEpisode.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
+      }
+      if (banner_image) {
+        existingWisdomPodcastEpisode.banner_image = `/images/${banner_image[0]?.filename}`;
+      }
+      if (episodeLogo_image) {
+        existingWisdomPodcastEpisode.episodeLogo_image = `/images/${episodeLogo_image[0]?.filename}`;
+      }
+    }
+
+    await existingWisdomPodcastEpisode.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Wisdom Podcast Episode is Updated Successfully",
+      existingWisdomPodcastEpisode,
+    });
+  }
+);

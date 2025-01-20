@@ -117,5 +117,5 @@ employeeSchema.methods.getForgetPasswordToken = function () {
 };
 
 const Employee =
-  mongoose.model.employees || mongoose.model("employees", employeeSchema);
+  mongoose.models.employees || mongoose.model("employees", employeeSchema);
 module.exports = Employee;

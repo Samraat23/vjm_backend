@@ -30,5 +30,5 @@ const departmentSchema = new mongoose.Schema(
 );
 
 const Department =
-  mongoose.model.departments || mongoose.model("departments", departmentSchema);
+  mongoose.models.departments || mongoose.model("departments", departmentSchema);
 module.exports = Department;

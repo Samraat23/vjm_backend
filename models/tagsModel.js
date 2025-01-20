@@ -18,5 +18,5 @@ const tagSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const Tags = mongoose.model.tags || mongoose.model("tags", tagSchema);
+const Tags = mongoose.models.tags || mongoose.model("tags", tagSchema);
 module.exports = Tags;

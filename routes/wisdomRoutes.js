@@ -12,6 +12,10 @@ const {
   getWisdomPodcastAlbumList,
   updateWisdomPodcastAlbum,
   getSingleWisdomPodcastAlbum,
+  createWisdomPodcastEpisodeList,
+  getWisdomPodcastEpisodeList,
+  getSingleWisdomPodcastEpisode,
+  updateWisdomPodcastEpisode,
 } = require("../controllers/wisdomController");
 const upload = require("../middlewares/multerConfig");
 const router = express.Router();
@@ -74,6 +78,31 @@ router.route("/podcast/album/update/:podcastAlbumId").put(
   ]),
   updateWisdomPodcastAlbum
 );
-router.route("/podcast/album/get/:podcastAlbumId").get(getSingleWisdomPodcastAlbum);
+router
+  .route("/podcast/album/get/:podcastAlbumId")
+  .get(getSingleWisdomPodcastAlbum);
+
+// Wisdom Podcast Episode Routes
+router.route("/podcast/album/list/create").post(
+  upload.fields([
+    { name: "episodeLogo_image", maxCount: 5 },
+    { name: "banner_image", maxCount: 5 },
+    { name: "thumbnail_image", maxCount: 5 },
+  ]),
+  createWisdomPodcastEpisodeList
+);
+
+router.route("/podcast/album/list/all").get(getWisdomPodcastEpisodeList);
+router.route("/podcast/album/episode/update/:episodeId").put(
+  upload.fields([
+    { name: "episodeLogo_image", maxCount: 5 },
+    { name: "banner_image", maxCount: 5 },
+    { name: "thumbnail_image", maxCount: 5 },
+  ]),
+  updateWisdomPodcastEpisode
+);
+router
+  .route("/podcast/album/list/get/:episodeId")
+  .get(getSingleWisdomPodcastEpisode);
 
 module.exports = router;
