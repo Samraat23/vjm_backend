@@ -8,10 +8,15 @@ const {
   getWisdomList,
   updateWisdomList,
   getSingleWisdomList,
+  createWisdomPodcastAlbumList,
+  getWisdomPodcastAlbumList,
+  updateWisdomPodcastAlbum,
+  getSingleWisdomPodcastAlbum,
 } = require("../controllers/wisdomController");
 const upload = require("../middlewares/multerConfig");
 const router = express.Router();
 
+// Wisdom Category Route's
 router.route("/category/create").post(
   upload.fields([
     { name: "logo_image", maxCount: 5 },
@@ -50,5 +55,25 @@ router.route("/list/update/:listId").put(
   updateWisdomList
 );
 router.route("/list/get/:listId").get(getSingleWisdomList);
+
+// Wisdom Podcast Album List Route's
+router.route("/podcast/album/create").post(
+  upload.fields([
+    { name: "desk_banner_image", maxCount: 5 },
+    { name: "mob_banner_image", maxCount: 5 },
+    { name: "thumbnail_image", maxCount: 5 },
+  ]),
+  createWisdomPodcastAlbumList
+);
+router.route("/podcast/album/all").get(getWisdomPodcastAlbumList);
+router.route("/podcast/album/update/:podcastAlbumId").put(
+  upload.fields([
+    { name: "desk_banner_image", maxCount: 5 },
+    { name: "mob_banner_image", maxCount: 5 },
+    { name: "thumbnail_image", maxCount: 5 },
+  ]),
+  updateWisdomPodcastAlbum
+);
+router.route("/podcast/album/get/:podcastAlbumId").get(getSingleWisdomPodcastAlbum);
 
 module.exports = router;
