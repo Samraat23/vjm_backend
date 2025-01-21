@@ -153,6 +153,9 @@ const wisdomListSchema = new mongoose.Schema(
         thumbnail_image: {
           type: String,
         },
+        article_content: {
+          type: String,
+        }
       },
       video: {
         banner_image: {
@@ -204,59 +207,7 @@ const wisdomListSchema = new mongoose.Schema(
       type: String,
     },
     web: {
-      general_prayer_article: {
-        title: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-        description: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-        shortDescription: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-      },
-      general_prayer_video: {
-        title: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-        description: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-        shortDescription: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-      },
-      general_prayer_audio: {
+      general_prayer: {
         title: {
           en: {
             type: String,
@@ -324,59 +275,7 @@ const wisdomListSchema = new mongoose.Schema(
       },
     },
     app: {
-      general_prayer_article: {
-        title: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-        description: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-        shortDescription: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-      },
-      general_prayer_video: {
-        title: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-        description: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-        shortDescription: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
-        },
-      },
-      general_prayer_audio: {
+      general_prayer: {
         title: {
           en: {
             type: String,
@@ -580,7 +479,7 @@ const wisdomPodcastEpisodeListSchema = new mongoose.Schema(
     },
     parentAlbum: {
       type: mongoose.Schema.ObjectId,
-      ref: "wisdompodcastalbumlists"
+      ref: "wisdompodcastalbumlists",
     },
     tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
     categories: [{ type: mongoose.Schema.ObjectId, ref: "wisdomcategories" }],
@@ -618,7 +517,7 @@ const wisdomPodcastEpisodeListSchema = new mongoose.Schema(
       type: Number,
     },
     episodeLogo_image: {
-      type: String
+      type: String,
     },
     banner_image: {
       type: String,
