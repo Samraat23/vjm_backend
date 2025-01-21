@@ -75,7 +75,7 @@ exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 exports.getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 5;
+  const limit = parseInt(req.query.limit) || 10;
 
   console.log("The req.query value is:", req.query);
   const skip = (page - 1) * limit;

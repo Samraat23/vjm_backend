@@ -12,6 +12,13 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
       app = JSON.parse(app);
     }
 
+    const testingWebImage = web.web_images;
+
+    console.log("The Web_Images value is:", testingWebImage);
+    const testingDeskImg = testingWebImage.desk_banner_image;
+    console.log("The testingDeskImg value is:", testingDeskImg.split("public")[1]);
+
+
     const wisdomPageConfig = await WisdomPageConfig.findOneAndUpdate(
       {},
       {
@@ -63,14 +70,18 @@ exports.getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-  if (wisdomPage.desk_banner_image) {
-    wisdomPage.desk_banner_image = `${url}public${wisdomPage.desk_banner_image}`;
+
+  if (wisdomPage.web.web_images) {
+    if (wisdomPage.web.web_images.desk_banner_image) {
+      wisdomPage.web.web_images.desk_banner_image = `${url}public${wisdomPage.web.web_images.desk_banner_image}`;
+    }
+    if (wisdomPage.web.web_images.mob_banner_image) {
+      wisdomPage.web.web_images.mob_banner_image = `${url}public${wisdomPage.web.web_images.mob_banner_image}`;
+    }
   }
-  if (wisdomPage.mob_banner_image) {
-    wisdomPage.mob_banner_image = `${url}public${wisdomPage.mob_banner_image}`;
-  }
-  if (wisdomPage.app_banner_image) {
-    wisdomPage.app_banner_image = `${url}public${wisdomPage.app_banner_image}`;
+
+  if (wisdomPage.app.app_images.app_banner_image) {
+    wisdomPage.app.app_images.app_banner_image = `${url}public${wisdomPage.app.app_images.app_banner_image}`;
   }
 
   res.status(200).json({
@@ -79,6 +90,9 @@ exports.getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
     wisdomPageData: wisdomPage,
   });
 });
+
+
+
 
 exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
   async (req, res, next) => {
@@ -135,21 +149,24 @@ exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
 exports.getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
 
-  const wisdomPrayer = await wisdomPrayerConfig.findOne({});
+  const wisdomPrayer = await WisdomPrayerConfig.findOne({});
   if (!wisdomPrayer) {
     return next(
       new ErrorHandler("NO Wisdom Prayer Config is Found or Fetched", 404)
     );
   }
 
-  if (wisdomPrayer.desk_banner_image) {
-    wisdomPrayer.desk_banner_image = `${url}public${wisdomPrayer.desk_banner_image}`;
+  if (wisdomPrayer.web.web_images) {
+    if (wisdomPrayer.web.web_images.desk_banner_image) {
+      wisdomPrayer.web.web_images.desk_banner_image = `${url}public${wisdomPrayer.web.web_images.desk_banner_image}`;
+    }
+    if (wisdomPrayer.web.web_images.mob_banner_image) {
+      wisdomPrayer.web.web_images.mob_banner_image = `${url}public${wisdomPrayer.web.web_images.mob_banner_image}`;
+    }
   }
-  if (wisdomPrayer.mob_banner_image) {
-    wisdomPrayer.mob_banner_image = `${url}public${wisdomPrayer.mob_banner_image}`;
-  }
-  if (wisdomPrayer.app_banner_image) {
-    wisdomPrayer.app_banner_image = `${url}public${wisdomPrayer.app_banner_image}`;
+
+  if (wisdomPrayer.app.app_images.app_banner_image) {
+    wisdomPrayer.app.app_images.app_banner_image = `${url}public${wisdomPrayer.app.app_images.app_banner_image}`;
   }
 
   res.status(200).json({
@@ -158,6 +175,8 @@ exports.getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
     wisdomPrayerData: wisdomPrayer,
   });
 });
+
+
 
 
 
@@ -216,21 +235,24 @@ exports.createOrUpdateWisdomDetailsConfig = catchAsyncErrors(
 exports.getWisdomDetailsConfig = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
 
-  const wisdomDetails = await wisdomDetailsConfig.findOne({});
+  const wisdomDetails = await WisdomDetailsConfig.findOne({});
   if (!wisdomDetails) {
     return next(
       new ErrorHandler("NO Wisdom Details Config is Found or Fetched", 404)
     );
   }
 
-  if (wisdomDetails.desk_banner_image) {
-    wisdomDetails.desk_banner_image = `${url}public${wisdomDetails.desk_banner_image}`;
+  if (wisdomDetails.web.web_images) {
+    if (wisdomDetails.web.web_images.desk_banner_image) {
+      wisdomDetails.web.web_images.desk_banner_image = `${url}public${wisdomDetails.web.web_images.desk_banner_image}`;
+    }
+    if (wisdomDetails.web.web_images.mob_banner_image) {
+      wisdomDetails.web.web_images.mob_banner_image = `${url}public${wisdomDetails.web.web_images.mob_banner_image}`;
+    }
   }
-  if (wisdomDetails.mob_banner_image) {
-    wisdomDetails.mob_banner_image = `${url}public${wisdomDetails.mob_banner_image}`;
-  }
-  if (wisdomDetails.app_banner_image) {
-    wisdomDetails.app_banner_image = `${url}public${wisdomDetails.app_banner_image}`;
+
+  if (wisdomDetails.app.app_images.app_banner_image) {
+    wisdomDetails.app.app_images.app_banner_image = `${url}public${wisdomDetails.app.app_images.app_banner_image}`;
   }
 
   res.status(200).json({
@@ -239,6 +261,8 @@ exports.getWisdomDetailsConfig = catchAsyncErrors(async (req, res, next) => {
     wisdomDetailsData: wisdomDetails,
   });
 });
+
+
 
 
 exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
@@ -296,22 +320,27 @@ exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
 exports.getWisdomCategoryConfig = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
 
-  const wisdomCategory = await wisdomCategoryConfig.findOne({});
+  const wisdomCategory = await WisdomCategoryConfig.findOne({});
   if (!wisdomCategory) {
     return next(
       new ErrorHandler("NO Wisdom Page Config is Found or Fetched", 404)
     );
   }
 
-  if (wisdomCategory.desk_banner_image) {
-    wisdomCategory.desk_banner_image = `${url}public${wisdomCategory.desk_banner_image}`;
+  if (wisdomCategory.web.web_images) {
+    if (wisdomCategory.web.web_images.desk_banner_image) {
+      wisdomCategory.web.web_images.desk_banner_image = `${url}public${wisdomCategory.web.web_images.desk_banner_image}`;
+    }
+    if (wisdomCategory.web.web_images.mob_banner_image) {
+      wisdomCategory.web.web_images.mob_banner_image = `${url}public${wisdomCategory.web.web_images.mob_banner_image}`;
+    }
   }
-  if (wisdomCategory.mob_banner_image) {
-    wisdomCategory.mob_banner_image = `${url}public${wisdomCategory.mob_banner_image}`;
+
+  if (wisdomCategory.app.app_images.app_banner_image) {
+    wisdomCategory.app.app_images.app_banner_image = `${url}public${wisdomCategory.app.app_images.app_banner_image}`;
   }
-  if (wisdomCategory.app_banner_image) {
-    wisdomCategory.app_banner_image = `${url}public${wisdomCategory.app_banner_image}`;
-  }
+
+  
 
   res.status(200).json({
     success: true,
@@ -319,6 +348,9 @@ exports.getWisdomCategoryConfig = catchAsyncErrors(async (req, res, next) => {
     wisdomCategoryData: wisdomCategory,
   });
 });
+
+
+
 
 
 exports.createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
@@ -383,14 +415,17 @@ exports.getWisdomPodcastPageConfig = catchAsyncErrors(async (req, res, next) => 
     );
   }
 
-  if (wisdomPodcastPage.desk_banner_image) {
-    wisdomPodcastPage.desk_banner_image = `${url}public${wisdomPodcastPage.desk_banner_image}`;
+  if (wisdomPodcastPage.web.web_images) {
+    if (wisdomPodcastPage.web.web_images.desk_banner_image) {
+      wisdomPodcastPage.web.web_images.desk_banner_image = `${url}public${wisdomPodcastPage.web.web_images.desk_banner_image}`;
+    }
+    if (wisdomPodcastPage.web.web_images.mob_banner_image) {
+      wisdomPodcastPage.web.web_images.mob_banner_image = `${url}public${wisdomPodcastPage.web.web_images.mob_banner_image}`;
+    }
   }
-  if (wisdomPodcastPage.mob_banner_image) {
-    wisdomPodcastPage.mob_banner_image = `${url}public${wisdomPodcastPage.mob_banner_image}`;
-  }
-  if (wisdomPodcastPage.app_banner_image) {
-    wisdomPodcastPage.app_banner_image = `${url}public${wisdomPodcastPage.app_banner_image}`;
+
+  if (wisdomPodcastPage.app.app_images.app_banner_image) {
+    wisdomPodcastPage.app.app_images.app_banner_image = `${url}public${wisdomPodcastPage.app.app_images.app_banner_image}`;
   }
 
   res.status(200).json({
