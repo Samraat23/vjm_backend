@@ -9,6 +9,7 @@ router.route("/files").post(
     { name: "audiofile", maxCount: 5 },
     { name: "imagefile", maxCount: 5 },
     { name: "file", maxCount: 10 },
+    {name: "quill_image", maxCount: 10}
   ]),
   uploadFiles
 );

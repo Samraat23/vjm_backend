@@ -219,7 +219,7 @@ exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 
 // Wisdom List API's
 exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
-  const {
+  let {
     title,
     shortDescription,
     slug,
@@ -239,7 +239,8 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
     app,
   } = req.body;
 
-  let logoImgURL;
+  console.log("The Categories Value is:", categories);
+
   let bannerImgURL;
   let thumbnailImgURL;
   if (req.files) {
@@ -255,6 +256,24 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
       thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`;
     }
   }
+
+  if (categories !== undefined) {
+    if (categories) {
+      categories = categories?.split(",").filter(Boolean);
+    } else {
+      categories = [];
+    }
+  }
+
+  if (tags !== undefined) {
+    if (tags) {
+      tags = tags?.split(",").filter(Boolean);
+    } else {
+      tags = [];
+    }
+  }
+
+  console.log("The Categories value after is:", categories, tags);
 
   const existingWisdomList = await WisdomList.findOne({
     title: title,
@@ -389,7 +408,14 @@ exports.getSingleWisdomList = catchAsyncErrors(async (req, res, next) => {
   const url = req.protocol + "://" + req.get("host");
   const listId = req.params.listId;
 
-  const existingWisdomList = await WisdomList.findById(listId).lean();
+  const existingWisdomList = await WisdomList.findById(listId)
+    .populate({
+      path: "categories",
+    })
+    .populate({
+      path: "tags",
+    })
+    .lean();
 
   if (!existingWisdomList) {
     return new ErrorHandler("Wisdom List Doesn't Existing or Found", 404);
@@ -414,7 +440,7 @@ exports.getSingleWisdomList = catchAsyncErrors(async (req, res, next) => {
 //Controller To Update Wisdom List
 exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
   const listId = req.params.listId;
-  const {
+  let {
     title,
     shortDescription,
     slug,
@@ -440,6 +466,22 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
   const existingWisdomList = await WisdomList.findById(listId);
   if (!existingWisdomList) {
     return next(new ErrorHandler("List Not Found", 400));
+  }
+
+  if (categories !== undefined) {
+    if (categories) {
+      categories = categories?.split(",").filter(Boolean);
+    } else {
+      categories = [];
+    }
+  }
+
+  if (tags !== undefined) {
+    if (tags) {
+      tags = tags?.split(",").filter(Boolean);
+    } else {
+      tags = [];
+    }
   }
 
   // Update List details
@@ -496,7 +538,7 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
 // Wisdom Podcast Album API's
 exports.createWisdomPodcastAlbumList = catchAsyncErrors(
   async (req, res, next) => {
-    const {
+    let {
       title,
       shortDescription,
       slug,
@@ -511,6 +553,23 @@ exports.createWisdomPodcastAlbumList = catchAsyncErrors(
     } = req.body;
 
     console.log("The req.files value is:", req.flies);
+
+    if (tags !== undefined) {
+      if (tags) {
+        tags = tags.split(",").filter(Boolean);
+      } else {
+        tags = [];
+      }
+    }
+
+    if (categories !== undefined) {
+      if (categories) {
+        categories = categories.split(",").filter(Boolean);
+      } else {
+        categories = [];
+      }
+    }
+
     let deskBannerImgURL;
     let mobBannerImgURL;
     let thumbnailImgURL;
@@ -636,7 +695,14 @@ exports.getSingleWisdomPodcastAlbum = catchAsyncErrors(
 
     const existingWisdomPodcastAlbum = await WisdomPodcastAlbumList.findById(
       podcastAlbumId
-    ).lean();
+    )
+      .populate({
+        path: "categories",
+      })
+      .populate({
+        path: "tags",
+      })
+      .lean();
 
     if (!existingWisdomPodcastAlbum) {
       return new ErrorHandler("Wisdom Category Doesn't Existing or Found", 404);
@@ -665,7 +731,7 @@ exports.getSingleWisdomPodcastAlbum = catchAsyncErrors(
 //Controller To Update Wisdom Podcast Album
 exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
   const podcastAlbumId = req.params.podcastAlbumId;
-  const {
+  let {
     title,
     shortDescription,
     slug,
@@ -687,6 +753,22 @@ exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
   );
   if (!existingWisdomPodcastAlbum) {
     return next(new ErrorHandler("Wisdom Podcast Album is Not Found", 400));
+  }
+
+  if (tags !== undefined) {
+    if (tags) {
+      tags = tags?.split(",").filter(Boolean);
+    } else {
+      tags = [];
+    }
+  }
+
+  if (categories !== undefined) {
+    if (categories) {
+      categories = categories?.split(",").filter(Boolean);
+    } else {
+      categories = [];
+    }
   }
 
   // Update Category details
@@ -731,7 +813,7 @@ exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
 // Wisdom Podcast Episode List API's
 exports.createWisdomPodcastEpisodeList = catchAsyncErrors(
   async (req, res, next) => {
-    const {
+    let {
       title,
       shortDescription,
       slug,
@@ -748,6 +830,22 @@ exports.createWisdomPodcastEpisodeList = catchAsyncErrors(
       web,
       app,
     } = req.body;
+
+    if (tags !== undefined) {
+      if (tags) {
+        tags = tags?.split(",").filter(Boolean);
+      } else {
+        tags = [];
+      }
+    }
+
+    if (categories !== undefined) {
+      if (categories) {
+        categories = categories?.split(",").filter(Boolean);
+      } else {
+        categories = [];
+      }
+    }
 
     let episodeLogoImgURL;
     let bannerImgURL;
@@ -870,7 +968,14 @@ exports.getSingleWisdomPodcastEpisode = catchAsyncErrors(
     const episodeId = req.params.episodeId;
 
     const existingWisdomPodcastEpisode =
-      await WisdomPodcastEpisodeList.findById(episodeId).lean();
+      await WisdomPodcastEpisodeList.findById(episodeId)
+        .populate({
+          path: "tags",
+        })
+        .populate({
+          path: "categories",
+        })
+        .lean();
 
     console.log(
       "The episdoeId and existingWisdomPodcastEpisode value is:",
@@ -909,7 +1014,7 @@ exports.getSingleWisdomPodcastEpisode = catchAsyncErrors(
 exports.updateWisdomPodcastEpisode = catchAsyncErrors(
   async (req, res, next) => {
     const episodeId = req.params.episodeId;
-    const {
+    let {
       title,
       shortDescription,
       slug,
@@ -928,6 +1033,22 @@ exports.updateWisdomPodcastEpisode = catchAsyncErrors(
       app,
     } = req.body;
     console.log("The active Value is:", active);
+
+    if (tags !== undefined) {
+      if (tags) {
+        tags = tags?.split(",").filter(Boolean);
+      } else {
+        tags = [];
+      }
+    }
+
+    if (categories !== undefined) {
+      if (categories) {
+        categories = categories?.split(",").filter(Boolean);
+      } else {
+        categories = [];
+      }
+    }
 
     // Fetch the existing Wisdom Podcast Episode
     const existingWisdomPodcastEpisode =
