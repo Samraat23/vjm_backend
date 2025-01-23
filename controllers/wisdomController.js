@@ -572,6 +572,7 @@ exports.createWisdomPodcastAlbumList = catchAsyncErrors(
       metaDescription,
       web,
       app,
+      trailer,
     } = req.body;
 
     console.log("The req.files value is:", req.flies);
@@ -595,9 +596,14 @@ exports.createWisdomPodcastAlbumList = catchAsyncErrors(
     let deskBannerImgURL;
     let mobBannerImgURL;
     let thumbnailImgURL;
+    let trailerThumbnailImgURL;
     if (req.files) {
-      const { desk_banner_image, mob_banner_image, thumbnail_image } =
-        req.files;
+      const {
+        desk_banner_image,
+        mob_banner_image,
+        thumbnail_image,
+        trailer_thumbnail_image,
+      } = req.files;
 
       if (desk_banner_image) {
         deskBannerImgURL = `/images/${desk_banner_image[0]?.filename}`;
@@ -607,6 +613,9 @@ exports.createWisdomPodcastAlbumList = catchAsyncErrors(
       }
       if (thumbnail_image) {
         thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`;
+      }
+      if (trailer_thumbnail_image) {
+        trailerThumbnailImgURL = `/images/${trailer_thumbnail_image[0]?.filename}`;
       }
     }
 
@@ -633,11 +642,13 @@ exports.createWisdomPodcastAlbumList = catchAsyncErrors(
       metaTitle: metaTitle,
       metaDescription: metaDescription,
       metaKeywords: metaKeywords,
+      trailer: trailer && JSON.parse(trailer),
       web: web && JSON.parse(web),
       app: app && JSON.parse(app),
       desk_banner_image: deskBannerImgURL,
       mob_banner_image: mobBannerImgURL,
       thumbnail_image: thumbnailImgURL,
+      trailer_thumbnail_image: trailerThumbnailImgURL,
       sequence: sequence,
     });
 
@@ -695,6 +706,9 @@ exports.getWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) => {
     if (wisdomPodcastAlbum.thumbnail_image) {
       wisdomPodcastAlbum.thumbnail_image = `${url}public${wisdomPodcastAlbum.thumbnail_image}`;
     }
+    if (wisdomPodcastAlbum.trailer_thumbnail_image) {
+      wisdomPodcastAlbum.trailer_thumbnail_image = `${url}public${wisdomPodcastAlbum.trailer_thumbnail_image}`;
+    }
   }
 
   res.status(200).json({
@@ -740,6 +754,9 @@ exports.getSingleWisdomPodcastAlbum = catchAsyncErrors(
       existingWisdomPodcastAlbum.thumbnail_image
         ? (existingWisdomPodcastAlbum.thumbnail_image = `${url}/public${existingWisdomPodcastAlbum?.thumbnail_image}`)
         : existingWisdomPodcastAlbum?.thumbnail_image;
+      existingWisdomPodcastAlbum.trailer_thumbnail_image
+        ? (existingWisdomPodcastAlbum.trailer_thumbnail_image = `${url}/public${existingWisdomPodcastAlbum?.trailer_thumbnail_image}`)
+        : existingWisdomPodcastAlbum?.trailer_thumbnail_image;
     }
 
     res.status(200).json({
@@ -757,6 +774,7 @@ exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
     title,
     shortDescription,
     slug,
+    trailer,
     sequence,
     tags,
     categories,
@@ -807,11 +825,17 @@ exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
   if (tags) existingWisdomPodcastAlbum.tags = tags;
   if (categories) existingWisdomPodcastAlbum.categories = categories;
   if (sequence) existingWisdomPodcastAlbum.sequence = sequence;
+  if (trailer) existingWisdomPodcastAlbum.trailer = JSON.parse(trailer);
   if (web) existingWisdomPodcastAlbum.web = JSON.parse(web);
   if (app) existingWisdomPodcastAlbum.app = JSON.parse(app);
 
   if (req.files) {
-    const { thumbnail_image, desk_banner_image, mob_banner_image } = req.files;
+    const {
+      thumbnail_image,
+      desk_banner_image,
+      mob_banner_image,
+      trailer_thumbnail_image,
+    } = req.files;
     if (thumbnail_image) {
       existingWisdomPodcastAlbum.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
     }
@@ -820,6 +844,9 @@ exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
     }
     if (mob_banner_image) {
       existingWisdomPodcastAlbum.mob_banner_image = `/images/${mob_banner_image[0]?.filename}`;
+    }
+    if (trailer_thumbnail_image) {
+      existingWisdomPodcastAlbum.trailer_thumbnail_image = `/images/${trailer_thumbnail_image[0]?.filename}`;
     }
   }
 

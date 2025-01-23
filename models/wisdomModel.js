@@ -155,7 +155,7 @@ const wisdomListSchema = new mongoose.Schema(
         },
         article_content: {
           type: String,
-        }
+        },
       },
       video: {
         banner_image: {
@@ -367,6 +367,21 @@ const wisdomPodcastAlbumList = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    trailer: {
+      title: {
+        en: String,
+        hi: String,
+      },
+      by: {
+        en: String,
+        hi: String,
+      },
+      trailerDuration: {
+        en: String,
+        hi: String,
+      },
+      trailer_link: String,
+    },
     metaTitle: {
       type: String,
     },
@@ -388,6 +403,9 @@ const wisdomPodcastAlbumList = new mongoose.Schema(
       type: String,
     },
     thumbnail_image: {
+      type: String,
+    },
+    trailer_thumbnail_image: {
       type: String,
     },
     web: {
