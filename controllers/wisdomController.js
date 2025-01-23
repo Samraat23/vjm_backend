@@ -328,6 +328,23 @@ exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
   const skip = (page - 1) * limit;
   let sortvalue = { _id: -1 };
   let query = {};
+
+  if (req.query.categoryId) {
+    query.categories = req.query.categoryId;
+  }
+
+  if (req.query.language) {
+    query.language = req.query.language;
+  }
+
+  if (req.query.contentType) {
+    query.contentType = req.query.contentType;
+  }
+
+  if (req.query.text) {
+    query.title = { $regex: req.query.text, $options: "i" };
+  }
+
   if (req.query.field && req.query.text) {
     const field = req.query.field;
     query[field] = { $regex: req.query.text, $options: "i" };
@@ -341,13 +358,14 @@ exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
     query.active = req.query.active === "true";
   }
 
-  console.log("The Query value is:", query);
 
   let wisdomList;
   if (req.query.exportData === "true") {
     wisdomList = await WisdomList.find(query);
   } else {
+    console.log("The Query value is:", query);
     wisdomList = await WisdomList.find(query).limit(limit).skip(skip).sort(sortvalue);
+    console.log("The Wisdom List value is:", wisdomList);
   }
   const totalCount = await WisdomList.find(query).countDocuments();
 
