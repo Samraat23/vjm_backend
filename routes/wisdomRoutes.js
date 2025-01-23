@@ -66,6 +66,7 @@ router.route("/podcast/album/create").post(
     { name: "desk_banner_image", maxCount: 5 },
     { name: "mob_banner_image", maxCount: 5 },
     { name: "thumbnail_image", maxCount: 5 },
+    { name: "trailer_thumbnail_image", maxCount: 5 },
   ]),
   createWisdomPodcastAlbumList
 );
@@ -75,6 +76,7 @@ router.route("/podcast/album/update/:podcastAlbumId").put(
     { name: "desk_banner_image", maxCount: 5 },
     { name: "mob_banner_image", maxCount: 5 },
     { name: "thumbnail_image", maxCount: 5 },
+    { name: "trailer_thumbnail_image", maxCount: 5 },
   ]),
   updateWisdomPodcastAlbum
 );
