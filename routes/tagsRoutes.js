@@ -1,13 +1,12 @@
 const express = require("express");
-
-const {
-  getTags,
-  createTag,
-  getSingleTag,
-  deleteTag,
-  updateTag,
-} = require("../controllers/tagsController");
 const upload = require("../middlewares/multerConfig");
+const {
+  createTag,
+  updateTag,
+  deleteTag,
+  getSingleTag,
+  getTags,
+} = require("../controllers/tags/tagsController");
 
 const router = express.Router();
 

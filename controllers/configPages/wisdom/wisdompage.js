@@ -1,0 +1,94 @@
+const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
+const WisdomPageConfig = require("../../../models/configPages/wisdom/wisdompage");
+
+
+
+exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
+  async (req, res, next) => {
+    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+
+    if (web) {
+      web = JSON.parse(web);
+    }
+    if (app) {
+      app = JSON.parse(app);
+    }
+
+    const testingWebImage = web.web_images;
+
+    console.log("The Web_Images value is:", testingWebImage);
+    const testingDeskImg = testingWebImage.desk_banner_image;
+    console.log("The testingDeskImg value is:", testingDeskImg.split("public")[1]);
+
+
+    const wisdomPageConfig = await WisdomPageConfig.findOneAndUpdate(
+      {},
+      {
+        $set: {
+          metaTitle,
+          metaDescription,
+          metaKeyword,
+          web: {
+            web_images: {
+              desk_banner_image: web?.web_images?.desk_banner_image,
+              mob_banner_image: web?.web_images?.mob_banner_image,
+            },
+            desk: {
+              title: web?.desk?.title,
+              description: web?.desk?.description,
+            },
+            mob: {
+              title: web?.mob?.title,
+              description: web?.mob?.description,
+            },
+          },
+          app: {
+            app_image: {
+              app_banner_image: app?.app_image?.app_banner_image,
+            },
+            title: app?.title,
+            description: app?.description,
+          },
+        },
+      },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Wisdom Page Configuration Updated Successfully",
+      data: wisdomPageConfig,
+    });
+  }
+);
+
+exports.getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
+
+  const wisdomPage = await WisdomPageConfig.findOne({});
+  if (!wisdomPage) {
+    return next(
+      new ErrorHandler("NO Wisdom Page Config is Found or Fetched", 404)
+    );
+  }
+
+
+  if (wisdomPage.web.web_images) {
+    if (wisdomPage.web.web_images.desk_banner_image) {
+      wisdomPage.web.web_images.desk_banner_image = `${url}public${wisdomPage.web.web_images.desk_banner_image}`;
+    }
+    if (wisdomPage.web.web_images.mob_banner_image) {
+      wisdomPage.web.web_images.mob_banner_image = `${url}public${wisdomPage.web.web_images.mob_banner_image}`;
+    }
+  }
+
+  if (wisdomPage.app.app_images.app_banner_image) {
+    wisdomPage.app.app_images.app_banner_image = `${url}public${wisdomPage.app.app_images.app_banner_image}`;
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Wisdom Config Page Data is Fetched Successfully",
+    wisdomPageData: wisdomPage,
+  });
+});

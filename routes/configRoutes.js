@@ -1,17 +1,11 @@
 const express = require("express");
-const {
-  createOrUpdateWisdomPageConfig,
-  getWisdomPageConfig,
-  getWisdomPrayerConfig,
-  createOrUpdateWisdomPrayerConfig,
-  getWisdomDetailsConfig,
-  getWisdomCategoryConfig,
-  createOrUpdateWisdomCategoryConfig,
-  createOrUpdateWisdomDetailsConfig,
-  createOrUpdateWisdomPodcastPageConfig,
-  getWisdomPodcastPageConfig,
-} = require("../controllers/configController");
 const upload = require("../middlewares/multerConfig");
+const { createOrUpdateWisdomPageConfig, getWisdomPageConfig } = require("../controllers/configPages/wisdom/wisdompage");
+const { createOrUpdateWisdomPrayerConfig, getWisdomPrayerConfig } = require("../controllers/configPages/wisdom/wisdomprayer");
+const { createOrUpdateWisdomDetailsConfig, getWisdomDetailsConfig } = require("../controllers/configPages/wisdom/wisdomdetail");
+const { createOrUpdateWisdomCategoryConfig, getWisdomCategoryConfig } = require("../controllers/configPages/wisdom/wisdomcategory");
+const { createOrUpdateWisdomPodcastPageConfig, getWisdomPodcastPageConfig } = require("../controllers/configPages/wisdom/wisdompodcastpage");
+
 const router = express.Router();
 
 router.route("/createorupdatewisdompage").post(
@@ -61,10 +55,8 @@ router.route("/createorupdatewisdompodcastconfig").post(
     { name: "mob_banner_image", maxCount: 5 },
     { name: "app_banner_image", maxCount: 5 },
   ]),
-  createOrUpdateWisdomPodcastPageConfig
-);
+  createOrUpdateWisdomPodcastPageConfig);
 
 router.route("/getwisdompodcastconfig").get(getWisdomPodcastPageConfig);
-
 
 module.exports = router;

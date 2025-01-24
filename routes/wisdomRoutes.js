@@ -1,23 +1,9 @@
 const express = require("express");
-const {
-  createWisdomCategory,
-  getWisdomCategory,
-  updateWisdomCategory,
-  getSingleWisdomCategory,
-  createWisdomList,
-  getWisdomList,
-  updateWisdomList,
-  getSingleWisdomList,
-  createWisdomPodcastAlbumList,
-  getWisdomPodcastAlbumList,
-  updateWisdomPodcastAlbum,
-  getSingleWisdomPodcastAlbum,
-  createWisdomPodcastEpisodeList,
-  getWisdomPodcastEpisodeList,
-  getSingleWisdomPodcastEpisode,
-  updateWisdomPodcastEpisode,
-} = require("../controllers/wisdomController");
 const upload = require("../middlewares/multerConfig");
+const { createWisdomCategory, getWisdomCategory, updateWisdomCategory, getSingleWisdomCategory } = require("../controllers/wisdom/wisdomCategory");
+const { createWisdomList, getWisdomList, updateWisdomList, getSingleWisdomList } = require("../controllers/wisdom/wisdomList");
+const { createWisdomPodcastAlbumList, getWisdomPodcastAlbumList, updateWisdomPodcastAlbum, getSingleWisdomPodcastAlbum } = require("../controllers/wisdom/wisdomPodcastAlbum");
+const { getSingleWisdomPodcastEpisode, updateWisdomPodcastEpisode, getWisdomPodcastEpisodeList, createWisdomPodcastEpisodeList } = require("../controllers/wisdom/wisdomPodcastAlbumEpisode");
 const router = express.Router();
 
 // Wisdom Category Route's
