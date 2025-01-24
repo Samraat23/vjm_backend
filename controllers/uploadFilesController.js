@@ -20,7 +20,7 @@ exports.uploadFiles = catchAsyncErrors(async (req, res, next) => {
   }
 
   if (result.quill_image) {
-    result.quill_image = `${url}public${result.quill_image}`;
+    result.quillImgURL = `${url}public${result.quill_image}`;
   }
 
   res.status(200).json({

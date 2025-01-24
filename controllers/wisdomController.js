@@ -237,6 +237,7 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
     metaDescription,
     web,
     app,
+    prefered_content_type,
   } = req.body;
 
   console.log("The Categories Value is:", categories);
@@ -296,6 +297,7 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
     prefered_language: prefered_language,
     content_type: content_type,
     google_speech: google_speech,
+    prefered_content_type: prefered_content_type,
     general_prayer_content_type:
       general_prayer_content_type && JSON.parse(general_prayer_content_type),
     general_prayer_content:
@@ -333,7 +335,7 @@ exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
     query[field] = { $regex: req.query.text, $options: "i" };
   }
 
-  if(req.query.sort === "sequence"){
+  if (req.query.sort === "sequence") {
     sortvalue = { sequence: 1 };
   }
 
@@ -347,7 +349,10 @@ exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
   if (req.query.exportData === "true") {
     wisdomList = await WisdomList.find(query);
   } else {
-    wisdomList = await WisdomList.find(query).limit(limit).skip(skip).sort(sortvalue);
+    wisdomList = await WisdomList.find(query)
+      .limit(limit)
+      .skip(skip)
+      .sort(sortvalue);
   }
   const totalCount = await WisdomList.find(query).countDocuments();
 
@@ -455,6 +460,7 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     prefered_language,
     content_type,
     google_speech,
+    prefered_content_type,
     general_prayer_content_type,
     general_prayer_content,
     jaago_content,
@@ -498,6 +504,9 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
   if (slug) existingWisdomList.slug = slug;
   if (prefered_language)
     existingWisdomList.prefered_language = prefered_language;
+  if (prefered_content_type) {
+    existingWisdomList.prefered_content_type = prefered_content_type;
+  }
   if (content_type) existingWisdomList.content_type = content_type;
   if (general_prayer_content_type)
     existingWisdomList.general_prayer_content_type = JSON.parse(
