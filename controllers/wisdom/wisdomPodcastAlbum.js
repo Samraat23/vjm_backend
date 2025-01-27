@@ -13,6 +13,7 @@ exports.createWisdomPodcastAlbumList = catchAsyncErrors(
       slug,
       tags,
       categories,
+      prefered_language,
       metaTitle,
       sequence,
       metaKeywords,
@@ -85,6 +86,7 @@ exports.createWisdomPodcastAlbumList = catchAsyncErrors(
       slug: slug,
       shortDescription: shortDescription,
       tags: tags,
+      prefered_language: prefered_language,
       categories: categories,
       metaTitle: metaTitle,
       metaDescription: metaDescription,
@@ -223,6 +225,7 @@ exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
     slug,
     trailer,
     sequence,
+    prefered_language,
     tags,
     categories,
     metaTitle,
@@ -275,6 +278,7 @@ exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
   if (trailer) existingWisdomPodcastAlbum.trailer = JSON.parse(trailer);
   if (web) existingWisdomPodcastAlbum.web = JSON.parse(web);
   if (app) existingWisdomPodcastAlbum.app = JSON.parse(app);
+  if (prefered_language) existingWisdomPodcastAlbum.prefered_language = prefered_language;
 
   if (req.files) {
     const {
