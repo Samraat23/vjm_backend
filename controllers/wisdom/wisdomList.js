@@ -109,7 +109,7 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
 exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 5;
+  const limit = parseInt(req.query.limit) || 10;
 
   console.log("The req.query value is:", req.query);
   const skip = (page - 1) * limit;
@@ -120,13 +120,13 @@ exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
     query.categories = req.query.categoryId;
   }
 
-  if (req.query.language) {
-    query.language = req.query.language;
+  if (req.query.prefered_language) {
+    query.prefered_language = req.query.language;
   }
 
-  if (req.query.contentType) {
-    query.contentType = req.query.contentType;
-  }
+  // if (req.query.contentType) {
+  //   query.contentType = req.query.contentType;
+  // }
 
   if (req.query.text) {
     query.title = { $regex: req.query.text, $options: "i" };
@@ -155,7 +155,7 @@ exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
       .limit(limit)
       .skip(skip)
       .sort(sortvalue);
-    console.log("The Wisdom List value is:", wisdomList);
+    // console.log("The Wisdom List value is:", wisdomList);
   }
   const totalCount = await WisdomList.find(query).countDocuments();
 
@@ -348,5 +348,40 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     success: true,
     message: "Wisdom List is Updated Successfully",
     existingWisdomList,
+  });
+});
+
+
+// Controller To Get the SingleWisdom List
+exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
+  const url = req.protocol + "://" + req.get("host");
+  const slug = req.params.wisdomListSlug;
+
+  const existingWisdomList = await WisdomList.findOne({slug: slug})
+    .populate({
+      path: "categories",
+    })
+    .populate({
+      path: "tags",
+    })
+    .lean();
+
+  if (!existingWisdomList) {
+    return new ErrorHandler("Wisdom List Doesn't Existing or Found", 404);
+  }
+
+  if (existingWisdomList) {
+    existingWisdomList.banner_image
+      ? (existingWisdomList.banner_image = `${url}/public${existingWisdomList?.banner_image}`)
+      : existingWisdomList?.banner_image;
+    existingWisdomList.thumbnail_image
+      ? (existingWisdomList.thumbnail_image = `${url}/public${existingWisdomList?.thumbnail_image}`)
+      : existingWisdomList?.thumbnail_image;
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Wisdom is Fetched Successfully",
+    wisdomData: existingWisdomList,
   });
 });
