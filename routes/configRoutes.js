@@ -1,6 +1,6 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
-const { createOrUpdateWisdomPageConfig, getWisdomPageConfig } = require("../controllers/configPages/wisdom/wisdompage");
+const { createOrUpdateWisdomPageConfig, getWisdomPageConfig, getWisdomPageConfigForUser } = require("../controllers/configPages/wisdom/wisdompage");
 const { createOrUpdateWisdomPrayerConfig, getWisdomPrayerConfig, getWisdomPrayerConfigForUser } = require("../controllers/configPages/wisdom/wisdomprayer");
 const { createOrUpdateWisdomDetailsConfig, getWisdomDetailsConfig } = require("../controllers/configPages/wisdom/wisdomdetail");
 const { createOrUpdateWisdomCategoryConfig, getWisdomCategoryConfig } = require("../controllers/configPages/wisdom/wisdomcategory");
@@ -17,6 +17,7 @@ router.route("/createorupdatewisdompage").post(
   createOrUpdateWisdomPageConfig
 );
 router.route("/getwisdompageconfig").get(getWisdomPageConfig);
+router.route("/getwisdompageconfigforuser").get(getWisdomPageConfigForUser);
 
 router.route("/createorupdatewisdomprayer").post(
   upload.fields([
