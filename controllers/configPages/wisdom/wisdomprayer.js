@@ -120,7 +120,7 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
       desk: {
         title: wisdomPrayer.web.desk.title[language],
         description: wisdomPrayer.web.desk.description[language],
-        fullDescription: wisdomPrayer.web.desk.fulldescription[language],
+        fulldescription: wisdomPrayer.web.desk.fulldescription[language],
       },
       mob: {
         title: wisdomPrayer.web.mob.title[language],
@@ -139,6 +139,9 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
       },
     },
   };
+
+
+  console.log("formattedData", formattedData);
 
   res.status(200).json({
     success: true,
