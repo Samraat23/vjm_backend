@@ -354,163 +354,164 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Controller to Get the All WisdomList and PodcastAlbum for the User End
-exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) => {
-  const url = process.env.SERVER_URL;
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 8;
-  const skip = (page - 1) * limit;
+// exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) => {
+//   const url = process.env.SERVER_URL;
+//   const page = parseInt(req.query.page) || 1;
+//   const limit = parseInt(req.query.limit) || 8;
+//   const skip = (page - 1) * limit;
 
-  let query = {
-    active: 'true'
-  };
+//   let query = {
+//     active: 'true'
+//   };
 
-  if (req.query.categoryId) {
-    query.categories = req.query.categoryId;
-  }
+//   if (req.query.categoryId) {
+//     query.categories = req.query.categoryId;
+//   }
 
-  if (req.query.language) {
-    query.prefered_language = req.query.language;
-  }
+//   if (req.query.language) {
+//     query.prefered_language = req.query.language;
+//   }
 
-  // Content Type Filters
-  if (req.query.contentType) {
-    const contentType = req.query.contentType.toLowerCase();
-    if (["article", "audio", "video"].includes(contentType)) {
-      query.$or = [
-        { content_type: "general", [`general_prayer_content_type.${contentType}`]: true },
-        { content_type: "prayer", [`general_prayer_content_type.${contentType}`]: true },
-      ];
-    } else if (["jaago", "quotes"].includes(contentType)) {
-      query.content_type = contentType;
-    } else if (contentType === "podcast") {
-      query.content_type = undefined;
-    }
-  }
+//   // Content Type Filters
+//   if (req.query.contentType) {
+//     const contentType = req.query.contentType.toLowerCase();
+//     if (["article", "audio", "video"].includes(contentType)) {
+//       query.$or = [
+//         { content_type: "general", [`general_prayer_content_type.${contentType}`]: true },
+//         { content_type: "prayer", [`general_prayer_content_type.${contentType}`]: true },
+//       ];
+//     } else if (["jaago", "quotes"].includes(contentType)) {
+//       query.content_type = contentType;
+//     } else if (contentType === "podcast") {
+//       query.content_type = undefined;
+//     }
+//   }
 
-  if (req.query.text) {
-    query.title = { $regex: req.query.text, $options: "i" };
-  }
+//   if (req.query.text) {
+//     query.title = { $regex: req.query.text, $options: "i" };
+//   }
 
-  let sortvalue = { sequence: 1 }
-  if (req.query.sort === "atoz") {
-    sortvalue = { title: 1 }
-  } else if (req.query.sort === "ztoa") {
-    sortvalue = { title: -1 }
-  } else if (req.query.sort === "newest") {
-    sortvalue = { createdAt: -1 }
-  } else if (req.query.sort === "oldest") {
-    sortvalue = { createdAt: 1 }
-  }
+//   let sortvalue = { sequence: 1 }
+//   if (req.query.sort === "atoz") {
+//     sortvalue = { title: 1 }
+//   } else if (req.query.sort === "ztoa") {
+//     sortvalue = { title: -1 }
+//   } else if (req.query.sort === "newest") {
+//     sortvalue = { createdAt: -1 }
+//   } else if (req.query.sort === "oldest") {
+//     sortvalue = { createdAt: 1 }
+//   }
 
-  console.log("The Final Query value is:", query);
+//   console.log("The Final Query value is:", query);
 
-  // Fetch data from the databases
-  const wisdomList = await WisdomList.find(query).sort(sortvalue).populate({ path: "categories", select: "active name" }).populate({ path: "tags", select: "name slug active" });
-  const podcastAlbumList = await WisdomPodcastAlbumList.find(query).sort(sortvalue).populate({ path: "categories", select: "active name" }).populate({ path: "tags", select: "name slug active" });
+//   // Fetch data from the databases
+//   const wisdomList = await WisdomList.find(query).sort(sortvalue).populate({ path: "categories", select: "active name" }).populate({ path: "tags", select: "name slug active" });
+//   const podcastAlbumList = await WisdomPodcastAlbumList.find(query).sort(sortvalue).populate({ path: "categories", select: "active name" }).populate({ path: "tags", select: "name slug active" });
 
-  // Validate the Each Category and Tags Status is True For Wisdom
-  const filteredWisdomList = wisdomList.filter((wisdomData) => {
-    const areAllCategoriesActive = wisdomData.categories.every((cat) => cat.active);
-    const areAllTagsActive = wisdomData.tags.every((tag) => tag.active);
-    return areAllCategoriesActive && areAllTagsActive;
-  });
+//   // Validate the Each Category and Tags Status is True For Wisdom
+//   const filteredWisdomList = wisdomList.filter((wisdomData) => {
+//     const areAllCategoriesActive = wisdomData.categories.every((cat) => cat.active);
+//     const areAllTagsActive = wisdomData.tags.every((tag) => tag.active);
+//     return areAllCategoriesActive && areAllTagsActive;
+//   });
 
-  // Adding URL to the Wisdom List Resources
-  for (let wisdomData of filteredWisdomList) {
-    if (
-      wisdomData?.content_type === "general" ||
-      wisdomData?.content_type === "prayer"
-    ) {
-      const types = wisdomData?.general_prayer_content_type;
+//   // Adding URL to the Wisdom List Resources
+//   for (let wisdomData of filteredWisdomList) {
+//     if (
+//       wisdomData?.content_type === "general" ||
+//       wisdomData?.content_type === "prayer"
+//     ) {
+//       const types = wisdomData?.general_prayer_content_type;
 
-      if (types.article) {
-        wisdomData.general_prayer_content.article.banner_image = `${url}public${wisdomData.general_prayer_content.article.banner_image}`;
-        wisdomData.general_prayer_content.article.thumbnail_image = `${url}public${wisdomData.general_prayer_content.article.thumbnail_image}`;
-      }
-      if (types.audio) {
-        wisdomData.general_prayer_content.audio.banner_image = `${url}public${wisdomData.general_prayer_content.audio.banner_image}`;
-        wisdomData.general_prayer_content.audio.thumbnail_image = `${url}public${wisdomData.general_prayer_content.audio.thumbnail_image}`;
-        wisdomData.general_prayer_content.audio.audiofile = `${url}public${wisdomData.general_prayer_content.audio.audiofile}`;
-      }
-      if (types.video) {
-        wisdomData.general_prayer_content.video.banner_image = `${url}public${wisdomData.general_prayer_content.video.banner_image}`;
-        wisdomData.general_prayer_content.video.thumbnail_image = `${url}public${wisdomData.general_prayer_content.video.thumbnail_image}`;
-      }
-    }
+//       if (types.article) {
+//         wisdomData.general_prayer_content.article.banner_image = `${url}public${wisdomData.general_prayer_content.article.banner_image}`;
+//         wisdomData.general_prayer_content.article.thumbnail_image = `${url}public${wisdomData.general_prayer_content.article.thumbnail_image}`;
+//       }
+//       if (types.audio) {
+//         wisdomData.general_prayer_content.audio.banner_image = `${url}public${wisdomData.general_prayer_content.audio.banner_image}`;
+//         wisdomData.general_prayer_content.audio.thumbnail_image = `${url}public${wisdomData.general_prayer_content.audio.thumbnail_image}`;
+//         wisdomData.general_prayer_content.audio.audiofile = `${url}public${wisdomData.general_prayer_content.audio.audiofile}`;
+//       }
+//       if (types.video) {
+//         wisdomData.general_prayer_content.video.banner_image = `${url}public${wisdomData.general_prayer_content.video.banner_image}`;
+//         wisdomData.general_prayer_content.video.thumbnail_image = `${url}public${wisdomData.general_prayer_content.video.thumbnail_image}`;
+//       }
+//     }
 
-    if (wisdomData?.content_type === "jaago") {
-      wisdomData.jaago_content.banner_image = `${url}public${wisdomData.jaago_content.banner_image}`;
-      wisdomData.jaago_content.thumbnail_image = `${url}public${wisdomData.jaago_content.thumbnail_image}`;
-    }
+//     if (wisdomData?.content_type === "jaago") {
+//       wisdomData.jaago_content.banner_image = `${url}public${wisdomData.jaago_content.banner_image}`;
+//       wisdomData.jaago_content.thumbnail_image = `${url}public${wisdomData.jaago_content.thumbnail_image}`;
+//     }
 
-    if (wisdomData?.banner_image) {
-      wisdomData.banner_image = `${url}public${wisdomData.banner_image}`;
-    }
-    if (wisdomData?.thumbnail_image) {
-      wisdomData.thumbnail_image = `${url}public${wisdomData.thumbnail_image}`;
-    }
-  }
+//     if (wisdomData?.banner_image) {
+//       wisdomData.banner_image = `${url}public${wisdomData.banner_image}`;
+//     }
+//     if (wisdomData?.thumbnail_image) {
+//       wisdomData.thumbnail_image = `${url}public${wisdomData.thumbnail_image}`;
+//     }
+//   }
 
-  const filteredPodcastAlbumList = podcastAlbumList.filter((podcastAlbum) => {
-    const areAllCategoriesActive = podcastAlbum.categories.every((cat) => cat.active);
-    const areAllTagsActive = podcastAlbum.tags.every((tag) => tag.active);
-    return areAllCategoriesActive && areAllTagsActive;
-  });
+//   const filteredPodcastAlbumList = podcastAlbumList.filter((podcastAlbum) => {
+//     const areAllCategoriesActive = podcastAlbum.categories.every((cat) => cat.active);
+//     const areAllTagsActive = podcastAlbum.tags.every((tag) => tag.active);
+//     return areAllCategoriesActive && areAllTagsActive;
+//   });
 
-  // Adding URL to the Podcast Album Resourses
-  for (let podcastAlbum of filteredPodcastAlbumList) {
-    if (podcastAlbum.desk_banner_image) {
-      podcastAlbum.desk_banner_image = `${url}public${podcastAlbum.desk_banner_image}`
-    }
-    if (podcastAlbum.mob_banner_image) {
-      podcastAlbum.mob_banner_image = `${url}public${podcastAlbum.mob_banner_image}`
-    }
-    if (podcastAlbum.thumbnail_image) {
-      podcastAlbum.thumbnail_image = `${url}public${podcastAlbum.thumbnail_image}`
-    }
-    if (podcastAlbum.trailer_thumbnail_image) {
-      podcastAlbum.trailer_thumbnail_image = `${url}public${podcastAlbum.trailer_thumbnail_image}`
-    }
-  }
+//   // Adding URL to the Podcast Album Resourses
+//   for (let podcastAlbum of filteredPodcastAlbumList) {
+//     if (podcastAlbum.desk_banner_image) {
+//       podcastAlbum.desk_banner_image = `${url}public${podcastAlbum.desk_banner_image}`
+//     }
+//     if (podcastAlbum.mob_banner_image) {
+//       podcastAlbum.mob_banner_image = `${url}public${podcastAlbum.mob_banner_image}`
+//     }
+//     if (podcastAlbum.thumbnail_image) {
+//       podcastAlbum.thumbnail_image = `${url}public${podcastAlbum.thumbnail_image}`
+//     }
+//     if (podcastAlbum.trailer_thumbnail_image) {
+//       podcastAlbum.trailer_thumbnail_image = `${url}public${podcastAlbum.trailer_thumbnail_image}`
+//     }
+//   }
 
-  // Normalize and add sequence for merging
-  const formattedWisdomList = filteredWisdomList.map(item => ({
-    ...item._doc,
-    type: "wisdom",
-    sequence: item.sequence || 0,
-  }));
+//   // Normalize and add sequence for merging
+//   const formattedWisdomList = filteredWisdomList.map(item => ({
+//     ...item._doc,
+//     type: "wisdom",
+//     sequence: item.sequence || 0,
+//   }));
 
-  const formattedPodcastAlbumList = filteredPodcastAlbumList.map(item => ({
-    ...item._doc,
-    type: "podcast",
-    sequence: item.sequence || 0,
-  }));
+//   const formattedPodcastAlbumList = filteredPodcastAlbumList.map(item => ({
+//     ...item._doc,
+//     type: "podcast",
+//     sequence: item.sequence || 0,
+//   }));
 
-  // Merge the two lists and sort by sequence
-  let mergedList;
-  if (sortvalue.sequence) {
-    mergedList = [...formattedWisdomList, ...formattedPodcastAlbumList].sort((a, b) => a.sequence - b.sequence);
-  } else {
-    mergedList = [...formattedWisdomList, ...formattedPodcastAlbumList];
-  }
+//   // Merge the two lists and sort by sequence
+//   let mergedList;
+//   if (sortvalue.sequence) {
+//     mergedList = [...formattedWisdomList, ...formattedPodcastAlbumList].sort((a, b) => a.sequence - b.sequence);
+//   } else {
+//     mergedList = [...formattedWisdomList, ...formattedPodcastAlbumList];
+//   }
 
-  // Apply pagination
-  const paginatedList = mergedList.slice(skip, skip + limit);
+//   // Apply pagination
+//   const paginatedList = mergedList.slice(skip, skip + limit);
 
-  // Response
-  res.status(200).json({
-    success: true,
-    message: "Wisdom List and Podcast Album fetched and merged successfully",
-    wisdomList: paginatedList,
-    totalWisdomList: mergedList.length,
-  });
-});
+//   // Response
+//   res.status(200).json({
+//     success: true,
+//     message: "Wisdom List and Podcast Album fetched and merged successfully",
+//     wisdomList: paginatedList,
+//     totalWisdomList: mergedList.length,
+//   });
+// });
 
 // Controller to Get the All WisdomList and PodcastAlbum for the User End
 exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 8;
+  const { language } = req.query || "en";
   const skip = (page - 1) * limit;
 
   let query = {
@@ -533,7 +534,7 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
         { content_type: "general", [`general_prayer_content_type.${contentType}`]: true },
         { content_type: "prayer", [`general_prayer_content_type.${contentType}`]: true },
       ];
-    } else if (["jaago", "quotes"].includes(contentType)) {
+    } else if (["jaago", "quotes", "prayer"].includes(contentType)) {
       query.content_type = contentType;
     } else if (contentType === "podcast") {
       query.content_type = undefined;
@@ -658,7 +659,6 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
     totalWisdomList: mergedList.length,
   });
 });
-
 
 // Controller To Get the SingleWisdom List
 exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
