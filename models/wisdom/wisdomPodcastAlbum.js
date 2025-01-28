@@ -34,6 +34,11 @@ const wisdomPodcastAlbumList = new mongoose.Schema(
       },
       trailer_link: String,
     },
+    prefered_language: {
+      type: String,
+      enum: ["hi", "en"],
+      default: "en",
+    },
     metaTitle: {
       type: String,
     },

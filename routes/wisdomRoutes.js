@@ -1,7 +1,7 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
 const { createWisdomCategory, getWisdomCategory, updateWisdomCategory, getSingleWisdomCategory } = require("../controllers/wisdom/wisdomCategory");
-const { createWisdomList, getWisdomList, updateWisdomList, getSingleWisdomList, getSingleWisdomListBasedOnSlug } = require("../controllers/wisdom/wisdomList");
+const { createWisdomList, getWisdomList, updateWisdomList, getSingleWisdomList, getAllWisdomPodcastAlbumList, getSingleWisdomListBasedOnSlug } = require("../controllers/wisdom/wisdomList");
 const { createWisdomPodcastAlbumList, getWisdomPodcastAlbumList, updateWisdomPodcastAlbum, getSingleWisdomPodcastAlbum } = require("../controllers/wisdom/wisdomPodcastAlbum");
 const { getSingleWisdomPodcastEpisode, updateWisdomPodcastEpisode, getWisdomPodcastEpisodeList, createWisdomPodcastEpisodeList } = require("../controllers/wisdom/wisdomPodcastAlbumEpisode");
 const router = express.Router();
@@ -92,6 +92,12 @@ router.route("/podcast/album/episode/update/:episodeId").put(
 router
   .route("/podcast/album/list/get/:episodeId")
   .get(getSingleWisdomPodcastEpisode);
+
+
+
+
+// Routes for the User End
+router.route("/all").get(getAllWisdomPodcastAlbumList);
 
 
 
