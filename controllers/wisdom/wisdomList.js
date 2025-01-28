@@ -1,4 +1,5 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
+const WisdomCategory = require("../../models/wisdom/wisdomCategory");
 const WisdomList = require("../../models/wisdom/wisdomList");
 const WisdomPodcastAlbumList = require("../../models/wisdom/wisdomPodcastAlbum");
 const ErrorHandler = require("../../utils/errorHandler");
@@ -664,31 +665,43 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
   const url = req.protocol + "://" + req.get("host");
   const slug = req.params.wisdomListSlug;
 
-  const existingWisdomList = await WisdomList.findOne({slug: slug})
-    .populate({
-      path: "categories",
-    })
-    .populate({
-      path: "tags",
-    })
-    .lean();
+  const generateImageUrl = (imagePath) => imagePath ? `${url}/public${imagePath}` : null;
 
-  if (!existingWisdomList) {
-    return new ErrorHandler("Wisdom List Doesn't Existing or Found", 404);
-  }
+  let response = null;
+  let pageType = null;
+  let existingCategory = await WisdomCategory.findOne({ slug: slug });
 
-  if (existingWisdomList) {
-    existingWisdomList.banner_image
-      ? (existingWisdomList.banner_image = `${url}/public${existingWisdomList?.banner_image}`)
-      : existingWisdomList?.banner_image;
-    existingWisdomList.thumbnail_image
-      ? (existingWisdomList.thumbnail_image = `${url}/public${existingWisdomList?.thumbnail_image}`)
-      : existingWisdomList?.thumbnail_image;
+  if (existingCategory) {
+    pageType = "category";
+    existingCategory.banner_image = generateImageUrl(existingCategory.banner_image);
+    existingCategory.thumbnail_image = generateImageUrl(existingCategory.thumbnail_image);
+    existingCategory.logo_image = generateImageUrl(existingCategory.logo_image);
+    response = existingCategory;
+  } else {
+    const existingWisdomList = await WisdomList.findOne({ slug: slug })
+      .populate({
+        path: "categories",
+      })
+      .populate({
+        path: "tags",
+      })
+      .lean();
+
+    if (!existingWisdomList) {
+      return next(new ErrorHandler("Wisdom List Doesn't Exist or Found", 404));
+    }
+
+    pageType = "wisdomPage";
+    existingWisdomList.banner_image = generateImageUrl(existingWisdomList.banner_image);
+    existingWisdomList.thumbnail_image = generateImageUrl(existingWisdomList.thumbnail_image);
+
+    response = existingWisdomList;
   }
 
   res.status(200).json({
     success: true,
     message: "Wisdom is Fetched Successfully",
-    wisdomData: existingWisdomList,
+    wisdomData: response,
+    pageType: pageType,
   });
 });
