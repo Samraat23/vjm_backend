@@ -88,3 +88,67 @@ exports.getWisdomPodcastPageConfig = catchAsyncErrors(
     });
   }
 );
+
+exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
+  async (req, res, next) => {
+    const url = process.env.SERVER_URL;
+    const language = req.query.language || "en"; // Default language to "en" if not provided
+    console.log("language", language);
+    const wisdomPodcastPage = await WisdomPodcastPageConfig.findOne({});
+    if (!wisdomPodcastPage) {
+      return next(
+        new ErrorHandler(
+          "NO Wisdom Podcast Page Config is Found or Fetched",
+          404
+        )
+      );
+    }
+
+    // Format image URLs
+    const deskBannerImage = wisdomPodcastPage.web.web_images?.desk_banner_image
+      ? `${url}public${wisdomPodcastPage.web.web_images.desk_banner_image}`
+      : null;
+    const mobBannerImage = wisdomPodcastPage.web.web_images?.mob_banner_image
+      ? `${url}public${wisdomPodcastPage.web.web_images.mob_banner_image}`
+      : null;
+    const appBannerImage = wisdomPodcastPage.app.app_images?.app_banner_image
+      ? `${url}public${wisdomPodcastPage.app.app_images.app_banner_image}`
+      : null;
+
+    // Construct a simplified and language-specific response
+    const formattedData = {
+      web: {
+        desk: {
+          title: wisdomPodcastPage.web.desk.title[language],
+          description: wisdomPodcastPage.web.desk.description[language],
+        },
+        mob: {
+          title: wisdomPodcastPage.web.mob.title[language],
+          description: wisdomPodcastPage.web.mob.description[language],
+        },
+        images: {
+          deskBannerImage,
+          mobBannerImage,
+        },
+      },
+      app: {
+        title: wisdomPodcastPage.app.title[language],
+        description: wisdomPodcastPage.app.description[language],
+        images: {
+          appBannerImage,
+        },
+      },
+    };
+
+
+    console.log("formattedData", formattedData);
+
+    res.status(200).json({
+      success: true,
+      message: "Wisdom Podcast Config Page Data is Fetched Successfully",
+      data: formattedData,
+    });
+  }
+);
+
+

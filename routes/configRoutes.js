@@ -4,7 +4,7 @@ const { createOrUpdateWisdomPageConfig, getWisdomPageConfig } = require("../cont
 const { createOrUpdateWisdomPrayerConfig, getWisdomPrayerConfig, getWisdomPrayerConfigForUser } = require("../controllers/configPages/wisdom/wisdomprayer");
 const { createOrUpdateWisdomDetailsConfig, getWisdomDetailsConfig } = require("../controllers/configPages/wisdom/wisdomdetail");
 const { createOrUpdateWisdomCategoryConfig, getWisdomCategoryConfig } = require("../controllers/configPages/wisdom/wisdomcategory");
-const { createOrUpdateWisdomPodcastPageConfig, getWisdomPodcastPageConfig } = require("../controllers/configPages/wisdom/wisdompodcastpage");
+const { createOrUpdateWisdomPodcastPageConfig, getWisdomPodcastPageConfig, getWisdomPodcastPageConfigForUser } = require("../controllers/configPages/wisdom/wisdompodcastpage");
 
 const router = express.Router();
 
@@ -60,5 +60,6 @@ router.route("/createorupdatewisdompodcastconfig").post(
   createOrUpdateWisdomPodcastPageConfig);
 
 router.route("/getwisdompodcastconfig").get(getWisdomPodcastPageConfig);
+router.route("/getwisdompodcastconfigforuser").get(getWisdomPodcastPageConfigForUser);
 
 module.exports = router;
