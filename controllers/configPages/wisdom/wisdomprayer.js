@@ -27,10 +27,12 @@ exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
+              fulldescription : web?.desk?.fulldescription
             },
             mob: {
               title: web?.mob?.title,
               description: web?.mob?.description,
+              fulldescription : web?.desk?.fulldescription
             },
           },
           app: {
