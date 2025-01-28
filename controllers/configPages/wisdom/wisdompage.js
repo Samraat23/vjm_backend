@@ -92,3 +92,68 @@ exports.getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
     wisdomPageData: wisdomPage,
   });
 });
+
+
+exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
+  const language = req.query.language || "en"; // Default to 'en' if language is not provided
+  console.log("The language is:", language);
+  const wisdomPage = await WisdomPageConfig.findOne({});
+  if (!wisdomPage) {
+    return next(
+      new ErrorHandler("NO Wisdom Page Config is Found or Fetched", 404)
+    );
+  }
+
+  // Format image URLs
+  const deskBannerImage = wisdomPage.web.web_images?.desk_banner_image
+    ? `${url}public${wisdomPage.web.web_images.desk_banner_image}`
+    : null;
+
+  const mobBannerImage = wisdomPage.web.web_images?.mob_banner_image
+    ? `${url}public${wisdomPage.web.web_images.mob_banner_image}`
+    : null;
+
+  const appBannerImage = wisdomPage.app.app_images?.app_banner_image
+    ? `${url}public${wisdomPage.app.app_images.app_banner_image}`
+    : null;
+
+  // Format the response with dynamic language selection
+  const formattedData = {
+    meta: {
+      title: wisdomPage.metaTitle,
+      description: wisdomPage.metaDescription,
+      keyword: wisdomPage.metaKeyword,
+    },
+    web: {
+      desk: {
+        title: wisdomPage.web.desk.title?.[language],
+        description: wisdomPage.web.desk.description?.[language],
+      },
+      mob: {
+        title: wisdomPage.web.mob.title?.[language],
+        description: wisdomPage.web.mob.description?.[language],
+      },
+      images: {
+        deskBannerImage,
+        mobBannerImage,
+      },
+    },
+    app: {
+      title: wisdomPage.app.title?.[language],
+      description: wisdomPage.app.description?.[language],
+      images: {
+        appBannerImage,
+      },
+    },
+  };
+
+
+  console.log("formattedData",formattedData)
+
+  res.status(200).json({
+    success: true,
+    message: "Wisdom Config Page Data is Fetched Successfully",
+    data: formattedData,
+  });
+});

@@ -19,6 +19,7 @@ const wisdomPrayerConfigSchema = new mongoose.Schema({
     desk: {
       title: languageSchema,
       description: languageSchema,
+      fulldescription: languageSchema,
     },
     mob: {
       title: languageSchema,
