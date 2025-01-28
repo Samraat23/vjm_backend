@@ -117,6 +117,11 @@ exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
 
     // Construct a simplified and language-specific response
     const formattedData = {
+      meta: {
+        title: wisdomPodcastPage.metaTitle,
+        description: wisdomPodcastPage.metaDescription,
+        keyword: wisdomPodcastPage.metaKeyword,
+      },
       web: {
         desk: {
           title: wisdomPodcastPage.web.desk.title[language],

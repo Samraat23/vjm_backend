@@ -97,7 +97,7 @@ exports.getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
 exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const language = req.query.language || "en"; // Default to 'en' if language is not provided
-
+  console.log("The language is:", language);
   const wisdomPage = await WisdomPageConfig.findOne({});
   if (!wisdomPage) {
     return next(
@@ -147,6 +147,9 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
       },
     },
   };
+
+
+  console.log("formattedData",formattedData)
 
   res.status(200).json({
     success: true,
