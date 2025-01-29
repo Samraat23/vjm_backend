@@ -89,7 +89,7 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
       general_prayer_content_type && JSON.parse(general_prayer_content_type),
     general_prayer_content:
       general_prayer_content && JSON.parse(general_prayer_content),
-    jaago_content: jaago_content,
+    jaago_content: jaago_content && JSON.parse(jaago_content),
     metaTitle: metaTitle,
     metaDescription: metaDescription,
     metaKeywords: metaKeywords,
@@ -358,10 +358,9 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 8;
+
   const selectedLanguage = req.query.selectedLanguage || "en";
   const skip = (page - 1) * limit;
-
-  console.log("The query language value is:", selectedLanguage);
 
   let query = {
     active: 'true'
@@ -489,9 +488,9 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
         formattedData.web.quotes.by = wisdomData.web.quotes.by?.[selectedLanguage] || "";
         formattedData.web.quotes.quote = wisdomData.web.quotes.quote?.[selectedLanguage] || "";
       }
-      if (wisdomData.web.jaagoo) {
-        formattedData.web.jaagoo.title = wisdomData.web.jaagoo.title?.[selectedLanguage] || "";
-        formattedData.web.jaagoo.description = wisdomData.web.jaagoo.description?.[selectedLanguage] || "";
+      if (wisdomData.web.jaago) {
+        formattedData.web.jaago.title = wisdomData.web.jaago.title?.[selectedLanguage] || "";
+        formattedData.web.jaago.shortDescription = wisdomData.web.jaago.shortDescription?.[selectedLanguage] || "";
       }
     }
     if (wisdomData.app) {
@@ -504,9 +503,9 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
         formattedData.app.quotes.by = wisdomData.app.quotes.by?.[selectedLanguage] || "";
         formattedData.app.quotes.quote = wisdomData.app.quotes.quote?.[selectedLanguage] || "";
       }
-      if (wisdomData.app.jaagoo) {
-        formattedData.app.jaagoo.title = wisdomData.app.jaagoo.title?.[selectedLanguage] || "";
-        formattedData.app.jaagoo.description = wisdomData.app.jaagoo.description?.[selectedLanguage] || "";
+      if (wisdomData.app.jaago) {
+        formattedData.app.jaago.title = wisdomData.app.jaago.title?.[selectedLanguage] || "";
+        formattedData.app.jaago.shortDescription = wisdomData.app.jaago.shortDescription?.[selectedLanguage] || "";
       }
     }
     return formattedData;

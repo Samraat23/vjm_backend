@@ -96,7 +96,7 @@ exports.getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
 
 exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
-  const language = req.query.language || "en"; // Default to 'en' if language is not provided
+  const language = req.query.selectedLanguage || "en"; // Default to 'en' if language is not provided
   console.log("The language is:", language);
   const wisdomPage = await WisdomPageConfig.findOne({});
   if (!wisdomPage) {
@@ -105,6 +105,8 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
     );
   }
 
+
+  console.log("The wisdomPage value is:", wisdomPage)
   // Format image URLs
   const deskBannerImage = wisdomPage.web.web_images?.desk_banner_image
     ? `${url}public${wisdomPage.web.web_images.desk_banner_image}`

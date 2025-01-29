@@ -216,6 +216,8 @@ exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 // Controller To get Wisdom Category for the User End
 exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
+  console.log("The selectedLanguage value is:", req.query.selectedLanguage);
+
   const selectedLanguage = req.query.selectedLanguage || "en";
 
   console.log("The selectedLanguage value is:", selectedLanguage);
