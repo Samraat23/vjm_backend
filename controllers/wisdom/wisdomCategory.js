@@ -211,3 +211,77 @@ exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     existingCategory,
   });
 });
+
+
+// Controller To get Wisdom Category for the User End
+exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
+  const selectedLanguage = req.query.selectedLanguage || "en";
+
+  console.log("The selectedLanguage value is:", selectedLanguage);
+
+
+  let query = {};
+  if (req.query.field && req.query.text) {
+    const field = req.query.field;
+    query[field] = { $regex: req.query.text, $options: "i" };
+  }
+
+  if (req.query.active) {
+    query.active = req.query.active === "true";
+  }
+
+  console.log("The Query value is:", query);
+
+  let wisdomCategoryList = await WisdomCategory.find(query);
+  const totalCount = await WisdomCategory.find(query).countDocuments();
+
+  if (!wisdomCategoryList) {
+    return next(
+      new ErrorHandler("No Wisdom Categories Found to Fetch", 400)
+    );
+  }
+
+  // Format and localize the fetched data
+  const formattedWisdomCategoryList = wisdomCategoryList.map((wisdomCategory) => {
+    // Localize web and app data
+    const localizedWeb = wisdomCategory.web
+      ? {
+        title: wisdomCategory.web.title?.[selectedLanguage] || "",
+        description: wisdomCategory.web.description?.[selectedLanguage] || "",
+        shortDescription: wisdomCategory.web.shortDescription?.[selectedLanguage] || "",
+      }
+      : {};
+
+    const localizedApp = wisdomCategory.app
+      ? {
+        title: wisdomCategory.app.title?.[selectedLanguage] || "",
+        description: wisdomCategory.app.description?.[selectedLanguage] || "",
+        shortDescription: wisdomCategory.app.shortDescription?.[selectedLanguage] || "",
+      }
+      : {};
+
+    // Include localized and URL-updated fields
+    return {
+      ...wisdomCategory._doc,
+      web: { ...localizedWeb, active: wisdomCategory.web?.active },
+      app: { ...localizedApp, active: wisdomCategory.app?.active },
+      banner_image: wisdomCategory.banner_image
+        ? `${url}public${wisdomCategory.banner_image}`
+        : "",
+      logo_image: wisdomCategory.logo_image
+        ? `${url}public${wisdomCategory.logo_image}`
+        : "",
+      thumbnail_image: wisdomCategory.thumbnail_image
+        ? `${url}public${wisdomCategory.thumbnail_image}`
+        : "",
+    };
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "All Wisdom Category List Fetched Successfully",
+    wisdomCategoryList: formattedWisdomCategoryList,
+    totalWisdomCategory: totalCount,
+  });
+});
