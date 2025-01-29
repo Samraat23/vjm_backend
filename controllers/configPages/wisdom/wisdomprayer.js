@@ -3,7 +3,7 @@ const WisdomPrayerConfig = require("../../../models/configPages/wisdom/wisdompra
 
 exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { title, metaTitle, metaDescription, metaKeyword, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -16,6 +16,7 @@ exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
       {},
       {
         $set: {
+          title,
           metaTitle,
           metaDescription,
           metaKeyword,
@@ -117,9 +118,10 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
   // Return simplified data structure with both desk and mob in web
   const formattedData = {
     meta: {
-      title: wisdomPrayer.metaTitle,
-      description: wisdomPrayer.metaDescription,
-      keyword: wisdomPrayer.metaKeyword,
+      title: wisdomPrayer.title,
+      metatitle: wisdomPrayer.metaTitle,
+      metadescription: wisdomPrayer.metaDescription,
+      metakeyword: wisdomPrayer.metaKeyword,
     },
     web: {
       desk: {
@@ -130,6 +132,7 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
       mob: {
         title: wisdomPrayer.web.mob.title[language],
         description: wisdomPrayer.web.mob.description[language],
+        fulldescription: wisdomPrayer.web.mob.fulldescription[language],
       },
       images: {
         deskBannerImage,
