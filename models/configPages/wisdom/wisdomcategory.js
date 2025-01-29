@@ -8,7 +8,7 @@ const wisdomCategoryConfigSchema = new mongoose.Schema({
   metaDescription: {
     type: String,
   },
-  metaKeyword: {
+  metaKeywords: {
     type: String,
   },
   web: {
