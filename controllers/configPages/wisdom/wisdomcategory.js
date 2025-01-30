@@ -14,6 +14,21 @@ exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
       app = JSON.parse(app);
     }
 
+    // Function to clean image paths
+    const cleanImagePath = (imagePath) => {
+      if (!imagePath || imagePath.trim() == "") return "";
+      return imagePath.includes("public") ? imagePath.split("public")[1] : imagePath;
+    };
+
+    const cleanedWebImages = {
+      desk_banner_image: cleanImagePath(web?.web_images?.desk_banner_image),
+      mob_banner_image: cleanImagePath(web?.web_images?.mob_banner_image),
+    };
+
+    const cleanedAppImage = {
+      app_banner_image: cleanImagePath(app?.app_images?.app_banner_image),
+    };
+
     const wisdomCategoryConfig = await WisdomCategoryConfig.findOneAndUpdate(
       {},
       {
@@ -22,10 +37,7 @@ exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
           metaDescription,
           metaKeyword,
           web: {
-            web_images: {
-              desk_banner_image: web?.web_images?.desk_banner_image,
-              mob_banner_image: web?.web_images?.mob_banner_image,
-            },
+            web_images: cleanedWebImages,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -36,9 +48,7 @@ exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
             },
           },
           app: {
-            app_image: {
-              app_banner_image: app?.app_image?.app_banner_image,
-            },
+            app_images: cleanedAppImage,
             title: app?.title,
             description: app?.description,
           },
@@ -57,7 +67,6 @@ exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
 
 exports.getWisdomCategoryConfig = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
-
   const wisdomCategory = await WisdomCategoryConfig.findOne({});
   if (!wisdomCategory) {
     return next(
@@ -78,7 +87,7 @@ exports.getWisdomCategoryConfig = catchAsyncErrors(async (req, res, next) => {
     wisdomCategory.app.app_images.app_banner_image = `${url}public${wisdomCategory.app.app_images.app_banner_image}`;
   }
 
-  
+
 
   res.status(200).json({
     success: true,

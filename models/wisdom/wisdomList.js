@@ -86,6 +86,9 @@ const wisdomListSchema = new mongoose.Schema(
       thumbnail_image: {
         type: String,
       },
+      jaago_link: {
+        type: String,
+      }
     },
     metaTitle: {
       type: String,
@@ -150,7 +153,7 @@ const wisdomListSchema = new mongoose.Schema(
           },
         },
       },
-      jaagoo: {
+      jaago: {
         title: {
           en: {
             type: String,
@@ -159,7 +162,7 @@ const wisdomListSchema = new mongoose.Schema(
             type: String,
           },
         },
-        description: {
+        shortDescription: {
           en: {
             type: String,
           },

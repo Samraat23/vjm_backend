@@ -3,6 +3,7 @@ const WisdomCategory = require("../../models/wisdom/wisdomCategory");
 const WisdomList = require("../../models/wisdom/wisdomList");
 const WisdomPodcastAlbumList = require("../../models/wisdom/wisdomPodcastAlbum");
 const ErrorHandler = require("../../utils/errorHandler");
+const { wisdomReserveKeywords } = require("../../utils/reserveKeywords");
 
 // Wisdom List API's
 exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
@@ -27,7 +28,16 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
     prefered_content_type,
   } = req.body;
 
-  console.log("The Categories Value is:", categories);
+  // Check if the Slug is a Reserve Keyword
+  if (wisdomReserveKeywords.includes(slug.toLowerCase())) {
+    return next(new ErrorHandler("This slug is reserved and cannot be used.", 400))
+  }
+
+  // Check if the Slug is Already Exists in the Wisdom Category
+  const existingSlugs = await WisdomCategory.findOne({ slug });
+  if (existingSlugs) {
+    return next(new ErrorHandler("This slug already exists in WisdomCategory. Please choose another.", 400));
+  }
 
   let bannerImgURL;
   let thumbnailImgURL;
@@ -61,8 +71,6 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
     }
   }
 
-  console.log("The Categories value after is:", categories, tags);
-
   const existingWisdomList = await WisdomList.findOne({
     title: title,
     slug: slug,
@@ -89,7 +97,7 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
       general_prayer_content_type && JSON.parse(general_prayer_content_type),
     general_prayer_content:
       general_prayer_content && JSON.parse(general_prayer_content),
-    jaago_content: jaago_content,
+    jaago_content: jaago_content && JSON.parse(jaago_content),
     metaTitle: metaTitle,
     metaDescription: metaDescription,
     metaKeywords: metaKeywords,
@@ -275,12 +283,22 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     web,
     app,
   } = req.body;
-  console.log("The active Value is:", active);
 
   // Fetch the existing WisdomList
   const existingWisdomList = await WisdomList.findById(listId);
   if (!existingWisdomList) {
     return next(new ErrorHandler("List Not Found", 400));
+  }
+
+  // Check if the Slug is a Reserve Keyword
+  if (wisdomReserveKeywords.includes(slug.toLowerCase())) {
+    return next(new ErrorHandler("This slug is reserved and cannot be used.", 400))
+  }
+
+  // Check if the Slug is Already Exists in the Wisdom Category
+  const existingSlugs = await WisdomCategory.findOne({ slug });
+  if (existingSlugs) {
+    return next(new ErrorHandler("This slug already exists in WisdomCategory. Please choose another.", 400));
   }
 
   if (categories !== undefined) {
@@ -358,10 +376,9 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 8;
+
   const selectedLanguage = req.query.selectedLanguage || "en";
   const skip = (page - 1) * limit;
-
-  console.log("The query language value is:", selectedLanguage);
 
   let query = {
     active: 'true'
@@ -489,9 +506,9 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
         formattedData.web.quotes.by = wisdomData.web.quotes.by?.[selectedLanguage] || "";
         formattedData.web.quotes.quote = wisdomData.web.quotes.quote?.[selectedLanguage] || "";
       }
-      if (wisdomData.web.jaagoo) {
-        formattedData.web.jaagoo.title = wisdomData.web.jaagoo.title?.[selectedLanguage] || "";
-        formattedData.web.jaagoo.description = wisdomData.web.jaagoo.description?.[selectedLanguage] || "";
+      if (wisdomData.web.jaago) {
+        formattedData.web.jaago.title = wisdomData.web.jaago.title?.[selectedLanguage] || "";
+        formattedData.web.jaago.shortDescription = wisdomData.web.jaago.shortDescription?.[selectedLanguage] || "";
       }
     }
     if (wisdomData.app) {
@@ -504,9 +521,9 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
         formattedData.app.quotes.by = wisdomData.app.quotes.by?.[selectedLanguage] || "";
         formattedData.app.quotes.quote = wisdomData.app.quotes.quote?.[selectedLanguage] || "";
       }
-      if (wisdomData.app.jaagoo) {
-        formattedData.app.jaagoo.title = wisdomData.app.jaagoo.title?.[selectedLanguage] || "";
-        formattedData.app.jaagoo.description = wisdomData.app.jaagoo.description?.[selectedLanguage] || "";
+      if (wisdomData.app.jaago) {
+        formattedData.app.jaago.title = wisdomData.app.jaago.title?.[selectedLanguage] || "";
+        formattedData.app.jaago.shortDescription = wisdomData.app.jaago.shortDescription?.[selectedLanguage] || "";
       }
     }
     return formattedData;
@@ -571,21 +588,35 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
 exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
   const url = req.protocol + "://" + req.get("host");
   const slug = req.params.wisdomListSlug;
+  const selectedLanguage = req.query.selectedLanguage ?? "en";
 
   const generateImageUrl = (imagePath) => imagePath ? `${url}/public${imagePath}` : null;
 
   let response = null;
   let pageType = null;
-  let existingCategory = await WisdomCategory.findOne({ slug: slug });
+  let existingCategory = await WisdomCategory.findOne({ slug: slug, active: true });
 
   if (existingCategory) {
     pageType = "category";
     existingCategory.banner_image = generateImageUrl(existingCategory.banner_image);
     existingCategory.thumbnail_image = generateImageUrl(existingCategory.thumbnail_image);
     existingCategory.logo_image = generateImageUrl(existingCategory.logo_image);
-    response = existingCategory;
-  } else {
-    const existingWisdomList = await WisdomList.findOne({ slug: slug })
+
+    const formattedData = { ...existingCategory._doc }
+    if (formattedData?.web) {
+      formattedData.web.title = formattedData?.web?.title?.[selectedLanguage];
+      formattedData.web.description = formattedData?.web?.description?.[selectedLanguage];
+      formattedData.web.shortDescription = formattedData?.web?.shortDescription?.[selectedLanguage];
+    }
+    if (formattedData?.app) {
+      formattedData.app.title = formattedData?.app?.title?.[selectedLanguage];
+      formattedData.app.description = formattedData?.app?.description?.[selectedLanguage];
+      formattedData.app.shortDescription = formattedData?.app?.shortDescription?.[selectedLanguage];
+    }
+    response = formattedData
+  }
+  else {
+    const existingWisdomList = await WisdomList.findOne({ slug: slug, active: true })
       .populate({
         path: "categories",
       })
@@ -601,8 +632,55 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
     pageType = "wisdomPage";
     existingWisdomList.banner_image = generateImageUrl(existingWisdomList.banner_image);
     existingWisdomList.thumbnail_image = generateImageUrl(existingWisdomList.thumbnail_image);
+    if (existingWisdomList.general_prayer_content) {
+      if (existingWisdomList.general_prayer_content.article) {
+        existingWisdomList.general_prayer_content.article.banner_image = generateImageUrl(existingWisdomList.general_prayer_content.article.banner_image);
+        existingWisdomList.general_prayer_content.article.thumbnail_image = generateImageUrl(existingWisdomList.general_prayer_content.article.thumbnail_image);
+      }
+      if (existingWisdomList.general_prayer_content.video) {
+        existingWisdomList.general_prayer_content.video.banner_image = generateImageUrl(existingWisdomList.general_prayer_content.video.banner_image);
+        existingWisdomList.general_prayer_content.video.thumbnail_image = generateImageUrl(existingWisdomList.general_prayer_content.video.thumbnail_image);
+      }
+      if (existingWisdomList.general_prayer_content.audio) {
+        existingWisdomList.general_prayer_content.audio.banner_image = generateImageUrl(existingWisdomList.general_prayer_content.audio.banner_image);
+        existingWisdomList.general_prayer_content.audio.thumbnail_image = generateImageUrl(existingWisdomList.general_prayer_content.audio.thumbnail_image);
+        existingWisdomList.general_prayer_content.audio.audiofile = generateImageUrl(existingWisdomList.general_prayer_content.audio.audiofile);
+      }
+    }
 
-    response = existingWisdomList;
+    const formattedData = { ...existingWisdomList };
+    console.log("The formatted Data value is:", formattedData);
+    if (formattedData.web) {
+      if (formattedData.web.general_prayer) {
+        formattedData.web.general_prayer.title = formattedData.web.general_prayer.title?.[selectedLanguage] || "";
+        formattedData.web.general_prayer.description = formattedData.web.general_prayer.description?.[selectedLanguage] || "";
+        formattedData.web.general_prayer.shortDescription = formattedData.web.general_prayer.shortDescription?.[selectedLanguage] || "";
+      }
+      if (formattedData.web.quotes) {
+        formattedData.web.quotes.by = formattedData.web.quotes.by?.[selectedLanguage] || "";
+        formattedData.web.quotes.quote = formattedData.web.quotes.quote?.[selectedLanguage] || "";
+      }
+      if (formattedData.web.jaago) {
+        formattedData.web.jaago.title = formattedData.web.jaago.title?.[selectedLanguage] || "";
+        formattedData.web.jaago.shortDescription = formattedData.web.jaago.shortDescription?.[selectedLanguage] || "";
+      }
+    }
+    if (formattedData.app) {
+      if (formattedData.app.general_prayer) {
+        formattedData.app.general_prayer.title = formattedData.app.general_prayer.title?.[selectedLanguage] || "";
+        formattedData.app.general_prayer.description = formattedData.app.general_prayer.description?.[selectedLanguage] || "";
+        formattedData.app.general_prayer.shortDescription = formattedData.app.general_prayer.shortDescription?.[selectedLanguage] || "";
+      }
+      if (formattedData.app.quotes) {
+        formattedData.app.quotes.by = formattedData.app.quotes.by?.[selectedLanguage] || "";
+        formattedData.app.quotes.quote = formattedData.app.quotes.quote?.[selectedLanguage] || "";
+      }
+      if (formattedData.app.jaago) {
+        formattedData.app.jaago.title = formattedData.app.jaago.title?.[selectedLanguage] || "";
+        formattedData.app.jaago.shortDescription = formattedData.app.jaago.shortDescription?.[selectedLanguage] || "";
+      }
+    }
+    response = formattedData;
   }
 
   res.status(200).json({

@@ -22,6 +22,8 @@ app.use(
       "http://localhost:3005/",
       "http://localhost:3005",
       "http://localhost:3000/",
+      "http://vjm.aarvytechnologies.in",
+      "https://vjm.aarvytechnologies.in",
       "http://vjmpanel.aarvytechnologies.in",
       "https://vjmpanel.aarvytechnologies.in",
     ],

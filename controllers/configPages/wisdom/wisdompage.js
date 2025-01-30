@@ -14,13 +14,24 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
       app = JSON.parse(app);
     }
 
-    const testingWebImage = web.web_images;
+    // Function to clean image paths
+    const cleanImagePath = (imagePath) => {
+      if (!imagePath || imagePath.trim() == "") return "";
+      return imagePath.includes("public") ? imagePath.split("public")[1] : imagePath;
+    };
 
-    console.log("The Web_Images value is:", testingWebImage);
-    const testingDeskImg = testingWebImage.desk_banner_image;
-    console.log("The testingDeskImg value is:", testingDeskImg.split("public")[1]);
+    const cleanedWebImages = {
+      desk_banner_image: cleanImagePath(web?.web_images?.desk_banner_image),
+      mob_banner_image: cleanImagePath(web?.web_images?.mob_banner_image),
+    };
 
+    const cleanedAppImage = {
+      app_banner_image: cleanImagePath(app?.app_images?.app_banner_image),
+    };
 
+    console.log("The Web_Images value is:", cleanedWebImages);
+    console.log("The App_Images value is:", cleanedAppImage);
+    
     const wisdomPageConfig = await WisdomPageConfig.findOneAndUpdate(
       {},
       {
@@ -29,10 +40,7 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
           metaDescription,
           metaKeyword,
           web: {
-            web_images: {
-              desk_banner_image: web?.web_images?.desk_banner_image,
-              mob_banner_image: web?.web_images?.mob_banner_image,
-            },
+            web_images: cleanedWebImages,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -43,9 +51,7 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
             },
           },
           app: {
-            app_image: {
-              app_banner_image: app?.app_image?.app_banner_image,
-            },
+            app_images: cleanedAppImage,
             title: app?.title,
             description: app?.description,
           },
@@ -96,7 +102,7 @@ exports.getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
 
 exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
-  const language = req.query.language || "en"; // Default to 'en' if language is not provided
+  const language = req.query.selectedLanguage || "en"; // Default to 'en' if language is not provided
   console.log("The language is:", language);
   const wisdomPage = await WisdomPageConfig.findOne({});
   if (!wisdomPage) {
@@ -105,6 +111,8 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
     );
   }
 
+
+  console.log("The wisdomPage value is:", wisdomPage)
   // Format image URLs
   const deskBannerImage = wisdomPage.web.web_images?.desk_banner_image
     ? `${url}public${wisdomPage.web.web_images.desk_banner_image}`
@@ -149,7 +157,7 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
   };
 
 
-  console.log("formattedData",formattedData)
+  console.log("formattedData", formattedData)
 
   res.status(200).json({
     success: true,
