@@ -1,0 +1,12 @@
+const express = require("express");
+
+const upload = require("../middlewares/multerConfig");
+const { createOrUpdateSetting, getSetting } = require("../controllers/settinglogo/settingController");
+const router = express.Router();
+
+
+router.route("/setting/createOrUpdateSetting").post(upload.fields([ { name: "main_logo", maxCount: 1 }]),createOrUpdateSetting);
+
+router.route("/setting/getSetting").get(getSetting)
+
+module.exports = router;
