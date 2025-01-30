@@ -1,6 +1,8 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const WisdomCategory = require("../../models/wisdom/wisdomCategory");
+const WisdomList = require("../../models/wisdom/wisdomList");
 const ErrorHandler = require("../../utils/errorHandler");
+const { wisdomReserveKeywords } = require("../../utils/reserveKeywords");
 
 // Wisdom Category API's
 exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
@@ -15,7 +17,17 @@ exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     app,
   } = req.body;
 
-  console.log("The req.files value is:", req.flies);
+  // Check if the Slug is a Reserved Keyword
+  if (wisdomReserveKeywords.includes(slug.toLowerCase())) {
+    return next(new ErrorHandler("This slug is reserved and cannot be used.", 400));
+  }
+
+  // Check if the Slug is Already Exists in the WisdomList
+  const existingSlugs = await WisdomList.findOne({ slug });
+  if (existingSlugs) {
+    return next(new ErrorHandler("This slug already exists in WisdomList. Please choose another.", 400));
+  }
+
   let logoImgURL;
   let bannerImgURL;
   let thumbnailImgURL;
@@ -171,13 +183,25 @@ exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     app,
     active,
   } = req.body;
-  console.log("The active Value is:", active);
+
 
   // Fetch the existing Category
   const existingCategory = await WisdomCategory.findById(categoryId);
   if (!existingCategory) {
     return next(new ErrorHandler("Category Not Found", 400));
   }
+
+  // Check if the Slug is a Reserved Keyword
+  if (wisdomReserveKeywords.includes(slug.toLowerCase())) {
+    return next(new ErrorHandler("This slug is reserved and cannot be used.", 400));
+  }
+
+  // Check if the Slug is Already Exists in the WisdomList
+  const existingSlugs = await WisdomList.findOne({ slug });
+  if (existingSlugs) {
+    return next(new ErrorHandler("This slug already exists in WisdomList. Please choose another.", 400));
+  }
+
 
   // Update Category details
   if (name) existingCategory.name = name;
@@ -212,7 +236,6 @@ exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 // Controller To get Wisdom Category for the User End
 exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
@@ -223,15 +246,7 @@ exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
   console.log("The selectedLanguage value is:", selectedLanguage);
 
 
-  let query = {};
-  if (req.query.field && req.query.text) {
-    const field = req.query.field;
-    query[field] = { $regex: req.query.text, $options: "i" };
-  }
-
-  if (req.query.active) {
-    query.active = req.query.active === "true";
-  }
+  let query = { active: true };
 
   console.log("The Query value is:", query);
 
