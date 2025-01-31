@@ -2,6 +2,7 @@ const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const WisdomCategory = require("../../models/wisdom/wisdomCategory");
 const WisdomList = require("../../models/wisdom/wisdomList");
 const WisdomPodcastAlbumList = require("../../models/wisdom/wisdomPodcastAlbum");
+const { cleanPathURL } = require("../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../utils/errorHandler");
 const { wisdomReserveKeywords } = require("../../utils/reserveKeywords");
 
@@ -243,6 +244,8 @@ exports.getSingleWisdomList = catchAsyncErrors(async (req, res, next) => {
     return new ErrorHandler("Wisdom List Doesn't Existing or Found", 404);
   }
 
+  const generateImageUrl = (imagePath) => imagePath ? `${url}/public${imagePath}` : null;
+
   if (existingWisdomList) {
     existingWisdomList.banner_image
       ? (existingWisdomList.banner_image = `${url}/public${existingWisdomList?.banner_image}`)
@@ -250,6 +253,22 @@ exports.getSingleWisdomList = catchAsyncErrors(async (req, res, next) => {
     existingWisdomList.thumbnail_image
       ? (existingWisdomList.thumbnail_image = `${url}/public${existingWisdomList?.thumbnail_image}`)
       : existingWisdomList?.thumbnail_image;
+
+    if (existingWisdomList.general_prayer_content) {
+      if (existingWisdomList.general_prayer_content.article) {
+        existingWisdomList.general_prayer_content.article.banner_image = generateImageUrl(existingWisdomList.general_prayer_content.article.banner_image);
+        existingWisdomList.general_prayer_content.article.thumbnail_image = generateImageUrl(existingWisdomList.general_prayer_content.article.thumbnail_image);
+      }
+      if (existingWisdomList.general_prayer_content.video) {
+        existingWisdomList.general_prayer_content.video.banner_image = generateImageUrl(existingWisdomList.general_prayer_content.video.banner_image);
+        existingWisdomList.general_prayer_content.video.thumbnail_image = generateImageUrl(existingWisdomList.general_prayer_content.video.thumbnail_image);
+      }
+      if (existingWisdomList.general_prayer_content.audio) {
+        existingWisdomList.general_prayer_content.audio.banner_image = generateImageUrl(existingWisdomList.general_prayer_content.audio.banner_image);
+        existingWisdomList.general_prayer_content.audio.thumbnail_image = generateImageUrl(existingWisdomList.general_prayer_content.audio.thumbnail_image);
+        existingWisdomList.general_prayer_content.audio.audiofile = generateImageUrl(existingWisdomList.general_prayer_content.audio.audiofile);
+      }
+    }
   }
 
   res.status(200).json({
@@ -301,6 +320,35 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("This slug already exists in WisdomCategory. Please choose another.", 400));
   }
 
+
+  // Clean the Domain from the content and save in the Database
+  if (general_prayer_content) {
+    general_prayer_content = JSON.parse(general_prayer_content);
+    if (general_prayer_content?.article) {
+      general_prayer_content.article.banner_image = cleanPathURL(general_prayer_content?.article?.banner_image);
+      general_prayer_content.article.thumbnail_image = cleanPathURL(general_prayer_content?.article?.thumbnail_image);
+    }
+    if (general_prayer_content?.audio) {
+      general_prayer_content.audio.banner_image = cleanPathURL(general_prayer_content?.audio?.banner_image);
+      general_prayer_content.audio.thumbnail_image = cleanPathURL(general_prayer_content?.audio?.thumbnail_image);
+      general_prayer_content.audio.audiofile = cleanPathURL(general_prayer_content?.audio.audiofile);
+    }
+    if (general_prayer_content?.video) {
+      general_prayer_content.video.banner_image = cleanPathURL(general_prayer_content?.video?.banner_image);
+      general_prayer_content.video.thumbnail_image = cleanPathURL(general_prayer_content?.video?.thumbnail_image);
+    }
+  }
+
+  if (jaago_content) {
+    jaago_content = JSON.parse(jaago_content);
+    if (jaago_content?.banner_image) {
+      jaago_content.banner_image = cleanPathURL(jaago_content?.banner_image);
+    }
+    if (jaago_content?.thumbnail_image) {
+      jaago_content.thumbnail_image = cleanPathURL(jaago_content?.thumbnail_image);
+    }
+  }
+
   if (categories !== undefined) {
     if (categories) {
       categories = categories?.split(",").filter(Boolean);
@@ -332,16 +380,10 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
   }
   if (content_type) existingWisdomList.content_type = content_type;
   if (general_prayer_content_type)
-    existingWisdomList.general_prayer_content_type = JSON.parse(
-      general_prayer_content_type
-    );
+    existingWisdomList.general_prayer_content_type = JSON.parse(general_prayer_content_type);
   if (google_speech) existingWisdomList.google_speech = google_speech;
-  if (general_prayer_content)
-    existingWisdomList.general_prayer_content = JSON.parse(
-      general_prayer_content
-    );
-  if (jaago_content)
-    existingWisdomList.jaago_content = JSON.parse(jaago_content);
+  if (general_prayer_content) existingWisdomList.general_prayer_content = general_prayer_content;
+  if (jaago_content) existingWisdomList.jaago_content = jaago_content;
   if (metaTitle) existingWisdomList.metaTitle = metaTitle;
   if (metaDescription) existingWisdomList.metaDescription = metaDescription;
   if (metaKeywords) existingWisdomList.metaKeywords = metaKeywords;
@@ -649,7 +691,6 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
     }
 
     const formattedData = { ...existingWisdomList };
-    console.log("The formatted Data value is:", formattedData);
     if (formattedData.web) {
       if (formattedData.web.general_prayer) {
         formattedData.web.general_prayer.title = formattedData.web.general_prayer.title?.[selectedLanguage] || "";
