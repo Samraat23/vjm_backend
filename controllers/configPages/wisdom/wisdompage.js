@@ -1,7 +1,6 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const WisdomPageConfig = require("../../../models/configPages/wisdom/wisdompage");
-
-
+const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
 
 exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
   async (req, res, next) => {
@@ -13,20 +12,14 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
     if (app) {
       app = JSON.parse(app);
     }
-
-    // Function to clean image paths
-    const cleanImagePath = (imagePath) => {
-      if (!imagePath || imagePath.trim() == "") return "";
-      return imagePath.includes("public") ? imagePath.split("public")[1] : imagePath;
-    };
-
+    
     const cleanedWebImages = {
-      desk_banner_image: cleanImagePath(web?.web_images?.desk_banner_image),
-      mob_banner_image: cleanImagePath(web?.web_images?.mob_banner_image),
+      desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
+      mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
     };
 
     const cleanedAppImage = {
-      app_banner_image: cleanImagePath(app?.app_images?.app_banner_image),
+      app_banner_image: cleanPathURL(app?.app_images?.app_banner_image),
     };
 
     console.log("The Web_Images value is:", cleanedWebImages);

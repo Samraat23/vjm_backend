@@ -6,7 +6,7 @@ exports.uploadFiles = catchAsyncErrors(async (req, res, next) => {
 
   let result = {};
   if (audiofile && audiofile[0]?.filename) {
-    result.audioFileUrl = `/audio/${audiofile[0].filename}`;
+    result.audioFileUrl = `/audios/${audiofile[0].filename}`;
   }
   if (imagefile && imagefile[0]?.filename) {
     result.imageFileUrl = `/images/${imagefile[0].filename}`;
