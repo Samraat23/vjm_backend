@@ -45,6 +45,7 @@ const tagsRoutes = require("./routes/tagsRoutes");
 const uploadFileRoutes = require("./routes/uploadFileRoutes");
 const configRoutes = require("./routes/configRoutes");
 const settingRoutes = require("./routes/settingRoutes")
+const publicationRoutes = require("./routes/publicationRoutes");
 
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
@@ -57,6 +58,7 @@ app.use("/api/V1/tags", tagsRoutes);
 app.use("/api/V1", uploadFileRoutes)
 app.use("/api/V1/config", configRoutes);
 app.use("/api/V1",settingRoutes )
+app.use("/api/V1/publication", publicationRoutes)
 // Middle ware for Errors
 app.use(errorMiddleware);
 
