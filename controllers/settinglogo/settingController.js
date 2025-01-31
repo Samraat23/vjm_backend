@@ -6,35 +6,42 @@ const getFilePath = (req, field) => req.files?.[field]?.[0]?.filename ? `/images
 
 
 exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
-    console.log("Uploadedanvjn:", req.body);
-    console.log("Uploadedanvjn:", req.files);
-
     const {
-        main_logo_link,
-        google_link,
-        apple_link,
-        facebook_link,
-        instagram_link,
-        youtube_link,
-        x_link,
+        copyright,
+        play_store_link,
+        app_store_link,
+        facebook,
+        instagram,
+        youtube,
+        x,
     } = req.body;
 
+    console.log("request data", req.body)
 
     const updateData = {};
 
-
-    const fileFields = ["main_logo", "google", "apple", "facebook", "instagram", "youtube", "x"];
+    // Handling file uploads
+    const fileFields = ["dark_logo", "light_logo", "fav_icon"];
     fileFields.forEach(field => {
         const filePath = getFilePath(req, field);
-        if (filePath) updateData[`${field}.logo`] = filePath;
+        if (filePath) updateData[`general.${field}`] = filePath; // Correctly updating path
     });
 
-
-    const linkFields = { main_logo_link, google_link, apple_link, facebook_link, instagram_link, youtube_link, x_link };
+    // Handling text/link updates
+    const linkFields = { copyright, play_store_link, app_store_link, facebook, instagram, youtube, x };
     Object.keys(linkFields).forEach(field => {
-        if (linkFields[field]) updateData[`${field.replace("_link", "")}.link`] = linkFields[field];
+        if (linkFields[field]) {
+            if (["play_store_link", "app_store_link"].includes(field)) {
+                updateData[`app.${field}`] = linkFields[field];
+            } else if (["facebook", "instagram", "youtube", "x"].includes(field)) {
+                updateData[`social_links.${field.replace("_link", "")}`] = linkFields[field];
+            } else {
+                updateData[`general.${field}`] = linkFields[field];
+            }
+        }
     });
 
+    console.log("updateData", updateData)
 
     const updatedSetting = await Setting.findOneAndUpdate(
         {},
@@ -59,17 +66,25 @@ exports.getSetting = catchAsyncErrors(async (req, res, next) => {
         return res.status(404).json({ success: false, message: "No Settings Found" });
     }
 
-
     const formatImagePath = (path) => (path ? `${baseURL}/public${path}` : null);
 
     const formattedSetting = {
-        main_logo: { logo: formatImagePath(setting.main_logo?.logo), link: setting.main_logo?.link || null },
-        google: { logo: formatImagePath(setting.google?.logo), link: setting.google?.link || null },
-        apple: { logo: formatImagePath(setting.apple?.logo), link: setting.apple?.link || null },
-        facebook: { logo: formatImagePath(setting.facebook?.logo), link: setting.facebook?.link || null },
-        instagram: { logo: formatImagePath(setting.instagram?.logo), link: setting.instagram?.link || null },
-        youtube: { logo: formatImagePath(setting.youtube?.logo), link: setting.youtube?.link || null },
-        x: { logo: formatImagePath(setting.x?.logo), link: setting.x?.link || null },
+        general: {
+            dark_logo: formatImagePath(setting.general?.dark_logo),
+            light_logo: formatImagePath(setting.general?.light_logo),
+            fav_icon: formatImagePath(setting.general?.fav_icon),
+            copyright: setting.general?.copyright || null,
+        },
+        app: {
+            play_store_link: setting.app?.play_store_link || null,
+            app_store_link: setting.app?.app_store_link || null,
+        },
+        social_links: {
+            facebook: setting.social_links?.facebook || null,
+            instagram: setting.social_links?.instagram || null,
+            youtube: setting.social_links?.youtube || null,
+            x: setting.social_links?.x || null,
+        },
     };
 
     res.status(200).json({
