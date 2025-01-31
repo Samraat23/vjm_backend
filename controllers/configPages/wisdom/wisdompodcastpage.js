@@ -35,10 +35,12 @@ exports.createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
               desk: {
                 title: web?.desk?.title,
                 description: web?.desk?.description,
+                fulldescription: web?.desk?.fulldescription
               },
               mob: {
                 title: web?.mob?.title,
                 description: web?.mob?.description,
+                fulldescription: web?.mob?.fulldescription
               },
             },
             app: {
@@ -131,10 +133,12 @@ exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
         desk: {
           title: wisdomPodcastPage.web.desk.title[language],
           description: wisdomPodcastPage.web.desk.description[language],
+          fulldescription: wisdomPodcastPage.web.desk.fulldescription[language],
         },
         mob: {
           title: wisdomPodcastPage.web.mob.title[language],
           description: wisdomPodcastPage.web.mob.description[language],
+          fulldescription: wisdomPodcastPage.web.mob.fulldescription[language],
         },
         images: {
           deskBannerImage,

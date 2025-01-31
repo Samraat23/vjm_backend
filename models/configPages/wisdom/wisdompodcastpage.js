@@ -19,10 +19,12 @@ const wisdomPodcastConfigPageSchema = new mongoose.Schema({
     desk: {
       title: languageSchema,
       description: languageSchema,
+      fulldescription: languageSchema,
     },
     mob: {
       title: languageSchema,
       description: languageSchema,
+      fulldescription: languageSchema,
     },
   },
   app: {
