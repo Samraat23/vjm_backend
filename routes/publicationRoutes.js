@@ -1,12 +1,11 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
 const { createPublicationCategory, getPublicationCategory, getSinglePublicationCategory, updatePublicationCategory } = require("../controllers/publication/books/publicationCategory");
+const { createOrUpdateAuthor, getAuthor } = require("../controllers/publication/books/authoreController");
 const router = express.Router();
 
 
 
-
-// Wisdom Category Route's
 router.route("/category/create").post(
 upload.fields([
     { name: "logo_image", maxCount: 5 },
@@ -25,5 +24,14 @@ upload.fields([
 updatePublicationCategory
 );
 router.route("/category/get/:categoryId").get(getSinglePublicationCategory);
+
+// Author Route
+router.route("/author/createorupdateauthor").post(upload.fields([
+    { name: "banner_image", maxCount:5}]),
+createOrUpdateAuthor)
+
+router.route("/author/getauthor").get(getAuthor);
+
+
 
 module.exports = router;
