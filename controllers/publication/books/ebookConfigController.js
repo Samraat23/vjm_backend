@@ -1,6 +1,7 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const PublicationEbookConfig = require("../../../models/publication/books/ebookConfigModel");
 const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
+const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createOrUpdatePublicationEbookConfig = catchAsyncErrors(
   async (req, res, next) => {

@@ -3,6 +3,7 @@ const upload = require("../middlewares/multerConfig");
 const { createPublicationCategory, getPublicationCategory, getSinglePublicationCategory, updatePublicationCategory } = require("../controllers/publication/books/publicationCategory");
 const { createOrUpdateAuthor, getAuthor } = require("../controllers/publication/books/authoreController");
 const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPublicationEbookConfigForUser } = require("../controllers/publication/books/ebookConfigController");
+const { createOrUpdatePublicationPageConfig, getPublicationPageConfig, getPublicationPageConfigForUser } = require("../controllers/configPages/publication/publicatonPage");
 const router = express.Router();
 
 
@@ -32,6 +33,22 @@ router.route("/author/createorupdateauthor").post(upload.fields([
 createOrUpdateAuthor)
 
 router.route("/author/getauthor").get(getAuthor);
+
+
+//  --------------------------------------- Config --------------------------------------------------------
+
+// Main Config
+router.route("/config/createorupdatepublicationpageconfig").post(
+upload.fields([
+    { name: "desk_banner_image", maxCount: 5 },
+    { name: "mob_banner_image", maxCount: 5 },
+    { name: "app_banner_image", maxCount: 5 },
+]),
+createOrUpdatePublicationPageConfig
+);
+router.route("/config/getpublicationpageconfig").get(getPublicationPageConfig);
+router.route("/config/getpublicationpageconfigforuser").get(getPublicationPageConfigForUser);
+
 
 
 // E-Book
