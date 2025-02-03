@@ -123,7 +123,7 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
   // Return simplified data structure with both desk and mob in web
   const formattedData = {
     meta: {
-      title: wisdomPrayer.title,
+      title: wisdomPrayer.title[language],
       metatitle: wisdomPrayer.metaTitle,
       metadescription: wisdomPrayer.metaDescription,
       metakeyword: wisdomPrayer.metaKeyword,
