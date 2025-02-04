@@ -105,7 +105,7 @@ exports.getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   } else {
     wisdomCategoryList = await WisdomCategory.find(query)
       .limit(limit)
-      .skip(skip);
+      .skip(skip).sort({ createdAt: -1 });
   }
   const totalCount = await WisdomCategory.find(query).countDocuments();
 
@@ -239,50 +239,39 @@ exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 // Controller To get Wisdom Category for the User End
 exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
-  console.log("The selectedLanguage value is:", req.query.selectedLanguage);
+  console.log("The wisdomCategory for User value is:", req.query);
 
+  const type = req.query.type || "web"; // Default to 'web'
   const selectedLanguage = req.query.selectedLanguage || "en";
 
-  console.log("The selectedLanguage value is:", selectedLanguage);
-
-
-  let query = { active: true };
+  let query = { active: true, [`${type}.active`]: true };
 
   console.log("The Query value is:", query);
 
   let wisdomCategoryList = await WisdomCategory.find(query);
-  const totalCount = await WisdomCategory.find(query).countDocuments();
+  const totalCount = await WisdomCategory.countDocuments(query);
 
-  if (!wisdomCategoryList) {
-    return next(
-      new ErrorHandler("No Wisdom Categories Found to Fetch", 400)
-    );
+  if (!wisdomCategoryList || wisdomCategoryList.length === 0) {
+    return next(new ErrorHandler("No Wisdom Categories Found to Fetch", 400));
   }
 
-  // Format and localize the fetched data
   const formattedWisdomCategoryList = wisdomCategoryList.map((wisdomCategory) => {
-    // Localize web and app data
-    const localizedWeb = wisdomCategory.web
+    console.log('Wisdom category value is:', wisdomCategory[type]);
+    // Dynamically get data based on 'type'
+    const localizedData = wisdomCategory[type]
       ? {
-        title: wisdomCategory.web.title?.[selectedLanguage] || "",
-        description: wisdomCategory.web.description?.[selectedLanguage] || "",
-        shortDescription: wisdomCategory.web.shortDescription?.[selectedLanguage] || "",
+        title: wisdomCategory[type].title?.[selectedLanguage] || "",
+        description: wisdomCategory[type].description?.[selectedLanguage] || "",
+        shortDescription: wisdomCategory[type].shortDescription?.[selectedLanguage] || "",
+        active: wisdomCategory[type]?.active || false,
       }
       : {};
 
-    const localizedApp = wisdomCategory.app
-      ? {
-        title: wisdomCategory.app.title?.[selectedLanguage] || "",
-        description: wisdomCategory.app.description?.[selectedLanguage] || "",
-        shortDescription: wisdomCategory.app.shortDescription?.[selectedLanguage] || "",
-      }
-      : {};
 
-    // Include localized and URL-updated fields
+    const { app, web, ...rest } = wisdomCategory._doc;
     return {
-      ...wisdomCategory._doc,
-      web: { ...localizedWeb, active: wisdomCategory.web?.active },
-      app: { ...localizedApp, active: wisdomCategory.app?.active },
+      ...rest,
+      [type]: localizedData,
       banner_image: wisdomCategory.banner_image
         ? `${url}public${wisdomCategory.banner_image}`
         : "",
@@ -295,6 +284,8 @@ exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
     };
   });
 
+  console.log("The formatted Data value is:", formattedWisdomCategoryList)
+
   res.status(200).json({
     success: true,
     message: "All Wisdom Category List Fetched Successfully",
@@ -302,3 +293,4 @@ exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
     totalWisdomCategory: totalCount,
   });
 });
+

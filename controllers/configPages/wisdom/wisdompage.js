@@ -12,7 +12,7 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
     if (app) {
       app = JSON.parse(app);
     }
-    
+
     const cleanedWebImages = {
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
@@ -24,7 +24,7 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
 
     console.log("The Web_Images value is:", cleanedWebImages);
     console.log("The App_Images value is:", cleanedAppImage);
-    
+
     const wisdomPageConfig = await WisdomPageConfig.findOneAndUpdate(
       {},
       {
@@ -94,19 +94,17 @@ exports.getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
 
 
 exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
+  console.log("getWisdomPageConfigForUser called", req.query);
+  
+  const type = req.query.type || "web"; 
   const url = process.env.SERVER_URL;
-  const language = req.query.selectedLanguage || "en"; // Default to 'en' if language is not provided
-  console.log("The language is:", language);
+  const language = req.query.selectedLanguage || "en";
+
   const wisdomPage = await WisdomPageConfig.findOne({});
   if (!wisdomPage) {
-    return next(
-      new ErrorHandler("NO Wisdom Page Config is Found or Fetched", 404)
-    );
+    return next(new ErrorHandler("NO Wisdom Page Config is Found or Fetched", 404));
   }
 
-
-  console.log("The wisdomPage value is:", wisdomPage)
-  // Format image URLs
   const deskBannerImage = wisdomPage.web.web_images?.desk_banner_image
     ? `${url}public${wisdomPage.web.web_images.desk_banner_image}`
     : null;
@@ -119,38 +117,49 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
     ? `${url}public${wisdomPage.app.app_images.app_banner_image}`
     : null;
 
-  // Format the response with dynamic language selection
-  const formattedData = {
-    meta: {
-      title: wisdomPage.metaTitle,
-      description: wisdomPage.metaDescription,
-      keyword: wisdomPage.metaKeyword,
-    },
-    web: {
-      desk: {
-        title: wisdomPage.web.desk.title?.[language],
-        description: wisdomPage.web.desk.description?.[language],
-      },
-      mob: {
-        title: wisdomPage.web.mob.title?.[language],
-        description: wisdomPage.web.mob.description?.[language],
-      },
-      images: {
-        deskBannerImage,
-        mobBannerImage,
-      },
-    },
-    app: {
-      title: wisdomPage.app.title?.[language],
-      description: wisdomPage.app.description?.[language],
-      images: {
-        appBannerImage,
-      },
-    },
-  };
+  // Format the response based on type
+  let formattedData = {};
 
+  if (type === "web") {
+    formattedData = {
+      meta: {
+        title: wisdomPage.metaTitle,
+        description: wisdomPage.metaDescription,
+        keyword: wisdomPage.metaKeyword,
+      },
+      web: {
+        desk: {
+          title: wisdomPage.web.desk.title?.[language],
+          description: wisdomPage.web.desk.description?.[language],
+        },
+        mob: {
+          title: wisdomPage.web.mob.title?.[language],
+          description: wisdomPage.web.mob.description?.[language],
+        },
+        images: {
+          deskBannerImage,
+          mobBannerImage,
+        },
+      },
+    };
+  } else if (type === "app") {
+    formattedData = {
+      meta: {
+        title: wisdomPage.metaTitle,
+        description: wisdomPage.metaDescription,
+        keyword: wisdomPage.metaKeyword,
+      },
+      app: {
+        title: wisdomPage.app.title?.[language],
+        description: wisdomPage.app.description?.[language],
+        images: {
+          appBannerImage,
+        },
+      },
+    };
+  }
 
-  console.log("formattedData", formattedData)
+  console.log("formattedData", formattedData);
 
   res.status(200).json({
     success: true,
