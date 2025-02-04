@@ -1,5 +1,5 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const PublicationEbookConfig = require("../../../models/configPages/publication/ebookConfigModel");
+const PublicationEbookConfig = require("../../../models/configPages/publication/ebook");
 const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 
