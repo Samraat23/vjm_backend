@@ -1,11 +1,11 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const PublicationEbookConfig = require("../../../models/publication/books/ebookConfigModel");
+const PublicationEbookConfig = require("../../../models/configPages/publication/ebookConfigModel");
 const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createOrUpdatePublicationEbookConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { title, metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -27,7 +27,6 @@ exports.createOrUpdatePublicationEbookConfig = catchAsyncErrors(
       {},
       {
         $set: {
-          title,
           metaTitle,
           metaDescription,
           metaKeyword,
@@ -124,7 +123,6 @@ exports.getPublicationEbookConfigForUser = catchAsyncErrors(async (req, res, nex
   // Return simplified data structure with both desk and mob in web
   const formattedData = {
     meta: {
-      title: publicationEbook.title,
       metatitle: publicationEbook.metaTitle,
       metadescription: publicationEbook.metaDescription,
       metakeyword: publicationEbook.metaKeyword,

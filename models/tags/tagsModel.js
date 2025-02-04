@@ -10,6 +10,14 @@ const tagSchema = new mongoose.Schema(
       type: String,
       required: [true, "Please Provide a Valid Tag Slug"],
     },
+    title: {
+      en: {
+        type: String,
+      },
+      hi: {
+        type: String,
+      }
+    },
     active: {
       type: Boolean,
       default: false,

@@ -1,8 +1,8 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
 const { createPublicationCategory, getPublicationCategory, getSinglePublicationCategory, updatePublicationCategory } = require("../controllers/publication/books/publicationCategory");
-const { createOrUpdateAuthor, getAuthor } = require("../controllers/publication/books/authoreController");
-const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPublicationEbookConfigForUser } = require("../controllers/publication/books/ebookConfigController");
+const { createOrUpdateAuthor, getAuthor } = require("../controllers/publication/books/authorController");
+const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPublicationEbookConfigForUser } = require("../controllers/configPages/publication/ebookConfigController");
 const { createOrUpdatePublicationPageConfig, getPublicationPageConfig, getPublicationPageConfigForUser } = require("../controllers/configPages/publication/publicatonPage");
 const router = express.Router();
 
@@ -26,6 +26,7 @@ upload.fields([
 updatePublicationCategory
 );
 router.route("/category/get/:categoryId").get(getSinglePublicationCategory);
+
 
 // Author Route
 router.route("/author/createorupdateauthor").post(upload.fields([

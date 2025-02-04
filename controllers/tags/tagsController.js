@@ -4,7 +4,8 @@ const Tags = require("../../models/tags/tagsModel");
 const ErrorHandler = require("../../utils/errorHandler");
 
 exports.createTag = catchAsyncErrors(async (req, res, next) => {
-  const { name, slug } = req.body;
+  const { name, slug, title } = req.body;
+
 
   console.log("The req.body value is:", req.body);
   const existingTag = await Tags.findOne({ name: name, slug: slug });
@@ -17,6 +18,7 @@ exports.createTag = catchAsyncErrors(async (req, res, next) => {
   const tag = await Tags.create({
     name,
     slug,
+    title: title && JSON.parse(title),
   });
   res.status(201).json({
     success: true,
@@ -79,7 +81,7 @@ exports.getSingleTag = catchAsyncErrors(async (req, res, next) => {
 });
 
 exports.updateTag = catchAsyncErrors(async (req, res, next) => {
-  const { name, slug, active } = req.body;
+  const { name, slug, active, title } = req.body;
   let existingTag = await Tags.findById(req.params.id);
 
   if (!existingTag) {
@@ -88,6 +90,7 @@ exports.updateTag = catchAsyncErrors(async (req, res, next) => {
   if (name) existingTag.name = name;
   if (slug) existingTag.slug = slug;
   if (active !== null && active !== undefined) existingTag.active = active;
+  if (title) existingTag.title = JSON.parse(title)
 
   await existingTag.save();
   res.status(201).json({

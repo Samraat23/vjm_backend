@@ -2,7 +2,6 @@ const mongoose = require("mongoose");
 const { languageSchema } = require("../../../utils/schema");
 
 const wisdomPrayerConfigSchema = new mongoose.Schema({
-  title: languageSchema,
   metaTitle: {
     type: String,
   },

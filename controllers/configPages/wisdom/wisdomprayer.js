@@ -4,7 +4,7 @@ const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
 
 exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { title, metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -26,7 +26,6 @@ exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
       {},
       {
         $set: {
-          title,
           metaTitle,
           metaDescription,
           metaKeyword,
@@ -99,8 +98,8 @@ exports.getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
 exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) => {
   console.log("getWisdomPrayerConfigForUser", req.query);
   const url = process.env.SERVER_URL;
-  const language = req.query.language || "en"; // Default to English if not provided
-
+  const language = req.query.selectedLanguage || "en"; // Default to English if not provided
+  console.log("set data",language)
   const wisdomPrayer = await WisdomPrayerConfig.findOne({});
   if (!wisdomPrayer) {
     return next(
@@ -123,7 +122,6 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
   // Return simplified data structure with both desk and mob in web
   const formattedData = {
     meta: {
-      title: wisdomPrayer.title[language],
       metatitle: wisdomPrayer.metaTitle,
       metadescription: wisdomPrayer.metaDescription,
       metakeyword: wisdomPrayer.metaKeyword,
