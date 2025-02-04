@@ -2,9 +2,6 @@ const mongoose = require("mongoose");
 const { languageSchema } = require("../../../utils/schema");
 
 const publicationEbookConfigSchema = new mongoose.Schema({
-  title: {
-    type:String
-  },
   metaTitle: {
     type: String,
   },
