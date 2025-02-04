@@ -98,8 +98,8 @@ exports.getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
 exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) => {
   console.log("getWisdomPrayerConfigForUser", req.query);
   const url = process.env.SERVER_URL;
-  const language = req.query.language || "en"; // Default to English if not provided
-
+  const language = req.query.selectedLanguage || "en"; // Default to English if not provided
+  console.log("set data",language)
   const wisdomPrayer = await WisdomPrayerConfig.findOne({});
   if (!wisdomPrayer) {
     return next(
