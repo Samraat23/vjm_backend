@@ -28,6 +28,10 @@ const wisdomPodcastAlbumList = new mongoose.Schema(
         en: String,
         hi: String,
       },
+      shortDescription: {
+        en: String,
+        hi: String,
+      },
       trailerDuration: {
         en: String,
         hi: String,

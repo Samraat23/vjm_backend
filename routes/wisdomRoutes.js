@@ -2,7 +2,7 @@ const express = require("express");
 const upload = require("../middlewares/multerConfig");
 const { createWisdomCategory, getWisdomCategory, updateWisdomCategory, getSingleWisdomCategory, getWisdomCategoryForUser } = require("../controllers/wisdom/wisdomCategory");
 const { createWisdomList, getWisdomList, updateWisdomList, getSingleWisdomList, getAllWisdomPodcastAlbumList, getSingleWisdomListBasedOnSlug } = require("../controllers/wisdom/wisdomList");
-const { createWisdomPodcastAlbumList, getWisdomPodcastAlbumList, updateWisdomPodcastAlbum, getSingleWisdomPodcastAlbum } = require("../controllers/wisdom/wisdomPodcastAlbum");
+const { createWisdomPodcastAlbumList, getWisdomPodcastAlbumList, updateWisdomPodcastAlbum, getSingleWisdomPodcastAlbum, getWisdomPodcastAlbumListForUser, getSinglePodcastAlbumBasedOnSlug } = require("../controllers/wisdom/wisdomPodcastAlbum");
 const { getSingleWisdomPodcastEpisode, updateWisdomPodcastEpisode, getWisdomPodcastEpisodeList, createWisdomPodcastEpisodeList } = require("../controllers/wisdom/wisdomPodcastAlbumEpisode");
 const router = express.Router();
 
@@ -100,5 +100,8 @@ router
 router.route("/all").get(getAllWisdomPodcastAlbumList);
 router.route("/single/:wisdomListSlug").get(getSingleWisdomListBasedOnSlug);
 router.route("/category/user/all").get(getWisdomCategoryForUser);
+// Podcast Album List Routes for the User End
+router.route("/podcast/all").get(getWisdomPodcastAlbumListForUser);
+router.route("/podcast/album/:podcastAlbumSlug").get(getSinglePodcastAlbumBasedOnSlug);
 
 module.exports = router;

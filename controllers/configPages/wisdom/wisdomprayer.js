@@ -63,8 +63,7 @@ exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
 exports.getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
 
-
-  // language : 'en' or 'hi'
+  // selectedLanguage : 'en' or 'hi'
   const wisdomPrayer = await WisdomPrayerConfig.findOne({});
   if (!wisdomPrayer) {
     return next(
@@ -98,8 +97,8 @@ exports.getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
 exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) => {
   console.log("getWisdomPrayerConfigForUser", req.query);
   const url = process.env.SERVER_URL;
-  const language = req.query.selectedLanguage || "en"; // Default to English if not provided
-  console.log("set data",language)
+  const selectedLanguage = req.query.selectedLanguage || "en"; // Default to English if not provided
+  console.log("set data",selectedLanguage)
   const wisdomPrayer = await WisdomPrayerConfig.findOne({});
   if (!wisdomPrayer) {
     return next(
@@ -128,14 +127,14 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
     },
     web: {
       desk: {
-        title: wisdomPrayer.web.desk.title[language],
-        description: wisdomPrayer.web.desk.description[language],
-        fulldescription: wisdomPrayer.web.desk.fulldescription[language],
+        title: wisdomPrayer.web.desk.title[selectedLanguage],
+        description: wisdomPrayer.web.desk.description[selectedLanguage],
+        fulldescription: wisdomPrayer.web.desk.fulldescription[selectedLanguage],
       },
       mob: {
-        title: wisdomPrayer.web.mob.title[language],
-        description: wisdomPrayer.web.mob.description[language],
-        fulldescription: wisdomPrayer.web.mob.fulldescription[language],
+        title: wisdomPrayer.web.mob.title[selectedLanguage],
+        description: wisdomPrayer.web.mob.description[selectedLanguage],
+        fulldescription: wisdomPrayer.web.mob.fulldescription[selectedLanguage],
       },
       images: {
         deskBannerImage,
@@ -143,8 +142,8 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
       },
     },
     app: {
-      title: wisdomPrayer.app.title[language],
-      description: wisdomPrayer.app.description[language],
+      title: wisdomPrayer.app.title[selectedLanguage],
+      description: wisdomPrayer.app.description[selectedLanguage],
       images: {
         appBannerImage,
       },

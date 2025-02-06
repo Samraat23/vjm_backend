@@ -420,10 +420,12 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
   const limit = parseInt(req.query.limit) || 8;
 
   const selectedLanguage = req.query.selectedLanguage || "en";
+  const type = req.query.type || "web";
   const skip = (page - 1) * limit;
 
   let query = {
-    active: 'true'
+    active: 'true',
+    [`${type}.active`]: 'true'
   };
 
   if (req.query.categoryId) {
@@ -448,9 +450,13 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
       query.content_type = undefined;
     }
   }
-
+  
   if (req.query.text) {
-    query.title = { $regex: req.query.text, $options: "i" };
+    query.$or = [
+      { [`${type}.general_prayer.title.${selectedLanguage}`]: { $regex: req.query.text, $options: "i" } },
+      { [`${type}.quotes.title.${selectedLanguage}`]: { $regex: req.query.text, $options: "i" } },
+      { [`${type}.jaago.title.${selectedLanguage}`]: { $regex: req.query.text, $options: "i" } }
+    ];
   }
 
   let sortvalue = { sequence: 1 }
@@ -538,36 +544,44 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
   // Normalize and add sequence for merging
   const formattedWisdomList = filteredWisdomList.map((wisdomData) => {
     const formattedData = { ...wisdomData._doc, type: "wisdom", sequence: wisdomData.sequence || 0 };
-    if (wisdomData.web) {
-      if (wisdomData.web.general_prayer) {
-        formattedData.web.general_prayer.title = wisdomData.web.general_prayer.title?.[selectedLanguage] || "";
-        formattedData.web.general_prayer.description = wisdomData.web.general_prayer.description?.[selectedLanguage] || "";
-        formattedData.web.general_prayer.shortDescription = wisdomData.web.general_prayer.shortDescription?.[selectedLanguage] || "";
-      }
-      if (wisdomData.web.quotes) {
-        formattedData.web.quotes.by = wisdomData.web.quotes.by?.[selectedLanguage] || "";
-        formattedData.web.quotes.quote = wisdomData.web.quotes.quote?.[selectedLanguage] || "";
-      }
-      if (wisdomData.web.jaago) {
-        formattedData.web.jaago.title = wisdomData.web.jaago.title?.[selectedLanguage] || "";
-        formattedData.web.jaago.shortDescription = wisdomData.web.jaago.shortDescription?.[selectedLanguage] || "";
-      }
-    }
-    if (wisdomData.app) {
-      if (wisdomData.app.general_prayer) {
-        formattedData.app.general_prayer.title = wisdomData.app.general_prayer.title?.[selectedLanguage] || "";
-        formattedData.app.general_prayer.description = wisdomData.app.general_prayer.description?.[selectedLanguage] || "";
-        formattedData.app.general_prayer.shortDescription = wisdomData.app.general_prayer.shortDescription?.[selectedLanguage] || "";
-      }
-      if (wisdomData.app.quotes) {
-        formattedData.app.quotes.by = wisdomData.app.quotes.by?.[selectedLanguage] || "";
-        formattedData.app.quotes.quote = wisdomData.app.quotes.quote?.[selectedLanguage] || "";
-      }
-      if (wisdomData.app.jaago) {
-        formattedData.app.jaago.title = wisdomData.app.jaago.title?.[selectedLanguage] || "";
-        formattedData.app.jaago.shortDescription = wisdomData.app.jaago.shortDescription?.[selectedLanguage] || "";
+
+    if (type === "web") {
+      delete formattedData.app;
+      if (wisdomData.web) {
+        if (wisdomData.web.general_prayer) {
+          formattedData.web.general_prayer.title = wisdomData.web.general_prayer.title?.[selectedLanguage] || "";
+          formattedData.web.general_prayer.description = wisdomData.web.general_prayer.description?.[selectedLanguage] || "";
+          formattedData.web.general_prayer.shortDescription = wisdomData.web.general_prayer.shortDescription?.[selectedLanguage] || "";
+        }
+        if (wisdomData.web.quotes) {
+          formattedData.web.quotes.by = wisdomData.web.quotes.by?.[selectedLanguage] || "";
+          formattedData.web.quotes.quote = wisdomData.web.quotes.quote?.[selectedLanguage] || "";
+        }
+        if (wisdomData.web.jaago) {
+          formattedData.web.jaago.title = wisdomData.web.jaago.title?.[selectedLanguage] || "";
+          formattedData.web.jaago.shortDescription = wisdomData.web.jaago.shortDescription?.[selectedLanguage] || "";
+        }
       }
     }
+    if (type === "app") {
+      delete formattedData.web;
+      if (wisdomData.app) {
+        if (wisdomData.app.general_prayer) {
+          formattedData.app.general_prayer.title = wisdomData.app.general_prayer.title?.[selectedLanguage] || "";
+          formattedData.app.general_prayer.description = wisdomData.app.general_prayer.description?.[selectedLanguage] || "";
+          formattedData.app.general_prayer.shortDescription = wisdomData.app.general_prayer.shortDescription?.[selectedLanguage] || "";
+        }
+        if (wisdomData.app.quotes) {
+          formattedData.app.quotes.by = wisdomData.app.quotes.by?.[selectedLanguage] || "";
+          formattedData.app.quotes.quote = wisdomData.app.quotes.quote?.[selectedLanguage] || "";
+        }
+        if (wisdomData.app.jaago) {
+          formattedData.app.jaago.title = wisdomData.app.jaago.title?.[selectedLanguage] || "";
+          formattedData.app.jaago.shortDescription = wisdomData.app.jaago.shortDescription?.[selectedLanguage] || "";
+        }
+      }
+    }
+
     return formattedData;
   });
 
@@ -628,7 +642,8 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
 
 // Controller To Get the SingleWisdom List
 exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
-  const url = req.protocol + "://" + req.get("host");
+  const url = process.env.SERVER_URL;
+  const type = req.query.type ?? "web";
   const slug = req.params.wisdomListSlug;
   const selectedLanguage = req.query.selectedLanguage ?? "en";
 
@@ -645,16 +660,23 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
     existingCategory.logo_image = generateImageUrl(existingCategory.logo_image);
 
     const formattedData = { ...existingCategory._doc }
-    if (formattedData?.web) {
-      formattedData.web.title = formattedData?.web?.title?.[selectedLanguage];
-      formattedData.web.description = formattedData?.web?.description?.[selectedLanguage];
-      formattedData.web.shortDescription = formattedData?.web?.shortDescription?.[selectedLanguage];
+    if (type === "web") {
+      delete formattedData.app;
+      if (formattedData?.web) {
+        formattedData.web.title = formattedData?.web?.title?.[selectedLanguage];
+        formattedData.web.description = formattedData?.web?.description?.[selectedLanguage];
+        formattedData.web.shortDescription = formattedData?.web?.shortDescription?.[selectedLanguage];
+      }
     }
-    if (formattedData?.app) {
-      formattedData.app.title = formattedData?.app?.title?.[selectedLanguage];
-      formattedData.app.description = formattedData?.app?.description?.[selectedLanguage];
-      formattedData.app.shortDescription = formattedData?.app?.shortDescription?.[selectedLanguage];
+    if (type === "app") {
+      delete formattedData.web;
+      if (formattedData?.app) {
+        formattedData.app.title = formattedData?.app?.title?.[selectedLanguage];
+        formattedData.app.description = formattedData?.app?.description?.[selectedLanguage];
+        formattedData.app.shortDescription = formattedData?.app?.shortDescription?.[selectedLanguage];
+      }
     }
+
     response = formattedData
   }
   else {
@@ -691,36 +713,45 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
     }
 
     const formattedData = { ...existingWisdomList };
-    if (formattedData.web) {
-      if (formattedData.web.general_prayer) {
-        formattedData.web.general_prayer.title = formattedData.web.general_prayer.title?.[selectedLanguage] || "";
-        formattedData.web.general_prayer.description = formattedData.web.general_prayer.description?.[selectedLanguage] || "";
-        formattedData.web.general_prayer.shortDescription = formattedData.web.general_prayer.shortDescription?.[selectedLanguage] || "";
-      }
-      if (formattedData.web.quotes) {
-        formattedData.web.quotes.by = formattedData.web.quotes.by?.[selectedLanguage] || "";
-        formattedData.web.quotes.quote = formattedData.web.quotes.quote?.[selectedLanguage] || "";
-      }
-      if (formattedData.web.jaago) {
-        formattedData.web.jaago.title = formattedData.web.jaago.title?.[selectedLanguage] || "";
-        formattedData.web.jaago.shortDescription = formattedData.web.jaago.shortDescription?.[selectedLanguage] || "";
-      }
-    }
-    if (formattedData.app) {
-      if (formattedData.app.general_prayer) {
-        formattedData.app.general_prayer.title = formattedData.app.general_prayer.title?.[selectedLanguage] || "";
-        formattedData.app.general_prayer.description = formattedData.app.general_prayer.description?.[selectedLanguage] || "";
-        formattedData.app.general_prayer.shortDescription = formattedData.app.general_prayer.shortDescription?.[selectedLanguage] || "";
-      }
-      if (formattedData.app.quotes) {
-        formattedData.app.quotes.by = formattedData.app.quotes.by?.[selectedLanguage] || "";
-        formattedData.app.quotes.quote = formattedData.app.quotes.quote?.[selectedLanguage] || "";
-      }
-      if (formattedData.app.jaago) {
-        formattedData.app.jaago.title = formattedData.app.jaago.title?.[selectedLanguage] || "";
-        formattedData.app.jaago.shortDescription = formattedData.app.jaago.shortDescription?.[selectedLanguage] || "";
+
+    if (type === "web") {
+      delete formattedData.app;
+      if (formattedData.web) {
+        if (formattedData.web.general_prayer) {
+          formattedData.web.general_prayer.title = formattedData.web.general_prayer.title?.[selectedLanguage] || "";
+          formattedData.web.general_prayer.description = formattedData.web.general_prayer.description?.[selectedLanguage] || "";
+          formattedData.web.general_prayer.shortDescription = formattedData.web.general_prayer.shortDescription?.[selectedLanguage] || "";
+        }
+        if (formattedData.web.quotes) {
+          formattedData.web.quotes.by = formattedData.web.quotes.by?.[selectedLanguage] || "";
+          formattedData.web.quotes.quote = formattedData.web.quotes.quote?.[selectedLanguage] || "";
+        }
+        if (formattedData.web.jaago) {
+          formattedData.web.jaago.title = formattedData.web.jaago.title?.[selectedLanguage] || "";
+          formattedData.web.jaago.shortDescription = formattedData.web.jaago.shortDescription?.[selectedLanguage] || "";
+        }
       }
     }
+
+    if (type === "app") {
+      delete formattedData.web;
+      if (formattedData.app) {
+        if (formattedData.app.general_prayer) {
+          formattedData.app.general_prayer.title = formattedData.app.general_prayer.title?.[selectedLanguage] || "";
+          formattedData.app.general_prayer.description = formattedData.app.general_prayer.description?.[selectedLanguage] || "";
+          formattedData.app.general_prayer.shortDescription = formattedData.app.general_prayer.shortDescription?.[selectedLanguage] || "";
+        }
+        if (formattedData.app.quotes) {
+          formattedData.app.quotes.by = formattedData.app.quotes.by?.[selectedLanguage] || "";
+          formattedData.app.quotes.quote = formattedData.app.quotes.quote?.[selectedLanguage] || "";
+        }
+        if (formattedData.app.jaago) {
+          formattedData.app.jaago.title = formattedData.app.jaago.title?.[selectedLanguage] || "";
+          formattedData.app.jaago.shortDescription = formattedData.app.jaago.shortDescription?.[selectedLanguage] || "";
+        }
+      }
+    }
+
     response = formattedData;
   }
 

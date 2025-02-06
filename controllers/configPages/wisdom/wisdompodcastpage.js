@@ -99,8 +99,8 @@ exports.getWisdomPodcastPageConfig = catchAsyncErrors(
 exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
   async (req, res, next) => {
     const url = process.env.SERVER_URL;
-    const language = req.query.language || "en"; // Default language to "en" if not provided
-    console.log("language", language);
+    const selectedLanguage = req.query.selectedLanguage || "en"; // Default selectedLanguage to "en" if not provided
+    console.log("selectedLanguage", selectedLanguage);
     const wisdomPodcastPage = await WisdomPodcastPageConfig.findOne({});
     if (!wisdomPodcastPage) {
       return next(
@@ -122,7 +122,7 @@ exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
       ? `${url}public${wisdomPodcastPage.app.app_images.app_banner_image}`
       : null;
 
-    // Construct a simplified and language-specific response
+    // Construct a simplified and selectedLanguage-specific response
     const formattedData = {
       meta: {
         title: wisdomPodcastPage.metaTitle,
@@ -131,14 +131,14 @@ exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
       },
       web: {
         desk: {
-          title: wisdomPodcastPage.web.desk.title[language],
-          description: wisdomPodcastPage.web.desk.description[language],
-          fulldescription: wisdomPodcastPage.web.desk.fulldescription[language],
+          title: wisdomPodcastPage.web.desk.title[selectedLanguage],
+          description: wisdomPodcastPage.web.desk.description[selectedLanguage],
+          fulldescription: wisdomPodcastPage.web.desk.fulldescription[selectedLanguage],
         },
         mob: {
-          title: wisdomPodcastPage.web.mob.title[language],
-          description: wisdomPodcastPage.web.mob.description[language],
-          fulldescription: wisdomPodcastPage.web.mob.fulldescription[language],
+          title: wisdomPodcastPage.web.mob.title[selectedLanguage],
+          description: wisdomPodcastPage.web.mob.description[selectedLanguage],
+          fulldescription: wisdomPodcastPage.web.mob.fulldescription[selectedLanguage],
         },
         images: {
           deskBannerImage,
@@ -146,8 +146,8 @@ exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
         },
       },
       app: {
-        title: wisdomPodcastPage.app.title[language],
-        description: wisdomPodcastPage.app.description[language],
+        title: wisdomPodcastPage.app.title[selectedLanguage],
+        description: wisdomPodcastPage.app.description[selectedLanguage],
         images: {
           appBannerImage,
         },

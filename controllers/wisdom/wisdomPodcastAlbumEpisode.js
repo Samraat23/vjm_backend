@@ -126,7 +126,7 @@ exports.getWisdomPodcastEpisodeList = catchAsyncErrors(
     if (req.query.exportData === "true") {
       wisdomPodcastEpisodeList = await WisdomPodcastEpisodeList.find(query);
     } else {
-      wisdomPodcastEpisodeList = await WisdomPodcastEpisodeList.find(query)
+      wisdomPodcastEpisodeList = await WisdomPodcastEpisodeList.find(query).populate({ path: "tags" }).populate({ path: "categories" }).populate({ path: "parentAlbum" })
         .limit(limit)
         .skip(skip);
     }
