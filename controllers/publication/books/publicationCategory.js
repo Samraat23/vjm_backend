@@ -3,11 +3,12 @@ const PublicationCategory = require("../../../models/publication/books/publicati
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createPublicationCategory = catchAsyncErrors(async (req, res, next) => {
-    const {
+    let {
       name,
       slug,
       metaTitle,
       sequence,
+      tags,
       metaKeywords,
       metaDescription,
       web,
@@ -41,6 +42,17 @@ exports.createPublicationCategory = catchAsyncErrors(async (req, res, next) => {
         thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`;
       }
     }
+
+    if (tags !== undefined) {
+
+      if (tags) {
+  
+        tags = tags?.split(",").filter(Boolean);
+      } else {
+  
+        tags = [];
+      }
+    }
   
     const existingPublicationCategory = await PublicationCategory.findOne({
       name: name,
@@ -58,6 +70,7 @@ exports.createPublicationCategory = catchAsyncErrors(async (req, res, next) => {
       name: name,
       slug: slug,
       metaTitle: metaTitle,
+      tags: tags,
       metaDescription: metaDescription,
       metaKeywords: metaKeywords,
       web: web && JSON.parse(web),
@@ -100,7 +113,9 @@ if (req.query.exportData === "true") {
     publicationCategoryList = await PublicationCategory.find(query);
 } else {
     publicationCategoryList = await PublicationCategory.find(query)
-    .limit(limit)
+    .limit(limit).populate({
+      path: "tags",
+    })
     .skip(skip);
 }
 const totalCount = await PublicationCategory.find(query).countDocuments();
@@ -139,7 +154,9 @@ exports.getSinglePublicationCategory = catchAsyncErrors(async (req, res, next) =
     const url = req.protocol + "://" + req.get("host");
     const categoryId = req.params.categoryId;
   
-    const existingCategory = await PublicationCategory.findById(categoryId).lean();
+    const existingCategory = await PublicationCategory.findById(categoryId).lean().populate({
+      path: "tags"
+    });
   
     if (!existingCategory) {
       return new ErrorHandler("Publication Category Doesn't Existing or Found", 404);
@@ -166,12 +183,13 @@ exports.getSinglePublicationCategory = catchAsyncErrors(async (req, res, next) =
 
 exports.updatePublicationCategory = catchAsyncErrors(async (req, res, next) => {
 const categoryId = req.params.categoryId;
-const {
+let {
     name,
     slug,
     metaTitle,
     metaDescription,
     sequence,
+    tags,
     metaKeywords,
     web,
     app,
@@ -186,9 +204,9 @@ if (!existingCategory) {
 }
 
 // Check if the Slug is a Reserved Keyword
-if (publicationReserveKeywords.includes(slug.toLowerCase())) {
-    return next(new ErrorHandler("This slug is reserved and cannot be used.", 400));
-}
+// if (publicationReserveKeywords.includes(slug.toLowerCase())) {
+//     return next(new ErrorHandler("This slug is reserved and cannot be used.", 400));
+// }
 
 // Check if the Slug is Already Exists in the publicationList
 // const existingSlugs = await WisdomList.findOne({ slug });
@@ -196,11 +214,19 @@ if (publicationReserveKeywords.includes(slug.toLowerCase())) {
 //   return next(new ErrorHandler("This slug already exists in WisdomList. Please choose another.", 400));
 // }
 
+if (tags !== undefined) {
+  if (tags) {
+    tags = tags?.split(",").filter(Boolean);
+  } else {
+    tags = [];
+  }
+}
 
 // Update Category details
 if (name) existingCategory.name = name;
 if (active !== null && active !== undefined) existingCategory.active = active;
 if (slug) existingCategory.slug = slug;
+if (tags) existingCategory.tags = tags;
 if (metaTitle) existingCategory.metaTitle = metaTitle;
 if (metaDescription) existingCategory.metaDescription = metaDescription;
 if (metaKeywords) existingCategory.metaKeywords = metaKeywords;

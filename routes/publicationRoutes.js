@@ -1,9 +1,10 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
 const { createPublicationCategory, getPublicationCategory, getSinglePublicationCategory, updatePublicationCategory } = require("../controllers/publication/books/publicationCategory");
-const { createOrUpdateAuthor, getAuthor } = require("../controllers/publication/books/authorController");
-const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPublicationEbookConfigForUser } = require("../controllers/configPages/publication/ebookConfigController");
+const { getAuthor, createAuthorList, updateAuthor, getSingleAuthor } = require("../controllers/publication/books/author");
+const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPublicationEbookConfigForUser } = require("../controllers/configPages/publication/ebook");
 const { createOrUpdatePublicationPageConfig, getPublicationPageConfig, getPublicationPageConfigForUser } = require("../controllers/configPages/publication/publicatonPage");
+const { createPublisher, updatePublisher, deletePublisher, getSinglePublisher, getPublishers } = require("../controllers/publication/books/publisher");
 const router = express.Router();
 
 
@@ -16,6 +17,7 @@ upload.fields([
 ]),
 createPublicationCategory
 );
+
 router.route("/category/all").get(getPublicationCategory);
 router.route("/category/update/:categoryId").put(
 upload.fields([
@@ -29,11 +31,25 @@ router.route("/category/get/:categoryId").get(getSinglePublicationCategory);
 
 
 // Author Route
-router.route("/author/createorupdateauthor").post(upload.fields([
-    { name: "banner_image", maxCount:5}]),
-createOrUpdateAuthor)
+router.route("/author/create").post(
+    upload.fields([
+    { name: "banner_image", maxCount:5},
+    { name: "thumbnail_image", maxCount:5},
+    { name: "author_image", maxCount:5},
+]),
+createAuthorList)
 
-router.route("/author/getauthor").get(getAuthor);
+router.route("/author/all").get(getAuthor);
+
+router.route("/author/update/:authorId").put(
+    upload.fields([
+        { name: "banner_image", maxCount:5},
+        { name: "thumbnail_image", maxCount:5},
+        { name: "author_image", maxCount:5},
+    ]), updateAuthor
+)
+
+router.route("/author/get/:authorId").get(getSingleAuthor)
 
 
 //  --------------------------------------- Config --------------------------------------------------------
@@ -63,6 +79,14 @@ createOrUpdatePublicationEbookConfig
 );
 router.route("/ebook/getpublictionebookconfig").get(getPublicationEbookConfig);
 router.route("/ebook/getpublictionebookconfigforuser").get(getPublicationEbookConfigForUser);
+
+
+// Publisher
+router.route("/publisher/new").post(upload.fields([]), createPublisher);
+router.route("/publisher/update/:id").put(upload.fields([]), updatePublisher);
+router.route("/publisher/delete/:id").delete(deletePublisher);
+router.route("/publisher/single/:id").get(getSinglePublisher);
+router.route("/publisher/all").get(getPublishers);
 
 
 

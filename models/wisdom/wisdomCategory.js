@@ -15,6 +15,7 @@ const wisdomCategorySchema = new mongoose.Schema(
       required: true,
       unique: true,
     },
+    tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
     metaTitle: {
       type: String,
     },

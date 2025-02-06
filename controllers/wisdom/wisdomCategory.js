@@ -6,16 +6,18 @@ const { wisdomReserveKeywords } = require("../../utils/reserveKeywords");
 
 // Wisdom Category API's
 exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
-  const {
+  let {
     name,
     slug,
     metaTitle,
     sequence,
+    tags,
     metaKeywords,
     metaDescription,
     web,
     app,
   } = req.body;
+
 
   // Check if the Slug is a Reserved Keyword
   if (wisdomReserveKeywords.includes(slug.toLowerCase())) {
@@ -45,6 +47,18 @@ exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     }
   }
 
+  if (tags !== undefined) {
+
+    if (tags) {
+
+      tags = tags?.split(",").filter(Boolean);
+    } else {
+
+      tags = [];
+    }
+  }
+
+
   const existingWisdomCategory = await WisdomCategory.findOne({
     name: name,
     slug: slug,
@@ -60,6 +74,7 @@ exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   const wisdomCategory = await WisdomCategory.create({
     name: name,
     slug: slug,
+    tags: tags,
     metaTitle: metaTitle,
     metaDescription: metaDescription,
     metaKeywords: metaKeywords,
@@ -104,7 +119,9 @@ exports.getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     wisdomCategoryList = await WisdomCategory.find(query);
   } else {
     wisdomCategoryList = await WisdomCategory.find(query)
-      .limit(limit)
+      .limit(limit).populate({
+        path: "tags",
+      })
       .skip(skip).sort({ createdAt: -1 });
   }
   const totalCount = await WisdomCategory.find(query).countDocuments();
@@ -144,7 +161,9 @@ exports.getSingleWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   const url = req.protocol + "://" + req.get("host");
   const categoryId = req.params.categoryId;
 
-  const existingCategory = await WisdomCategory.findById(categoryId).lean();
+  const existingCategory = await WisdomCategory.findById(categoryId).lean().populate({
+    path: "tags"
+  });
 
   if (!existingCategory) {
     return new ErrorHandler("Wisdom Category Doesn't Existing or Found", 404);
@@ -172,12 +191,13 @@ exports.getSingleWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 //Controller To Update Wisdom Category
 exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   const categoryId = req.params.categoryId;
-  const {
+  let {
     name,
     slug,
     metaTitle,
     metaDescription,
     sequence,
+    tags,
     metaKeywords,
     web,
     app,
@@ -202,11 +222,19 @@ exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("This slug already exists in WisdomList. Please choose another.", 400));
   }
 
+  if (tags !== undefined) {
+    if (tags) {
+      tags = tags?.split(",").filter(Boolean);
+    } else {
+      tags = [];
+    }
+  }
 
   // Update Category details
   if (name) existingCategory.name = name;
   if (active !== null && active !== undefined) existingCategory.active = active;
   if (slug) existingCategory.slug = slug;
+  if (tags) existingCategory.tags = tags;
   if (metaTitle) existingCategory.metaTitle = metaTitle;
   if (metaDescription) existingCategory.metaDescription = metaDescription;
   if (metaKeywords) existingCategory.metaKeywords = metaKeywords;
