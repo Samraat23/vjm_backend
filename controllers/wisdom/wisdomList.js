@@ -450,7 +450,7 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
       query.content_type = undefined;
     }
   }
-  
+
   if (req.query.text) {
     query.$or = [
       { [`${type}.general_prayer.title.${selectedLanguage}`]: { $regex: req.query.text, $options: "i" } },
@@ -645,13 +645,16 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
   const url = process.env.SERVER_URL;
   const type = req.query.type ?? "web";
   const slug = req.params.wisdomListSlug;
+  const contentType = req.query.contentType ?? "general";
   const selectedLanguage = req.query.selectedLanguage ?? "en";
 
-  const generateImageUrl = (imagePath) => imagePath ? `${url}/public${imagePath}` : null;
+  const generateImageUrl = (imagePath) => imagePath ? `${url}public${imagePath}` : null;
 
   let response = null;
   let pageType = null;
-  let existingCategory = await WisdomCategory.findOne({ slug: slug, active: true });
+  let formattedArticleList = [];
+  let formattedRelatedList = [];
+  let existingCategory = await WisdomCategory.findOne({ slug: slug, active: true, [`${type}.active`]: true });
 
   if (existingCategory) {
     pageType = "category";
@@ -680,7 +683,7 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
     response = formattedData
   }
   else {
-    const existingWisdomList = await WisdomList.findOne({ slug: slug, active: true })
+    const existingWisdomList = await WisdomList.findOne({ slug: slug, active: true, [`${type}.active`]: true })
       .populate({
         path: "categories",
       })
@@ -692,6 +695,13 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
     if (!existingWisdomList) {
       return next(new ErrorHandler("Wisdom List Doesn't Exist or Found", 404));
     }
+
+    // Extract tag IDs from the existing wisdom list
+    const tagIds = existingWisdomList.tags.map(tag => tag._id);
+    // Extract active content types (audio, video, article)
+    const activeContentTypes = Object.entries(existingWisdomList.general_prayer_content_type)
+      .filter(([key, value]) => value === true)
+      .map(([key]) => key);
 
     pageType = "wisdomPage";
     existingWisdomList.banner_image = generateImageUrl(existingWisdomList.banner_image);
@@ -711,9 +721,7 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
         existingWisdomList.general_prayer_content.audio.audiofile = generateImageUrl(existingWisdomList.general_prayer_content.audio.audiofile);
       }
     }
-
-    const formattedData = { ...existingWisdomList };
-
+    let formattedData = { ...existingWisdomList };
     if (type === "web") {
       delete formattedData.app;
       if (formattedData.web) {
@@ -732,7 +740,6 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
         }
       }
     }
-
     if (type === "app") {
       delete formattedData.web;
       if (formattedData.app) {
@@ -752,13 +759,132 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
       }
     }
 
+    // Updated the Tags Title Based on the Selected Language
+    if (formattedData.tags.length) {
+      formattedData.tags = formattedData.tags.map(tag => ({
+        ...tag,
+        title: tag.title[selectedLanguage] || ''
+      }))
+    }
+
+    // Latest Article List Fetching
+    let latestArticleList = await WisdomList.find({ active: true, [`${type}.active`]: true, [`general_prayer_content_type.article`]: true, content_type: contentType }).sort({ _id: -1 }).limit(4).populate({ path: "categories", select: "name active web.active app.active" }).populate({ path: "tags" });
+    // Validate the Each Category and Tags Status is True For Latest Article
+    const filteredLatestArticleList = latestArticleList.filter((latestArticle) => {
+      const areAllCategoriesActive = latestArticle.categories.every((cat) => cat.active && cat[type].active);
+      const areAllTagsActive = latestArticle.tags.every((tag) => tag.active);
+      return areAllCategoriesActive && areAllTagsActive;
+    });
+
+    if (filteredLatestArticleList.length > 0) {
+      formattedArticleList = filteredLatestArticleList.map((latestArticle) => {
+        let formattedArticle = { ...latestArticle._doc }
+        formattedArticle.thumbnail_image = generateImageUrl(formattedArticle.thumbnail_image);
+        if (formattedArticle.general_prayer_content) {
+          if (formattedArticle.general_prayer_content.article) {
+            formattedArticle.general_prayer_content.article.banner_image = generateImageUrl(formattedArticle.general_prayer_content.article.banner_image);
+            formattedArticle.general_prayer_content.article.thumbnail_image = generateImageUrl(formattedArticle.general_prayer_content.article.thumbnail_image);
+          }
+        }
+        if (type === "web") {
+          delete formattedArticle.app;
+          if (formattedArticle.web) {
+            if (formattedArticle.web.general_prayer) {
+              formattedArticle.web.general_prayer.title = formattedArticle.web.general_prayer.title?.[selectedLanguage] || "";
+              formattedArticle.web.general_prayer.description = formattedArticle.web.general_prayer.description?.[selectedLanguage] || "";
+              formattedArticle.web.general_prayer.shortDescription = formattedArticle.web.general_prayer.shortDescription?.[selectedLanguage] || "";
+            }
+          }
+        }
+        if (type === "app") {
+          delete formattedArticle.web;
+          if (formattedArticle.app) {
+            if (formattedArticle.app.general_prayer) {
+              formattedArticle.app.general_prayer.title = formattedArticle.app.general_prayer.title?.[selectedLanguage] || "";
+              formattedArticle.app.general_prayer.description = formattedArticle.app.general_prayer.description?.[selectedLanguage] || "";
+              formattedArticle.app.general_prayer.shortDescription = formattedArticle.app.general_prayer.shortDescription?.[selectedLanguage] || "";
+            }
+          }
+        }
+        return formattedArticle;
+      });
+    }
+
+
+    // Prepare query for related wisdom lists (EXCLUDE existingWisdomList)
+    let relatedQuery = {
+      active: true,
+      [`${type}.active`]: true,
+      tags: { $in: tagIds },
+      content_type: contentType,
+      _id: { $ne: existingWisdomList._id },
+      $or: activeContentTypes.map(contentType => ({
+        [`general_prayer_content_type.${contentType}`]: true
+      }))
+    };
+
+    console.log("The relatedQuery value is:", relatedQuery)
+    // Related Article List Fetching
+    let relatedList = await WisdomList.find(relatedQuery).sort({ _id: -1 }).limit(10).populate({ path: "categories", select: "name active web.active app.active" }).populate({ path: "tags" });
+    // Validate the Each Category and Tags Status is True For Latest Article
+
+    const formattedRelatedDataList = relatedList.filter((relatedData) => {
+      const areAllCategoriesActive = relatedData.categories.every((cat) => cat.active && cat[type].active);
+      const areAllTagsActive = relatedData.tags.every((tag) => tag.active);
+      return areAllCategoriesActive && areAllTagsActive;
+    });
+
+    if (formattedRelatedDataList.length > 0) {
+      formattedRelatedList = formattedRelatedDataList.map((relatedData) => {
+        let formattedRelatedData = { ...relatedData._doc }
+        formattedRelatedData.thumbnail_image = generateImageUrl(formattedRelatedData.thumbnail_image);
+        if (formattedRelatedData.general_prayer_content) {
+          if (formattedRelatedData.general_prayer_content.article) {
+            formattedRelatedData.general_prayer_content.article.banner_image = generateImageUrl(formattedRelatedData.general_prayer_content.article.banner_image);
+            formattedRelatedData.general_prayer_content.article.thumbnail_image = generateImageUrl(formattedRelatedData.general_prayer_content.article.thumbnail_image);
+          }
+          if (formattedRelatedData.general_prayer_content.audio) {
+            formattedRelatedData.general_prayer_content.audio.banner_image = generateImageUrl(formattedRelatedData.general_prayer_content.audio.banner_image);
+            formattedRelatedData.general_prayer_content.audio.thumbnail_image = generateImageUrl(formattedRelatedData.general_prayer_content.audio.thumbnail_image);
+            formattedRelatedData.general_prayer_content.audio.thumbnail_image = generateImageUrl(formattedRelatedData.general_prayer_content.audio.thumbnail_image);
+          }
+          if (formattedRelatedData.general_prayer_content.video) {
+            formattedRelatedData.general_prayer_content.video.banner_image = generateImageUrl(formattedRelatedData.general_prayer_content.video.banner_image);
+            formattedRelatedData.general_prayer_content.video.thumbnail_image = generateImageUrl(formattedRelatedData.general_prayer_content.video.thumbnail_image);
+          }
+        }
+        if (type === "web") {
+          delete formattedRelatedData.app;
+          if (formattedRelatedData.web) {
+            if (formattedRelatedData.web.general_prayer) {
+              formattedRelatedData.web.general_prayer.title = formattedRelatedData.web.general_prayer.title?.[selectedLanguage] || "";
+              formattedRelatedData.web.general_prayer.description = formattedRelatedData.web.general_prayer.description?.[selectedLanguage] || "";
+              formattedRelatedData.web.general_prayer.shortDescription = formattedRelatedData.web.general_prayer.shortDescription?.[selectedLanguage] || "";
+            }
+          }
+        }
+        if (type === "app") {
+          delete formattedRelatedData.web;
+          if (formattedRelatedData.app) {
+            if (formattedRelatedData.app.general_prayer) {
+              formattedRelatedData.app.general_prayer.title = formattedRelatedData.app.general_prayer.title?.[selectedLanguage] || "";
+              formattedRelatedData.app.general_prayer.description = formattedRelatedData.app.general_prayer.description?.[selectedLanguage] || "";
+              formattedRelatedData.app.general_prayer.shortDescription = formattedRelatedData.app.general_prayer.shortDescription?.[selectedLanguage] || "";
+            }
+          }
+        }
+        return formattedRelatedData;
+      });
+    }
     response = formattedData;
   }
 
   res.status(200).json({
     success: true,
-    message: "Wisdom is Fetched Successfully",
+    message: "Wisdom Data is Fetched Successfully",
     wisdomData: response,
+    latestData: formattedArticleList,
+    relatedData: formattedRelatedList,
     pageType: pageType,
   });
 });

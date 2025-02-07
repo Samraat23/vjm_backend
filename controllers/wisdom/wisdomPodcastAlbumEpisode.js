@@ -126,7 +126,7 @@ exports.getWisdomPodcastEpisodeList = catchAsyncErrors(
     if (req.query.exportData === "true") {
       wisdomPodcastEpisodeList = await WisdomPodcastEpisodeList.find(query);
     } else {
-      wisdomPodcastEpisodeList = await WisdomPodcastEpisodeList.find(query).populate({ path: "tags" }).populate({ path: "categories" }).populate({ path: "parentAlbum" })
+      wisdomPodcastEpisodeList = await WisdomPodcastEpisodeList.find(query).populate({ path: "tags" }).populate({ path: "categories" })
         .limit(limit)
         .skip(skip);
     }
@@ -169,11 +169,6 @@ exports.getSingleWisdomPodcastEpisode = catchAsyncErrors(
         })
         .lean();
 
-    console.log(
-      "The episdoeId and existingWisdomPodcastEpisode value is:",
-      episodeId,
-      existingWisdomPodcastEpisode
-    );
 
     if (!existingWisdomPodcastEpisode) {
       return new ErrorHandler(
