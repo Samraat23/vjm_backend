@@ -70,7 +70,7 @@ const bookListSchema = new mongoose.Schema(
             type: String,
         },
         tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
-        categories: [{ type: mongoose.Schema.ObjectId, ref: "wisdomcategories" }],
+        categories: [{ type: mongoose.Schema.ObjectId, ref: "publicationcategories" }],
         authors: [{ type: mongoose.Schema.ObjectId, ref: "authors" }],
         publishers: [{ type: mongoose.Schema.ObjectId, ref: "publishers" }],
         book_type: {
