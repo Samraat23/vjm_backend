@@ -6,6 +6,7 @@ const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPubl
 const { createOrUpdatePublicationPageConfig, getPublicationPageConfig, getPublicationPageConfigForUser } = require("../controllers/configPages/publication/publicatonPage");
 const { createPublisher, updatePublisher, deletePublisher, getSinglePublisher, getPublishers } = require("../controllers/publication/books/publisher");
 const { createBookList, getAllBookList, updateBookList, getSingleBookList, getPublicationBookListForUser } = require("../controllers/publication/books/bookList");
+const { createOrUpdatePublicationSpiritualConfig, getPublicationSpiritualConfig, getPublicationSpiritualConfigForUser } = require("../controllers/configPages/publication/spiritual")
 const router = express.Router();
 
 router.route("/category/create").post(
@@ -80,6 +81,22 @@ router.route("/ebook/createorupdatepublictionebook").post(
 );
 router.route("/ebook/getpublictionebookconfig").get(getPublicationEbookConfig);
 router.route("/ebook/getpublictionebookconfigforuser").get(getPublicationEbookConfigForUser);
+
+
+
+// Spiritual-Book
+router.route("/spiritual/createorupdatepublictionspiritual").post(
+    upload.fields([
+        { name: "desk_banner_image", maxCount: 5 },
+        { name: "mob_banner_image", maxCount: 5 },
+        { name: "thumbnail_image", maxCount: 5 },
+        { name: "app_thumbnail_image", maxCount: 5 },
+        { name: "app_banner_image", maxCount: 5 },
+    ]),
+    createOrUpdatePublicationSpiritualConfig
+);
+router.route("/spiritual/getpublictionspiritualconfig").get(getPublicationSpiritualConfig);
+router.route("/spiritual/getpublictionspiritualconfigforuser").get(getPublicationSpiritualConfigForUser);
 
 
 // Publisher
