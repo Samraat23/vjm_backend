@@ -72,6 +72,8 @@ router.route("/ebook/createorupdatepublictionebook").post(
     upload.fields([
         { name: "desk_banner_image", maxCount: 5 },
         { name: "mob_banner_image", maxCount: 5 },
+        { name: "thumbnail_image", maxCount: 5 },
+        { name: "app_thumbnail_image", maxCount: 5 },
         { name: "app_banner_image", maxCount: 5 },
     ]),
     createOrUpdatePublicationEbookConfig
