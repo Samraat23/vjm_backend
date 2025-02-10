@@ -291,3 +291,233 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
+
+
+
+
+
+
+
+
+// Controller To Get Wisdom Publication Book List for User
+exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) => {
+    const url = process.env.SERVER_URL;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 3;
+    const selectedLanguage = req.query.selectedLanguage ?? "en";
+    const type = req.query.type ?? "web";
+
+    const skip = (page - 1) * limit;
+
+
+    let recentBooks = null;
+    let tags = null;
+    let categories = null;
+
+    let query = { "active": true, [`${type}.active`]: true };
+    if (req.query.categoryId) {
+        query.categories = req.query.categoryId;
+    }
+
+    if (req.query.language) {
+        query.prefered_language = req.query.language;
+    }
+
+    let sortvalue = { sequence: 1 }
+    if (req.query.sort === "atoz") {
+        sortvalue = { title: 1 }
+    } else if (req.query.sort === "ztoa") {
+        sortvalue = { title: -1 }
+    } else if (req.query.sort === "newest") {
+        sortvalue = { createdAt: -1 }
+    } else if (req.query.sort === "oldest") {
+        sortvalue = { createdAt: 1 }
+    }
+
+
+    // WisdomBook List Fetch Start
+    let wisdomBookList = await BookList.find(query).populate({
+        path: "categories",
+    }).populate({
+        path: "publishers",
+    }).populate({
+        path: "authors",
+    }).populate({
+        path: "tags",
+    }).limit(limit).skip(skip).sort(sortvalue);
+
+    const totalCount = await BookList.find(query).countDocuments();
+
+    if (!wisdomBookList) {
+        return next(
+            new ErrorHandler("No Wisdom Book List are Found to Fetched", 400)
+        );
+    }
+
+    // Validate the Each Category and Tags Status is True For Book List
+    const filteredBookList = wisdomBookList.filter((book) => {
+        const areAllCategoriesActive = book.categories.every((cat) => cat.active);
+        const areAllTagsActive = book.tags.every((tag) => tag.active);
+        return areAllCategoriesActive && areAllTagsActive;
+    });
+
+    const formattedBookList = filteredBookList.map((bookData) => {
+        const formattedData = { ...bookData._doc };
+
+        if (type === "web") {
+            delete formattedData.app;
+            if (bookData.web) {
+                if (bookData.web) {
+                    formattedData.web.title = bookData.web.title?.[selectedLanguage] || "";
+                    formattedData.web.description = bookData.web.description?.[selectedLanguage] || "";
+                    formattedData.web.shortDescription = bookData.web.shortDescription?.[selectedLanguage] || "";
+                }
+            }
+        }
+        if (type === "app") {
+            delete formattedData.web;
+            if (bookData.app) {
+                if (bookData.app) {
+                    formattedData.app.title = bookData.app.title?.[selectedLanguage] || "";
+                    formattedData.app.description = bookData.app.description?.[selectedLanguage] || "";
+                    formattedData.app.shortDescription = bookData.app.shortDescription?.[selectedLanguage] || "";
+                }
+            }
+        }
+        return formattedData;
+    });
+
+    for (let wisdomBookData of formattedBookList) {
+        if (wisdomBookData.desk_banner_image) {
+            wisdomBookData.desk_banner_image = `${url}public${wisdomBookData.desk_banner_image}`;
+        }
+        if (wisdomBookData.mob_banner_image) {
+            wisdomBookData.mob_banner_image = `${url}public${wisdomBookData.mob_banner_image}`;
+        }
+        if (wisdomBookData.thumbnail_image) {
+            wisdomBookData.thumbnail_image = `${url}public${wisdomBookData.thumbnail_image}`;
+        }
+        if (wisdomBookData.featured_image) {
+            wisdomBookData.featured_image = `${url}public${wisdomBookData.featured_image}`;
+        }
+    }
+    //  Wisdom Book List End
+
+    const recentBookList = await BookList.find({ active: true, [`${type}.active`]: true }).select("web app title slug mrp selling_price thumbnail_image").sort({ createdAt: -1 }).limit(3);
+
+    const formattedRecentBookList = recentBookList.map((recentBook) => {
+        const formattedData = { ...recentBook._doc };
+
+        formattedData.thumbnail_image = `${url}public${formattedData?.thumbnail_image}`
+        if (type === "web") {
+            delete formattedData.app;
+            if (recentBook.web) {
+                formattedData.web.title = recentBook.web.title?.[selectedLanguage] || "";
+                formattedData.web.description = recentBook.web.description?.[selectedLanguage] || "";
+                formattedData.web.shortDescription = recentBook.web.shortDescription?.[selectedLanguage] || "";
+            }
+        }
+        if (type === "app") {
+            delete formattedData.web;
+            if (recentBook.app) {
+                formattedData.app.title = recentBook.app.title?.[selectedLanguage] || "";
+                formattedData.app.description = recentBook.app.description?.[selectedLanguage] || "";
+                formattedData.app.shortDescription = recentBook.app.shortDescription?.[selectedLanguage] || "";
+            }
+        }
+        return formattedData;
+    })
+
+
+    console.log("The recentBooksList value is:", formattedRecentBookList)
+    res.status(200).json({
+        success: true,
+        message: "All Wisdom Publication Book List is Fetched Successfully",
+        wisdomPublicationBookList: formattedBookList,
+        recentBooks: formattedRecentBookList,
+        currentPage: page,
+        limit: limit,
+        skip: skip,
+        totalPage: Math.ceil(totalCount / limit),
+        totalWisdomPublicationBooks: totalCount,
+    });
+});
+
+
+// Controller To Get the Single Wisdom Book List Based on Slug
+exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(
+    async (req, res, next) => {
+        const url = process.env.SERVER_URL;
+        const type = req.query.type ?? "web";
+        const selectedLanguage = req.query.selectedLanguage ?? "en";
+        const bookSlug = req.params.bookSlug;
+
+        const existingBookList =
+            await BookList.findOne({ slug: bookSlug, active: true }).populate({
+                path: "tags",
+            }).populate({
+                path: "publishers",
+            }).populate({
+                path: "authors",
+            }).populate({
+                path: "categories",
+            });
+
+        let response = null;
+
+        if (!existingBookList) {
+            return new ErrorHandler(
+                "Wisdom Publication Book List Doesn't Existing or Found",
+                404
+            );
+        }
+
+        if (existingBookList) {
+            const formattedData = { ...existingBookList._doc }
+
+            if (type === "web") {
+                delete formattedData.app
+                if (formattedData.web) {
+                    formattedData.web.title = formattedData.web.title?.[selectedLanguage] || "";
+                    formattedData.web.description = formattedData.web.description?.[selectedLanguage] || "";
+                    formattedData.web.shortDescription = formattedData.web.shortDescription?.[selectedLanguage] || "";
+                }
+            }
+            if (type === "app") {
+                delete formattedData.web;
+                if (formattedData.app) {
+                    formattedData.app.title = formattedData.app.title?.[selectedLanguage] || "";
+                    formattedData.app.description = formattedData.app.description?.[selectedLanguage] || "";
+                    formattedData.app.shortDescription = formattedData.app.shortDescription?.[selectedLanguage] || "";
+                }
+            }
+            formattedData.desk_banner_image
+                ? (formattedData.desk_banner_image = `${url}public${formattedData?.desk_banner_image}`)
+                : formattedData?.desk_banner_image;
+            formattedData.mob_banner_image
+                ? (formattedData.mob_banner_image = `${url}public${formattedData?.mob_banner_image}`)
+                : formattedData?.mob_banner_image;
+            formattedData.thumbnail_image
+                ? (formattedData.thumbnail_image = `${url}public${formattedData?.thumbnail_image}`)
+                : formattedData?.thumbnail_image;
+            formattedData.featured_image
+                ? (formattedData.featured_image = `${url}public${formattedData?.featured_image}`)
+                : formattedData?.featured_image;
+
+            //Updated the tags based on the SelectedLanguage
+            if (formattedData?.tags?.length) {
+                formattedData.tags = formattedData.tags.map(tag => ({
+                    ...tag._doc,
+                    title: tag.title?.[selectedLanguage] || ""
+                }));
+            }
+            response = formattedData;
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Wisdom Podcast Episode is Fetched Successfully",
+            episodeData: response,
+        });
+    }
+);

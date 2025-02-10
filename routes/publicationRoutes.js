@@ -5,7 +5,7 @@ const { getAuthor, createAuthorList, updateAuthor, getSingleAuthor } = require("
 const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPublicationEbookConfigForUser } = require("../controllers/configPages/publication/ebook");
 const { createOrUpdatePublicationPageConfig, getPublicationPageConfig, getPublicationPageConfigForUser } = require("../controllers/configPages/publication/publicatonPage");
 const { createPublisher, updatePublisher, deletePublisher, getSinglePublisher, getPublishers } = require("../controllers/publication/books/publisher");
-const { createBookList, getAllBookList, updateBookList, getSingleBookList } = require("../controllers/publication/books/bookList");
+const { createBookList, getAllBookList, updateBookList, getSingleBookList, getPublicationBookListForUser } = require("../controllers/publication/books/bookList");
 const router = express.Router();
 
 router.route("/category/create").post(
@@ -100,5 +100,8 @@ router
     .get(getSingleBookList);
 
 
+
+// Book Route for the User
+router.route("/book/user/all").get(getPublicationBookListForUser);
 
 module.exports = router;
