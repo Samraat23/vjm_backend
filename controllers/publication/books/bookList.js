@@ -1,8 +1,9 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const BookList = require("../../../models/publication/books/bookList");
+const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createBookList = catchAsyncErrors(async (req, res, next) => {
-    const {
+    let {
         title,
         shortDescription,
         slug,
@@ -14,7 +15,9 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
         publish_date,
         tags,
         categories,
+        isbn_code,
         authors,
+        sku_code,
         publishers,
         language,
         book_type,
@@ -55,6 +58,7 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
         slug,
         mrp,
         selling_price,
+        sku_code,
         edition,
         no_of_pages,
         rating,
@@ -65,6 +69,7 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
         publishers: publishers ? publishers.split(",").filter(Boolean) : [],
         language,
         book_type,
+        isbn_code,
         metaTitle,
         metaDescription,
         metaKeywords,
@@ -191,14 +196,16 @@ exports.getSingleBookList = catchAsyncErrors(
 //Controller To Update Book List
 exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
     const bookId = req.params.bookId;
-    const {
+    let {
         title,
         shortDescription,
         slug,
         mrp,
         selling_price,
         edition,
+        isbn_code,
         no_of_pages,
+        sku_code,
         rating,
         publish_date,
         tags,
@@ -219,7 +226,7 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
     console.log("The active Value is:", active);
 
     // Fetch the existing Category
-    const existingBookList = await Book.findById(
+    const existingBookList = await BookList.findById(
         bookId
     );
     if (!existingBookList) {
@@ -249,6 +256,19 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
     if (active !== null && active !== undefined)
         existingBookList.active = active;
     if (slug) existingBookList.slug = slug;
+    if (mrp) existingBookList.mrp = mrp;
+    if (sku_code) existingBookList.sku_code = sku_code;
+    if (selling_price) existingBookList.selling_price = selling_price;
+    if (edition) existingBookList.edition = edition;
+    if (no_of_pages) existingBookList.no_of_pages = no_of_pages;
+    if (rating) existingBookList.rating = rating;
+    if (authors) existingBookList.authors = authors;
+    if (isbn_code) existingBookList.isbn_code = isbn_code;
+    if (publish_date) existingBookList.publish_date = publish_date;
+    if (publishers) existingBookList.publishers = publishers;
+    if (spiritual_book) existingBookList.spiritual_book = JSON.parse(spiritual_book);
+    if (language) existingBookList.language = language;
+    if (book_type) existingBookList.book_type = book_type;
     if (metaTitle) existingBookList.metaTitle = metaTitle;
     if (metaDescription)
         existingBookList.metaDescription = metaDescription;
@@ -256,10 +276,9 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
     if (tags) existingBookList.tags = tags;
     if (categories) existingBookList.categories = categories;
     if (sequence) existingBookList.sequence = sequence;
-    if (trailer) existingBookList.trailer = JSON.parse(trailer);
     if (web) existingBookList.web = JSON.parse(web);
     if (app) existingBookList.app = JSON.parse(app);
-    if (prefered_language) existingBookList.prefered_language = prefered_language;
+    // if (prefered_language) existingBookList.prefered_language = prefered_language;
 
     if (req.files) {
         const {
@@ -286,7 +305,7 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
 
     res.status(200).json({
         success: true,
-        message: "Wisdom Podcast Album is Updated Successfully",
+        message: "Wisdom Publication Album is Updated Successfully",
         existingBookList,
     });
 });
