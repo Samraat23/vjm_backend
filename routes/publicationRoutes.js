@@ -5,27 +5,26 @@ const { getAuthor, createAuthorList, updateAuthor, getSingleAuthor } = require("
 const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPublicationEbookConfigForUser } = require("../controllers/configPages/publication/ebook");
 const { createOrUpdatePublicationPageConfig, getPublicationPageConfig, getPublicationPageConfigForUser } = require("../controllers/configPages/publication/publicatonPage");
 const { createPublisher, updatePublisher, deletePublisher, getSinglePublisher, getPublishers } = require("../controllers/publication/books/publisher");
+const { createBookList } = require("../controllers/publication/books/bookList");
 const router = express.Router();
 
-
-
 router.route("/category/create").post(
-upload.fields([
-    { name: "logo_image", maxCount: 5 },
-    { name: "banner_image", maxCount: 5 },
-    { name: "thumbnail_image", maxCount: 5 },
-]),
-createPublicationCategory
+    upload.fields([
+        { name: "logo_image", maxCount: 5 },
+        { name: "banner_image", maxCount: 5 },
+        { name: "thumbnail_image", maxCount: 5 },
+    ]),
+    createPublicationCategory
 );
 
 router.route("/category/all").get(getPublicationCategory);
 router.route("/category/update/:categoryId").put(
-upload.fields([
-    { name: "logo_image", maxCount: 5 },
-    { name: "banner_image", maxCount: 5 },
-    { name: "thumbnail_image", maxCount: 5 },
-]),
-updatePublicationCategory
+    upload.fields([
+        { name: "logo_image", maxCount: 5 },
+        { name: "banner_image", maxCount: 5 },
+        { name: "thumbnail_image", maxCount: 5 },
+    ]),
+    updatePublicationCategory
 );
 router.route("/category/get/:categoryId").get(getSinglePublicationCategory);
 
@@ -33,19 +32,19 @@ router.route("/category/get/:categoryId").get(getSinglePublicationCategory);
 // Author Route
 router.route("/author/create").post(
     upload.fields([
-    { name: "banner_image", maxCount:5},
-    { name: "thumbnail_image", maxCount:5},
-    { name: "author_image", maxCount:5},
-]),
-createAuthorList)
+        { name: "banner_image", maxCount: 5 },
+        { name: "thumbnail_image", maxCount: 5 },
+        { name: "author_image", maxCount: 5 },
+    ]),
+    createAuthorList)
 
 router.route("/author/all").get(getAuthor);
 
 router.route("/author/update/:authorId").put(
     upload.fields([
-        { name: "banner_image", maxCount:5},
-        { name: "thumbnail_image", maxCount:5},
-        { name: "author_image", maxCount:5},
+        { name: "banner_image", maxCount: 5 },
+        { name: "thumbnail_image", maxCount: 5 },
+        { name: "author_image", maxCount: 5 },
     ]), updateAuthor
 )
 
@@ -56,12 +55,12 @@ router.route("/author/get/:authorId").get(getSingleAuthor)
 
 // Main Config
 router.route("/config/createorupdatepublicationpageconfig").post(
-upload.fields([
-    { name: "desk_banner_image", maxCount: 5 },
-    { name: "mob_banner_image", maxCount: 5 },
-    { name: "app_banner_image", maxCount: 5 },
-]),
-createOrUpdatePublicationPageConfig
+    upload.fields([
+        { name: "desk_banner_image", maxCount: 5 },
+        { name: "mob_banner_image", maxCount: 5 },
+        { name: "app_banner_image", maxCount: 5 },
+    ]),
+    createOrUpdatePublicationPageConfig
 );
 router.route("/config/getpublicationpageconfig").get(getPublicationPageConfig);
 router.route("/config/getpublicationpageconfigforuser").get(getPublicationPageConfigForUser);
@@ -70,12 +69,12 @@ router.route("/config/getpublicationpageconfigforuser").get(getPublicationPageCo
 
 // E-Book
 router.route("/ebook/createorupdatepublictionebook").post(
-upload.fields([
-    { name: "desk_banner_image", maxCount: 5 },
-    { name: "mob_banner_image", maxCount: 5 },
-    { name: "app_banner_image", maxCount: 5 },
-]),
-createOrUpdatePublicationEbookConfig
+    upload.fields([
+        { name: "desk_banner_image", maxCount: 5 },
+        { name: "mob_banner_image", maxCount: 5 },
+        { name: "app_banner_image", maxCount: 5 },
+    ]),
+    createOrUpdatePublicationEbookConfig
 );
 router.route("/ebook/getpublictionebookconfig").get(getPublicationEbookConfig);
 router.route("/ebook/getpublictionebookconfigforuser").get(getPublicationEbookConfigForUser);
@@ -88,6 +87,9 @@ router.route("/publisher/delete/:id").delete(deletePublisher);
 router.route("/publisher/single/:id").get(getSinglePublisher);
 router.route("/publisher/all").get(getPublishers);
 
+
+// Book List Routes
+router.route("/book/create").get(createBookList);
 
 
 module.exports = router;
