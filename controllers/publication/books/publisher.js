@@ -6,8 +6,6 @@ const ErrorHandler = require("../../../utils/errorHandler");
 exports.createPublisher = catchAsyncErrors(async (req, res, next) => {
   const { name, slug, title } = req.body;
 
-  console.log("The req.body value is:", req.body);
-
   const existingPublisher = await Publishers.findOne({ name: name, slug: slug });
   
   if (existingPublisher) {

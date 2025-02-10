@@ -99,8 +99,7 @@ exports.getWisdomPodcastPageConfig = catchAsyncErrors(
 exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
   async (req, res, next) => {
     const url = process.env.SERVER_URL;
-    const selectedLanguage = req.query.selectedLanguage || "en"; // Default selectedLanguage to "en" if not provided
-    console.log("selectedLanguage", selectedLanguage);
+    const selectedLanguage = req.query.selectedLanguage || "en";
     const wisdomPodcastPage = await WisdomPodcastPageConfig.findOne({});
     if (!wisdomPodcastPage) {
       return next(
@@ -153,9 +152,6 @@ exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
         },
       },
     };
-
-
-    console.log("formattedData", formattedData);
 
     res.status(200).json({
       success: true,

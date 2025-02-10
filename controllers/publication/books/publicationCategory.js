@@ -92,8 +92,6 @@ exports.getPublicationCategory = catchAsyncErrors(async (req, res, next) => {
 const url = process.env.SERVER_URL;
 const page = parseInt(req.query.page) || 1;
 const limit = parseInt(req.query.limit) || 10;
-
-console.log("The req.query value is:", req.query);
 const skip = (page - 1) * limit;
 
 let query = {};
@@ -105,8 +103,6 @@ if (req.query.field && req.query.text) {
 if (req.query.active) {
     query.active = req.query.active === "true";
 }
-
-console.log("The Query value is:", query);
 
 let publicationCategoryList;
 if (req.query.exportData === "true") {

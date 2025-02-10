@@ -12,8 +12,6 @@ exports.createAuthorList = catchAsyncErrors(async (req, res, next) => {
         thumbnail_image, 
         author_image 
     } = req.body;
-
-    console.log("This is a Rest data", req.body);
     // Validate required fields
     if (!name || !slug) {
         return next(new ErrorHandler("Name and Slug are required.", 400));
@@ -61,13 +59,10 @@ exports.createAuthorList = catchAsyncErrors(async (req, res, next) => {
 
 
 exports.getAuthor = catchAsyncErrors(async (req, res, next) => {
-    console.log("get Author Data")
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
-
-    console.log("The req.query value is:", req.query);
 
     let query = {};
     if (req.params.slug) {
@@ -82,8 +77,6 @@ exports.getAuthor = catchAsyncErrors(async (req, res, next) => {
     if (req.query.active) {
         query.active = req.query.active === "true";
     }
-
-    console.log("The Query value is:", query);
 
     let authorList;
     if (req.query.exportData === "true") {
@@ -131,17 +124,11 @@ exports.getSingleAuthor = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const authorId = req.params.authorId;
 
-    console.log("authorId req body", authorId)
-
-    const existingAuthor = await Author.findById(authorId).lean() 
-
-    console.log("Testign", existingAuthor)
+    const existingAuthor = await Author.findById(authorId).lean()
 
     if (!existingAuthor) {
-        console.log("testing 3")
         return next(new ErrorHandler("Author Doesn't Exist or Not Found", 404));
     }
-    console.log("Testing 2")
     // Construct full image URLs
     if (existingAuthor.banner_image) {
         existingAuthor.banner_image = `${url}public${existingAuthor.banner_image}`;

@@ -97,10 +97,8 @@ exports.getPublicationEbookConfig = catchAsyncErrors(async (req, res, next) => {
 
 // For User End
 exports.getPublicationEbookConfigForUser = catchAsyncErrors(async (req, res, next) => {
-  console.log("getPublicationEbookConfigForUser", req.query);
   const url = process.env.SERVER_URL;
-  const language = req.query.selectedLanguage || "en"; // Default to English if not provided
-  console.log("lanaguage data", language)
+  const language = req.query.selectedLanguage || "en"; 
   const publicationEbook = await PublicationEbookConfig.findOne({});
   if (!publicationEbook) {
     return next(
@@ -151,9 +149,6 @@ exports.getPublicationEbookConfigForUser = catchAsyncErrors(async (req, res, nex
       },
     },
   };
-
-
-  console.log("formattedData", formattedData);
 
   res.status(200).json({
     success: true,

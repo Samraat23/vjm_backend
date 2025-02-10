@@ -121,8 +121,6 @@ exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
-
-  console.log("The req.query value is:", req.query);
   const skip = (page - 1) * limit;
   let sortvalue = { _id: -1 };
   let query = {};
@@ -161,12 +159,10 @@ exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
   if (req.query.exportData === "true") {
     wisdomList = await WisdomList.find(query);
   } else {
-    console.log("The Query value is:", query);
     wisdomList = await WisdomList.find(query)
       .limit(limit)
       .skip(skip)
       .sort(sortvalue);
-    // console.log("The Wisdom List value is:", wisdomList);
   }
   const totalCount = await WisdomList.find(query).countDocuments();
 
@@ -175,10 +171,6 @@ exports.getWisdomList = catchAsyncErrors(async (req, res, next) => {
   }
 
   for (let wisdomData of wisdomList) {
-    console.log(
-      "The wisdomData content Type value is:",
-      wisdomData.content_type
-    );
 
     if (
       wisdomData?.content_type === "general" ||
@@ -469,8 +461,6 @@ exports.getAllWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) =
   } else if (req.query.sort === "oldest") {
     sortvalue = { createdAt: 1 }
   }
-
-  console.log("The Final Query value is:", query);
 
   // Fetch data from the databases
   const wisdomList = await WisdomList.find(query).sort(sortvalue).populate({ path: "categories", select: "active name" }).populate({ path: "tags", select: "name slug active" });
@@ -822,8 +812,6 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
         [`general_prayer_content_type.${contentType}`]: true
       }))
     };
-
-    console.log("The relatedQuery value is:", relatedQuery)
     // Related Article List Fetching
     let relatedList = await WisdomList.find(relatedQuery).sort({ _id: -1 }).limit(10).populate({ path: "categories", select: "name active web.active app.active" }).populate({ path: "tags" });
     // Validate the Each Category and Tags Status is True For Latest Article

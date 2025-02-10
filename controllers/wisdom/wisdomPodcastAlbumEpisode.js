@@ -106,8 +106,6 @@ exports.getWisdomPodcastEpisodeList = catchAsyncErrors(
     const url = req.protocol + "://" + req.get("host");
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
-
-    console.log("The req.query value is:", req.query);
     const skip = (page - 1) * limit;
 
     let query = {};
@@ -119,8 +117,6 @@ exports.getWisdomPodcastEpisodeList = catchAsyncErrors(
     if (req.query.active) {
       query.active = req.query.active === "true";
     }
-
-    console.log("The Query value is:", query);
 
     let wisdomPodcastEpisodeList;
     if (req.query.exportData === "true") {
@@ -219,7 +215,6 @@ exports.updateWisdomPodcastEpisode = catchAsyncErrors(
       web,
       app,
     } = req.body;
-    console.log("The active Value is:", active);
 
     if (tags !== undefined) {
       if (tags) {

@@ -5,11 +5,7 @@ const ErrorHandler = require("../../utils/errorHandler");
 
 exports.createTag = catchAsyncErrors(async (req, res, next) => {
   const { name, slug, title } = req.body;
-
-
-  console.log("The req.body value is:", req.body);
   const existingTag = await Tags.findOne({ name: name, slug: slug });
-  console.log("The existing Tag value is:", existingTag);
   if (existingTag) {
     return next(
       new ErrorHandler("Tag is Already Exists or Found Provided Details", 400)

@@ -223,7 +223,6 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
         sequence,
         active
     } = req.body;
-    console.log("The active Value is:", active);
 
     // Fetch the existing Category
     const existingBookList = await BookList.findById(
