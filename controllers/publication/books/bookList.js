@@ -278,14 +278,13 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
     if (sequence) existingBookList.sequence = sequence;
     if (web) existingBookList.web = JSON.parse(web);
     if (app) existingBookList.app = JSON.parse(app);
-    // if (prefered_language) existingBookList.prefered_language = prefered_language;
 
     if (req.files) {
         const {
             thumbnail_image,
             desk_banner_image,
             mob_banner_image,
-            trailer_thumbnail_image,
+            featured_image,
         } = req.files;
         if (thumbnail_image) {
             existingBookList.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
@@ -296,8 +295,8 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
         if (mob_banner_image) {
             existingBookList.mob_banner_image = `/images/${mob_banner_image[0]?.filename}`;
         }
-        if (trailer_thumbnail_image) {
-            existingBookList.trailer_thumbnail_image = `/images/${trailer_thumbnail_image[0]?.filename}`;
+        if (featured_image) {
+            existingBookList.featured_image = `/images/${featured_image[0]?.filename}`;
         }
     }
 
@@ -322,10 +321,13 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
 exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 3;
+    const limit = parseInt(req.query.limit) || 9;
     const selectedLanguage = req.query.selectedLanguage ?? "en";
+    const bookType = req.query.book_type ?? "ebook";
     const type = req.query.type ?? "web";
 
+
+    console.log("The book Type value is:", bookType);
     const skip = (page - 1) * limit;
 
 
@@ -383,6 +385,12 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
     const formattedBookList = filteredBookList.map((bookData) => {
         const formattedData = { ...bookData._doc };
 
+        if (formattedData?.authors?.length) {
+            formattedData.authors = formattedData?.authors?.map((author) => ({
+                ...author._doc,
+                title: author?.title?.[selectedLanguage] || ''
+            }))
+        }
         if (type === "web") {
             delete formattedData.app;
             if (bookData.web) {
@@ -420,6 +428,8 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
             wisdomBookData.featured_image = `${url}public${wisdomBookData.featured_image}`;
         }
     }
+
+    console.log("The formattedBookList value is:", formattedBookList?.length)
     //  Wisdom Book List End
 
     const recentBookList = await BookList.find({ active: true, [`${type}.active`]: true }).select("web app title slug mrp selling_price thumbnail_image").sort({ createdAt: -1 }).limit(3);
@@ -464,79 +474,116 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
 
 
 // Controller To Get the Single Wisdom Book List Based on Slug
-exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(
-    async (req, res, next) => {
-        const url = process.env.SERVER_URL;
-        const type = req.query.type ?? "web";
-        const selectedLanguage = req.query.selectedLanguage ?? "en";
-        const bookSlug = req.params.bookSlug;
+exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
+    const url = process.env.SERVER_URL;
+    const type = req.query.type ?? "web";
+    const selectedLanguage = req.query.selectedLanguage ?? "en";
+    const bookSlug = req.params.bookSlug;
 
-        const existingBookList =
-            await BookList.findOne({ slug: bookSlug, active: true }).populate({
-                path: "tags",
-            }).populate({
-                path: "publishers",
-            }).populate({
-                path: "authors",
-            }).populate({
-                path: "categories",
-            });
-
-        let response = null;
-
-        if (!existingBookList) {
-            return new ErrorHandler(
-                "Wisdom Publication Book List Doesn't Existing or Found",
-                404
-            );
-        }
-
-        if (existingBookList) {
-            const formattedData = { ...existingBookList._doc }
-
-            if (type === "web") {
-                delete formattedData.app
-                if (formattedData.web) {
-                    formattedData.web.title = formattedData.web.title?.[selectedLanguage] || "";
-                    formattedData.web.description = formattedData.web.description?.[selectedLanguage] || "";
-                    formattedData.web.shortDescription = formattedData.web.shortDescription?.[selectedLanguage] || "";
-                }
-            }
-            if (type === "app") {
-                delete formattedData.web;
-                if (formattedData.app) {
-                    formattedData.app.title = formattedData.app.title?.[selectedLanguage] || "";
-                    formattedData.app.description = formattedData.app.description?.[selectedLanguage] || "";
-                    formattedData.app.shortDescription = formattedData.app.shortDescription?.[selectedLanguage] || "";
-                }
-            }
-            formattedData.desk_banner_image
-                ? (formattedData.desk_banner_image = `${url}public${formattedData?.desk_banner_image}`)
-                : formattedData?.desk_banner_image;
-            formattedData.mob_banner_image
-                ? (formattedData.mob_banner_image = `${url}public${formattedData?.mob_banner_image}`)
-                : formattedData?.mob_banner_image;
-            formattedData.thumbnail_image
-                ? (formattedData.thumbnail_image = `${url}public${formattedData?.thumbnail_image}`)
-                : formattedData?.thumbnail_image;
-            formattedData.featured_image
-                ? (formattedData.featured_image = `${url}public${formattedData?.featured_image}`)
-                : formattedData?.featured_image;
-
-            //Updated the tags based on the SelectedLanguage
-            if (formattedData?.tags?.length) {
-                formattedData.tags = formattedData.tags.map(tag => ({
-                    ...tag._doc,
-                    title: tag.title?.[selectedLanguage] || ""
-                }));
-            }
-            response = formattedData;
-        }
-
-        res.status(200).json({
-            success: true,
-            message: "Wisdom Podcast Episode is Fetched Successfully",
-            episodeData: response,
+    console.log("The single Book Api is called:", bookSlug, type);
+    const existingBookList =
+        await BookList.findOne({ slug: bookSlug, active: true }).populate({
+            path: "tags",
+        }).populate({
+            path: "publishers",
+        }).populate({
+            path: "authors",
+        }).populate({
+            path: "categories",
         });
+
+    let response = null;
+
+    if (!existingBookList) {
+        return new ErrorHandler(
+            "Wisdom Publication Book List Doesn't Existing or Found",
+            404
+        );
     }
+
+    if (existingBookList) {
+        const formattedData = { ...existingBookList._doc }
+        if (type === "web") {
+            delete formattedData.app
+            if (formattedData.web) {
+                formattedData.web.title = formattedData.web.title?.[selectedLanguage] || "";
+                formattedData.web.description = formattedData.web.description?.[selectedLanguage] || "";
+                formattedData.web.shortDescription = formattedData.web.shortDescription?.[selectedLanguage] || "";
+            }
+        }
+        if (type === "app") {
+            delete formattedData.web;
+            if (formattedData.app) {
+                formattedData.app.title = formattedData.app.title?.[selectedLanguage] || "";
+                formattedData.app.description = formattedData.app.description?.[selectedLanguage] || "";
+                formattedData.app.shortDescription = formattedData.app.shortDescription?.[selectedLanguage] || "";
+            }
+        }
+        formattedData.desk_banner_image
+            ? (formattedData.desk_banner_image = `${url}public${formattedData?.desk_banner_image}`)
+            : formattedData?.desk_banner_image;
+        formattedData.mob_banner_image
+            ? (formattedData.mob_banner_image = `${url}public${formattedData?.mob_banner_image}`)
+            : formattedData?.mob_banner_image;
+        formattedData.thumbnail_image
+            ? (formattedData.thumbnail_image = `${url}public${formattedData?.thumbnail_image}`)
+            : formattedData?.thumbnail_image;
+        formattedData.featured_image
+            ? (formattedData.featured_image = `${url}public${formattedData?.featured_image}`)
+            : formattedData?.featured_image;
+
+        //Updated the tags based on the SelectedLanguage
+        if (formattedData?.tags?.length) {
+            formattedData.tags = formattedData.tags.map(tag => ({
+                ...tag._doc,
+                title: tag.title?.[selectedLanguage] || ""
+            }));
+        }
+
+        if (formattedData?.categories?.length) {
+            formattedData.categories = formattedData.categories.map(cat => {
+                const newCategory = { ...cat._doc }; // Copy category object
+
+                // Explicitly delete the opposite type field
+                if (type === "web") {
+                    delete newCategory.app;
+                } else if (type === "app") {
+                    delete newCategory.web;
+                }
+
+                // Add selected language data
+                newCategory[type] = {
+                    title: cat?.[type]?.title?.[selectedLanguage] || '',
+                    description: cat?.[type]?.description?.[selectedLanguage] || '',
+                    shortDescription: cat?.[type]?.shortDescription?.[selectedLanguage] || ''
+                };
+
+                return newCategory;
+            });
+        }
+
+        // Formated the Publisher based on the Lanuguage
+        if (formattedData?.publishers?.length) {
+            formattedData.publishers = formattedData?.publishers.map(publisher => ({
+                ...publisher._doc,
+                title: publisher?.title?.[selectedLanguage] || ''
+            }))
+        }
+
+        // Formatted the Authors Based on the selectedLanguage
+        if (formattedData?.authors?.length) {
+            formattedData.authors = formattedData?.authors?.map(author => ({
+                ...author._doc,
+                title: author?.title?.[selectedLanguage] || ''
+            }))
+        }
+        response = formattedData;
+    }
+
+    res.status(200).json({
+        success: true,
+        message: "Wisdom Publication Book is Fetched Successfully",
+        bookData: response,
+    });
+}
 );
