@@ -322,7 +322,7 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 9;
     const selectedLanguage = req.query.selectedLanguage ?? "en";
-    const bookType = req.query.book_type ?? "ebook";
+    const bookType = req.query.bookType ?? "ebook";
     const type = req.query.type ?? "web";
 
 
@@ -334,7 +334,7 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
     let tags = null;
     let categories = null;
 
-    let query = { "active": true, [`${type}.active`]: true };
+    let query = { "active": true, [`${type}.active`]: true, book_type: bookType };
     if (req.query.categoryId) {
         query.categories = req.query.categoryId;
     }
