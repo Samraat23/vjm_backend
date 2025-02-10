@@ -5,7 +5,7 @@ const { getAuthor, createAuthorList, updateAuthor, getSingleAuthor } = require("
 const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPublicationEbookConfigForUser } = require("../controllers/configPages/publication/ebook");
 const { createOrUpdatePublicationPageConfig, getPublicationPageConfig, getPublicationPageConfigForUser } = require("../controllers/configPages/publication/publicatonPage");
 const { createPublisher, updatePublisher, deletePublisher, getSinglePublisher, getPublishers } = require("../controllers/publication/books/publisher");
-const { createBookList } = require("../controllers/publication/books/bookList");
+const { createBookList, getAllBookList, updateBookList, getSingleBookList } = require("../controllers/publication/books/bookList");
 const router = express.Router();
 
 router.route("/category/create").post(
@@ -89,7 +89,16 @@ router.route("/publisher/all").get(getPublishers);
 
 
 // Book List Routes
-router.route("/book/create").get(createBookList);
+router.route("/book/create").post(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }, { name: "featured_image", maxCount: 5 }]), createBookList);
+router.route("/book/all").get(getAllBookList);
+router.route("/book/update/:bookId").put(
+    upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }, { name: "featured_image", maxCount: 5 }]),
+    updateBookList
+);
+router
+    .route("/book/get/:bookId")
+    .get(getSingleBookList);
+
 
 
 module.exports = router;
