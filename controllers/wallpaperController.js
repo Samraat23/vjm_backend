@@ -130,8 +130,6 @@ exports.getAllWallpapers = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
     // Destructure query parameters for filtering and pagination
     const { category, payment_type, page = 1, limit = 10 } = req.query;
-
-    console.log("The url value is:",url);
     const filter = {};
 
     // Apply filters if they are provided
@@ -149,15 +147,9 @@ exports.getAllWallpapers = catchAsyncErrors(async (req, res, next) => {
         .limit(parseInt(limit)) // Limit the number of documents per page
         .sort({ createdAt: -1 }); // Optional: Sort by creation date (newest first)
 
-
-
-        console.log("The Wallpaper value is:", wallpapers)
-
         for(let wallpaper of wallpapers){
             wallpaper.thumbnail_image = `${url}/public${wallpaper?.thumbnail_image}`
         }
-
-        console.log("The Wallpaper after value is:", wallpapers)
 
     // Count total wallpapers for pagination
     const totalCount = await Wallpaper.countDocuments(filter);

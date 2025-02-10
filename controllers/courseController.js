@@ -3,15 +3,12 @@ const Course = require("../models/courseModel");
 const ErrorHandler = require("../utils/errorHandler");
 
 exports.createCourse = catchAsyncErrors(async (req, res, next) => {
-    console.log("Create Course Controller is Called")
     const {
         web_eng_title,
         web_eng_text,
         web_hin_title,
         web_hin_text,
     } = req.body
-
-    console.log("The req.body value is:", req.body);
 
     // Web English Images URL
     let WebEngImageURL;
@@ -64,7 +61,6 @@ exports.getAllCourses = catchAsyncErrors(async (req, res, next) => {
 
     const course = await Course.find();
     const totalCount = await Course.find({}).countDocuments();
-    console.log("This is a TotalCount", totalCount);
 
     res.status(200).json({
         success:true,

@@ -16,8 +16,6 @@ exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
         x,
     } = req.body;
 
-    console.log("request data", req.body)
-
     const updateData = {};
 
     // Handling file uploads
@@ -40,8 +38,6 @@ exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
             }
         }
     });
-
-    console.log("updateData", updateData)
 
     const updatedSetting = await Setting.findOneAndUpdate(
         {},

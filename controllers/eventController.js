@@ -64,7 +64,6 @@ exports.getAllEvent = catchAsyncErrors(async (req, res, next) => {
 
     const event = await Events.find()
     const totalCount = await Events.find().countDocuments()
-    console.log("This is a Toltal count", totalCount)
 
 
     res.status(200).json({
@@ -90,7 +89,6 @@ exports.getSingleEvent = catchAsyncErrors(async (req, res, next) => {
 })
 
 exports.deleteEvent = catchAsyncErrors(async (req, res, next) => {
-    console.log("req.params.id 1", req.params.id)
     await Events.findByIdAndDelete(req.params.id)
 
     res.status(200).json({
@@ -160,7 +158,6 @@ exports.getSingleEventUser = catchAsyncErrors(async (req, res, next) => {
 })
 
 exports.deleteEventUser = catchAsyncErrors(async (req, res, next) => {
-    console.log("req.params.id 1", req.params.id)
     await UserData.findByIdAndDelete(req.params.id)
 
     res.status(200).json({

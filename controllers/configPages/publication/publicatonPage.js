@@ -21,9 +21,6 @@ exports.createOrUpdatePublicationPageConfig = catchAsyncErrors(
     const cleanedAppImage = {
       app_banner_image: cleanPathURL(app?.app_images?.app_banner_image),
     };
-
-    console.log("The Web_Images value is:", cleanedWebImages);
-    console.log("The App_Images value is:", cleanedAppImage);
     
     const publicationPageConfig = await PublicationPageConfig.findOneAndUpdate(
       {},
@@ -95,17 +92,13 @@ exports.getPublicationPageConfig = catchAsyncErrors(async (req, res, next) => {
 
 exports.getPublicationPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
-  const language = req.query.selectedLanguage || "en"; // Default to 'en' if language is not provided
-  console.log("The language is:", language);
+  const language = req.query.selectedLanguage || "en"; 
   const publicationPage = await PublicationPageConfig.findOne({});
   if (!publicationPage) {
     return next(
       new ErrorHandler("NO Publication Page Config is Found or Fetched", 404)
     );
   }
-
-
-  console.log("The publicationPage value is:", publicationPage)
   // Format image URLs
   const deskBannerImage = publicationPage.web.web_images?.desk_banner_image
     ? `${url}public${publicationPage.web.web_images.desk_banner_image}`
@@ -148,9 +141,6 @@ exports.getPublicationPageConfigForUser = catchAsyncErrors(async (req, res, next
       },
     },
   };
-
-
-  console.log("formattedData", formattedData)
 
   res.status(200).json({
     success: true,

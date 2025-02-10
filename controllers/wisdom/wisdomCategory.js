@@ -98,8 +98,7 @@ exports.getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
-
-  console.log("The req.query value is:", req.query);
+  
   const skip = (page - 1) * limit;
 
   let query = {};
@@ -111,8 +110,6 @@ exports.getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   if (req.query.active) {
     query.active = req.query.active === "true";
   }
-
-  console.log("The Query value is:", query);
 
   let wisdomCategoryList;
   if (req.query.exportData === "true") {
@@ -267,14 +264,11 @@ exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 // Controller To get Wisdom Category for the User End
 exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
-  console.log("The wisdomCategory for User value is:", req.query);
 
   const type = req.query.type || "web"; // Default to 'web'
   const selectedLanguage = req.query.selectedLanguage || "en";
 
   let query = { active: true, [`${type}.active`]: true };
-
-  console.log("The Query value is:", query);
 
   let wisdomCategoryList = await WisdomCategory.find(query);
   const totalCount = await WisdomCategory.countDocuments(query);
@@ -284,7 +278,6 @@ exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
   }
 
   const formattedWisdomCategoryList = wisdomCategoryList.map((wisdomCategory) => {
-    console.log('Wisdom category value is:', wisdomCategory[type]);
     // Dynamically get data based on 'type'
     const localizedData = wisdomCategory[type]
       ? {
@@ -311,8 +304,6 @@ exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
         : "",
     };
   });
-
-  console.log("The formatted Data value is:", formattedWisdomCategoryList)
 
   res.status(200).json({
     success: true,

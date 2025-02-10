@@ -225,9 +225,6 @@ exports.getSingleEmployeeDetails = catchAsyncErrors(async (req, res, next) => {
     })
     .lean();
 
-
-    console.log("The Employee value is:",employee);
-
   if (!employee) {
     return next(new ErrorHandler("Employee not found or exisits", 404));
   }
@@ -317,8 +314,6 @@ exports.updateEmployee = catchAsyncErrors(async (req, res, next) => {
     permissionType,
     modulePermissionList,
   } = req.body;
-
-  console.log("The req.body value is:", req.body);
   const existingEmployee = await Employee.findById(employeeId);
   if (!existingEmployee) {
     return next(new ErrorHandler("No Employee Exists or Found", 400));
@@ -410,11 +405,8 @@ exports.getEmployeeModuleSpecificPermission = catchAsyncErrors(
     const departmentId = req.employee.department;
     const permissionType = req.employee.permissionType;
 
-    console.log("The getEmployeeModule value is:",moduleId, employeeId, departmentId, permissionType);
-
     let employeePermission;
     if (permissionType === "default") {
-      console.log("if value")
       employeePermission = await DepartmentPermission.findOne({
         departmentId,
         moduleId,
@@ -428,7 +420,6 @@ exports.getEmployeeModuleSpecificPermission = catchAsyncErrors(
           select: "name",
         });
     } else if (permissionType === "custom") {
-      console.log("else value")
       employeePermission = await EmployeePermission.findOne({
         employeeId,
         moduleId,
@@ -442,7 +433,6 @@ exports.getEmployeeModuleSpecificPermission = catchAsyncErrors(
           select: "name",
         });
     } else {
-      console.log("else")
       return next(
         new ErrorHandler("Not Allowed to Access this Resourse Contact Admin")
       );

@@ -22,9 +22,6 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
       app_banner_image: cleanPathURL(app?.app_images?.app_banner_image),
     };
 
-    console.log("The Web_Images value is:", cleanedWebImages);
-    console.log("The App_Images value is:", cleanedAppImage);
-
     const wisdomPageConfig = await WisdomPageConfig.findOneAndUpdate(
       {},
       {
@@ -94,7 +91,6 @@ exports.getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
 
 
 exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
-  console.log("getWisdomPageConfigForUser called", req.query);
   
   const type = req.query.type || "web"; 
   const url = process.env.SERVER_URL;
@@ -158,8 +154,6 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
       },
     };
   }
-
-  console.log("formattedData", formattedData);
 
   res.status(200).json({
     success: true,

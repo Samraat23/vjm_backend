@@ -17,10 +17,12 @@ exports.createOrUpdatePublicationEbookConfig = catchAsyncErrors(
     const cleanedWebImages = {
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
+      thumbnail_image: cleanPathURL(web?.web_images?.thumbnail_image),
     };
 
     const cleanedAppImage = {
       app_banner_image: cleanPathURL(app?.app_images?.app_banner_image),
+      app_thumbnail_image: cleanPathURL(app?.app_images?.app_thumbnail_image),
     };
 
     const publicationEbookConfig = await PublicationEbookConfig.findOneAndUpdate(
@@ -35,12 +37,14 @@ exports.createOrUpdatePublicationEbookConfig = catchAsyncErrors(
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
-              fulldescription: web?.desk?.fulldescription
+              fulldescription: web?.desk?.fulldescription,
+              configCardDescription: web?.desk?.configCardDescription
             },
             mob: {
               title: web?.mob?.title,
               description: web?.mob?.description,
-              fulldescription: web?.desk?.fulldescription
+              fulldescription: web?.mob?.fulldescription,
+              configCardDescription: web?.mob?.configCardDescription
             },
           },
           app: {
@@ -80,10 +84,16 @@ exports.getPublicationEbookConfig = catchAsyncErrors(async (req, res, next) => {
     if (publicationEbook.web.web_images.mob_banner_image) {
       publicationEbook.web.web_images.mob_banner_image = `${url}public${publicationEbook.web.web_images.mob_banner_image}`;
     }
+    if (publicationEbook.web.web_images.thumbnail_image) {
+      publicationEbook.web.web_images.thumbnail_image = `${url}public${publicationEbook.web.web_images.thumbnail_image}`;
+    }
   }
 
   if (publicationEbook.app.app_images.app_banner_image) {
     publicationEbook.app.app_images.app_banner_image = `${url}public${publicationEbook.app.app_images.app_banner_image}`;
+  }
+  if (publicationEbook.app.app_images.app_thumbnail_image) {
+    publicationEbook.app.app_images.app_thumbnail_image = `${url}public${publicationEbook.app.app_images.app_thumbnail_image}`;
   }
 
 
@@ -97,10 +107,8 @@ exports.getPublicationEbookConfig = catchAsyncErrors(async (req, res, next) => {
 
 // For User End
 exports.getPublicationEbookConfigForUser = catchAsyncErrors(async (req, res, next) => {
-  console.log("getPublicationEbookConfigForUser", req.query);
   const url = process.env.SERVER_URL;
-  const language = req.query.selectedLanguage || "en"; // Default to English if not provided
-  console.log("lanaguage data", language)
+  const language = req.query.selectedLanguage || "en"; 
   const publicationEbook = await PublicationEbookConfig.findOne({});
   if (!publicationEbook) {
     return next(
@@ -115,9 +123,15 @@ exports.getPublicationEbookConfigForUser = catchAsyncErrors(async (req, res, nex
   const mobBannerImage = publicationEbook.web.web_images?.mob_banner_image
     ? `${url}public${publicationEbook.web.web_images.mob_banner_image}`
     : null;
+  const thumbnailImage = publicationEbook.web.web_images?.thumbnail_image
+    ? `${url}public${publicationEbook.web.web_images.thumbnail_image}`
+    : null;
 
   const appBannerImage = publicationEbook.app.app_images?.app_banner_image
     ? `${url}public${publicationEbook.app.app_images.app_banner_image}`
+    : null;
+  const appThumbnailImage = publicationEbook.app.app_images?.app_thumbnail_image
+    ? `${url}public${publicationEbook.app.app_images.app_thumbnail_image}`
     : null;
 
   // Return simplified data structure with both desk and mob in web
@@ -132,15 +146,18 @@ exports.getPublicationEbookConfigForUser = catchAsyncErrors(async (req, res, nex
         title: publicationEbook.web.desk.title[language],
         description: publicationEbook.web.desk.description[language],
         fulldescription: publicationEbook.web.desk.fulldescription[language],
+        configCardDescription: publicationEbook.web.desk.configCardDescription[language]
       },
       mob: {
         title: publicationEbook.web.mob.title[language],
         description: publicationEbook.web.mob.description[language],
         fulldescription: publicationEbook.web.mob.fulldescription[language],
+        configCardDescription: publicationEbook.web.mob.configCardDescription[language]
       },
       images: {
         deskBannerImage,
         mobBannerImage,
+        thumbnailImage,
       },
     },
     app: {
@@ -148,12 +165,10 @@ exports.getPublicationEbookConfigForUser = catchAsyncErrors(async (req, res, nex
       description: publicationEbook.app.description[language],
       images: {
         appBannerImage,
+        appThumbnailImage
       },
     },
   };
-
-
-  console.log("formattedData", formattedData);
 
   res.status(200).json({
     success: true,

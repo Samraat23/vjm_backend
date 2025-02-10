@@ -24,8 +24,6 @@ exports.createWisdomPodcastAlbumList = catchAsyncErrors(
       trailer,
     } = req.body;
 
-    console.log("The req.files value is:", req.flies);
-
     if (tags !== undefined) {
       if (tags) {
         tags = tags.split(",").filter(Boolean);
@@ -127,8 +125,6 @@ exports.getWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) => {
   if (req.query.active) {
     query.active = req.query.active === "true";
   }
-
-  console.log("The Query value is:", query);
 
   let wisdomPodcastAlbumList;
   if (req.query.exportData === "true") {
@@ -236,7 +232,6 @@ exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
     app,
     active,
   } = req.body;
-  console.log("The active Value is:", active);
 
   // Fetch the existing Category
   const existingWisdomPodcastAlbum = await WisdomPodcastAlbumList.findById(
@@ -319,8 +314,6 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
   const selectedLanguage = req.query.selectedLanguage ?? "en";
   const type = req.query.type ?? "web";
 
-  console.log("The selectedLanguage and type value is:", selectedLanguage, type)
-
   const skip = (page - 1) * limit;
 
   let query = { "active": true, [`${type}.active`]: true };
@@ -332,8 +325,6 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
   if (req.query.language) {
     query.prefered_language = req.query.language;
   }
-
-  console.log("The Query value is:", query);
   let sortvalue = { sequence: 1 }
   if (req.query.sort === "atoz") {
     sortvalue = { title: 1 }
@@ -366,8 +357,6 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
     const areAllTagsActive = podcastAlbum.tags.every((tag) => tag.active);
     return areAllCategoriesActive && areAllTagsActive;
   });
-
-  console.log("The filteredPodcastAlbum value is:", filteredPodcastAlbumList);
 
   const formattedPodcastAlbumList = filteredPodcastAlbumList.map((podcastAlbumData) => {
 
