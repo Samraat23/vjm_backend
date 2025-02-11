@@ -7,7 +7,7 @@ const bookListFAQSchema = new mongoose.Schema(
             require: [true, "Please Provide a Valid Name"]
         },
         sequence: {
-            type: String,
+            type: Number,
         },
         type: {
             type: String,
@@ -47,4 +47,4 @@ const bookListFAQSchema = new mongoose.Schema(
 )
 
 const BookListFAQ = mongoose.models.booklistfaqs || mongoose.model("booklistfaqs", bookListFAQSchema);
-module.exports = FAQList;
+module.exports = BookListFAQ;

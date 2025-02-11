@@ -9,6 +9,7 @@ const { createBookList, getAllBookList, updateBookList, getSingleBookList, getPu
 const { createOrUpdatePublicationSpiritualConfig, getPublicationSpiritualConfig, getPublicationSpiritualConfigForUser } = require("../controllers/configPages/publication/spiritual");
 const { createOrUpdatePublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfigForUser } = require("../controllers/configPages/publication/jeevanSanchetna");
 const { createOrUpdatePublicationNewsLatterConfig, getPublicationNewsLatterConfig, getPublicationNewsLatterConfigForUser } = require("../controllers/configPages/publication/newsLatter");
+const { createBookListFaq, getAllBookListFaq, updateBookListFaq, getSingleBookListFaq } = require("../controllers/publication/books/bookListFaq");
 const router = express.Router();
 
 router.route("/category/create").post(
@@ -150,6 +151,13 @@ router.route("/book/update/:bookId").put(
 router
     .route("/book/get/:bookId")
     .get(getSingleBookList);
+
+
+// Book List FAQ
+router.route("/booklistfaq/createBookListFaq").post(createBookListFaq);
+router.route("/booklistfaq/getallbooklistfaq").get(getAllBookListFaq);
+router.route("/booklistfaq/updatebooklistfaq/:bookFaqId").put(updateBookListFaq);
+router.route("/booklistfaq/getsinglebooklistfaq/:bookFaqId").get(getSingleBookListFaq)
 
 
 
