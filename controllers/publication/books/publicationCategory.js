@@ -263,7 +263,6 @@ exports.getPublicationCategoryForUser = catchAsyncErrors(async (req, res, next) 
 
 
   const publicationCategoryList = await PublicationCategory.find(query).sort({ sequence: -1 });
-  console.log("The publicationCategoryList value is:", publicationCategoryList);
 
   if (!publicationCategoryList || publicationCategoryList.length === 0) {
     return next(new ErrorHandler("No Wisdom Publication CategoryList is Found to Fetch", 400));

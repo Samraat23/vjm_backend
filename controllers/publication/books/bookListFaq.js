@@ -15,8 +15,6 @@ exports.createBookListFaq = catchAsyncErrors(async (req, res, next) => {
         active
     } = req.body;
 
-    console.log("this createBookListFaq", req.body)
-
     const createdBookListFaq = await BookListFAQ.create({
         name,
         type,
