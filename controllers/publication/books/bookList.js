@@ -35,9 +35,9 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
     let mobImgURL;
     let featuredImgURL;
     let thumbnailImgURL;
+    let otherImagesURL;
     if (req.files) {
-        const { desk_banner_image, mob_banner_image, featured_image, thumbnail_image, } = req.files;
-
+        const { desk_banner_image, mob_banner_image, featured_image, thumbnail_image, other_images } = req.files;
         if (desk_banner_image) {
             deskImgURL = `/images/${desk_banner_image[0]?.filename}`;
         }
@@ -49,6 +49,10 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
         }
         if (featured_image) {
             featuredImgURL = `/images/${featured_image[0]?.filename}`;
+        }
+        // Handle multiple other_images and construct their URLs
+        if (other_images) {
+            otherImagesURL = other_images.map((otherImg) => `/images/${otherImg?.filename}`);
         }
     }
 
@@ -68,7 +72,7 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
         authors: authors ? authors.split(",").filter(Boolean) : [],
         publishers: publishers ? publishers.split(",").filter(Boolean) : [],
         language,
-        book_type,
+        book_type: book_type ? JSON.parse(book_type) : undefined,
         isbn_code,
         metaTitle,
         metaDescription,
@@ -81,6 +85,7 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
         mob_banner_image: mobImgURL,
         featured_image: featuredImgURL,
         thumbnail_image: thumbnailImgURL,
+        other_images: otherImagesURL,
         active
     });
 
@@ -116,7 +121,7 @@ exports.getAllBookList = catchAsyncErrors(async (req, res, next) => {
     } else {
         publicationBookList = await BookList.find(query)
             .limit(limit)
-            .skip(skip);
+            .skip(skip).sort({ createdAt: -1 });
     }
     const totalCount = await BookList.find(query).countDocuments();
 
@@ -156,7 +161,7 @@ exports.getAllBookList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get the Single Book List
 exports.getSingleBookList = catchAsyncErrors(
     async (req, res, next) => {
-        const url = req.protocol + "://" + req.get("host");
+        const url = process.env.SERVER_URL;
         const bookId = req.params.bookId;
 
         const existingBookList = await BookList.findById(bookId
@@ -183,6 +188,13 @@ exports.getSingleBookList = catchAsyncErrors(
             existingBookList.featured_image
                 ? (existingBookList.featured_image = `${url}/public${existingBookList?.featured_image}`)
                 : existingBookList?.featured_image;
+        }
+
+
+        if (existingBookList?.other_images) {
+            existingBookList.other_images = existingBookList?.other_images?.map((other_image) => {
+                return `${url}public${other_image}`
+            })
         }
 
         res.status(200).json({
@@ -267,7 +279,7 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
     if (publishers) existingBookList.publishers = publishers;
     if (spiritual_book) existingBookList.spiritual_book = JSON.parse(spiritual_book);
     if (language) existingBookList.language = language;
-    if (book_type) existingBookList.book_type = book_type;
+    if (book_type) existingBookList.book_type = JSON.parse(book_type);
     if (metaTitle) existingBookList.metaTitle = metaTitle;
     if (metaDescription)
         existingBookList.metaDescription = metaDescription;
@@ -284,6 +296,7 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
             desk_banner_image,
             mob_banner_image,
             featured_image,
+            other_images,
         } = req.files;
         if (thumbnail_image) {
             existingBookList.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
@@ -296,6 +309,13 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
         }
         if (featured_image) {
             existingBookList.featured_image = `/images/${featured_image[0]?.filename}`;
+        }
+        if (other_images) {
+            const otherNewImagesPaths = other_images.map((other_image) => `/images/${other_image?.filename}`);
+            existingBookList.other_images = [
+                ...existingBookList.other_images,
+                ...otherNewImagesPaths,
+            ];
         }
     }
 
@@ -325,8 +345,6 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
     const bookType = req.query.bookType ?? "ebook";
     const type = req.query.type ?? "web";
 
-
-    console.log("The book Type value is:", bookType);
     const skip = (page - 1) * limit;
 
 
@@ -334,7 +352,7 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
     let tags = null;
     let categories = null;
 
-    let query = { "active": true, [`${type}.active`]: true, book_type: bookType };
+    let query = { "active": true, [`${type}.active`]: true, [`book_type.${bookType}`]: true };
     if (req.query.categoryId) {
         query.categories = req.query.categoryId;
     }
@@ -428,7 +446,6 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
         }
     }
 
-    console.log("The formattedBookList value is:", formattedBookList?.length)
     //  Wisdom Book List End
 
     const recentBookList = await BookList.find({ active: true, [`${type}.active`]: true }).select("web app title slug mrp selling_price thumbnail_image").sort({ createdAt: -1 }).limit(3);
@@ -456,8 +473,6 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
         return formattedData;
     })
 
-
-    console.log("The recentBooksList value is:", formattedRecentBookList)
     res.status(200).json({
         success: true,
         message: "All Wisdom Publication Book List is Fetched Successfully",
@@ -478,8 +493,6 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
     const type = req.query.type ?? "web";
     const selectedLanguage = req.query.selectedLanguage ?? "en";
     const bookSlug = req.params.bookSlug;
-
-    console.log("The single Book Api is called:", bookSlug, type);
     const existingBookList =
         await BookList.findOne({ slug: bookSlug, active: true }).populate({
             path: "tags",
@@ -531,6 +544,11 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
             ? (formattedData.featured_image = `${url}public${formattedData?.featured_image}`)
             : formattedData?.featured_image;
 
+        if (formattedData?.other_images) {
+            formattedData.other_images = formattedData?.other_images?.map((other_image) => {
+                return `${url}public${other_image}`
+            })
+        }
         //Updated the tags based on the SelectedLanguage
         if (formattedData?.tags?.length) {
             formattedData.tags = formattedData.tags.map(tag => ({

@@ -1,6 +1,6 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
-const { createPublicationCategory, getPublicationCategory, getSinglePublicationCategory, updatePublicationCategory } = require("../controllers/publication/books/publicationCategory");
+const { createPublicationCategory, getPublicationCategory, getSinglePublicationCategory, updatePublicationCategory, getPublicationCategoryForUser } = require("../controllers/publication/books/publicationCategory");
 const { getAuthor, createAuthorList, updateAuthor, getSingleAuthor } = require("../controllers/publication/books/author");
 const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPublicationEbookConfigForUser } = require("../controllers/configPages/publication/ebook");
 const { createOrUpdatePublicationPageConfig, getPublicationPageConfig, getPublicationPageConfigForUser } = require("../controllers/configPages/publication/publicatonPage");
@@ -142,10 +142,10 @@ router.route("/publisher/all").get(getPublishers);
 
 
 // Book List Routes
-router.route("/book/create").post(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }, { name: "featured_image", maxCount: 5 }]), createBookList);
+router.route("/book/create").post(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }, { name: "featured_image", maxCount: 5 }, { name: "other_images", maxCount: 10 }]), createBookList);
 router.route("/book/all").get(getAllBookList);
 router.route("/book/update/:bookId").put(
-    upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }, { name: "featured_image", maxCount: 5 }]),
+    upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }, { name: "featured_image", maxCount: 5 }, { name: "other_images", maxCount: 10 }]),
     updateBookList
 );
 router
@@ -164,5 +164,6 @@ router.route("/booklistfaq/getsinglebooklistfaq/:bookFaqId").get(getSingleBookLi
 // Book Route for the User
 router.route("/book/user/all").get(getPublicationBookListForUser);
 router.route("/book/user/:bookSlug").get(getSingleBookForUserBasedOnSlug);
+router.route("/user/category").get(getPublicationCategoryForUser);
 
 module.exports = router;
