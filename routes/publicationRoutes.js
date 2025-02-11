@@ -6,7 +6,9 @@ const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPubl
 const { createOrUpdatePublicationPageConfig, getPublicationPageConfig, getPublicationPageConfigForUser } = require("../controllers/configPages/publication/publicatonPage");
 const { createPublisher, updatePublisher, deletePublisher, getSinglePublisher, getPublishers } = require("../controllers/publication/books/publisher");
 const { createBookList, getAllBookList, updateBookList, getSingleBookList, getPublicationBookListForUser, getSingleBookForUserBasedOnSlug } = require("../controllers/publication/books/bookList");
-const { createOrUpdatePublicationSpiritualConfig, getPublicationSpiritualConfig, getPublicationSpiritualConfigForUser } = require("../controllers/configPages/publication/spiritual")
+const { createOrUpdatePublicationSpiritualConfig, getPublicationSpiritualConfig, getPublicationSpiritualConfigForUser } = require("../controllers/configPages/publication/spiritual");
+const { createOrUpdatePublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfigForUser } = require("../controllers/configPages/publication/jeevanSanchetna");
+const { createOrUpdatePublicationNewsLatterConfig, getPublicationNewsLatterConfig, getPublicationNewsLatterConfigForUser } = require("../controllers/configPages/publication/newsLatter");
 const router = express.Router();
 
 router.route("/category/create").post(
@@ -97,6 +99,37 @@ router.route("/spiritual/createorupdatepublictionspiritual").post(
 );
 router.route("/spiritual/getpublictionspiritualconfig").get(getPublicationSpiritualConfig);
 router.route("/spiritual/getpublictionspiritualconfigforuser").get(getPublicationSpiritualConfigForUser);
+
+
+// JeevanSanchetna-Book
+router.route("/jeevansanchetna/createorupdatepublictionjeevansanchetna").post(
+    upload.fields([
+        { name: "desk_banner_image", maxCount: 5 },
+        { name: "mob_banner_image", maxCount: 5 },
+        { name: "thumbnail_image", maxCount: 5 },
+        { name: "app_thumbnail_image", maxCount: 5 },
+        { name: "app_banner_image", maxCount: 5 },
+    ]),
+    createOrUpdatePublicationJeevanSanchetnaConfig
+);
+router.route("/jeevansanchetna/getpublictionjeevansanchetnaconfig").get(getPublicationJeevanSanchetnaConfig);
+router.route("/jeevansanchetna/getpublictionjeevansanchetnaconfigforuser").get(getPublicationJeevanSanchetnaConfigForUser);
+
+
+
+// News Latter 
+router.route("/newslatter/createorupdatepublictionnewslatter").post(
+    upload.fields([
+        { name: "desk_banner_image", maxCount: 5 },
+        { name: "mob_banner_image", maxCount: 5 },
+        { name: "thumbnail_image", maxCount: 5 },
+        { name: "app_thumbnail_image", maxCount: 5 },
+        { name: "app_banner_image", maxCount: 5 },
+    ]),
+    createOrUpdatePublicationNewsLatterConfig
+);
+router.route("/newslatter/getpublictionnewslatterconfig").get(getPublicationNewsLatterConfig);
+router.route("/newslatter/getpublictionnewslatterconfigforuser").get(getPublicationNewsLatterConfigForUser);
 
 
 // Publisher
