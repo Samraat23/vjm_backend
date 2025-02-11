@@ -154,7 +154,7 @@ router
 
 
 // Book List FAQ
-router.route("/booklistfaq/createBookListFaq").post(createBookListFaq);
+router.route("/booklistfaq/createbooklistfaq").post(createBookListFaq);
 router.route("/booklistfaq/getallbooklistfaq").get(getAllBookListFaq);
 router.route("/booklistfaq/updatebooklistfaq/:bookFaqId").put(updateBookListFaq);
 router.route("/booklistfaq/getsinglebooklistfaq/:bookFaqId").get(getSingleBookListFaq)

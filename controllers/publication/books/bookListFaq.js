@@ -3,33 +3,30 @@ const BookListFAQ = require("../../../models/publication/books/bookListFaq");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createBookListFaq = catchAsyncErrors(async (req, res, next) => {
+    console.log("Received Data:", req.body);
 
+    try {
+        const createdBookListFaq = await BookListFAQ.create({
+            name: req.body?.name,
+            type: req.body?.type,
+            // web: req.body.web ? JSON.parse(req.body.web) : undefined,
+            // app: req.body.app ? JSON.parse(req.body.app) : undefined,
+            sequence: req.body.sequence,
+            active: req.body.active
+        })
 
-    
-    let {
-        name,
-        sequence,
-        type,
-        web,
-        app,
-        active
-    } = req.body;
-
-    const createdBookListFaq = await BookListFAQ.create({
-        name,
-        type,
-        web: web ? JSON.parse(web) : undefined,
-        app: app ? JSON.parse(app) : undefined,
-        sequence,
-        active
-    });
-
-    res.status(200).json({
-        success: true,
-        message: "FAQ List is Created Successfully",
-        bookListFaq: createdBookListFaq,
-    });
+        console.log("Saved Data:", createdBookListFaq);
+        res.status(200).json({
+            success: true,
+            message: "FAQ List is Created Successfully",
+            bookListFaq: createdBookListFaq,
+        });
+    } catch (error) {
+        console.error("Error while saving:", error);
+        return next(new ErrorHandler(error.message, 500));
+    }
 });
+
 
 // Controller To Get Wisdom Publication Book List FAQ
 exports.getAllBookListFaq = catchAsyncErrors(async (req, res, next) => {
