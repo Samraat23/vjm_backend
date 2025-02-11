@@ -107,3 +107,21 @@ exports.deleteTag = catchAsyncErrors(async (req, res, next) => {
     success: true,
   });
 });
+
+// Get All Active Tags Based on the Selected Language
+exports.getAllTagsForUser = catchAsyncErrors(async (req, res, next) => {
+  let query = { active: true }
+  const selectedLanguage = req.query.selectedLanguage ?? "en";
+  const tagsList = await Tags.find(query);
+
+  let formattedData = [];
+  formattedData = tagsList.map((tag) => ({
+    ...tag._doc,
+    title: tag?.title?.[selectedLanguage] || ''
+  }));
+  res.status(200).json({
+    success: true,
+    message: "Tags are Fetched Successfully",
+    tagsData: formattedData
+  })
+})

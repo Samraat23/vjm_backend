@@ -4,7 +4,7 @@ const bookListSchema = new mongoose.Schema(
     {
         title: {
             type: String,
-            required: [true, "Please Provide a Valid Wisdom Podcast Album Title"],
+            required: [true, "Please Provide a Valid Wisdom Book List Title"],
         },
         slug: {
             type: String,
@@ -13,7 +13,7 @@ const bookListSchema = new mongoose.Schema(
         },
         shortDescription: {
             type: String,
-            required: [true, "Please Provide a Short Description of Podcast Album"],
+            required: [true, "Please Provide a Short Description of Wisdom Book List"],
         },
         active: {
             type: Boolean,
@@ -74,15 +74,21 @@ const bookListSchema = new mongoose.Schema(
         authors: [{ type: mongoose.Schema.ObjectId, ref: "authors" }],
         publishers: [{ type: mongoose.Schema.ObjectId, ref: "publishers" }],
         book_type: {
-            type: String,
-            enum: ["ebook", "spiritual"],
-            defualt: "ebook"
+            ebook: {
+                type: Boolean,
+                default: false,
+            },
+            spiritual: {
+                type: Boolean,
+                default: false,
+            }
         },
         spiritual_book: {
             type: new mongoose.Schema({
-                height: { type: Number, required: true, min: [1, "Height must be positive"] },
-                width: { type: Number, required: true, min: [1, "Width must be positive"] },
-                weight: { type: Number, required: true, min: [1, "Weight must be positive"] }
+                height: { type: String, required: true, min: [1, "Height must be positive"] },
+                width: { type: String, required: true, min: [1, "Width must be positive"] },
+                weight: { type: String, required: true, min: [1, "Weight must be positive"] },
+                binding: { type: String, reqquired: true, min: [1, "Binding and Cover Type is Required"] }
             }, { _id: false }),
             required: function () {
                 return this.book_type === "spiritual";
@@ -100,6 +106,9 @@ const bookListSchema = new mongoose.Schema(
         featured_image: {
             type: String,
         },
+        other_images: [{
+            type: String
+        }],
         web: {
             title: {
                 en: {
