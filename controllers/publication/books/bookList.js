@@ -1,5 +1,6 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const BookList = require("../../../models/publication/books/bookList");
+const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createBookList = catchAsyncErrors(async (req, res, next) => {
@@ -28,6 +29,7 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
         app,
         spiritual_book,
         sequence,
+        other_images,
         active
     } = req.body;
 
@@ -35,7 +37,6 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
     let mobImgURL;
     let featuredImgURL;
     let thumbnailImgURL;
-    let otherImagesURL;
     if (req.files) {
         const { desk_banner_image, mob_banner_image, featured_image, thumbnail_image, other_images } = req.files;
         if (desk_banner_image) {
@@ -49,10 +50,6 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
         }
         if (featured_image) {
             featuredImgURL = `/images/${featured_image[0]?.filename}`;
-        }
-        // Handle multiple other_images and construct their URLs
-        if (other_images) {
-            otherImagesURL = other_images.map((otherImg) => `/images/${otherImg?.filename}`);
         }
     }
 
@@ -85,7 +82,7 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
         mob_banner_image: mobImgURL,
         featured_image: featuredImgURL,
         thumbnail_image: thumbnailImgURL,
-        other_images: otherImagesURL,
+        other_images: other_images ? JSON.parse(other_images) : undefined,
         active
     });
 
@@ -233,8 +230,13 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
         app,
         spiritual_book,
         sequence,
+        other_images,
         active
     } = req.body;
+
+    const parseOtherImages = Array.isArray(other_images) ? other_images : JSON.parse(other_images || "[]");
+
+    const updatedCleanImagePaths = parseOtherImages.map((other_image) => cleanPathURL(other_image));
 
     // Fetch the existing Category
     const existingBookList = await BookList.findById(
@@ -289,6 +291,7 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
     if (sequence) existingBookList.sequence = sequence;
     if (web) existingBookList.web = JSON.parse(web);
     if (app) existingBookList.app = JSON.parse(app);
+    if (other_images) existingBookList.other_images = updatedCleanImagePaths;
 
     if (req.files) {
         const {
@@ -296,8 +299,8 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
             desk_banner_image,
             mob_banner_image,
             featured_image,
-            other_images,
         } = req.files;
+
         if (thumbnail_image) {
             existingBookList.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
         }
@@ -310,15 +313,8 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
         if (featured_image) {
             existingBookList.featured_image = `/images/${featured_image[0]?.filename}`;
         }
-        if (other_images) {
-            const otherNewImagesPaths = other_images.map((other_image) => `/images/${other_image?.filename}`);
-            existingBookList.other_images = [
-                ...existingBookList.other_images,
-                ...otherNewImagesPaths,
-            ];
-        }
     }
-
+    
     await existingBookList.save();
 
     res.status(200).json({
