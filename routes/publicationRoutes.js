@@ -142,10 +142,10 @@ router.route("/publisher/all").get(getPublishers);
 
 
 // Book List Routes
-router.route("/book/create").post(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }, { name: "featured_image", maxCount: 5 }, { name: "other_images", maxCount: 10 }]), createBookList);
+router.route("/book/create").post(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }, { name: "featured_image", maxCount: 5 }]), createBookList);
 router.route("/book/all").get(getAllBookList);
 router.route("/book/update/:bookId").put(
-    upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }, { name: "featured_image", maxCount: 5 }, { name: "other_images", maxCount: 10 }]),
+    upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }, { name: "featured_image", maxCount: 5 }]),
     updateBookList
 );
 router
