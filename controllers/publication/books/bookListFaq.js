@@ -3,7 +3,6 @@ const BookListFAQ = require("../../../models/publication/books/bookListFaq");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createBookListFaq = catchAsyncErrors(async (req, res, next) => {
-    console.log("Received Data:", req.body);
 
     try {
         const createdBookListFaq = await BookListFAQ.create({
@@ -14,15 +13,12 @@ exports.createBookListFaq = catchAsyncErrors(async (req, res, next) => {
             sequence: req.body.sequence,
             active: req.body.active
         })
-
-        console.log("Saved Data:", createdBookListFaq);
         res.status(200).json({
             success: true,
             message: "FAQ List is Created Successfully",
             bookListFaq: createdBookListFaq,
         });
     } catch (error) {
-        console.error("Error while saving:", error);
         return next(new ErrorHandler(error.message, 500));
     }
 });
@@ -30,7 +26,7 @@ exports.createBookListFaq = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Get Wisdom Publication Book List FAQ
 exports.getAllBookListFaq = catchAsyncErrors(async (req, res, next) => {
-    const url = process.env.SERVER_URL;
+
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
@@ -45,7 +41,6 @@ exports.getAllBookListFaq = catchAsyncErrors(async (req, res, next) => {
     if (req.query.active) {
         query.active = req.query.active === "true";
     }
-
 
     let publicationBookListFaq;
     if (req.query.exportData === "true") {
@@ -78,10 +73,7 @@ exports.getAllBookListFaq = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get the Single Book List FAQ
 exports.getSingleBookListFaq = catchAsyncErrors(
     async (req, res, next) => {
-        
-        const url = req.protocol + "://" + req.get("host");
-        const bookFaqId = req.params.bookFaqId;
-        console.log("habhbaschb", bookFaqId)
+        const bookFaqId = req.params.id;
         const existingBookListFaq = await BookListFAQ.findById(bookFaqId)
 
         if (!existingBookListFaq) {
@@ -98,7 +90,7 @@ exports.getSingleBookListFaq = catchAsyncErrors(
 
 //Controller To Update Book List FAQ
 exports.updateBookListFaq = catchAsyncErrors(async (req, res, next) => {
-    const bookFaqId = req.params.bookFaqId;
+    const bookFaqId = req.params.id;
     let {
         name,
         sequence,
