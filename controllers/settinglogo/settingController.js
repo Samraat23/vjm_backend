@@ -3,8 +3,6 @@ const Setting = require("../../models/settingimg/settingModel");
 
 
 const getFilePath = (req, field) => req.files?.[field]?.[0]?.filename ? `/images/${req.files[field][0].filename}` : undefined;
-
-
 exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
     const {
         copyright,
@@ -62,7 +60,7 @@ exports.getSetting = catchAsyncErrors(async (req, res, next) => {
         return res.status(404).json({ success: false, message: "No Settings Found" });
     }
 
-    const formatImagePath = (path) => (path ? `${baseURL}/public${path}` : null);
+    const formatImagePath = (path) => (path ? `${baseURL}public${path}` : null);
 
     const formattedSetting = {
         general: {

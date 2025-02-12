@@ -9,8 +9,8 @@ exports.createBookListFaq = catchAsyncErrors(async (req, res, next) => {
         const createdBookListFaq = await BookListFAQ.create({
             name: req.body?.name,
             type: req.body?.type,
-            // web: req.body.web ? JSON.parse(req.body.web) : undefined,
-            // app: req.body.app ? JSON.parse(req.body.app) : undefined,
+            web: req.body.web ? JSON.parse(req.body.web) : undefined,
+            app: req.body.app ? JSON.parse(req.body.app) : undefined,
             sequence: req.body.sequence,
             active: req.body.active
         })
@@ -78,9 +78,10 @@ exports.getAllBookListFaq = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get the Single Book List FAQ
 exports.getSingleBookListFaq = catchAsyncErrors(
     async (req, res, next) => {
+        
         const url = req.protocol + "://" + req.get("host");
         const bookFaqId = req.params.bookFaqId;
-
+        console.log("habhbaschb", bookFaqId)
         const existingBookListFaq = await BookListFAQ.findById(bookFaqId)
 
         if (!existingBookListFaq) {

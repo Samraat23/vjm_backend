@@ -41,8 +41,11 @@ const bookListFAQSchema = new mongoose.Schema(
                 type: Boolean,
                 default: false,
             },
-        }
-        
+        },
+        active: {
+            type: Boolean,
+            default: false,
+        },
     }
 )
 
