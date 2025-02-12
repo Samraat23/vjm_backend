@@ -122,3 +122,50 @@ exports.updateBookListFaq = catchAsyncErrors(async (req, res, next) => {
         existingBookListFaq,
     });
 });
+
+
+// For User End
+exports.getBookListFAQForUser = catchAsyncErrors(async (req, res, next) => {
+    const selectedLanguage = req.query.selectedLanguage || "en";
+    const pageType = req.query.pageType || "spiritual";
+    const type = req.query.type ?? "web";
+
+    // let query = {
+
+    // }
+
+
+    // Fetch all active FAQs
+    const bookListFaqs = await BookListFAQ.find({ active: true , type: pageType});
+
+    if (!bookListFaqs.length) {
+        return next(new ErrorHandler("No Book List FAQs found", 404));
+    }
+
+    // Format the data
+    const formattedData = bookListFaqs.map((faq) => ({
+        id: faq._id,
+        name: faq.name,
+        sequence: faq.sequence,
+        type: faq.type,
+        web: faq.web.active
+            ? {
+                  question: faq.web.question?.[selectedLanguage] || faq.web.question?.en || "",
+                  answer: faq.web.answer?.[selectedLanguage] || faq.web.answer?.en || "",
+              }
+            : null,
+        app: faq.app.active
+            ? {
+                  question: faq.app.question?.[selectedLanguage] || faq.app.question?.en || "",
+                  answer: faq.app.answer?.[selectedLanguage] || faq.app.answer?.en || "",
+              }
+            : null,
+    }));
+
+    res.status(200).json({
+        success: true,
+        message: "Book List FAQs fetched successfully",
+        data: formattedData,
+    });
+});
+
