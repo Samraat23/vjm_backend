@@ -8,7 +8,9 @@ const router = express.Router();
 router.route("/setting/createOrUpdateSetting").post(upload.fields([ 
     { name: "dark_logo", maxCount: 1 }, 
     { name: "light_logo", maxCount: 1 },
-    { name: "fav_icon", maxCount: 1 },]),createOrUpdateSetting);
+    { name: "fav_icon", maxCount: 1 },
+    { name: "addImage", maxCount: 1 },
+]),createOrUpdateSetting);
 
 router.route("/setting/getSetting").get(getSetting)
 
