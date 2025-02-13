@@ -1,10 +1,13 @@
 const mongoose = require("mongoose")
 
 const settingImage = new mongoose.Schema({
-   general : {
+    img:{
         dark_logo:{type: String},
         light_logo:{type: String },
         fav_icon:{ type: String },
+        addImage: {type:String},
+    },
+    general : {
         copyright:{type: String },
     }, 
     app:{
@@ -21,7 +24,7 @@ const settingImage = new mongoose.Schema({
         metaTitle: {type:String},
         metaDescription: {type:String},
         metaKeyword: {type:String},
-        addImage: {type:String},
+        
     }
 });
 
