@@ -508,6 +508,9 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
     const bookSlug = req.params.bookSlug;
 
     let formattedRelatedList = [];
+    let reviewList = [];
+
+    const generateImageUrl = (imagePath) => imagePath ? `${url}public${imagePath}` : null;
 
     const existingBookList =
         await BookList.findOne({ slug: bookSlug, active: true }).populate({
@@ -530,6 +533,7 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
     }
 
     if (existingBookList) {
+        const tagIds = existingBookList?.tags?.map(tag => tag._id);
         const formattedData = { ...existingBookList._doc }
         if (type === "web") {
             delete formattedData.app
@@ -619,6 +623,61 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
             );
         }
 
+
+        // Prepare query for related Book lists (EXCLUDE existingBookList)
+        let relatedQuery = {
+            active: true,
+            [`${type}.active`]: true,
+            // tags: { $in: tagIds },
+            book_type: existingBookList?.book_type,
+            _id: { $ne: existingBookList._id },
+        };
+
+        if (tagIds?.length) {
+            relatedQuery.tags = { $in: tagIds }
+        }
+
+        // Related BooK List Fetching Based on the Type and Tags
+        let relatedList = await BookList.find(relatedQuery).sort({ _id: -1 }).limit(10).populate({ path: "categories", select: "name active web.active app.active" }).populate({ path: "tags" });
+        // Validate the Each Category and Tags Status is True For Latest Article
+
+        console.log("The relatedList value is:", relatedList);
+        const formattedRelatedDataList = relatedList.filter((relatedData) => {
+            const areAllCategoriesActive = relatedData.categories.every((cat) => cat.active && cat[type].active);
+            const areAllTagsActive = relatedData.tags.every((tag) => tag.active);
+            return areAllCategoriesActive && areAllTagsActive;
+        });
+
+        if (formattedRelatedDataList.length > 0) {
+            formattedRelatedList = formattedRelatedDataList.map((relatedData) => {
+                let formattedRelatedData = { ...relatedData._doc }
+                formattedRelatedData.thumbnail_image = generateImageUrl(formattedRelatedData.thumbnail_image);
+                formattedRelatedData.desk_banner_image = generateImageUrl(formattedRelatedData.desk_banner_image);
+                formattedRelatedData.featured_image = generateImageUrl(formattedRelatedData.featured_image);
+                if (type === "web") {
+                    delete formattedRelatedData.app;
+                    if (formattedRelatedData.web) {
+                        if (formattedRelatedData.web) {
+                            formattedRelatedData.web.title = formattedRelatedData.web.title?.[selectedLanguage] || "";
+                            formattedRelatedData.web.description = formattedRelatedData.web.description?.[selectedLanguage] || "";
+                            formattedRelatedData.web.shortDescription = formattedRelatedData.web.shortDescription?.[selectedLanguage] || "";
+                        }
+                    }
+                }
+                if (type === "app") {
+                    delete formattedRelatedData.web;
+                    if (formattedRelatedData.app) {
+                        if (formattedRelatedData.app) {
+                            formattedRelatedData.app.title = formattedRelatedData.app.title?.[selectedLanguage] || "";
+                            formattedRelatedData.app.description = formattedRelatedData.app.description?.[selectedLanguage] || "";
+                            formattedRelatedData.app.shortDescription = formattedRelatedData.app.shortDescription?.[selectedLanguage] || "";
+                        }
+                    }
+                }
+                return formattedRelatedData;
+            });
+        }
+
         response = formattedData;
     }
 
@@ -626,6 +685,8 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
         success: true,
         message: "Wisdom Publication Book is Fetched Successfully",
         bookData: response,
+        relatedData: formattedRelatedList,
+        reviewData: reviewList,
     });
 }
 );
