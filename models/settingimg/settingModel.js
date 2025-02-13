@@ -16,6 +16,12 @@ const settingImage = new mongoose.Schema({
         instagram:{type: String },
         youtube:{type: String },
         x:{type: String}
+    },
+    seo:{
+        metaTitle: {type:String},
+        metaDescription: {type:String},
+        metaKeyword: {type:String},
+        addImage: {type:String},
     }
 });
 

@@ -9,7 +9,7 @@ const { createBookList, getAllBookList, updateBookList, getSingleBookList, getPu
 const { createOrUpdatePublicationSpiritualConfig, getPublicationSpiritualConfig, getPublicationSpiritualConfigForUser } = require("../controllers/configPages/publication/spiritual");
 const { createOrUpdatePublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfigForUser } = require("../controllers/configPages/publication/jeevanSanchetna");
 const { createOrUpdatePublicationNewsLatterConfig, getPublicationNewsLatterConfig, getPublicationNewsLatterConfigForUser } = require("../controllers/configPages/publication/newsLatter");
-const { createBookListFaq, getAllBookListFaq, updateBookListFaq, getSingleBookListFaq } = require("../controllers/publication/books/bookListFaq");
+const { createBookListFaq, getAllBookListFaq, updateBookListFaq, getSingleBookListFaq, getBookListFAQForUser } = require("../controllers/publication/books/bookListFaq");
 const router = express.Router();
 
 router.route("/category/create").post(
@@ -154,10 +154,12 @@ router
 
 
 // Book List FAQ
-router.route("/booklistfaq/createbooklistfaq").post(createBookListFaq);
+router.route("/booklistfaq/createbooklistfaq").post(upload.fields([]), createBookListFaq);
 router.route("/booklistfaq/getallbooklistfaq").get(getAllBookListFaq);
-router.route("/booklistfaq/updatebooklistfaq/:bookFaqId").put(updateBookListFaq);
-router.route("/booklistfaq/getsinglebooklistfaq/:bookFaqId").get(getSingleBookListFaq)
+router.route("/booklistfaq/updatebooklistfaq/:id").put(upload.fields([]), updateBookListFaq);
+router.route("/booklistfaq/getsinglebooklistfaq/:id").get(getSingleBookListFaq)
+router.route("/booklistfaq/getbooklistfaqforuser").get(getBookListFAQForUser)
+
 
 
 

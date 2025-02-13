@@ -3,26 +3,22 @@ const BookListFAQ = require("../../../models/publication/books/bookListFaq");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createBookListFaq = catchAsyncErrors(async (req, res, next) => {
-    console.log("Received Data:", req.body);
 
     try {
         const createdBookListFaq = await BookListFAQ.create({
             name: req.body?.name,
             type: req.body?.type,
-            // web: req.body.web ? JSON.parse(req.body.web) : undefined,
-            // app: req.body.app ? JSON.parse(req.body.app) : undefined,
+            web: req.body.web ? JSON.parse(req.body.web) : undefined,
+            app: req.body.app ? JSON.parse(req.body.app) : undefined,
             sequence: req.body.sequence,
             active: req.body.active
         })
-
-        console.log("Saved Data:", createdBookListFaq);
         res.status(200).json({
             success: true,
             message: "FAQ List is Created Successfully",
             bookListFaq: createdBookListFaq,
         });
     } catch (error) {
-        console.error("Error while saving:", error);
         return next(new ErrorHandler(error.message, 500));
     }
 });
@@ -30,7 +26,7 @@ exports.createBookListFaq = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Get Wisdom Publication Book List FAQ
 exports.getAllBookListFaq = catchAsyncErrors(async (req, res, next) => {
-    const url = process.env.SERVER_URL;
+
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
@@ -45,7 +41,6 @@ exports.getAllBookListFaq = catchAsyncErrors(async (req, res, next) => {
     if (req.query.active) {
         query.active = req.query.active === "true";
     }
-
 
     let publicationBookListFaq;
     if (req.query.exportData === "true") {
@@ -78,9 +73,7 @@ exports.getAllBookListFaq = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get the Single Book List FAQ
 exports.getSingleBookListFaq = catchAsyncErrors(
     async (req, res, next) => {
-        const url = req.protocol + "://" + req.get("host");
-        const bookFaqId = req.params.bookFaqId;
-
+        const bookFaqId = req.params.id;
         const existingBookListFaq = await BookListFAQ.findById(bookFaqId)
 
         if (!existingBookListFaq) {
@@ -97,7 +90,7 @@ exports.getSingleBookListFaq = catchAsyncErrors(
 
 //Controller To Update Book List FAQ
 exports.updateBookListFaq = catchAsyncErrors(async (req, res, next) => {
-    const bookFaqId = req.params.bookFaqId;
+    const bookFaqId = req.params.id;
     let {
         name,
         sequence,
@@ -129,3 +122,50 @@ exports.updateBookListFaq = catchAsyncErrors(async (req, res, next) => {
         existingBookListFaq,
     });
 });
+
+
+// For User End
+exports.getBookListFAQForUser = catchAsyncErrors(async (req, res, next) => {
+    const selectedLanguage = req.query.selectedLanguage || "en";
+    const pageType = req.query.pageType || "spiritual";
+    const type = req.query.type ?? "web";
+
+    // let query = {
+
+    // }
+
+
+    // Fetch all active FAQs
+    const bookListFaqs = await BookListFAQ.find({ active: true , type: pageType});
+
+    if (!bookListFaqs.length) {
+        return next(new ErrorHandler("No Book List FAQs found", 404));
+    }
+
+    // Format the data
+    const formattedData = bookListFaqs.map((faq) => ({
+        id: faq._id,
+        name: faq.name,
+        sequence: faq.sequence,
+        type: faq.type,
+        web: faq.web.active
+            ? {
+                  question: faq.web.question?.[selectedLanguage] || faq.web.question?.en || "",
+                  answer: faq.web.answer?.[selectedLanguage] || faq.web.answer?.en || "",
+              }
+            : null,
+        app: faq.app.active
+            ? {
+                  question: faq.app.question?.[selectedLanguage] || faq.app.question?.en || "",
+                  answer: faq.app.answer?.[selectedLanguage] || faq.app.answer?.en || "",
+              }
+            : null,
+    }));
+
+    res.status(200).json({
+        success: true,
+        message: "Book List FAQs fetched successfully",
+        data: formattedData,
+    });
+});
+
