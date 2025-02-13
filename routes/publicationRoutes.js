@@ -10,7 +10,7 @@ const { createOrUpdatePublicationSpiritualConfig, getPublicationSpiritualConfig,
 const { createOrUpdatePublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfigForUser } = require("../controllers/configPages/publication/jeevanSanchetna");
 const { createOrUpdatePublicationNewsLatterConfig, getPublicationNewsLatterConfig, getPublicationNewsLatterConfigForUser } = require("../controllers/configPages/publication/newsLatter");
 const { createBookListFaq, getAllBookListFaq, updateBookListFaq, getSingleBookListFaq, getBookListFAQForUser } = require("../controllers/publication/books/bookListFaq");
-const { createEnewsList, getAllEnewsList, updateEnewsList, getSingleEnewsList } = require("../controllers/publication/enews/enewList");
+const { createEnewsList, getAllEnewsList, updateEnewsList, getSingleEnewsList, getAllEnewsListForUser } = require("../controllers/publication/enews/enewList");
 const router = express.Router();
 
 router.route("/category/create").post(
@@ -178,6 +178,7 @@ router.route("/enews/update/:enewsId").put(
 router
     .route("/enews/get/:enewsId")
     .get(getSingleEnewsList);
+router.route("/enews/getallenewslistforuser",getAllEnewsListForUser)
 
 
 

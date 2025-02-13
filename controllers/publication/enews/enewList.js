@@ -170,3 +170,55 @@ exports.updateEnewsList = catchAsyncErrors(async (req, res, next) => {
         existingEnewsList,
     });
 });
+
+exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
+    const type = req.query.type || "web";
+    const url = process.env.SERVER_URL;
+    const selectedLanguage = req.query.selectedLanguage || "en";
+    
+    const EnewsList = await EnewsList.findOne({})
+    if (!EnewsList) {
+        return next(new ErrorHandler("NO Wisdom EnewsList Found or Fetched", 404));
+    }
+
+    const thumbnailImg = EnewsList.thumbnail_image
+    ? `${url}public${EnewsList.thumbnail_image}`
+    : null;
+
+    const downloadImg = EnewsList.download_file
+    ? `${url}public${EnewsList.download_file}`
+    : null;
+
+    let formattedData = {};
+
+    if (type === "web"){
+        formattedData = {
+            name : EnewsList?.name,
+            sequence : EnewsList?.sequence,
+            thumbnailImg,
+            downloadImg,
+            desk: {
+                title: wisdomPage.web.desk.title?.[selectedLanguage],
+                description: wisdomPage.web.desk.description?.[selectedLanguage],
+            },
+            mob: {
+                title: wisdomPage?.web?.mob?.title?.[selectedLanguage],
+                description: wisdomPage?.web?.mob?.description?.[selectedLanguage],
+            },
+        }
+    } else if ( type === "app") {
+        formattedData = {
+            name : EnewsList?.name,
+            sequence : EnewsList?.sequence,
+            thumbnailImg,
+            title: EnewsList?.app?.title?.[selectedLanguage],
+            description : EnewsList?.app?.description?.[selectedLanguage]
+        }
+    }
+
+    res.status(200).json({
+        success: true,
+        message: "Wisdom Publication Enews data is Fetched Successfully",
+        data: formattedData,
+    })
+})
