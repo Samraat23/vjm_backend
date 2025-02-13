@@ -10,6 +10,7 @@ const { createOrUpdatePublicationSpiritualConfig, getPublicationSpiritualConfig,
 const { createOrUpdatePublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfigForUser } = require("../controllers/configPages/publication/jeevanSanchetna");
 const { createOrUpdatePublicationNewsLatterConfig, getPublicationNewsLatterConfig, getPublicationNewsLatterConfigForUser } = require("../controllers/configPages/publication/newsLatter");
 const { createBookListFaq, getAllBookListFaq, updateBookListFaq, getSingleBookListFaq, getBookListFAQForUser } = require("../controllers/publication/books/bookListFaq");
+const { createEnewsList, getAllEnewsList, updateEnewsList, getSingleEnewsList } = require("../controllers/publication/enews/enewList");
 const router = express.Router();
 
 router.route("/category/create").post(
@@ -159,6 +160,24 @@ router.route("/booklistfaq/getallbooklistfaq").get(getAllBookListFaq);
 router.route("/booklistfaq/updatebooklistfaq/:id").put(upload.fields([]), updateBookListFaq);
 router.route("/booklistfaq/getsinglebooklistfaq/:id").get(getSingleBookListFaq)
 router.route("/booklistfaq/getbooklistfaqforuser").get(getBookListFAQForUser)
+
+
+// Enews List Routes
+router.route("/enews/create").post(upload.fields([ 
+    { name: "thumbnail_image", maxCount: 5 },
+    { name: "download_file", maxCount: 5 },
+]), createEnewsList);
+router.route("/enews/all").get(getAllEnewsList);
+router.route("/enews/update/:enewsId").put(
+    upload.fields([
+        { name: "thumbnail_image", maxCount: 5 },
+        { name: "download_file", maxCount: 5 },
+    ]),
+    updateEnewsList
+);
+router
+    .route("/enews/get/:enewsId")
+    .get(getSingleEnewsList);
 
 
 
