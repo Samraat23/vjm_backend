@@ -261,6 +261,21 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
             categories = [];
         }
     }
+    if (authors !== undefined) {
+        if (authors) {
+            authors = authors?.split(",").filter(Boolean);
+        } else {
+            authors = [];
+        }
+    }
+
+    if (publishers !== undefined) {
+        if (publishers) {
+            publishers = publishers?.split(",").filter(Boolean);
+        } else {
+            publishers = [];
+        }
+    }
 
     // Update Category details
     if (title) existingBookList.title = title;
@@ -314,7 +329,7 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
             existingBookList.featured_image = `/images/${featured_image[0]?.filename}`;
         }
     }
-    
+
     await existingBookList.save();
 
     res.status(200).json({
@@ -343,31 +358,30 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
 
     const skip = (page - 1) * limit;
 
-
-    let recentBooks = null;
-    let tags = null;
-    let categories = null;
-
     let query = { "active": true, [`${type}.active`]: true, [`book_type.${bookType}`]: true };
-    if (req.query.categoryId) {
-        query.categories = req.query.categoryId;
+    if (req.query.categories) {
+        query.categories = { $in: req.query.categories.split(",").map(cat => cat.trim()) };
     }
 
-    if (req.query.language) {
-        query.prefered_language = req.query.language;
+    if (req.query.tags) {
+        query.tags = { $in: req.query.tags.split(",").map(tag => tag.trim()) };
+    }
+
+    if (req.query.text) {
+        const textSearch = req.query.text.trim();
+        query[`${type}.title.${selectedLanguage}`] = { $regex: new RegExp(textSearch, "i") };
     }
 
     let sortvalue = { sequence: 1 }
     if (req.query.sort === "atoz") {
-        sortvalue = { title: 1 }
+        sortvalue = { [`${type}.title.${selectedLanguage}`]: 1 }
     } else if (req.query.sort === "ztoa") {
-        sortvalue = { title: -1 }
+        sortvalue = { [`${type}.title.${selectedLanguage}`]: -1 }
     } else if (req.query.sort === "newest") {
         sortvalue = { createdAt: -1 }
     } else if (req.query.sort === "oldest") {
         sortvalue = { createdAt: 1 }
     }
-
 
     // WisdomBook List Fetch Start
     let wisdomBookList = await BookList.find(query).populate({
@@ -378,7 +392,7 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
         path: "authors",
     }).populate({
         path: "tags",
-    }).limit(limit).skip(skip).sort(sortvalue);
+    }).sort(sortvalue);
 
     const totalCount = await BookList.find(query).countDocuments();
 
@@ -469,10 +483,13 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
         return formattedData;
     })
 
+    // Apply pagination
+    const paginatedList = formattedBookList.slice(skip, skip + limit);
+
     res.status(200).json({
         success: true,
         message: "All Wisdom Publication Book List is Fetched Successfully",
-        wisdomPublicationBookList: formattedBookList,
+        wisdomPublicationBookList: paginatedList,
         recentBooks: formattedRecentBookList,
         currentPage: page,
         limit: limit,
@@ -489,6 +506,9 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
     const type = req.query.type ?? "web";
     const selectedLanguage = req.query.selectedLanguage ?? "en";
     const bookSlug = req.params.bookSlug;
+
+    let formattedRelatedList = [];
+
     const existingBookList =
         await BookList.findOne({ slug: bookSlug, active: true }).populate({
             path: "tags",
@@ -539,20 +559,24 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
         formattedData.featured_image
             ? (formattedData.featured_image = `${url}public${formattedData?.featured_image}`)
             : formattedData?.featured_image;
-
         if (formattedData?.other_images) {
-            formattedData.other_images = formattedData?.other_images?.map((other_image) => {
-                return `${url}public${other_image}`
-            })
+            let otherImagesArray = Array.isArray(formattedData.other_images)
+                ? formattedData.other_images
+                : [formattedData.other_images];
+
+            otherImagesArray = otherImagesArray.map((image) => `${url}public${image}`);
+
+            formattedData.other_images = [
+                formattedData.featured_image,
+                ...otherImagesArray.filter(img => img !== formattedData.featured_image)
+            ];
         }
-        //Updated the tags based on the SelectedLanguage
         if (formattedData?.tags?.length) {
             formattedData.tags = formattedData.tags.map(tag => ({
                 ...tag._doc,
                 title: tag.title?.[selectedLanguage] || ""
             }));
         }
-
         if (formattedData?.categories?.length) {
             formattedData.categories = formattedData.categories.map(cat => {
                 const newCategory = { ...cat._doc }; // Copy category object
@@ -574,7 +598,6 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
                 return newCategory;
             });
         }
-
         // Formated the Publisher based on the Lanuguage
         if (formattedData?.publishers?.length) {
             formattedData.publishers = formattedData?.publishers.map(publisher => ({
@@ -582,14 +605,20 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
                 title: publisher?.title?.[selectedLanguage] || ''
             }))
         }
-
         // Formatted the Authors Based on the selectedLanguage
         if (formattedData?.authors?.length) {
-            formattedData.authors = formattedData?.authors?.map(author => ({
-                ...author._doc,
-                title: author?.title?.[selectedLanguage] || ''
-            }))
+            formattedData.authors = await Promise.all(
+                formattedData.authors.map(async (author) => {
+                    const bookCount = await BookList.countDocuments({ authors: author._id }); // Count books by author
+                    return {
+                        ...author._doc,
+                        title: author?.title?.[selectedLanguage] || '',
+                        book_published: bookCount
+                    };
+                })
+            );
         }
+
         response = formattedData;
     }
 
