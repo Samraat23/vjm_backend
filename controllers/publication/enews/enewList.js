@@ -176,43 +176,43 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const selectedLanguage = req.query.selectedLanguage || "en";
     
-    const EnewsList = await EnewsList.findOne({})
-    if (!EnewsList) {
-        return next(new ErrorHandler("NO Wisdom EnewsList Found or Fetched", 404));
+    const allEnewsList = await EnewsList.findOne({})
+    if (!allEnewsList) {
+        return next(new ErrorHandler("NO Wisdom allEnewsList Found or Fetched", 404));
     }
 
-    const thumbnailImg = EnewsList.thumbnail_image
-    ? `${url}public${EnewsList.thumbnail_image}`
+    const thumbnailImg = allEnewsList.thumbnail_image
+    ? `${url}public${allEnewsList.thumbnail_image}`
     : null;
 
-    const downloadImg = EnewsList.download_file
-    ? `${url}public${EnewsList.download_file}`
+    const downloadImg = allEnewsList.download_file
+    ? `${url}public${allEnewsList.download_file}`
     : null;
 
     let formattedData = {};
 
     if (type === "web"){
         formattedData = {
-            name : EnewsList?.name,
-            sequence : EnewsList?.sequence,
+            name : allEnewsList?.name,
+            sequence : allEnewsList?.sequence,
             thumbnailImg,
             downloadImg,
             desk: {
-                title: wisdomPage.web.desk.title?.[selectedLanguage],
-                description: wisdomPage.web.desk.description?.[selectedLanguage],
+                title: allEnewsList.web.title?.[selectedLanguage],
+                description: allEnewsList.web.description?.[selectedLanguage],
             },
             mob: {
-                title: wisdomPage?.web?.mob?.title?.[selectedLanguage],
-                description: wisdomPage?.web?.mob?.description?.[selectedLanguage],
+                title: allEnewsList?.web?.title?.[selectedLanguage],
+                description: allEnewsList?.web?.description?.[selectedLanguage],
             },
         }
     } else if ( type === "app") {
         formattedData = {
-            name : EnewsList?.name,
-            sequence : EnewsList?.sequence,
+            name : allEnewsList?.name,
+            sequence : allEnewsList?.sequence,
             thumbnailImg,
-            title: EnewsList?.app?.title?.[selectedLanguage],
-            description : EnewsList?.app?.description?.[selectedLanguage]
+            title: allEnewsList?.app?.title?.[selectedLanguage],
+            description : allEnewsList?.app?.description?.[selectedLanguage]
         }
     }
 

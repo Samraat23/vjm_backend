@@ -178,7 +178,7 @@ router.route("/enews/update/:enewsId").put(
 router
     .route("/enews/get/:enewsId")
     .get(getSingleEnewsList);
-router.route("/enews/getallenewslistforuser",getAllEnewsListForUser)
+router.route("/enews/getallenewslistforuser").get(getAllEnewsListForUser)
 
 
 
