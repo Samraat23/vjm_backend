@@ -175,50 +175,49 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
     const type = req.query.type || "web";
     const url = process.env.SERVER_URL;
     const selectedLanguage = req.query.selectedLanguage || "en";
-    
-    const allEnewsList = await EnewsList.findOne({})
-    if (!allEnewsList) {
-        return next(new ErrorHandler("NO Wisdom allEnewsList Found or Fetched", 404));
-    }
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
 
-    const thumbnailImg = allEnewsList.thumbnail_image
-    ? `${url}public${allEnewsList.thumbnail_image}`
-    : null;
+    // Fetch paginated Enews data
+    let dataList = await EnewsList.find({ active: true }).skip(skip).limit(limit).lean();
 
-    const downloadImg = allEnewsList.download_file
-    ? `${url}public${allEnewsList.download_file}`
-    : null;
+    console.log("Fetched Enews List:", dataList);
 
-    let formattedData = {};
+    // Format the data list
+    const formattedDataList = dataList.map((data) => {
+        const thumbnailImg = data.thumbnail_image ? `${url}public${data.thumbnail_image}` : null;
+        const downloadImg = data.download_file ? `${url}public${data.download_file}` : null;
 
-    if (type === "web"){
-        formattedData = {
-            name : allEnewsList?.name,
-            sequence : allEnewsList?.sequence,
-            thumbnailImg,
-            downloadImg,
-            desk: {
-                title: allEnewsList.web.title?.[selectedLanguage],
-                description: allEnewsList.web.description?.[selectedLanguage],
-            },
-            mob: {
-                title: allEnewsList?.web?.title?.[selectedLanguage],
-                description: allEnewsList?.web?.description?.[selectedLanguage],
-            },
+        if (type === "web" && data?.web?.active) {
+            return {
+                name: data.name || '',
+                thumbnail_image: thumbnailImg,
+                download_file: downloadImg,
+                title: data.web?.title?.[selectedLanguage] || '',
+                description: data.web?.description?.[selectedLanguage] || '',
+            };
+        } else if (type === "app" && data?.app?.active) {
+            return {
+                name: data.name || '',
+                sequence: data.sequence,
+                thumbnailImg,
+                title: data.app?.title?.[selectedLanguage] || '',
+                description: data.app?.description?.[selectedLanguage] || '',
+            };
         }
-    } else if ( type === "app") {
-        formattedData = {
-            name : allEnewsList?.name,
-            sequence : allEnewsList?.sequence,
-            thumbnailImg,
-            title: allEnewsList?.app?.title?.[selectedLanguage],
-            description : allEnewsList?.app?.description?.[selectedLanguage]
-        }
-    }
+    });
 
+    console.log("Formatted Data List:", formattedDataList);
+
+    // Response
     res.status(200).json({
         success: true,
-        message: "Wisdom Publication Enews data is Fetched Successfully",
-        data: formattedData,
-    })
-})
+        message: "Wisdom Publication Enews data fetched successfully",
+        data: formattedDataList, // Return empty array instead of an error
+        total: await EnewsList.countDocuments(), // Get total count for pagination
+        currentPage: page,
+        totalPages: Math.ceil(await EnewsList.countDocuments() / limit),
+    });
+});
+
