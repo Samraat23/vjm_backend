@@ -172,15 +172,23 @@ exports.updateEnewsList = catchAsyncErrors(async (req, res, next) => {
 });
 
 exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
-    const type = req.query.type || "web";
     const url = process.env.SERVER_URL;
-    const selectedLanguage = req.query.selectedLanguage || "en";
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const limit = parseInt(req.query.limit) || 8;
+
+    const selectedLanguage = req.query.selectedLanguage || "en";
+    const type = req.query.type || "web";
     const skip = (page - 1) * limit;
 
+    let query = {
+        active: 'true',
+        [`${type}.active`]: 'true'
+    }
+
+    let sortvalue = { sequence: 1 }
+
     // Fetch paginated Enews data
-    let dataList = await EnewsList.find({ active: true }).skip(skip).limit(limit).lean();
+    let dataList = await EnewsList.find(query).skip(skip).limit(limit).sort(sortvalue).lean();
 
     console.log("Fetched Enews List:", dataList);
 
@@ -189,7 +197,7 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
         const thumbnailImg = data.thumbnail_image ? `${url}public${data.thumbnail_image}` : null;
         const downloadImg = data.download_file ? `${url}public${data.download_file}` : null;
 
-        if (type === "web" && data?.web?.active) {
+        if (type === "web") {
             return {
                 name: data.name || '',
                 thumbnail_image: thumbnailImg,
@@ -197,7 +205,7 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
                 title: data.web?.title?.[selectedLanguage] || '',
                 description: data.web?.description?.[selectedLanguage] || '',
             };
-        } else if (type === "app" && data?.app?.active) {
+        } else if (type === "app") {
             return {
                 name: data.name || '',
                 sequence: data.sequence,
@@ -208,16 +216,17 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
         }
     });
 
-    console.log("Formatted Data List:", formattedDataList);
+    const paginatedList = formattedDataList.slice(skip, skip + limit)
+
+    console.log("Formatted1", paginatedList);
 
     // Response
     res.status(200).json({
         success: true,
         message: "Wisdom Publication Enews data fetched successfully",
-        data: formattedDataList, // Return empty array instead of an error
+        data: paginatedList, // Return empty array instead of an error
         total: await EnewsList.countDocuments(), // Get total count for pagination
-        currentPage: page,
-        totalPages: Math.ceil(await EnewsList.countDocuments() / limit),
+
     });
 });
 
