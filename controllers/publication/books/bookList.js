@@ -1,6 +1,7 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const BookList = require("../../../models/publication/books/bookList");
 const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
+const { getMatchingTagIds } = require("../../../utils/configUtils/matchingTags");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createBookList = catchAsyncErrors(async (req, res, next) => {
@@ -367,9 +368,17 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
         query.tags = { $in: req.query.tags.split(",").map(tag => tag.trim()) };
     }
 
+    // Handle search text for title and tags
     if (req.query.text) {
         const textSearch = req.query.text.trim();
-        query[`${type}.title.${selectedLanguage}`] = { $regex: new RegExp(textSearch, "i") };
+        const titleField = `${type}.title.${selectedLanguage}`;
+        const matchingTagIds = await getMatchingTagIds(textSearch, selectedLanguage);
+        console.log("The title field value is:", titleField, textSearch, matchingTagIds);
+
+        query.$or = [
+            { [titleField]: { $regex: new RegExp(textSearch, "i") } },
+            { tags: { $in: matchingTagIds } }
+        ];
     }
 
     let sortvalue = { sequence: 1 }
@@ -382,6 +391,8 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
     } else if (req.query.sort === "oldest") {
         sortvalue = { createdAt: 1 }
     }
+
+    console.log("The query value is:", query);
 
     // WisdomBook List Fetch Start
     let wisdomBookList = await BookList.find(query).populate({
