@@ -11,6 +11,7 @@ const { createOrUpdatePublicationJeevanSanchetnaConfig, getPublicationJeevanSanc
 const { createOrUpdatePublicationNewsLatterConfig, getPublicationNewsLatterConfig, getPublicationNewsLatterConfigForUser } = require("../controllers/configPages/publication/newsLatter");
 const { createBookListFaq, getAllBookListFaq, updateBookListFaq, getSingleBookListFaq, getBookListFAQForUser } = require("../controllers/publication/books/bookListFaq");
 const { createEnewsList, getAllEnewsList, updateEnewsList, getSingleEnewsList, getAllEnewsListForUser } = require("../controllers/publication/enews/enewList");
+const { createJeevanSanchetnaList, getAllJeevanSanchetnaList, updateJeevanSanchetnaList, getSingleJeevanSanchetna, getSingleJeevanSanchetnaForUser } = require("../controllers/publication/jeevansanchetna/jeevanSanchetna");
 const router = express.Router();
 
 router.route("/category/create").post(
@@ -87,7 +88,6 @@ router.route("/ebook/getpublictionebookconfig").get(getPublicationEbookConfig);
 router.route("/ebook/getpublictionebookconfigforuser").get(getPublicationEbookConfigForUser);
 
 
-
 // Spiritual-Book
 router.route("/spiritual/createorupdatepublictionspiritual").post(
     upload.fields([
@@ -116,7 +116,6 @@ router.route("/jeevansanchetna/createorupdatepublictionjeevansanchetna").post(
 );
 router.route("/jeevansanchetna/getpublictionjeevansanchetnaconfig").get(getPublicationJeevanSanchetnaConfig);
 router.route("/jeevansanchetna/getpublictionjeevansanchetnaconfigforuser").get(getPublicationJeevanSanchetnaConfigForUser);
-
 
 
 // News Latter 
@@ -182,10 +181,26 @@ router.route("/enews/getallenewslistforuser").get(getAllEnewsListForUser)
 
 
 
-
 // Book Route for the User
 router.route("/book/user/all").get(getPublicationBookListForUser);
 router.route("/book/user/:bookSlug").get(getSingleBookForUserBasedOnSlug);
 router.route("/user/category").get(getPublicationCategoryForUser);
+
+
+// Jeevan Sanchetna List Routes
+router.route("/jeevan/create").post(upload.fields([ 
+    { name: "thumbnail_image", maxCount: 5 },
+]), createJeevanSanchetnaList);
+router.route("/jeevan/all").get(getAllJeevanSanchetnaList);
+router.route("/jeevan/update/:jeevanId").put(
+    upload.fields([
+        { name: "thumbnail_image", maxCount: 5 },
+    ]),
+    updateJeevanSanchetnaList
+);
+router
+    .route("/jeevan/get/:jeevanId")
+    .get(getSingleJeevanSanchetna);
+router.route("/jeevan/user/get").get(getSingleJeevanSanchetnaForUser);
 
 module.exports = router;
