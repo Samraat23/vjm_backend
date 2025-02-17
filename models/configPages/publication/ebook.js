@@ -16,6 +16,7 @@ const publicationEbookConfigSchema = new mongoose.Schema({
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
       thumbnail_image: {type: String},
+      addImage: { type: String},
     },
     desk: {
       title: languageSchema,

@@ -18,6 +18,7 @@ exports.createOrUpdatePublicationJeevanSanchetnaConfig = catchAsyncErrors(
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
       thumbnail_image: cleanPathURL(web?.web_images?.thumbnail_image),
+      addImage: cleanPathURL(web?.web_images?.addImage),
     };
 
     const cleanedAppImage = {
@@ -46,6 +47,12 @@ exports.createOrUpdatePublicationJeevanSanchetnaConfig = catchAsyncErrors(
               fulldescription: web?.mob?.fulldescription,
               configCardDescription: web?.mob?.configCardDescription
             },
+            contactUs: {
+              shortDescription: web?.contactUs?.shortDescription,
+              address: web?.contactUs?.address,
+              contact: web?.contactUs?.contact,
+              eMail: web?.contactUs?.eMail,
+            }
           },
           app: {
             app_images: cleanedAppImage,
@@ -87,6 +94,9 @@ exports.getPublicationJeevanSanchetnaConfig = catchAsyncErrors(async (req, res, 
     if (publicationJeevanSanchetna.web.web_images.thumbnail_image) {
       publicationJeevanSanchetna.web.web_images.thumbnail_image = `${url}public${publicationJeevanSanchetna.web.web_images.thumbnail_image}`;
     }
+    if (publicationJeevanSanchetna.web.web_images.addImage) {
+      publicationJeevanSanchetna.web.web_images.addImage = `${url}public${publicationJeevanSanchetna.web.web_images.addImage}`;
+    }
   }
 
   if (publicationJeevanSanchetna.app.app_images.app_banner_image) {
@@ -126,6 +136,9 @@ exports.getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(async (req
   const thumbnailImage = publicationJeevanSanchetna.web.web_images?.thumbnail_image
     ? `${url}public${publicationJeevanSanchetna.web.web_images.thumbnail_image}`
     : null;
+  const addImage = publicationJeevanSanchetna.web.web_images?.addImage
+    ? `${url}public${publicationJeevanSanchetna.web.web_images.addImage}`
+    : null;
 
   const appBannerImage = publicationJeevanSanchetna.app.app_images?.app_banner_image
     ? `${url}public${publicationJeevanSanchetna.app.app_images.app_banner_image}`
@@ -158,7 +171,14 @@ exports.getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(async (req
         deskBannerImage,
         mobBannerImage,
         thumbnailImage,
+        addImage,
       },
+      contactUs:{
+        shortDescription: publicationJeevanSanchetna.web.contactUs.shortDescription[language],
+        address: publicationJeevanSanchetna.web.contactUs.address[language],
+        contact: publicationJeevanSanchetna.web.contactUs.contact,
+        eMail: publicationJeevanSanchetna.web.contactUs.eMail,
+      }
     },
     app: {
       title: publicationJeevanSanchetna.app.title[language],
