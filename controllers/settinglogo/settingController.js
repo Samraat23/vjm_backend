@@ -62,7 +62,6 @@ exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
 
 
 exports.getSetting = catchAsyncErrors(async (req, res, next) => {
-    console.log("start 1")
     const url = process.env.SERVER_URL;
 
     // Fetch the existing setting
@@ -86,8 +85,6 @@ exports.getSetting = catchAsyncErrors(async (req, res, next) => {
             setting.img.addImage = `${url}public${setting.img.addImage}`;
         }
     }
-
-    console.log("start 1")
     
 
     res.status(200).json({

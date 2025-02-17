@@ -373,7 +373,6 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
         const textSearch = req.query.text.trim();
         const titleField = `${type}.title.${selectedLanguage}`;
         const matchingTagIds = await getMatchingTagIds(textSearch, selectedLanguage);
-        console.log("The title field value is:", titleField, textSearch, matchingTagIds);
 
         query.$or = [
             { [titleField]: { $regex: new RegExp(textSearch, "i") } },
@@ -391,8 +390,6 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
     } else if (req.query.sort === "oldest") {
         sortvalue = { createdAt: 1 }
     }
-
-    console.log("The query value is:", query);
 
     // WisdomBook List Fetch Start
     let wisdomBookList = await BookList.find(query).populate({
@@ -651,8 +648,6 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
         // Related BooK List Fetching Based on the Type and Tags
         let relatedList = await BookList.find(relatedQuery).sort({ _id: -1 }).limit(10).populate({ path: "categories", select: "name active web.active app.active" }).populate({ path: "tags" });
         // Validate the Each Category and Tags Status is True For Latest Article
-
-        console.log("The relatedList value is:", relatedList);
         const formattedRelatedDataList = relatedList.filter((relatedData) => {
             const areAllCategoriesActive = relatedData.categories.every((cat) => cat.active && cat[type].active);
             const areAllTagsActive = relatedData.tags.every((tag) => tag.active);

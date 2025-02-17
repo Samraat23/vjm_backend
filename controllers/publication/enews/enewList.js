@@ -114,8 +114,6 @@ exports.getSingleEnewsList = catchAsyncErrors(async (req, res, next) => {
             : existingEnewsList?.download_file;
     }
 
-    console.log("this is a exisi data", existingEnewsList)
-
     res.status(200).json({
         success: true,
         message: "Wisdom Publication EnewsList is Fetched Successfully",
@@ -190,8 +188,6 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
     // Fetch paginated Enews data
     let dataList = await EnewsList.find(query).skip(skip).limit(limit).sort(sortvalue).lean();
 
-    console.log("Fetched Enews List:", dataList);
-
     // Format the data list
     const formattedDataList = dataList.map((data) => {
         const thumbnailImg = data.thumbnail_image ? `${url}public${data.thumbnail_image}` : null;
@@ -217,8 +213,6 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
     });
 
     const paginatedList = formattedDataList.slice(skip, skip + limit)
-
-    console.log("Formatted1", paginatedList);
 
     // Response
     res.status(200).json({
