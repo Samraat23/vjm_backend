@@ -625,6 +625,7 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
                     return {
                         ...author._doc,
                         title: author?.title?.[selectedLanguage] || '',
+                        author_image: `${url}public${author?.author_image}` || null,
                         book_published: bookCount
                     };
                 })
