@@ -1,7 +1,7 @@
 const express = require("express");
 
 const upload = require("../middlewares/multerConfig");
-const { createOrUpdateSetting, getSetting } = require("../controllers/settinglogo/settingController");
+const { createOrUpdateSetting, getSetting, getSettingForUser } = require("../controllers/settinglogo/settingController");
 const router = express.Router();
 
 
@@ -13,5 +13,6 @@ router.route("/setting/createOrUpdateSetting").post(upload.fields([
 ]),createOrUpdateSetting);
 
 router.route("/setting/getSetting").get(getSetting)
+router.route("/setting/getSettingforuser").get(getSettingForUser)
 
 module.exports = router;
