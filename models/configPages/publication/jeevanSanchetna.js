@@ -16,6 +16,7 @@ const publicationJeevanSanchetnaConfigSchema = new mongoose.Schema({
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
       thumbnail_image: {type: String},
+      addImage: {type: String}
     },
     desk: {
       title: languageSchema,
@@ -29,6 +30,18 @@ const publicationJeevanSanchetnaConfigSchema = new mongoose.Schema({
       fulldescription: languageSchema,
       configCardDescription: languageSchema,
     },
+    contactUs:{
+      shortDescription: languageSchema,
+      address: languageSchema,
+      contact: { type: String},
+      eMail: { type: String}
+    },
+    formData: {
+      name: { type: String},
+      email: { type: String},
+      message: { type: String}
+    }
+
   },
   app: {
     app_images: {

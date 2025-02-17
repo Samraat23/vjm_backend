@@ -1,4 +1,5 @@
 const mongoose = require("mongoose")
+const { languageSchema } = require("../../utils/schema");
 
 const settingImage = new mongoose.Schema({
     img:{
@@ -24,8 +25,13 @@ const settingImage = new mongoose.Schema({
         metaTitle: {type:String},
         metaDescription: {type:String},
         metaKeyword: {type:String},
-        
-    }
+    },
+    contactUs:{
+        shortDescription: languageSchema,
+        address: languageSchema,
+        contact: { type: String},
+        eMail: { type: String}
+    },
 });
 
 const SettingImage = 

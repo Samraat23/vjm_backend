@@ -10,13 +10,17 @@ exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
         app,
         social_links,
         seo,
+        contactUs,
     } = req.body;
+
+    console.log("data was come", req.body)
 
     if (img) { img = JSON.parse(img); }
     if (general) { general = JSON.parse(general);}
     if (app) { app = JSON.parse(app);}
     if (social_links) { social_links = JSON.parse(social_links);}
     if (seo) { seo = JSON.parse(seo);}
+    if (contactUs) { contactUs = JSON.parse(contactUs);}
 
     const allImages = {
         dark_logo: cleanPathURL(img?.dark_logo),
@@ -48,6 +52,12 @@ exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
                 metaDescription: seo?.metaDescription,
                 metaKeyword: seo?.metaKeyword,
             },
+            contactUs: {
+                shortDescription: contactUs?.shortDescription,
+                address: contactUs?.address,
+                contact: contactUs?.contact,
+                eMail: contactUs?.eMail,
+            }
         } 
     },
         { new: true, upsert: true, setDefaultsOnInsert: true }
@@ -93,3 +103,64 @@ exports.getSetting = catchAsyncErrors(async (req, res, next) => {
         data: setting,
     });
 });
+
+exports.getSettingForUser = catchAsyncErrors(async (req, res, next) => {
+    
+    const url = process.env.SERVER_URL;
+    const language = req.query.selectedLanguage || "en"; 
+    const setting = await Setting.findOne({});
+    if (!setting) {
+        return next(
+            new ErrorHandler("NO Publication Ebook Config is Found or Fetched", 404)
+          );
+    }
+
+    const fav_icon = setting.img?.fav_icon
+    ? `${url}public${setting.img?.fav_icon}`
+    : null;
+    const light_logo = setting.img?.light_logo
+    ? `${url}public${setting.img?.light_logo}`
+    : null;
+    const dark_logo = setting.img?.dark_logo
+    ? `${url}public${setting.img?.dark_logo}`
+    : null;
+
+    const formattedData = {
+        img:{
+            fav_icon,
+            light_logo,
+            dark_logo,
+        },
+        general:{
+            copyright :setting?.general?.copyright,
+        },
+        app:{
+            play_store_link: setting?.app?.play_store_link,
+            app_store_link: setting?.app?.app_store_link,
+        },
+        social_links: {
+            facebook: setting?.social_links?.facebook,
+            instagram: setting?.social_links?.instagram,
+            youtube: setting?.social_links?.youtube,
+            x: setting?.social_links?.x,
+        },
+        seo: {
+            metaTitle: setting?.seo?.metaTitle,
+            metaDescription: setting?.seo?.metaDescription,
+            metaKeyword: setting?.seo?.metaKeyword,
+        },
+        contactUs: {
+            shortDescription: setting?.contactUs?.shortDescription[language],
+            address: setting?.contactUs?.address[language],
+            contact: setting?.contactUs?.contact,
+            eMail: setting?.contactUs?.eMail,
+        }
+    };
+
+    res.status(200).json({
+        success: true,
+        message: "Setting Data is Fetched Successfully",
+        data: formattedData, // Simplified structure returned
+    });
+
+})

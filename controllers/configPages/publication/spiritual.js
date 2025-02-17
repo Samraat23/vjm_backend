@@ -18,6 +18,7 @@ exports.createOrUpdatePublicationSpiritualConfig = catchAsyncErrors(
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
       thumbnail_image: cleanPathURL(web?.web_images?.thumbnail_image),
+      addImage: cleanPathURL(web?.web_images?.addImage),
     };
 
     const cleanedAppImage = {
@@ -87,6 +88,9 @@ exports.getPublicationSpiritualConfig = catchAsyncErrors(async (req, res, next) 
     if (publicationSpiritual.web.web_images.thumbnail_image) {
       publicationSpiritual.web.web_images.thumbnail_image = `${url}public${publicationSpiritual.web.web_images.thumbnail_image}`;
     }
+    if (publicationSpiritual.web.web_images.addImage) {
+      publicationSpiritual.web.web_images.addImage = `${url}public${publicationSpiritual.web.web_images.addImage}`;
+    }
   }
 
   if (publicationSpiritual.app.app_images.app_banner_image) {
@@ -126,6 +130,9 @@ exports.getPublicationSpiritualConfigForUser = catchAsyncErrors(async (req, res,
   const thumbnailImage = publicationSpiritual.web.web_images?.thumbnail_image
     ? `${url}public${publicationSpiritual.web.web_images.thumbnail_image}`
     : null;
+  const addImage = publicationSpiritual.web.web_images?.addImage
+    ? `${url}public${publicationSpiritual.web.web_images.addImage}`
+    : null;
 
   const appBannerImage = publicationSpiritual.app.app_images?.app_banner_image
     ? `${url}public${publicationSpiritual.app.app_images.app_banner_image}`
@@ -158,6 +165,7 @@ exports.getPublicationSpiritualConfigForUser = catchAsyncErrors(async (req, res,
         deskBannerImage,
         mobBannerImage,
         thumbnailImage,
+        addImage,
       },
     },
     app: {

@@ -19,6 +19,8 @@ exports.createOrUpdatePublicationPageConfig = catchAsyncErrors(
       card1_image: cleanPathURL(web?.web_images?.card1_image),
       card2_image: cleanPathURL(web?.web_images?.card2_image),
       card3_image: cleanPathURL(web?.web_images?.card3_image),
+      maharaj_ji_image: cleanPathURL(web?.web_images?.maharaj_ji_image),
+      addImage: cleanPathURL(web?.web_images?.addImage),
     };
 
     const cleanedAppImage = {
@@ -55,6 +57,14 @@ exports.createOrUpdatePublicationPageConfig = catchAsyncErrors(
             mob: {
               title: web?.mob?.title,
               description: web?.mob?.description,
+            },
+            section2:{
+              title: web?.section2?.title,
+              shortDescription: web?.section2?.shortDescription,
+            },
+            section3:{
+              title: web?.section3?.title,
+              shortDescription: web?.section3?.shortDescription,
             },
           },
           app: {
@@ -102,6 +112,12 @@ exports.getPublicationPageConfig = catchAsyncErrors(async (req, res, next) => {
     if (publicationPage.web.web_images.card3_image) {
       publicationPage.web.web_images.card3_image = `${url}public${publicationPage.web.web_images.card3_image}`;
     }
+    if (publicationPage.web.web_images.maharaj_ji_image) {
+      publicationPage.web.web_images.maharaj_ji_image = `${url}public${publicationPage.web.web_images.maharaj_ji_image}`;
+    }
+    if (publicationPage.web.web_images.addImage) {
+      publicationPage.web.web_images.addImage = `${url}public${publicationPage.web.web_images.addImage}`;
+    }
   }
 
   if (publicationPage.app.app_images.app_banner_image) {
@@ -146,6 +162,14 @@ exports.getPublicationPageConfigForUser = catchAsyncErrors(async (req, res, next
     ? `${url}public${publicationPage.web.web_images.card3_image}`
     : null;
 
+  const addImage = publicationPage.web.web_images?.addImage
+    ? `${url}public${publicationPage.web.web_images.addImage}`
+    : null;
+  
+  const maharajJiImage = publicationPage.web.web_images?.maharaj_ji_image
+    ? `${url}public${publicationPage.web.web_images.maharaj_ji_image}`
+    : null;
+
   const appBannerImage = publicationPage.app.app_images?.app_banner_image
     ? `${url}public${publicationPage.app.app_images.app_banner_image}`
     : null;
@@ -180,12 +204,22 @@ exports.getPublicationPageConfigForUser = catchAsyncErrors(async (req, res, next
           shortDescription: publicationPage.web.section1?.card3?.shortDescription?.[language]
         },
       },
+      section2: {
+        title: publicationPage.web.section2.title?.[language],
+        description: publicationPage.web.section2.shortDescription?.[language],
+      },
+      section3: {
+        title: publicationPage.web.section3.title?.[language],
+        description: publicationPage.web.section3.shortDescription?.[language],
+      },
       images: {
         deskBannerImage,
         mobBannerImage,
         card1_image: cardImage1,
         card2_image: cardImage2,
         card3_image: cardImage3,
+        maharaj_ji_image: maharajJiImage,
+        addImage: addImage,
       },
     },
     app: {

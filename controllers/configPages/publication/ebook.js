@@ -18,6 +18,7 @@ exports.createOrUpdatePublicationEbookConfig = catchAsyncErrors(
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
       thumbnail_image: cleanPathURL(web?.web_images?.thumbnail_image),
+      addImage: cleanPathURL(web?.web_images?.addImage),
     };
 
     const cleanedAppImage = {
@@ -87,6 +88,9 @@ exports.getPublicationEbookConfig = catchAsyncErrors(async (req, res, next) => {
     if (publicationEbook.web.web_images.thumbnail_image) {
       publicationEbook.web.web_images.thumbnail_image = `${url}public${publicationEbook.web.web_images.thumbnail_image}`;
     }
+    if (publicationEbook.web.web_images.addImage) {
+      publicationEbook.web.web_images.addImage = `${url}public${publicationEbook.web.web_images.addImage}`;
+    }
   }
 
   if (publicationEbook.app.app_images.app_banner_image) {
@@ -126,6 +130,9 @@ exports.getPublicationEbookConfigForUser = catchAsyncErrors(async (req, res, nex
   const thumbnailImage = publicationEbook.web.web_images?.thumbnail_image
     ? `${url}public${publicationEbook.web.web_images.thumbnail_image}`
     : null;
+  const addImage = publicationEbook.web.web_images?.addImage
+    ? `${url}public${publicationEbook.web.web_images.addImage}`
+    : null;
 
   const appBannerImage = publicationEbook.app.app_images?.app_banner_image
     ? `${url}public${publicationEbook.app.app_images.app_banner_image}`
@@ -158,6 +165,7 @@ exports.getPublicationEbookConfigForUser = catchAsyncErrors(async (req, res, nex
         deskBannerImage,
         mobBannerImage,
         thumbnailImage,
+        addImage,
       },
     },
     app: {
