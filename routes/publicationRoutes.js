@@ -65,6 +65,8 @@ router.route("/config/createorupdatepublicationpageconfig").post(
         { name: "desk_banner_image", maxCount: 5 },
         { name: "mob_banner_image", maxCount: 5 },
         { name: "app_banner_image", maxCount: 5 },
+        { name: "maharaj_ji_image", maxCount: 5 },
+        { name: "addImage", maxCount: 5 },
     ]),
     createOrUpdatePublicationPageConfig
 );

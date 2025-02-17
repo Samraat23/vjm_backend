@@ -18,8 +18,14 @@ const publicationConfigPageSchema = new mongoose.Schema({
       card1_image: {type: String},
       card2_image: {type: String},
       card3_image: {type: String},
+      maharaj_ji_image: { type: String},
+      addImage: { type: String},
     },
     desk: {
+      title: languageSchema,
+      description: languageSchema,
+    },
+    mob: {
       title: languageSchema,
       description: languageSchema,
     },
@@ -36,11 +42,15 @@ const publicationConfigPageSchema = new mongoose.Schema({
         title: languageSchema,
         shortDescription: languageSchema,
       }
-    }, 
-    mob: {
-      title: languageSchema,
-      description: languageSchema,
     },
+    section2:{
+      title: languageSchema,
+      shortDescription: languageSchema,
+    },
+    section3: {
+      title: languageSchema,
+      shortDescription: languageSchema,
+    }
   },
   app: {
     app_images: {
