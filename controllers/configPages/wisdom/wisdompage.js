@@ -16,6 +16,7 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
     const cleanedWebImages = {
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
+      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
@@ -34,6 +35,7 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
+              advertisementLink: web?.desk?.advertisementLink
             },
             mob: {
               title: web?.mob?.title,
@@ -76,6 +78,9 @@ exports.getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
     if (wisdomPage.web.web_images.mob_banner_image) {
       wisdomPage.web.web_images.mob_banner_image = `${url}public${wisdomPage.web.web_images.mob_banner_image}`;
     }
+    if (wisdomPage.web.web_images.advertisement_image) {
+      wisdomPage.web.web_images.advertisement_image = `${url}public${wisdomPage.web.web_images.advertisement_image}`;
+    }
   }
 
   if (wisdomPage.app.app_images.app_banner_image) {
@@ -108,6 +113,9 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
   const mobBannerImage = wisdomPage.web.web_images?.mob_banner_image
     ? `${url}public${wisdomPage.web.web_images.mob_banner_image}`
     : null;
+  const advertisement_image = wisdomPage.web.web_images?.advertisement_image
+    ? `${url}public${wisdomPage.web.web_images.advertisement_image}`
+    : null;
 
   const appBannerImage = wisdomPage.app.app_images?.app_banner_image
     ? `${url}public${wisdomPage.app.app_images.app_banner_image}`
@@ -127,6 +135,7 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
         desk: {
           title: wisdomPage.web.desk.title?.[language],
           description: wisdomPage.web.desk.description?.[language],
+          links: wisdomPage.web.desk.advertisementLink
         },
         mob: {
           title: wisdomPage.web.mob.title?.[language],
@@ -135,6 +144,7 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
         images: {
           deskBannerImage,
           mobBannerImage,
+          advertisement_image
         },
       },
     };

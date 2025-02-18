@@ -15,10 +15,12 @@ const wisdomConfigPageSchema = new mongoose.Schema({
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
+      advertisement_image: { type: String},
     },
     desk: {
       title: languageSchema,
       description: languageSchema,
+      advertisementLink:{type: String}
     },
     mob: {
       title: languageSchema,
