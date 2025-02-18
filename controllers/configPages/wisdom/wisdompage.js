@@ -144,7 +144,7 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
         images: {
           deskBannerImage,
           mobBannerImage,
-          advertisement_image
+          addImage: advertisement_image
         },
       },
     };
