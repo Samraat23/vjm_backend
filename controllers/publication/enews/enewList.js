@@ -169,64 +169,6 @@ exports.updateEnewsList = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
-// exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
-//     const url = process.env.SERVER_URL;
-//     const page = parseInt(req.query.page) || 1;
-//     const limit = parseInt(req.query.limit) || 8;
-
-//     const selectedLanguage = req.query.selectedLanguage || "en";
-//     const type = req.query.type || "web";
-//     const skip = (page - 1) * limit;
-
-//     let query = {
-//         active: 'true',
-//         [`${type}.active`]: 'true'
-//     }
-
-//     let sortvalue = { sequence: 1 }
-
-//     // Fetch paginated Enews data
-//     let dataList = await EnewsList.find(query).skip(skip).limit(limit).sort(sortvalue).lean();
-
-//     // Format the data list
-//     const formattedDataList = dataList.map((data) => {
-//         const thumbnailImg = data.thumbnail_image ? `${url}public${data.thumbnail_image}` : null;
-//         const downloadImg = data.download_file ? `${url}public${data.download_file}` : null;
-
-//         if (type === "web") {
-//             return {
-//                 name: data.name || '',
-//                 thumbnail_image: thumbnailImg,
-//                 download_file: downloadImg,
-//                 title: data.web?.title?.[selectedLanguage] || '',
-//                 description: data.web?.description?.[selectedLanguage] || '',
-//             };
-//         } else if (type === "app") {
-//             return {
-//                 name: data.name || '',
-//                 sequence: data.sequence,
-//                 thumbnailImg,
-//                 title: data.app?.title?.[selectedLanguage] || '',
-//                 description: data.app?.description?.[selectedLanguage] || '',
-//             };
-//         }
-//     });
-
-//     const paginatedList = formattedDataList.slice(skip, skip + limit)
-
-//     // Response
-//     res.status(200).json({
-//         success: true,
-//         message: "Wisdom Publication Enews data fetched successfully",
-//         data: paginatedList, // Return empty array instead of an error
-//         total: await EnewsList.countDocuments(), // Get total count for pagination
-
-//     });
-// });
-
-
-
-
 exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
@@ -238,22 +180,13 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
 
     let query = { active: true, [`${type}.active`]: true };
 
+
+    // Sorting options
     let sortvalue = { sequence: 1 };
-    if (req.query.sort === "newest") {
-        sortvalue = { createdAt: -1 };
-    } else if (req.query.sort === "oldest") {
-        sortvalue = { createdAt: 1 };
-    }
 
-
-    console.log("requery data", query)
-
-    // Fetch Enews List with pagination and sorting
+    // Fetch Enews List
     let enewsList = await EnewsList.find(query)
-        .sort(sortvalue)
-        .skip(skip)
-        .limit(limit)
-        .lean();
+        .sort(sortvalue);
 
     const totalCount = await EnewsList.countDocuments(query);
 
@@ -261,40 +194,47 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
         return next(new ErrorHandler("No Enews List Found", 400));
     }
 
-    // Format response data
-    const formattedEnewsList = enewsList.map((news) => {
-        const formattedData = { ...news };
+    console.log("kajsckacsk",enewsList);
 
-        formattedData.thumbnail_image = news.thumbnail_image
-            ? `${url}public${news.thumbnail_image}`
-            : null;
-        formattedData.download_file = news.download_file
-            ? `${url}public${news.download_file}`
-            : null;
+  
+
+    // Format response data
+    const formattedEnewsList = enewsList.map(news => {
+        const formattedData = { ...news._doc};
+
+        if (news.thumbnail_image) {
+            formattedData.thumbnail_image = `${url}public${news.thumbnail_image}`;
+        }
+        if (news.download_file) {
+            formattedData.download_file = `${url}public${news.download_file}`;
+        }
 
         if (type === "web") {
             delete formattedData.app;
-            if (news.web) {
-                formattedData.web.title = news.web.title?.[selectedLanguage] || "";
-                formattedData.web.description = news.web.description?.[selectedLanguage] || "";
+            if (news?.web) {
+                formattedData.web.title = news?.web?.title?.[selectedLanguage] || "";
+                formattedData.web.description = news?.web?.description?.[selectedLanguage] || "";
             }
         }
         if (type === "app") {
             delete formattedData.web;
             if (news.app) {
-                formattedData.app.title = news.app.title?.[selectedLanguage] || "";
-                formattedData.app.description = news.app.description?.[selectedLanguage] || "";
+                formattedData.app.title = news?.app?.title?.[selectedLanguage] || "";
+                formattedData.app.description = news?.app?.description?.[selectedLanguage] || "";
             }
         }
 
         return formattedData;
     });
 
-    // Pagination Response
+    // Apply pagination
+    const paginatedList = formattedEnewsList.slice(skip, skip + limit);
+
     res.status(200).json({
         success: true,
         message: "Wisdom Publication Enews data fetched successfully",
-        enewsList: formattedEnewsList,
+        enewsList: paginatedList,
+        recentNews: formattedEnewsList,
         currentPage: page,
         limit: limit,
         skip: skip,
@@ -302,3 +242,5 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
         totalEnews: totalCount,
     });
 });
+
+
