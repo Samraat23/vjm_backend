@@ -212,15 +212,15 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
         if (type === "web") {
             delete formattedData.app;
             if (news?.web) {
-                formattedData.web.title = news?.web?.title?.[selectedLanguage] || "";
-                formattedData.web.description = news?.web?.description?.[selectedLanguage] || "";
+                formattedData.title = news?.web?.title?.[selectedLanguage] || "";
+                formattedData.description = news?.web?.description?.[selectedLanguage] || "";
             }
         }
         if (type === "app") {
             delete formattedData.web;
             if (news.app) {
-                formattedData.app.title = news?.app?.title?.[selectedLanguage] || "";
-                formattedData.app.description = news?.app?.description?.[selectedLanguage] || "";
+                formattedData.title = news?.app?.title?.[selectedLanguage] || "";
+                formattedData.description = news?.app?.description?.[selectedLanguage] || "";
             }
         }
 
