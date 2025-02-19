@@ -11,6 +11,7 @@ const wisdomConfigPageSchema = new mongoose.Schema({
   metaKeyword: {
     type: String,
   },
+  
   web: {
     web_images: {
       desk_banner_image: { type: String },
@@ -20,12 +21,17 @@ const wisdomConfigPageSchema = new mongoose.Schema({
     desk: {
       title: languageSchema,
       description: languageSchema,
-      advertisementLink:{type: String}
+      
     },
     mob: {
       title: languageSchema,
       description: languageSchema,
     },
+    bannerStatus: {
+      type: Boolean,
+      default: false,
+    },
+    advertisementLink:{type: String}
   },
   app: {
     app_images: {

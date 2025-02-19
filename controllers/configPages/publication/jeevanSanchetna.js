@@ -35,6 +35,7 @@ exports.createOrUpdatePublicationJeevanSanchetnaConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
+            advertisementLink: web?.advertisementLink,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -178,7 +179,8 @@ exports.getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(async (req
         address: publicationJeevanSanchetna.web.contactUs.address[language],
         contact: publicationJeevanSanchetna.web.contactUs.contact,
         eMail: publicationJeevanSanchetna.web.contactUs.eMail,
-      }
+      },
+      links: publicationJeevanSanchetna.web.advertisementLink
     },
     app: {
       title: publicationJeevanSanchetna.app.title[language],

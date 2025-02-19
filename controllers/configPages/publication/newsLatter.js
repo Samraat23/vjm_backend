@@ -35,6 +35,7 @@ exports.createOrUpdatePublicationNewsLatterConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
+            advertisementLink: web?.advertisementLink,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -167,6 +168,7 @@ exports.getPublicationNewsLatterConfigForUser = catchAsyncErrors(async (req, res
         thumbnailImage,
         addImage,
       },
+      links: publicationNewsLatter.web.advertisementLink,
     },
     app: {
       title: publicationNewsLatter.app.title[language],

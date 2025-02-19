@@ -4,7 +4,7 @@ const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
 
 exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, bannerStatus, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -30,17 +30,20 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          
           web: {
             web_images: cleanedWebImages,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
-              advertisementLink: web?.desk?.advertisementLink
+              
             },
             mob: {
               title: web?.mob?.title,
               description: web?.mob?.description,
             },
+            bannerStatus: web?.bannerStatus,
+            advertisementLink: web?.advertisementLink
           },
           app: {
             app_images: cleanedAppImage,
@@ -124,18 +127,20 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
   // Format the response based on type
   let formattedData = {};
 
-  if (type === "web") {
+  if (type === "web" ) {
     formattedData = {
+      
       meta: {
         title: wisdomPage.metaTitle,
         description: wisdomPage.metaDescription,
         keyword: wisdomPage.metaKeyword,
+
       },
       web: {
         desk: {
           title: wisdomPage.web.desk.title?.[language],
           description: wisdomPage.web.desk.description?.[language],
-          links: wisdomPage.web.desk.advertisementLink
+          
         },
         mob: {
           title: wisdomPage.web.mob.title?.[language],
@@ -146,6 +151,8 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
           mobBannerImage,
           addImage: advertisement_image
         },
+        bannerStatus: wisdomPage.web.bannerStatus,
+        links: wisdomPage.web.advertisementLink
       },
     };
   } else if (type === "app") {

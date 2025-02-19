@@ -12,6 +12,7 @@ const publicationConfigPageSchema = new mongoose.Schema({
     type: String,
   },
   web: {
+    advertisementLink: {type: String},
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },

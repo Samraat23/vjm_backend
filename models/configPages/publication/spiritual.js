@@ -30,6 +30,7 @@ const publicationSpiritualConfigSchema = new mongoose.Schema({
       fulldescription: languageSchema,
       configCardDescription: languageSchema,
     },
+    advertisementLink: {type: String}
   },
   app: {
     app_images: {

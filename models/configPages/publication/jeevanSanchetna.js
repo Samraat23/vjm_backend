@@ -36,11 +36,7 @@ const publicationJeevanSanchetnaConfigSchema = new mongoose.Schema({
       contact: { type: String},
       eMail: { type: String}
     },
-    formData: {
-      name: { type: String},
-      email: { type: String},
-      message: { type: String}
-    }
+    advertisementLink: {type:String}
 
   },
   app: {

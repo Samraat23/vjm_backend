@@ -35,6 +35,7 @@ exports.createOrUpdatePublicationSpiritualConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
+            advertisementLink: web?.advertisementLink,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -167,6 +168,7 @@ exports.getPublicationSpiritualConfigForUser = catchAsyncErrors(async (req, res,
         thumbnailImage,
         addImage,
       },
+      links: publicationSpiritual.web.advertisementLink
     },
     app: {
       title: publicationSpiritual.app.title[language],

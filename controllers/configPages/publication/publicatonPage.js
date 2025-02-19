@@ -36,6 +36,7 @@ exports.createOrUpdatePublicationPageConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
+            advertisementLink: web.advertisementLink,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -221,6 +222,7 @@ exports.getPublicationPageConfigForUser = catchAsyncErrors(async (req, res, next
         maharaj_ji_image: maharajJiImage,
         addImage: addImage,
       },
+      links: publicationPage.web.advertisementLink
     },
     app: {
       title: publicationPage.app.title?.[language],

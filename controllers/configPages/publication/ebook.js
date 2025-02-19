@@ -35,6 +35,7 @@ exports.createOrUpdatePublicationEbookConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
+            advertisementLink: web?.advertisementLink,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -167,6 +168,7 @@ exports.getPublicationEbookConfigForUser = catchAsyncErrors(async (req, res, nex
         thumbnailImage,
         addImage,
       },
+      links: publicationEbook.web.advertisementLink
     },
     app: {
       title: publicationEbook.app.title[language],
