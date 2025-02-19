@@ -358,39 +358,62 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
     return areAllCategoriesActive && areAllTagsActive;
   });
 
-  const formattedPodcastAlbumList = filteredPodcastAlbumList.map((podcastAlbumData) => {
+  const formattedPodcastAlbumList = await Promise.all(
+    filteredPodcastAlbumList.map(async (podcastAlbumData) => {
+      const formattedData = { ...podcastAlbumData._doc };
 
-    const formattedData = { ...podcastAlbumData._doc };
+      if (formattedData.trailer) {
+        formattedData.trailer.by = formattedData.trailer.by?.[selectedLanguage] || "";
+        formattedData.trailer.title = formattedData.trailer.title?.[selectedLanguage] || "";
+        formattedData.trailer.shortDescription = formattedData.trailer.shortDescription?.[selectedLanguage] || "";
+        formattedData.trailer.trailerDuration = formattedData.trailer.trailerDuration?.[selectedLanguage] || "";
+      }
 
-    if (formattedData.trailer) {
-      formattedData.trailer.by = formattedData.trailer.by?.[selectedLanguage] || "";
-      formattedData.trailer.title = formattedData.trailer.title?.[selectedLanguage] || "";
-      formattedData.trailer.shortDescription = formattedData.trailer.shortDescription?.[selectedLanguage] || "";
-      formattedData.trailer.trailerDuration = formattedData.trailer.trailerDuration?.[selectedLanguage] || "";
-    }
-
-    if (type === "web") {
-      delete formattedData.app;
-      if (podcastAlbumData.web) {
+      if (type === "web") {
+        delete formattedData.app;
         if (podcastAlbumData.web) {
-          formattedData.web.title = podcastAlbumData.web.title?.[selectedLanguage] || "";
-          formattedData.web.description = podcastAlbumData.web.description?.[selectedLanguage] || "";
-          formattedData.web.shortDescription = podcastAlbumData.web.shortDescription?.[selectedLanguage] || "";
+          if (podcastAlbumData.web) {
+            formattedData.web.title = podcastAlbumData.web.title?.[selectedLanguage] || "";
+            formattedData.web.description = podcastAlbumData.web.description?.[selectedLanguage] || "";
+            formattedData.web.shortDescription = podcastAlbumData.web.shortDescription?.[selectedLanguage] || "";
+          }
         }
       }
-    }
-    if (type === "app") {
-      delete formattedData.web;
-      if (podcastAlbumData.app) {
+      if (type === "app") {
+        delete formattedData.web;
         if (podcastAlbumData.app) {
-          formattedData.app.title = podcastAlbumData.app.title?.[selectedLanguage] || "";
-          formattedData.app.description = podcastAlbumData.app.description?.[selectedLanguage] || "";
-          formattedData.app.shortDescription = podcastAlbumData.app.shortDescription?.[selectedLanguage] || "";
+          if (podcastAlbumData.app) {
+            formattedData.app.title = podcastAlbumData.app.title?.[selectedLanguage] || "";
+            formattedData.app.description = podcastAlbumData.app.description?.[selectedLanguage] || "";
+            formattedData.app.shortDescription = podcastAlbumData.app.shortDescription?.[selectedLanguage] || "";
+          }
         }
       }
-    }
-    return formattedData;
-  });
+
+
+      // Fetch 3 Latest Episodes for this Album
+      const episodes = await WisdomPodcastEpisodeList.find({ parentAlbum: podcastAlbumData._id, active: true, [`${type}.active`]: true }).select(`${type} thumbnail_image sequence`)
+        .sort({ sequence: 1 }) // Get newest episodes first
+        .limit(3)
+        .lean();
+
+
+      console.log("The episode value is:", episodes);
+
+      // Add Parent Album ID to Each Episode
+      const formattedEpisodes = episodes.map((episode) => ({
+        _id: episode?._id,
+        sequence: episode?.sequence,
+        title: episode?.[type]?.title?.[selectedLanguage] || '',
+        thumbnail_image: `${url}public${episode?.thumbnail_image}` || null,
+      }));
+
+      // Add the `episodes` key to the album
+      formattedData.episodeList = formattedEpisodes;
+      formattedData.totalEpisodes = formattedEpisodes?.length;
+
+      return formattedData;
+    }));
 
   for (let wisdomPodcastAlbum of formattedPodcastAlbumList) {
     if (wisdomPodcastAlbum.desk_banner_image) {
