@@ -237,6 +237,6 @@ exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, nex
     res.status(200).json({
         success: true,
         message: "News Featured Stories data fetched successfully",
-        featuredStories: formattedStoriesList,
+        data: formattedStoriesList,
     });
 });
