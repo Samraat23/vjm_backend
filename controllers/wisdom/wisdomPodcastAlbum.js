@@ -392,7 +392,7 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
 
 
       // Fetch 3 Latest Episodes for this Album
-      const episodes = await WisdomPodcastEpisodeList.find({ parentAlbum: podcastAlbumData._id, active: true, [`${type}.active`]: true }).select(`${type} thumbnail_image sequence`)
+      const episodes = await WisdomPodcastEpisodeList.find({ parentAlbum: podcastAlbumData._id, active: true, [`${type}.active`]: true }).select(`${type} thumbnail_image sequence slug`)
         .sort({ sequence: 1 }) // Get newest episodes first
         .limit(3)
         .lean();
@@ -406,6 +406,7 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
         sequence: episode?.sequence,
         title: episode?.[type]?.title?.[selectedLanguage] || '',
         thumbnail_image: `${url}public${episode?.thumbnail_image}` || null,
+        slug: episode?.slug
       }));
 
       // Add the `episodes` key to the album
