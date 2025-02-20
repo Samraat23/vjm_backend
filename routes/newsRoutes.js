@@ -1,6 +1,6 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
-const { createfeaturedStoriesList, getAllFeaturedStoriesList, updateFeaturedStoriesList, getSingleFeaturedStories } = require("../controllers/news/featuredStories");
+const { createfeaturedStoriesList, getAllFeaturedStoriesList, updateFeaturedStoriesList, getSingleFeaturedStories, getAllFeaturedStoriesListForUser } = require("../controllers/news/featuredStories");
 const router = express.Router();
 
 
@@ -17,5 +17,7 @@ router.route("/news/featuredstories/update/:storyId").put(
 router
     .route("/news/featuredstories/get/:storyId")
     .get(getSingleFeaturedStories);
+
+router.route("/news/featuredstories/getforuser").get(getAllFeaturedStoriesListForUser);
 
 module.exports = router;

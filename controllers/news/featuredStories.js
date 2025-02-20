@@ -141,16 +141,16 @@ exports.updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         return next(new ErrorHandler("News featured stories is Not Found", 400));
     }
 
-    if (active === "true") {
-        // Deactivate all other records except the one being updated
-        await FeaturedStoriesModel.updateMany(
-            { _id: { $ne: storyId } },
-            { $set: { active: "false" } }
-        );
-        existingFeaturedStories.active = "true";
-    } else if (active === "false") {
-        existingFeaturedStories.active = "false";
-    }
+    // if (active === "true") {
+    //     // Deactivate all other records except the one being updated
+    //     await FeaturedStoriesModel.updateMany(
+    //         { _id: { $ne: storyId } },
+    //         { $set: { active: "false" } }
+    //     );
+    //     existingFeaturedStories.active = "true";
+    // } else if (active === "false") {
+    //     existingFeaturedStories.active = "false";
+    // }
 
     // Update other fields only when active is false or normal updates
     if (title) existingFeaturedStories.title = title;
@@ -177,5 +177,66 @@ exports.updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         success: true,
         message: "News featured stories is Updated Successfully",
         existingFeaturedStories,
+    });
+});
+
+exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next) => {
+    const url = process.env.SERVER_URL;
+    const type = req.query.type || "web";
+    const selectedLanguage = req.query.selectedLanguage || "en";
+
+    const generateImageUrl = (imgPath) => (imgPath ? `${url}public${imgPath}` : null);
+
+    // Query to fetch active featured stories based on type
+    const query = { active: true };
+
+
+    // console.log("khsbchbabac", query)
+    // Fetch Featured Stories sorted by latest createdAt
+    const featuredStoriesList = await FeaturedStoriesModel.find(query).sort({ sequence: 1 });
+
+    if (!featuredStoriesList.length) {
+        return next(new ErrorHandler("No Featured Stories Found", 404));
+    }
+
+    // Format response data
+    const formattedStoriesList = featuredStoriesList.map((story) => {
+        const formattedData = {
+            thumbnail_image: generateImageUrl(story?.thumbnail_image),
+        };
+
+        if (type === "web") {
+            formattedData.title = story?.title;
+            formattedData.metaTitle = story?.metaTitle;
+            formattedData.metaDescription = story?.metaDescription;
+            formattedData.metaKeyword = story?.metaKeyword;
+            formattedData.readMore = story?.readMore;
+            if (story?.web?.active) {
+                formattedData.web = {
+                    title: story.web.title?.[selectedLanguage] || "",
+                    description: story.web.description?.[selectedLanguage] || "",
+                    shortDescription: story.web.shortDescription?.[selectedLanguage] || "",
+                };
+            }
+        } else if (type === "app") {
+            formattedData.name = story?.name;
+            formattedData.mrp = story?.mrp;
+            formattedData.selling_price = story?.selling_price;
+            if (story?.app?.active) {
+                formattedData.app = {
+                    title: story.app.title?.[selectedLanguage] || "",
+                    description: story.app.description?.[selectedLanguage] || "",
+                    shortDescription: story.app.shortDescription?.[selectedLanguage] || "",
+                };
+            }
+        }
+
+        return formattedData;
+    });
+
+    res.status(200).json({
+        success: true,
+        message: "News Featured Stories data fetched successfully",
+        featuredStories: formattedStoriesList,
     });
 });
