@@ -18,6 +18,7 @@ exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
     const cleanedWebImages = {
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
+      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
@@ -33,6 +34,8 @@ exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
+            advertisement_link: web?.advertisement_link,
+            advertisement_status: web?.advertisement_status,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -76,6 +79,9 @@ exports.getWisdomCategoryConfig = catchAsyncErrors(async (req, res, next) => {
     if (wisdomCategory.web.web_images.mob_banner_image) {
       wisdomCategory.web.web_images.mob_banner_image = `${url}public${wisdomCategory.web.web_images.mob_banner_image}`;
     }
+    if (wisdomCategory.web.web_images.advertisement_image) {
+      wisdomCategory.web.web_images.advertisement_image = `${url}public${wisdomCategory.web.web_images.advertisement_image}`;
+    }
   }
 
   if (wisdomCategory.app.app_images.app_banner_image) {
@@ -88,5 +94,97 @@ exports.getWisdomCategoryConfig = catchAsyncErrors(async (req, res, next) => {
     success: true,
     message: "Wisdom Config Category Data is Fetched Successfully",
     wisdomCategoryData: wisdomCategory,
+  });
+});
+
+
+exports.getWisdomCategoryConfigForUser = catchAsyncErrors(async (req, res, next) => {
+  
+  const type = req.query.type || "web"; 
+  const url = process.env.SERVER_URL;
+  const selectedLanguage = req.query.selectedLanguage || "en";
+  
+  const wisdomCategory = await WisdomCategoryConfig.findOne({});
+  if (!wisdomCategory) {
+    return next(new ErrorHandler("NO Wisdom Page Config is Found or Fetched", 404));
+  }
+
+  const deskBannerImage = wisdomCategory.web.web_images?.desk_banner_image
+    ? `${url}public${wisdomCategory.web.web_images.desk_banner_image}`
+    : null;
+
+  const mobBannerImage = wisdomCategory.web.web_images?.mob_banner_image
+    ? `${url}public${wisdomCategory.web.web_images.mob_banner_image}`
+    : null;
+
+  let advertisement_image = "";
+  let advertisement_link = "";
+
+  if (wisdomCategory.web.advertisement_status){
+    
+    advertisement_image = wisdomCategory.web.web_images?.advertisement_image
+    ? `${url}public${wisdomCategory.web?.web_images?.advertisement_image}`
+    : null;
+
+    advertisement_link = wisdomCategory.web?.advertisement_link || "";
+  }
+
+  
+
+  const appBannerImage = wisdomCategory.app.app_images?.app_banner_image
+    ? `${url}public${wisdomCategory.app.app_images.app_banner_image}`
+    : null;
+
+  // Format the response based on type
+  let formattedData = {};
+
+  if (type === "web" ) {
+    formattedData = {
+      
+      meta: {
+        title: wisdomCategory.metaTitle,
+        description: wisdomCategory.metaDescription,
+        keyword: wisdomCategory.metaKeyword,
+
+      },
+      web: {
+        desk: {
+          title: wisdomCategory.web.desk.title?.[selectedLanguage],
+          description: wisdomCategory.web.desk.description?.[selectedLanguage],
+          
+        },
+        mob: {
+          title: wisdomCategory.web.mob.title?.[selectedLanguage],
+          description: wisdomCategory.web.mob.description?.[selectedLanguage],
+        },
+        images: {
+          deskBannerImage,
+          mobBannerImage,
+          ...(advertisement_image && { advertisement_image }),
+        },
+        ...(advertisement_link && { links: advertisement_link }),
+      },
+    };
+  } else if (type === "app") {
+    formattedData = {
+      meta: {
+        title: wisdomCategory.metaTitle,
+        description: wisdomCategory.metaDescription,
+        keyword: wisdomCategory.metaKeyword,
+      },
+      app: {
+        title: wisdomCategory.app.title?.[selectedLanguage],
+        description: wisdomCategory.app.description?.[selectedLanguage],
+        images: {
+          appBannerImage,
+        },
+      },
+    };
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Wisdom Config Page Data is Fetched Successfully",
+    data: formattedData,
   });
 });

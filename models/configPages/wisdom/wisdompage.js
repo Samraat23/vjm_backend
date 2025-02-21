@@ -13,6 +13,8 @@ const wisdomConfigPageSchema = new mongoose.Schema({
   },
   
   web: {
+    advertisement_link: { type: String},
+    advertisement_status: { type: Boolean},
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
@@ -31,7 +33,6 @@ const wisdomConfigPageSchema = new mongoose.Schema({
       type: Boolean,
       default: false,
     },
-    advertisementLink:{type: String}
   },
   app: {
     app_images: {

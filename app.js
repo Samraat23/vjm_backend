@@ -47,6 +47,7 @@ const configRoutes = require("./routes/configRoutes");
 const settingRoutes = require("./routes/settingRoutes")
 const publicationRoutes = require("./routes/publicationRoutes");
 const pagesRoutes = require("./routes/pagesRoutes");
+const newsRoutes = require("./routes/newsRoutes");
 
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
@@ -61,6 +62,7 @@ app.use("/api/V1/config", configRoutes);
 app.use("/api/V1",settingRoutes )
 app.use("/api/V1",pagesRoutes )
 app.use("/api/V1/publication", publicationRoutes)
+app.use("/api/V1",newsRoutes)
 // Middle ware for Errors
 app.use(errorMiddleware);
 

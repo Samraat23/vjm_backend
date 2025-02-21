@@ -26,7 +26,7 @@ exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
         dark_logo: cleanPathURL(img?.dark_logo),
         light_logo: cleanPathURL(img?.light_logo),
         fav_icon: cleanPathURL(img?.fav_icon),
-        addImage: cleanPathURL(img?.addImage),
+        advertisement_image: cleanPathURL(img?.advertisement_image),
     }
 
     
@@ -91,8 +91,8 @@ exports.getSetting = catchAsyncErrors(async (req, res, next) => {
         if (setting.img.fav_icon) {
             setting.img.fav_icon = `${url}public${setting.img.fav_icon}`;
         }
-        if (setting.img.addImage) {
-            setting.img.addImage = `${url}public${setting.img.addImage}`;
+        if (setting.img.advertisement_image) {
+            setting.img.advertisement_image = `${url}public${setting.img.advertisement_image}`;
         }
     }
     
