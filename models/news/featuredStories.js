@@ -18,6 +18,16 @@ const featuredStoriesSchema = new mongoose.Schema(
         metaKeyword: {
             type: String,
         },
+        content_type: {
+            type: String,
+            enum: ["image", "video"],
+            required: [true, "Please Select the Content Type"],
+        },
+        image_content_type:{
+            thumbnail_image: {
+                type: String,
+            },
+        },
         readMore: {
             type: Boolean,
         },

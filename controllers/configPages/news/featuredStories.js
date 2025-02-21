@@ -133,7 +133,7 @@ exports.getFeaturedStoriesConfigForUser = catchAsyncErrors(async (req, res, next
       advertisement_image = featuredStories.web.web_images?.advertisement_image
         ? `${url}public${featuredStories.web.web_images.advertisement_image}`
         : null;
-      advertisement_link = featuredStories.web.advertisement_link || "";
+      advertisement_link = featuredStories.web?.advertisement_link || "";
     }
   
     const appBannerImage = featuredStories.app.app_images?.app_banner_image
@@ -166,8 +166,7 @@ exports.getFeaturedStoriesConfigForUser = catchAsyncErrors(async (req, res, next
           mobBannerImage,
           ...(advertisement_image && { advertisement_image }), // Set only if not null
         },
-        ...(advertisement_link && { links: advertisement_link }), // Set only if not null
-        advertisement_status: featuredStories.web.advertisement_status,
+        ...(advertisement_link && { links: advertisement_link }),
       },
       app: {
         title: featuredStories.app.title[language],
