@@ -17,7 +17,7 @@ exports.createOrUpdateFeaturedStoriesConfig = catchAsyncErrors(
     const cleanedWebImages = {
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
-      advertisementImage: cleanPathURL(web?.web_images?.advertisementImage),
+      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
@@ -34,8 +34,8 @@ exports.createOrUpdateFeaturedStoriesConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
-            advertisementLink: web?.advertisementLink,
-            advertisementStatus: web?.advertisementStatus,
+            advertisement_link: web?.advertisement_link,
+            advertisement_status: web?.advertisement_status,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -84,8 +84,8 @@ exports.getFeaturedStoriesConfig = catchAsyncErrors(async (req, res, next) => {
     if (featuredStories.web.web_images.mob_banner_image) {
       featuredStories.web.web_images.mob_banner_image = `${url}public${featuredStories.web.web_images.mob_banner_image}`;
     }
-    if (featuredStories.web.web_images.advertisementImage) {
-      featuredStories.web.web_images.advertisementImage = `${url}public${featuredStories.web.web_images.advertisementImage}`;
+    if (featuredStories.web.web_images.advertisement_image) {
+      featuredStories.web.web_images.advertisement_image = `${url}public${featuredStories.web.web_images.advertisement_image}`;
     }
   }
 
@@ -126,14 +126,14 @@ exports.getFeaturedStoriesConfigForUser = catchAsyncErrors(async (req, res, next
       : null;
   
     // Check advertisement status before setting advertisement link and image
-    let advertisementImage = "";
-    let advertisementLink = "";
+    let advertisement_image = "";
+    let advertisement_link = "";
     
-    if (featuredStories.web.advertisementStatus) {
-      advertisementImage = featuredStories.web.web_images?.advertisementImage
-        ? `${url}public${featuredStories.web.web_images.advertisementImage}`
+    if (featuredStories.web.advertisement_status) {
+      advertisement_image = featuredStories.web.web_images?.advertisement_image
+        ? `${url}public${featuredStories.web.web_images.advertisement_image}`
         : null;
-      advertisementLink = featuredStories.web.advertisementLink || "";
+      advertisement_link = featuredStories.web.advertisement_link || "";
     }
   
     const appBannerImage = featuredStories.app.app_images?.app_banner_image
@@ -164,10 +164,10 @@ exports.getFeaturedStoriesConfigForUser = catchAsyncErrors(async (req, res, next
         images: {
           deskBannerImage,
           mobBannerImage,
-          ...(advertisementImage && { advertisementImage }), // Set only if not null
+          ...(advertisement_image && { advertisement_image }), // Set only if not null
         },
-        ...(advertisementLink && { links: advertisementLink }), // Set only if not null
-        advertisementStatus: featuredStories.web.advertisementStatus,
+        ...(advertisement_link && { links: advertisement_link }), // Set only if not null
+        advertisement_status: featuredStories.web.advertisement_status,
       },
       app: {
         title: featuredStories.app.title[language],

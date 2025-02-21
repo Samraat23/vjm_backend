@@ -12,7 +12,6 @@ const publicationConfigPageSchema = new mongoose.Schema({
     type: String,
   },
   web: {
-    advertisementLink: {type: String},
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
@@ -20,8 +19,10 @@ const publicationConfigPageSchema = new mongoose.Schema({
       card2_image: {type: String},
       card3_image: {type: String},
       maharaj_ji_image: { type: String},
-      addImage: { type: String},
+      advertisement_image: { type: String},
     },
+    advertisement_link: { type: String},
+    advertisement_status: { type: Boolean},
     desk: {
       title: languageSchema,
       description: languageSchema,

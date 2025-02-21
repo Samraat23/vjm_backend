@@ -6,7 +6,7 @@ const settingImage = new mongoose.Schema({
         dark_logo:{type: String},
         light_logo:{type: String },
         fav_icon:{ type: String },
-        addImage: {type:String},
+        advertisement_image: {type:String},
     },
     general : {
         copyright:{type: String },

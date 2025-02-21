@@ -12,11 +12,13 @@ const publicationEbookConfigSchema = new mongoose.Schema({
     type: String,
   },
   web: {
+    advertisement_link: { type: String},
+    advertisement_status: { type: Boolean},
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
       thumbnail_image: {type: String},
-      addImage: { type: String},
+      advertisement_image: { type: String},
     },
     desk: {
       title: languageSchema,
@@ -30,7 +32,6 @@ const publicationEbookConfigSchema = new mongoose.Schema({
       fulldescription: languageSchema,
       configCardDescription: languageSchema,
     },
-    advertisementLink: { type:String},
   },
   app: {
     app_images: {

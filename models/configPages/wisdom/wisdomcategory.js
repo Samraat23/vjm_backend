@@ -8,13 +8,16 @@ const wisdomCategoryConfigSchema = new mongoose.Schema({
   metaDescription: {
     type: String,
   },
-  metaKeywords: {
+  metaKeyword: {
     type: String,
   },
   web: {
+    advertisement_link: { type: String},
+    advertisement_status: { type: Boolean},
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
+      advertisement_image: { type: String},
     },
     desk: {
       title: languageSchema,

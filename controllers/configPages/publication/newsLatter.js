@@ -18,7 +18,7 @@ exports.createOrUpdatePublicationNewsLatterConfig = catchAsyncErrors(
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
       thumbnail_image: cleanPathURL(web?.web_images?.thumbnail_image),
-      addImage: cleanPathURL(web?.web_images?.addImage),
+      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
@@ -35,7 +35,8 @@ exports.createOrUpdatePublicationNewsLatterConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
-            advertisementLink: web?.advertisementLink,
+            advertisement_link: web?.advertisement_link,
+            advertisement_status: web?.advertisement_status,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -89,8 +90,8 @@ exports.getPublicationNewsLatterConfig = catchAsyncErrors(async (req, res, next)
     if (publicationNewsLatter.web.web_images.thumbnail_image) {
       publicationNewsLatter.web.web_images.thumbnail_image = `${url}public${publicationNewsLatter.web.web_images.thumbnail_image}`;
     }
-    if (publicationNewsLatter.web.web_images.addImage) {
-      publicationNewsLatter.web.web_images.addImage = `${url}public${publicationNewsLatter.web.web_images.addImage}`;
+    if (publicationNewsLatter.web.web_images.advertisement_image) {
+      publicationNewsLatter.web.web_images.advertisement_image = `${url}public${publicationNewsLatter.web.web_images.advertisement_image}`;
     }
   }
 
@@ -131,8 +132,8 @@ exports.getPublicationNewsLatterConfigForUser = catchAsyncErrors(async (req, res
   const thumbnailImage = publicationNewsLatter.web.web_images?.thumbnail_image
     ? `${url}public${publicationNewsLatter.web.web_images.thumbnail_image}`
     : null;
-  const addImage = publicationNewsLatter.web.web_images?.addImage
-    ? `${url}public${publicationNewsLatter.web.web_images.addImage}`
+  const advertisement_image = publicationNewsLatter.web.web_images?.advertisement_image
+    ? `${url}public${publicationNewsLatter.web.web_images.advertisement_image}`
     : null;
 
   const appBannerImage = publicationNewsLatter.app.app_images?.app_banner_image
@@ -166,9 +167,9 @@ exports.getPublicationNewsLatterConfigForUser = catchAsyncErrors(async (req, res
         deskBannerImage,
         mobBannerImage,
         thumbnailImage,
-        addImage,
+        advertisement_image,
       },
-      links: publicationNewsLatter.web.advertisementLink,
+      links: publicationNewsLatter.web.advertisement_link,
     },
     app: {
       title: publicationNewsLatter.app.title[language],

@@ -18,7 +18,7 @@ exports.createOrUpdatePublicationSpiritualConfig = catchAsyncErrors(
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
       thumbnail_image: cleanPathURL(web?.web_images?.thumbnail_image),
-      addImage: cleanPathURL(web?.web_images?.addImage),
+      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
@@ -35,7 +35,8 @@ exports.createOrUpdatePublicationSpiritualConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
-            advertisementLink: web?.advertisementLink,
+            advertisement_link: web?.advertisement_link,
+            advertisement_status: web?.advertisement_status,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -89,8 +90,8 @@ exports.getPublicationSpiritualConfig = catchAsyncErrors(async (req, res, next) 
     if (publicationSpiritual.web.web_images.thumbnail_image) {
       publicationSpiritual.web.web_images.thumbnail_image = `${url}public${publicationSpiritual.web.web_images.thumbnail_image}`;
     }
-    if (publicationSpiritual.web.web_images.addImage) {
-      publicationSpiritual.web.web_images.addImage = `${url}public${publicationSpiritual.web.web_images.addImage}`;
+    if (publicationSpiritual.web.web_images.advertisement_image) {
+      publicationSpiritual.web.web_images.advertisement_image = `${url}public${publicationSpiritual.web.web_images.advertisement_image}`;
     }
   }
 
@@ -131,8 +132,8 @@ exports.getPublicationSpiritualConfigForUser = catchAsyncErrors(async (req, res,
   const thumbnailImage = publicationSpiritual.web.web_images?.thumbnail_image
     ? `${url}public${publicationSpiritual.web.web_images.thumbnail_image}`
     : null;
-  const addImage = publicationSpiritual.web.web_images?.addImage
-    ? `${url}public${publicationSpiritual.web.web_images.addImage}`
+  const advertisement_image = publicationSpiritual.web.web_images?.advertisement_image
+    ? `${url}public${publicationSpiritual.web.web_images.advertisement_image}`
     : null;
 
   const appBannerImage = publicationSpiritual.app.app_images?.app_banner_image
@@ -166,9 +167,9 @@ exports.getPublicationSpiritualConfigForUser = catchAsyncErrors(async (req, res,
         deskBannerImage,
         mobBannerImage,
         thumbnailImage,
-        addImage,
+        advertisement_image,
       },
-      links: publicationSpiritual.web.advertisementLink
+      links: publicationSpiritual.web.advertisement_link
     },
     app: {
       title: publicationSpiritual.app.title[language],

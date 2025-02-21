@@ -12,10 +12,12 @@ const featuredStoriesConfigSchema = new mongoose.Schema({
     type: String,
   },
   web: {
+    advertisement_link: { type:String},
+    advertisement_status: { type: Boolean},
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
-      advertisementImage: { type: String},
+      advertisement_image: { type: String},
     },
     desk: {
       title: languageSchema,
@@ -27,8 +29,6 @@ const featuredStoriesConfigSchema = new mongoose.Schema({
       description: languageSchema,
       fulldescription: languageSchema,
     },
-    advertisementLink: { type:String},
-    advertisementStatus: { type: Boolean}
   },
   app: {
     app_images: {

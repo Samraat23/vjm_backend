@@ -18,7 +18,7 @@ exports.createOrUpdatePublicationJeevanSanchetnaConfig = catchAsyncErrors(
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
       thumbnail_image: cleanPathURL(web?.web_images?.thumbnail_image),
-      addImage: cleanPathURL(web?.web_images?.addImage),
+      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
@@ -35,7 +35,8 @@ exports.createOrUpdatePublicationJeevanSanchetnaConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
-            advertisementLink: web?.advertisementLink,
+            advertisement_link: web?.advertisement_link,
+            advertisement_status: web?.advertisement_status,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -95,8 +96,8 @@ exports.getPublicationJeevanSanchetnaConfig = catchAsyncErrors(async (req, res, 
     if (publicationJeevanSanchetna.web.web_images.thumbnail_image) {
       publicationJeevanSanchetna.web.web_images.thumbnail_image = `${url}public${publicationJeevanSanchetna.web.web_images.thumbnail_image}`;
     }
-    if (publicationJeevanSanchetna.web.web_images.addImage) {
-      publicationJeevanSanchetna.web.web_images.addImage = `${url}public${publicationJeevanSanchetna.web.web_images.addImage}`;
+    if (publicationJeevanSanchetna.web.web_images.advertisement_image) {
+      publicationJeevanSanchetna.web.web_images.advertisement_image = `${url}public${publicationJeevanSanchetna.web.web_images.advertisement_image}`;
     }
   }
 
@@ -137,8 +138,8 @@ exports.getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(async (req
   const thumbnailImage = publicationJeevanSanchetna.web.web_images?.thumbnail_image
     ? `${url}public${publicationJeevanSanchetna.web.web_images.thumbnail_image}`
     : null;
-  const addImage = publicationJeevanSanchetna.web.web_images?.addImage
-    ? `${url}public${publicationJeevanSanchetna.web.web_images.addImage}`
+  const advertisement_image = publicationJeevanSanchetna.web.web_images?.advertisement_image
+    ? `${url}public${publicationJeevanSanchetna.web.web_images.advertisement_image}`
     : null;
 
   const appBannerImage = publicationJeevanSanchetna.app.app_images?.app_banner_image
@@ -172,7 +173,7 @@ exports.getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(async (req
         deskBannerImage,
         mobBannerImage,
         thumbnailImage,
-        addImage,
+        advertisement_image,
       },
       contactUs:{
         shortDescription: publicationJeevanSanchetna.web.contactUs.shortDescription[language],
@@ -180,7 +181,7 @@ exports.getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(async (req
         contact: publicationJeevanSanchetna.web.contactUs.contact,
         eMail: publicationJeevanSanchetna.web.contactUs.eMail,
       },
-      links: publicationJeevanSanchetna.web.advertisementLink
+      links: publicationJeevanSanchetna.web.advertisement_link
     },
     app: {
       title: publicationJeevanSanchetna.app.title[language],

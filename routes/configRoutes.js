@@ -3,7 +3,7 @@ const upload = require("../middlewares/multerConfig");
 const { createOrUpdateWisdomPageConfig, getWisdomPageConfig, getWisdomPageConfigForUser } = require("../controllers/configPages/wisdom/wisdompage");
 const { createOrUpdateWisdomPrayerConfig, getWisdomPrayerConfig, getWisdomPrayerConfigForUser } = require("../controllers/configPages/wisdom/wisdomprayer");
 const { createOrUpdateWisdomDetailsConfig, getWisdomDetailsConfig } = require("../controllers/configPages/wisdom/wisdomdetail");
-const { createOrUpdateWisdomCategoryConfig, getWisdomCategoryConfig } = require("../controllers/configPages/wisdom/wisdomcategory");
+const { createOrUpdateWisdomCategoryConfig, getWisdomCategoryConfig, getWisdomCategoryConfigForUser } = require("../controllers/configPages/wisdom/wisdomcategory");
 const { createOrUpdateWisdomPodcastPageConfig, getWisdomPodcastPageConfig, getWisdomPodcastPageConfigForUser } = require("../controllers/configPages/wisdom/wisdompodcastpage");
 
 const router = express.Router();
@@ -45,12 +45,13 @@ router.route("/createorupdatewisdomcategory").post(
   upload.fields([
     { name: "desk_banner_image", maxCount: 5 },
     { name: "mob_banner_image", maxCount: 5 },
+    { name: "advertisement_image", maxCount: 5 },
     { name: "app_banner_image", maxCount: 5 },
   ]),
   createOrUpdateWisdomCategoryConfig
 );
-
 router.route("/getwisdomcategoryconfig").get(getWisdomCategoryConfig);
+router.route("/getwisdomcategoryconfigforuser").get(getWisdomCategoryConfigForUser);
 
 router.route("/createorupdatewisdompodcastconfig").post(
   upload.fields([

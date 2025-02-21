@@ -31,8 +31,11 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
           metaDescription,
           metaKeyword,
           
+          
           web: {
             web_images: cleanedWebImages,
+            advertisement_link: web?.advertisement_link,
+            advertisement_status: web?.advertisement_status,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -43,7 +46,6 @@ exports.createOrUpdateWisdomPageConfig = catchAsyncErrors(
               description: web?.mob?.description,
             },
             bannerStatus: web?.bannerStatus,
-            advertisementLink: web?.advertisementLink
           },
           app: {
             app_images: cleanedAppImage,
@@ -103,7 +105,7 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
   const type = req.query.type || "web"; 
   const url = process.env.SERVER_URL;
   const language = req.query.selectedLanguage || "en";
-
+  
   const wisdomPage = await WisdomPageConfig.findOne({});
   if (!wisdomPage) {
     return next(new ErrorHandler("NO Wisdom Page Config is Found or Fetched", 404));
@@ -116,9 +118,20 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
   const mobBannerImage = wisdomPage.web.web_images?.mob_banner_image
     ? `${url}public${wisdomPage.web.web_images.mob_banner_image}`
     : null;
-  const advertisement_image = wisdomPage.web.web_images?.advertisement_image
-    ? `${url}public${wisdomPage.web.web_images.advertisement_image}`
+
+  let advertisement_image = "";
+  let advertisement_link = "";
+
+  if (wisdomPage.web.advertisement_status){
+    
+    advertisement_image = wisdomPage.web.web_images?.advertisement_image
+    ? `${url}public${wisdomPage.web?.web_images?.advertisement_image}`
     : null;
+
+    advertisement_link = wisdomPage.web?.advertisement_link || "";
+  }
+
+  
 
   const appBannerImage = wisdomPage.app.app_images?.app_banner_image
     ? `${url}public${wisdomPage.app.app_images.app_banner_image}`
@@ -149,10 +162,9 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
         images: {
           deskBannerImage,
           mobBannerImage,
-          addImage: advertisement_image
+          ...(advertisement_image && { advertisement_image }),
         },
-        bannerStatus: wisdomPage.web.bannerStatus,
-        links: wisdomPage.web.advertisementLink
+        ...(advertisement_link && { links: advertisement_link }),
       },
     };
   } else if (type === "app") {

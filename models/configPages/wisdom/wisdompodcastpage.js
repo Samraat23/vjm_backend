@@ -15,7 +15,10 @@ const wisdomPodcastConfigPageSchema = new mongoose.Schema({
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
+      advertisement_image: { type: String},
     },
+    advertisement_link: { type: String},
+    advertisement_status: { type: Boolean},
     desk: {
       title: languageSchema,
       description: languageSchema,

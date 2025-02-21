@@ -17,6 +17,5 @@ router.route("/pages/createorupdatebanner").post(
   router.route("/pages/getbanner").get(getBanner);
   router.route("/pages/getbannerforuser").get(getBannerForUser);
 
-//   router.route("/getwisdompageconfigforuser").get(getWisdomPageConfigForUser);
 
 module.exports = router;

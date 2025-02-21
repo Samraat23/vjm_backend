@@ -20,7 +20,7 @@ exports.createOrUpdatePublicationPageConfig = catchAsyncErrors(
       card2_image: cleanPathURL(web?.web_images?.card2_image),
       card3_image: cleanPathURL(web?.web_images?.card3_image),
       maharaj_ji_image: cleanPathURL(web?.web_images?.maharaj_ji_image),
-      addImage: cleanPathURL(web?.web_images?.addImage),
+      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
@@ -36,7 +36,8 @@ exports.createOrUpdatePublicationPageConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
-            advertisementLink: web.advertisementLink,
+            advertisement_link: web?.advertisement_link,
+            advertisement_status: web?.advertisement_status,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -116,8 +117,8 @@ exports.getPublicationPageConfig = catchAsyncErrors(async (req, res, next) => {
     if (publicationPage.web.web_images.maharaj_ji_image) {
       publicationPage.web.web_images.maharaj_ji_image = `${url}public${publicationPage.web.web_images.maharaj_ji_image}`;
     }
-    if (publicationPage.web.web_images.addImage) {
-      publicationPage.web.web_images.addImage = `${url}public${publicationPage.web.web_images.addImage}`;
+    if (publicationPage.web.web_images.advertisement_image) {
+      publicationPage.web.web_images.advertisement_image = `${url}public${publicationPage.web.web_images.advertisement_image}`;
     }
   }
 
@@ -163,9 +164,17 @@ exports.getPublicationPageConfigForUser = catchAsyncErrors(async (req, res, next
     ? `${url}public${publicationPage.web.web_images.card3_image}`
     : null;
 
-  const addImage = publicationPage.web.web_images?.addImage
-    ? `${url}public${publicationPage.web.web_images.addImage}`
-    : null;
+    let advertisement_image = "";
+    let advertisement_link = "";
+  
+    if (publicationPage.web.advertisement_status){
+      
+      advertisement_image = publicationPage.web.web_images?.advertisement_image
+      ? `${url}public${publicationPage.web?.web_images?.advertisement_image}`
+      : null;
+  
+      advertisement_link = publicationPage.web?.advertisement_link || "";
+    }
   
   const maharajJiImage = publicationPage.web.web_images?.maharaj_ji_image
     ? `${url}public${publicationPage.web.web_images.maharaj_ji_image}`
@@ -220,9 +229,9 @@ exports.getPublicationPageConfigForUser = catchAsyncErrors(async (req, res, next
         card2_image: cardImage2,
         card3_image: cardImage3,
         maharaj_ji_image: maharajJiImage,
-        addImage: addImage,
+        ...(advertisement_image && { advertisement_image }),
       },
-      links: publicationPage.web.advertisementLink
+      ...(advertisement_link && { links: advertisement_link }),
     },
     app: {
       title: publicationPage.app.title?.[language],

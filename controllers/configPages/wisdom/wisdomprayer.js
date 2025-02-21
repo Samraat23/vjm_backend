@@ -16,6 +16,7 @@ exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
     const cleanedWebImages = {
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
+      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
@@ -31,6 +32,8 @@ exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
           metaKeyword,
           web: {
             web_images: cleanedWebImages,
+            advertisement_link: web?.advertisement_link,
+            advertisement_status: web?.advertisement_status,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
@@ -78,6 +81,9 @@ exports.getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
     if (wisdomPrayer.web.web_images.mob_banner_image) {
       wisdomPrayer.web.web_images.mob_banner_image = `${url}public${wisdomPrayer.web.web_images.mob_banner_image}`;
     }
+    if (wisdomPrayer.web.web_images.advertisement_image) {
+      wisdomPrayer.web.web_images.advertisement_image = `${url}public${wisdomPrayer.web.web_images.advertisement_image}`;
+    }
   }
 
   if (wisdomPrayer.app.app_images.app_banner_image) {
@@ -112,6 +118,18 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
     ? `${url}public${wisdomPrayer.web.web_images.mob_banner_image}`
     : null;
 
+    let advertisement_image = "";
+    let advertisement_link = "";
+  
+    if (wisdomPrayer.web.advertisement_status){
+      
+      advertisement_image = wisdomPrayer.web.web_images?.advertisement_image
+      ? `${url}public${wisdomPrayer.web?.web_images?.advertisement_image}`
+      : null;
+  
+      advertisement_link = wisdomPrayer.web?.advertisement_link || "";
+    }
+
   const appBannerImage = wisdomPrayer.app.app_images?.app_banner_image
     ? `${url}public${wisdomPrayer.app.app_images.app_banner_image}`
     : null;
@@ -137,7 +155,10 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
       images: {
         deskBannerImage,
         mobBannerImage,
+        ...(advertisement_image && { advertisement_image }),
       },
+      ...(advertisement_link && { links: advertisement_link }),
+
     },
     app: {
       title: wisdomPrayer.app.title[selectedLanguage],

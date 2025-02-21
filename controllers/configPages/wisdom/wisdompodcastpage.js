@@ -16,6 +16,7 @@ exports.createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
     const cleanedWebImages = {
       desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
+      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
@@ -32,6 +33,8 @@ exports.createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
             metaKeyword,
             web: {
               web_images: cleanedWebImages,
+              advertisement_link: web?.advertisement_link,
+              advertisement_status: web?.advertisement_status,
               desk: {
                 title: web?.desk?.title,
                 description: web?.desk?.description,
@@ -82,6 +85,9 @@ exports.getWisdomPodcastPageConfig = catchAsyncErrors(
       if (wisdomPodcastPage.web.web_images.mob_banner_image) {
         wisdomPodcastPage.web.web_images.mob_banner_image = `${url}public${wisdomPodcastPage.web.web_images.mob_banner_image}`;
       }
+      if (wisdomPodcastPage.web.web_images.advertisement_image) {
+        wisdomPodcastPage.web.web_images.advertisement_image = `${url}public${wisdomPodcastPage.web.web_images.advertisement_image}`;
+      }
     }
 
     if (wisdomPodcastPage.app.app_images.app_banner_image) {
@@ -120,6 +126,17 @@ exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
     const appBannerImage = wisdomPodcastPage.app.app_images?.app_banner_image
       ? `${url}public${wisdomPodcastPage.app.app_images.app_banner_image}`
       : null;
+    let advertisement_image = "";
+    let advertisement_link = "";
+  
+    if (wisdomPodcastPage.web.advertisement_status){
+      
+      advertisement_image = wisdomPodcastPage.web.web_images?.advertisement_image
+      ? `${url}public${wisdomPodcastPage.web?.web_images?.advertisement_image}`
+      : null;
+  
+      advertisement_link = wisdomPodcastPage.web?.advertisement_link || "";
+    }
 
     // Construct a simplified and selectedLanguage-specific response
     const formattedData = {
@@ -142,7 +159,9 @@ exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
         images: {
           deskBannerImage,
           mobBannerImage,
+          ...(advertisement_image && { advertisement_image }),
         },
+        ...(advertisement_link && { links: advertisement_link }),
       },
       app: {
         title: wisdomPodcastPage.app.title[selectedLanguage],
