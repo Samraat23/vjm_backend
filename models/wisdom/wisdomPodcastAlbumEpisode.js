@@ -70,6 +70,14 @@ const wisdomPodcastEpisodeListSchema = new mongoose.Schema(
     thumbnail_image: {
       type: String,
     },
+    duration: {
+      en: {
+        type: String,
+      },
+      hi: {
+        type: String,
+      }
+    },
     web: {
       title: {
         en: {

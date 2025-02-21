@@ -19,6 +19,7 @@ exports.createWisdomPodcastEpisodeList = catchAsyncErrors(
       metaTitle,
       metaDescription,
       metaKeywords,
+      duration,
       web,
       app,
     } = req.body;
@@ -84,6 +85,7 @@ exports.createWisdomPodcastEpisodeList = catchAsyncErrors(
       metaTitle: metaTitle,
       metaDescription: metaDescription,
       metaKeywords: metaKeywords,
+      duration: duration && JSON.parse(duration),
       web: web && JSON.parse(web),
       app: app && JSON.parse(app),
       episodeLogo_image: episodeLogoImgURL,
@@ -212,6 +214,7 @@ exports.updateWisdomPodcastEpisode = catchAsyncErrors(
       metaTitle,
       metaKeywords,
       metaDescription,
+      duration,
       web,
       app,
     } = req.body;
@@ -260,6 +263,7 @@ exports.updateWisdomPodcastEpisode = catchAsyncErrors(
       existingWisdomPodcastEpisode.metaDescription = metaDescription;
     if (metaKeywords) existingWisdomPodcastEpisode.metaKeywords = metaKeywords;
     if (sequence) existingWisdomPodcastEpisode.sequence = sequence;
+    if (duration) existingWisdomPodcastEpisode.duration = JSON.parse(duration);
     if (web) existingWisdomPodcastEpisode.web = JSON.parse(web);
     if (app) existingWisdomPodcastEpisode.app = JSON.parse(app);
 
