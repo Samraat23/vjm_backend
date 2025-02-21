@@ -397,6 +397,10 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
         .limit(3)
         .lean();
 
+      const totalActiveEpisodes = await WisdomPodcastEpisodeList.countDocuments({ parentAlbum: podcastAlbumData._id, active: true, [`${type}.active`]: true });
+
+      console.log("The total Active Episode of Album is:", podcastAlbumData?.title, totalActiveEpisodes);
+
 
       console.log("The episode value is:", episodes);
 
@@ -411,7 +415,7 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
 
       // Add the `episodes` key to the album
       formattedData.episodeList = formattedEpisodes;
-      formattedData.totalEpisodes = formattedEpisodes?.length;
+      formattedData.totalEpisodes = totalActiveEpisodes;
 
       return formattedData;
     }));
@@ -466,9 +470,11 @@ exports.getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, nex
 
     if (podcastAlbumEpisodeList.length > 0) {
       podcastAlbumEpisodeList = podcastAlbumEpisodeList.map((podcastEpisode) => {
+
         const formattedEpisode = { ...podcastEpisode._doc }
         if (type === "web") {
           delete formattedEpisode.app;
+          formattedEpisode.duration = formattedEpisode.duration?.[selectedLanguage];
           if (formattedEpisode.web) {
             formattedEpisode.web.title = formattedEpisode.web.title?.[selectedLanguage] || "";
             formattedEpisode.web.description = formattedEpisode.web.description?.[selectedLanguage] || "";
@@ -477,6 +483,7 @@ exports.getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, nex
         }
         if (type === "app") {
           delete formattedEpisode.web;
+          formattedEpisode.duration = formattedEpisode.duration?.[selectedLanguage];
           if (formattedEpisode.app) {
             formattedEpisode.app.title = formattedEpisode.app.title?.[selectedLanguage] || "";
             formattedEpisode.app.description = formattedEpisode.app.description?.[selectedLanguage] || "";

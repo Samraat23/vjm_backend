@@ -758,7 +758,7 @@ exports.getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next)
     }
 
     // Latest Article List Fetching
-    let latestArticleList = await WisdomList.find({ active: true, [`${type}.active`]: true, [`general_prayer_content_type.article`]: true, content_type: contentType }).sort({ _id: -1 }).limit(4).populate({ path: "categories", select: "name active web.active app.active" }).populate({ path: "tags" });
+    let latestArticleList = await WisdomList.find({ active: true, [`${type}.active`]: true, [`general_prayer_content_type.article`]: true }).sort({ _id: -1 }).limit(4).populate({ path: "categories", select: "name active web.active app.active" }).populate({ path: "tags" });
     // Validate the Each Category and Tags Status is True For Latest Article
     const filteredLatestArticleList = latestArticleList.filter((latestArticle) => {
       const areAllCategoriesActive = latestArticle.categories.every((cat) => cat.active && cat[type].active);
