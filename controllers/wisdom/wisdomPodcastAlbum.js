@@ -598,7 +598,7 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
     const episodeSlug = req.params.episodeSlug;
 
     const existingWisdomPodcastEpisode =
-      await WisdomPodcastEpisodeList.findOne({ slug: episodeSlug, active: true })
+      await WisdomPodcastEpisodeList.findOne({ slug: episodeSlug, active: true, [`${type}.active`]: true })
         .populate({
           path: "tags",
         })
@@ -644,6 +644,11 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
         ? (formattedData.thumbnail_image = `${url}public${formattedData?.thumbnail_image}`)
         : formattedData?.thumbnail_image;
 
+
+      // Generated the URL for the Episode Content Audio File
+      if (formattedData?.episodeContent) {
+        formattedData.episodeContent.audio.audiofile = formattedData?.episodeContent?.audio?.audiofile ? `${url}public${formattedData?.episodeContent?.audio?.audiofile}` : null;
+      }
 
       //Updated the tags based on the SelectedLanguage
       if (formattedData?.tags?.length) {

@@ -1,56 +1,67 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
+const BookList = require("../../models/publication/books/bookList");
 const ErrorHandler = require("../../utils/errorHandler");
 
-// Import your models
-const Ebook = require("../../models/Ebook");
-const Spiritual = require("../../models/Spiritual");
-
 // Get Cart Page Value Based on the Selected Language
-exports.getCartItemsValueBasedOnSelectedLanguage = catchAsyncErrors(
+exports.getTranslatedCartItemsBasedOnSelectedLang = catchAsyncErrors(
     async (req, res, next) => {
-        try {
-            const selectedLanguage = req.query.selectedLanguage || "en"; // Default to English
-            let { cartItemsIdArray } = req.body;
+        const selectedLanguage = req.query.selectedLanguage || "en"; // Default to English
+        const type = req.query.type || "web";
+        let { cartItems } = req.body;
 
-            if (!cartItemsIdArray || !Array.isArray(cartItemsIdArray)) {
-                return next(new ErrorHandler("Invalid cart items array", 400));
-            }
+        console.log("The selectedLanguage and type value is:", selectedLanguage, type);
 
-            let cartItemList = [];
+        console.log("Cart Items:", cartItems);
 
-            // Fetch details for each item
-            for (const item of cartItemsIdArray) {
-                const { itemId, type } = item;
-                let itemDetails = null;
-
-                if (type === "ebook") {
-                    itemDetails = await Ebook.findById(itemId);
-                } else if (type === "spiritual") {
-                    itemDetails = await Spiritual.findById(itemId);
-                } else {
-                    continue;
-                }
-
-                if (!itemDetails) continue;
-                cartItemList.push({
-                    id: itemDetails._id,
-                    title: itemDetails.title[selectedLanguage] || itemDetails.title["en"], 
-                    description: itemDetails.description
-                        ? itemDetails.description[selectedLanguage] || itemDetails.description["en"]
-                        : "",
-                    price: itemDetails.price,
-                    type,
-                    image: itemDetails.image,
-                });
-            }
-
-            res.status(200).json({
-                success: true,
-                cartItemList,
-                message: "All Cart Items are Fetched Successfully Based on the Selected Language",
-            });
-        } catch (error) {
-            return next(new ErrorHandler("Error fetching cart items", 500));
+        if (!cartItems || !Array.isArray(cartItems)) {
+            return next(new ErrorHandler("Invalid cart items array", 400));
         }
+
+        // Fetch books based on each item's orderType
+        const fetchedBooks = await Promise.all(
+            cartItems.map(async (item, index) => { // Capture the index
+                console.log("The item value is:", item);
+                const { _id, orderType } = item;
+console.log("the id and orderType value is:", _id, orderType);
+                let bookDetails = await BookList.findById(_id);
+                console.log("The bookDetails value is:", bookDetails);
+                if (!bookDetails) return { ...item, index }; // Preserve original if not found
+
+                let formattedBook = {
+                    index: index + 1, // Preserve the index
+                    _id: bookDetails._id,
+                    title: bookDetails?.[type].title[selectedLanguage] || bookDetails?.[type].title["en"],
+                    description: bookDetails?.[type].shortDescription
+                        ? bookDetails?.[type].shortDescription[selectedLanguage] || bookDetails?.[type].shortDescription["en"]
+                        : "",
+                    selling_price: bookDetails.selling_price,
+                    mrp: bookDetails.mrp,
+                    quantity: item.quantity || 1,
+                    product_image: bookDetails.thumbnail_image || item.product_image,
+                    orderType: orderType,
+                };
+
+                // Process based on `orderType`
+                switch (orderType) {
+                    case "ebook":
+                        return bookDetails.book_type.ebook ? formattedBook : { ...item, index };
+
+                    case "spiritual":
+                        return bookDetails.book_type.spiritual ? formattedBook : { ...item, index };
+
+                    case "hardcover":
+                        return bookDetails.book_type.hardcover ? formattedBook : { ...item, index };
+
+                    default:
+                        return { ...item, index }; // Retain the original object if `orderType` is unsupported
+                }
+            })
+        );
+
+        res.status(200).json({
+            success: true,
+            cartItems: fetchedBooks,
+            message: "Cart Items Fetched Successfully Based on Selected Language",
+        });
     }
 );
