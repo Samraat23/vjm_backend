@@ -165,6 +165,7 @@ exports.getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => 
           ...(advertisement_image && { advertisement_image }),
         },
         ...(advertisement_link && { links: advertisement_link }),
+        bannerStatus: wisdomPage?.web?.bannerStatus
       },
     };
   } else if (type === "app") {
