@@ -24,8 +24,8 @@ exports.createOrUpdateTermConditions = catchAsyncErrors(
               description: web?.description,
             },
             app: {
-              title: web?.title,
-              description: web?.description,
+              title: app?.title,
+              description: app?.description,
             },
           },
         },
@@ -53,7 +53,7 @@ exports.getTermConditions = catchAsyncErrors(async (req, res, next) => {
   
     res.status(200).json({
       success: true,
-      message: "termConditions Data is Fetched Successfully",
+      message: "   Data is Fetched Successfully",
       data: termConditions,
     });
 });
