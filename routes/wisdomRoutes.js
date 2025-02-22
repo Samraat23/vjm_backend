@@ -4,6 +4,7 @@ const { createWisdomCategory, getWisdomCategory, updateWisdomCategory, getSingle
 const { createWisdomList, getWisdomList, updateWisdomList, getSingleWisdomList, getAllWisdomPodcastAlbumList, getSingleWisdomListBasedOnSlug } = require("../controllers/wisdom/wisdomList");
 const { createWisdomPodcastAlbumList, getWisdomPodcastAlbumList, updateWisdomPodcastAlbum, getSingleWisdomPodcastAlbum, getWisdomPodcastAlbumListForUser, getSinglePodcastAlbumBasedOnSlug, getSingleAlbumEpisodeBasedOnSlug } = require("../controllers/wisdom/wisdomPodcastAlbum");
 const { getSingleWisdomPodcastEpisode, updateWisdomPodcastEpisode, getWisdomPodcastEpisodeList, createWisdomPodcastEpisodeList } = require("../controllers/wisdom/wisdomPodcastAlbumEpisode");
+const { createYoutubeShortsList, getYoutubeShorts, getSingleYoutubeShorts, updateYoutubeShorts, getAllYoutubeShortsListForUser } = require("../controllers/wisdom/youtubeShorts");
 const router = express.Router();
 
 // Wisdom Category Route's
@@ -79,7 +80,6 @@ router.route("/podcast/album/list/create").post(
   ]),
   createWisdomPodcastEpisodeList
 );
-
 router.route("/podcast/album/list/all").get(getWisdomPodcastEpisodeList);
 router.route("/podcast/album/episode/update/:episodeId").put(
   upload.fields([
@@ -92,6 +92,26 @@ router.route("/podcast/album/episode/update/:episodeId").put(
 router
   .route("/podcast/album/list/get/:episodeId")
   .get(getSingleWisdomPodcastEpisode);
+
+
+
+// Author Route
+router.route("/youtubeShorts/create").post(
+  upload.fields([
+      { name: "thumbnail_image", maxCount: 5 },
+  ]),
+  createYoutubeShortsList)
+
+router.route("/youtubeShorts/all").get(getYoutubeShorts);
+router.route("/youtubeshortsforuser/all").get(getAllYoutubeShortsListForUser);
+
+router.route("/youtubeShorts/update/:youtubeShortsId").put(
+  upload.fields([
+      { name: "thumbnail_image", maxCount: 5 },
+  ]), updateYoutubeShorts
+)
+
+router.route("/youtubeShorts/get/:youtubeShortsId").get(getSingleYoutubeShorts)
 
 
 

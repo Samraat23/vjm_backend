@@ -22,8 +22,8 @@ exports.createOrUpdatePrivacyPolicys = catchAsyncErrors(
               description: web?.description,
             },
             app: {
-              title: web?.title,
-              description: web?.description,
+              title: app?.title,
+              description: app?.description,
             },
           },
         },
