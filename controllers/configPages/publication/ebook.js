@@ -41,12 +41,14 @@ exports.createOrUpdatePublicationEbookConfig = catchAsyncErrors(
               title: web?.desk?.title,
               description: web?.desk?.description,
               fulldescription: web?.desk?.fulldescription,
+              otherDescription: web?.desk?.otherDescription,
               configCardDescription: web?.desk?.configCardDescription
             },
             mob: {
               title: web?.mob?.title,
               description: web?.mob?.description,
               fulldescription: web?.mob?.fulldescription,
+              otherDescription: web?.mob?.otherDescription,
               configCardDescription: web?.mob?.configCardDescription
             },
           },
@@ -156,11 +158,13 @@ exports.getPublicationEbookConfigForUser = catchAsyncErrors(async (req, res, nex
         title: publicationEbook.web.desk.title[language],
         description: publicationEbook.web.desk.description[language],
         fulldescription: publicationEbook.web.desk.fulldescription[language],
+        otherDescription: publicationEbook.web.desk.otherDescription[language],
         configCardDescription: publicationEbook.web.desk.configCardDescription[language]
       },
       mob: {
         title: publicationEbook.web.mob.title[language],
         description: publicationEbook.web.mob.description[language],
+        otherDescription: publicationEbook.web.mob.otherDescription[language],
         fulldescription: publicationEbook.web.mob.fulldescription[language],
         configCardDescription: publicationEbook.web.mob.configCardDescription[language]
       },

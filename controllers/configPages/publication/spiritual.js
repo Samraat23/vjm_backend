@@ -41,12 +41,14 @@ exports.createOrUpdatePublicationSpiritualConfig = catchAsyncErrors(
               title: web?.desk?.title,
               description: web?.desk?.description,
               fulldescription: web?.desk?.fulldescription,
+              otherDescription: web?.desk?.otherDescription,
               configCardDescription: web?.desk?.configCardDescription
             },
             mob: {
               title: web?.mob?.title,
               description: web?.mob?.description,
               fulldescription: web?.mob?.fulldescription,
+              otherDescription: web?.mob?.otherDescription,
               configCardDescription: web?.mob?.configCardDescription
             },
           },
@@ -155,12 +157,14 @@ exports.getPublicationSpiritualConfigForUser = catchAsyncErrors(async (req, res,
         title: publicationSpiritual.web.desk.title[language],
         description: publicationSpiritual.web.desk.description[language],
         fulldescription: publicationSpiritual.web.desk.fulldescription[language],
+        otherDescription: publicationSpiritual.web.desk.otherDescription[language],
         configCardDescription: publicationSpiritual.web.desk.configCardDescription[language]
       },
       mob: {
         title: publicationSpiritual.web.mob.title[language],
         description: publicationSpiritual.web.mob.description[language],
         fulldescription: publicationSpiritual.web.mob.fulldescription[language],
+        otherDescription: publicationSpiritual.web.mob.otherDescription[language],
         configCardDescription: publicationSpiritual.web.mob.configCardDescription[language]
       },
       images: {
