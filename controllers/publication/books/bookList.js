@@ -17,6 +17,7 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
         publish_date,
         tags,
         categories,
+        our_status,
         isbn_code,
         authors,
         sku_code,
@@ -62,6 +63,7 @@ exports.createBookList = catchAsyncErrors(async (req, res, next) => {
         selling_price,
         sku_code,
         edition,
+        our_status,
         no_of_pages,
         rating,
         publish_date,
@@ -218,6 +220,7 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
         sku_code,
         rating,
         publish_date,
+        our_status,
         tags,
         categories,
         authors,
@@ -289,6 +292,7 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
     if (sku_code) existingBookList.sku_code = sku_code;
     if (selling_price) existingBookList.selling_price = selling_price;
     if (edition) existingBookList.edition = edition;
+    if (our_status) existingBookList.our_status = our_status;
     if (no_of_pages) existingBookList.no_of_pages = no_of_pages;
     if (rating) existingBookList.rating = rating;
     if (authors) existingBookList.authors = authors;
@@ -423,7 +427,8 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
         if (formattedData?.authors?.length) {
             formattedData.authors = formattedData?.authors?.map((author) => ({
                 ...author._doc,
-                title: author?.title?.[selectedLanguage] || ''
+                title: author?.title?.[selectedLanguage] || '',
+                
             }))
         }
         if (type === "web") {

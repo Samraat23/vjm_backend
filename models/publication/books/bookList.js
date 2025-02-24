@@ -45,6 +45,10 @@ const bookListSchema = new mongoose.Schema(
         rating: {
             type: Number,
         },
+        our_status:{
+            type: Boolean,
+            default: false,
+        },
         language: {
             type: String,
             enum: ["hi", "en"],
