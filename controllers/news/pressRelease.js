@@ -183,9 +183,12 @@ exports.updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
 exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const type = req.query.type || "web";
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 8;
     const selectedLanguage = req.query.selectedLanguage || "en";
 
     const generateImageUrl = (imgPath) => (imgPath ? `${url}public${imgPath}` : null);
+    const skip = (page - 1) * limit;
 
     // Query to fetch active press stories based on type
     const query = { active: true };
@@ -194,6 +197,8 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
     // console.log("khsbchbabac", query)
     // Fetch press Stories sorted by latest createdAt
     const pressReleaseList = await PressReleaseModel.find(query).sort({ sequence: 1 });
+
+    const totalCount = await PressReleaseModel.countDocuments(query);
 
     if (!pressReleaseList.length) {
         return next(new ErrorHandler("No press Stories Found", 404));
@@ -234,10 +239,17 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
         return formattedData;
     });
 
+    const paginatedList = formattedStoriesList.slice(skip, skip + limit);
+
     res.status(200).json({
         success: true,
         message: "News press Stories data fetched successfully",
+        pressReleaseList: paginatedList,
         data: formattedStoriesList,
+        currentPage: page,
+        limit: limit,
+        skip: skip,
+        totalPage: Math.ceil(totalCount / limit),
+        totalRelease: totalCount,
     });
 });
-exports.deletePressReleaseList

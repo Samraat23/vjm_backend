@@ -48,6 +48,7 @@ const publicationConfigPageSchema = new mongoose.Schema({
     section2:{
       title: languageSchema,
       shortDescription: languageSchema,
+      ourBookDescription: languageSchema,
     },
     section3: {
       title: languageSchema,

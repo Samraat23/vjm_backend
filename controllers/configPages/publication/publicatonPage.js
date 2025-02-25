@@ -63,6 +63,7 @@ exports.createOrUpdatePublicationPageConfig = catchAsyncErrors(
             section2:{
               title: web?.section2?.title,
               shortDescription: web?.section2?.shortDescription,
+              ourBookDescription: web?.section2?.ourBookDescription,
             },
             section3:{
               title: web?.section3?.title,
@@ -217,6 +218,7 @@ exports.getPublicationPageConfigForUser = catchAsyncErrors(async (req, res, next
       section2: {
         title: publicationPage.web.section2.title?.[language],
         description: publicationPage.web.section2.shortDescription?.[language],
+        ourBookDescription: publicationPage.web.section2.ourBookDescription?.[language],
       },
       section3: {
         title: publicationPage.web.section3.title?.[language],
