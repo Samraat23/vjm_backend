@@ -195,9 +195,9 @@ exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, nex
     // Fetch Featured Stories sorted by latest createdAt
     const featuredStoriesList = await FeaturedStoriesModel.find(query).sort({ sequence: 1 });
 
-    if (!featuredStoriesList.length) {
-        return next(new ErrorHandler("No Featured Stories Found", 404));
-    }
+    // if (!featuredStoriesList.length) {
+    //     return next(new ErrorHandler("No Featured Stories Found", 404));
+    // }
 
     // Format response data
     const formattedStoriesList = featuredStoriesList.map((story) => {
@@ -237,6 +237,6 @@ exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, nex
     res.status(200).json({
         success: true,
         message: "News Featured Stories data fetched successfully",
-        data: formattedStoriesList,
+        data: formattedStoriesList || [],
     });
 });

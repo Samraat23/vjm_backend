@@ -200,9 +200,9 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
 
     const totalCount = await PressReleaseModel.countDocuments(query);
 
-    if (!pressReleaseList.length) {
-        return next(new ErrorHandler("No press Stories Found", 404));
-    }
+    // if (!pressReleaseList?.length) {
+    //     return next(new ErrorHandler("No press Stories Found", 404));
+    // }
 
     // Format response data
     const formattedStoriesList = pressReleaseList.map((story) => {
@@ -244,8 +244,8 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
     res.status(200).json({
         success: true,
         message: "News press Stories data fetched successfully",
-        pressReleaseList: paginatedList,
-        data: formattedStoriesList,
+        pressReleaseList: paginatedList || [],
+        data: formattedStoriesList || [],
         currentPage: page,
         limit: limit,
         skip: skip,
