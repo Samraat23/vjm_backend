@@ -1,5 +1,6 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const FeaturedStoriesModel = require("../../models/news/featuredStories");
+const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../utils/errorHandler");
 
 exports.createfeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
@@ -211,6 +212,7 @@ exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, nex
 
         if (type === "web") {
             formattedData.title = story?.title;
+            formattedData.slug = story?.slug;
             formattedData.metaTitle = story?.metaTitle;
             formattedData.metaDescription = story?.metaDescription;
             formattedData.metaKeyword = story?.metaKeyword;
@@ -244,3 +246,56 @@ exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, nex
         data: formattedStoriesList || [],
     });
 });
+
+
+
+exports.getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
+    const url = process.env.SERVER_URL;
+    const StorySlug = req.params.storyId;
+    const selectedLanguage = req.query.selectedLanguage || "en";
+    const type = req.query.type || "web";
+
+
+    const existingFeaturedStories = await FeaturedStoriesModel.findOne({ slug: StorySlug });
+
+    let formattedData = null;
+
+    if(!existingFeaturedStories){
+        return next(new ErrorHandler("News featured stories Doesn't Existing or Found", 404));
+    }
+
+    if (type === "web") {
+        formattedData = {
+            thumbnail_image: generateImageUrl(existingFeaturedStories?.thumbnail_image),
+            metaTitle: existingFeaturedStories?.metaTitle,
+            metaDescription: existingFeaturedStories?.metaDescription,
+            createdAt: existingFeaturedStories?.createdAt,
+            metaKeyword: existingFeaturedStories?.metaKeyword,
+            title: existingFeaturedStories?.web?.title?.[selectedLanguage] || "",
+            shortDescription: existingFeaturedStories?.web?.shortDescription?.[selectedLanguage] || "",
+            description: existingFeaturedStories?.web?.description?.[selectedLanguage] || "",
+        };
+    } else if (type === "app") {
+        formattedData = {
+            thumbnail_image: generateImageUrl(existingFeaturedStories?.thumbnail_image),
+            name: existingFeaturedStories?.name,
+            mrp: existingFeaturedStories?.mrp,
+            selling_price: existingFeaturedStories?.selling_price,
+            app: {
+                title: existingFeaturedStories.app.title?.[selectedLanguage] || "",
+                description: existingFeaturedStories.app.description?.[selectedLanguage] || "",
+                shortDescription: existingFeaturedStories.app.shortDescription?.[selectedLanguage] || "",
+            },
+        };
+    }
+
+
+    console.log("formattedData", formattedData)
+
+    res.status(200).json({
+        success: true,
+        message: "News featured stories is Fetched Successfully",
+        featuredStoriesData: formattedData || {},
+    })
+
+})

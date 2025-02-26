@@ -1,8 +1,8 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
-const { createfeaturedStoriesList, getAllFeaturedStoriesList, updateFeaturedStoriesList, getSingleFeaturedStories, getAllFeaturedStoriesListForUser } = require("../controllers/news/featuredStories");
+const { createfeaturedStoriesList, getAllFeaturedStoriesList, updateFeaturedStoriesList, getSingleFeaturedStories, getAllFeaturedStoriesListForUser, getSingleFeaturedStoriesForUserBasedOnSlug } = require("../controllers/news/featuredStories");
 const { createOrUpdateFeaturedStoriesConfig, getFeaturedStoriesConfig, getFeaturedStoriesConfigForUser } = require("../controllers/configPages/news/featuredStories");
-const { createpressReleaseList, getAllPressReleaseList, updatePressReleaseList, getSinglePressRelease, getAllPressReleaseListForUser } = require("../controllers/news/pressRelease");
+const { createpressReleaseList, getAllPressReleaseList, updatePressReleaseList, getSinglePressRelease, getAllPressReleaseListForUser, getSinglePressReleaseForUserBasedOnSlug } = require("../controllers/news/pressRelease");
 const { createOrUpdatePressReleaseConfig, getPressReleaseConfig, getPressReleaseConfigForUser } = require("../controllers/configPages/news/pressRelease");
 const router = express.Router();
 
@@ -55,6 +55,9 @@ router
     .get(getSingleFeaturedStories);
 
 router.route("/news/featuredstories/getforuser").get(getAllFeaturedStoriesListForUser);
+router
+    .route("/news/featuredstories/getforuser/:storyId")
+    .get(getSingleFeaturedStoriesForUserBasedOnSlug);
 
 
 
@@ -74,5 +77,9 @@ router
     .get(getSinglePressRelease);
 
 router.route("/news/pressrelease/getforuser").get(getAllPressReleaseListForUser);
+
+router
+    .route("/news/pressrelease/getforuser/:storyId")
+    .get(getSinglePressReleaseForUserBasedOnSlug);
 
 module.exports = router;
