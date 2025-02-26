@@ -2,6 +2,7 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const WisdomPodcastAlbumList = require("../../models/wisdom/wisdomPodcastAlbum");
 const WisdomPodcastEpisodeList = require("../../models/wisdom/wisdomPodcastAlbumEpisode");
+const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../utils/errorHandler");
 
 
@@ -399,11 +400,6 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
 
       const totalActiveEpisodes = await WisdomPodcastEpisodeList.countDocuments({ parentAlbum: podcastAlbumData._id, active: true, [`${type}.active`]: true });
 
-      console.log("The total Active Episode of Album is:", podcastAlbumData?.title, totalActiveEpisodes);
-
-
-      console.log("The episode value is:", episodes);
-
       // Add Parent Album ID to Each Episode
       const formattedEpisodes = episodes.map((episode) => ({
         _id: episode?._id,
@@ -456,6 +452,7 @@ exports.getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, nex
 
   const generateImageUrl = (imagePath) => imagePath ? `${url}public${imagePath}` : null;
   let response = null;
+  let morePodcastLikeList = [];
   let podcastAlbumList = await WisdomPodcastAlbumList.findOne({ slug: slug, active: true }).populate({ path: "tags" }).populate({ path: "categories" });
 
   let existingPodcastAlbum = null;
@@ -540,8 +537,7 @@ exports.getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, nex
         title: tag.title?.[selectedLanguage] || ""
       }));
     }
-
-
+    //Updated the categories based on the SelectedLanguage
     if (formattedData?.categories?.length) {
       formattedData.categories = formattedData.categories.map(cat => {
         const catObj = cat.toObject ? cat.toObject() : cat;
@@ -580,10 +576,48 @@ exports.getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, nex
     response = formattedData
   }
 
+  // More Podcast Like This Section List
+  const categoryIds = existingPodcastAlbum?.categories.map((cat) => cat._id);
+  const tagIds = existingPodcastAlbum?.tags.map((tag) => tag._id);
+  const morePodcastQuery = {
+    active: true,
+    [`${type}.active`]: true,
+    _id: { $ne: existingPodcastAlbum?._id },
+    $or: [
+      { categories: { $in: categoryIds } },
+      { tags: { $in: tagIds } }
+    ]
+  };
+  let existingPodcastLikeThis = await WisdomPodcastAlbumList.find(morePodcastQuery).select(`title slug active ${type} thumbnail_image`).limit(4);
+  if (existingPodcastLikeThis) {
+    morePodcastLikeList = existingPodcastLikeThis.map((podcastAlbum) => {
+      let formattedData = { ...podcastAlbum._doc };
+
+      if (type === "web") {
+        if (formattedData.web) {
+          formattedData.web.title = formattedData.web.title?.[selectedLanguage] || "";
+          formattedData.web.description = formattedData.web.description?.[selectedLanguage] || "";
+          formattedData.web.shortDescription = formattedData.web.shortDescription?.[selectedLanguage] || "";
+        }
+      }
+      if (type === "app") {
+        if (formattedData.app) {
+          formattedData.app.title = formattedData.app.title?.[selectedLanguage] || "";
+          formattedData.app.description = formattedData.app.description?.[selectedLanguage] || "";
+          formattedData.app.shortDescription = formattedData.app.shortDescription?.[selectedLanguage] || "";
+        }
+      }
+      formattedData.thumbnail_image = formattedData?.thumbnail_image ? generateImageUrl(formattedData?.thumbnail_image) : null;
+
+      return formattedData;
+    })
+  }
+
   res.status(200).json({
     success: true,
     message: "Wisdom Podcast Album is Fetched Successfully",
     albumData: response,
+    moreAlbumData: morePodcastLikeList,
   });
 });
 
@@ -597,6 +631,14 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
     const parentSlug = req.params.parentSlug;
     const episodeSlug = req.params.episodeSlug;
 
+
+
+    let response = null;
+    let morePodcastLikeList = [];
+    let moreEpisodeList = [];
+    //Existing Podcast Album
+    const existingPodcastAlbum = await WisdomPodcastAlbumList.findOne({ slug: parentSlug, active: true });
+    //Existing Podcast Episode 
     const existingWisdomPodcastEpisode =
       await WisdomPodcastEpisodeList.findOne({ slug: episodeSlug, active: true, [`${type}.active`]: true })
         .populate({
@@ -606,7 +648,6 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
           path: "categories",
         });
 
-    let response = null;
 
     if (!existingWisdomPodcastEpisode) {
       return new ErrorHandler(
@@ -660,10 +701,83 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
       response = formattedData;
     }
 
+    // More Podcast Like This
+    const categoryIds = existingPodcastAlbum?.categories.map((cat) => cat._id);
+    const tagIds = existingPodcastAlbum?.tags.map((tag) => tag._id);
+    const morePodcastQuery = {
+      active: true,
+      [`${type}.active`]: true,
+      _id: { $ne: existingPodcastAlbum?._id },
+      $or: [
+        { categories: { $in: categoryIds } },
+        { tags: { $in: tagIds } }
+      ]
+    };
+    let existingPodcastLikeThis = await WisdomPodcastAlbumList.find(morePodcastQuery).select(`title slug active ${type} thumbnail_image`).limit(4);
+    if (existingPodcastLikeThis) {
+      morePodcastLikeList = existingPodcastLikeThis.map((podcastAlbum) => {
+        let formattedData = { ...podcastAlbum._doc };
+
+        if (type === "web") {
+          if (formattedData.web) {
+            formattedData.web.title = formattedData.web.title?.[selectedLanguage] || "";
+            formattedData.web.description = formattedData.web.description?.[selectedLanguage] || "";
+            formattedData.web.shortDescription = formattedData.web.shortDescription?.[selectedLanguage] || "";
+          }
+        }
+        if (type === "app") {
+          if (formattedData.app) {
+            formattedData.app.title = formattedData.app.title?.[selectedLanguage] || "";
+            formattedData.app.description = formattedData.app.description?.[selectedLanguage] || "";
+            formattedData.app.shortDescription = formattedData.app.shortDescription?.[selectedLanguage] || "";
+          }
+        }
+        formattedData.thumbnail_image = formattedData?.thumbnail_image ? generateImageUrl(formattedData?.thumbnail_image) : null;
+
+        return formattedData;
+      })
+    }
+
+
+    // More Episode of this ExisitngPodcast Open Like This
+    let moreEpisodeQuery = {
+      active: true,
+      [`${type}.active`]: true,
+      parentAlbum: existingPodcastAlbum?._id
+    }
+
+    let existingMoreEpisodeList = await WisdomPodcastEpisodeList.find(moreEpisodeQuery).select(`title slug ${type} thumbnail_image episodeLogo_image thumbnail_image`).sort({ sequence: 1 });
+
+    if (existingMoreEpisodeList) {
+      moreEpisodeList = existingMoreEpisodeList.map((episodeData) => {
+        const formattedData = { ...episodeData._doc };
+        if (type === "web") {
+          if (formattedData.web) {
+            formattedData.web.title = formattedData.web.title?.[selectedLanguage] || "";
+            formattedData.web.description = formattedData.web.description?.[selectedLanguage] || "";
+            formattedData.web.shortDescription = formattedData.web.shortDescription?.[selectedLanguage] || "";
+          }
+        }
+        if (type === "app") {
+          if (formattedData.app) {
+            formattedData.app.title = formattedData.app.title?.[selectedLanguage] || "";
+            formattedData.app.description = formattedData.app.description?.[selectedLanguage] || "";
+            formattedData.app.shortDescription = formattedData.app.shortDescription?.[selectedLanguage] || "";
+          }
+        }
+        formattedData.thumbnail_image = formattedData?.thumbnail_image ? generateImageUrl(formattedData?.thumbnail_image) : null;
+        formattedData.episodeLogo_image = formattedData?.episodeLogo_image ? generateImageUrl(formattedData?.episodeLogo_image) : null;
+
+        return formattedData;
+      })
+    }
+
     res.status(200).json({
       success: true,
       message: "Wisdom Podcast Episode is Fetched Successfully",
       episodeData: response,
+      morePodcastData: morePodcastLikeList,
+      moreEpisodeData: moreEpisodeList,
     });
   }
 );
