@@ -743,14 +743,15 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
     let moreEpisodeQuery = {
       active: true,
       [`${type}.active`]: true,
-      parentAlbum: existingPodcastAlbum?._id
+      parentAlbum: existingPodcastAlbum?._id,
+      _id: { $ne: existingWisdomPodcastEpisode?._id }
     }
 
-    let existingMoreEpisodeList = await WisdomPodcastEpisodeList.find(moreEpisodeQuery).select(`title slug ${type} thumbnail_image episodeLogo_image thumbnail_image`).sort({ sequence: 1 });
+    let existingMoreEpisodeList = await WisdomPodcastEpisodeList.find(moreEpisodeQuery).select(`title slug ${type} thumbnail_image episodeLogo_image thumbnail_image duration`).sort({ sequence: 1 });
 
     if (existingMoreEpisodeList) {
       moreEpisodeList = existingMoreEpisodeList.map((episodeData) => {
-        const formattedData = { ...episodeData._doc };
+        const formattedData = { ...episodeData._doc, parentAlbum: parentSlug };
         if (type === "web") {
           if (formattedData.web) {
             formattedData.web.title = formattedData.web.title?.[selectedLanguage] || "";
@@ -765,6 +766,7 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
             formattedData.app.shortDescription = formattedData.app.shortDescription?.[selectedLanguage] || "";
           }
         }
+        formattedData.duration = formattedData?.duration[selectedLanguage || 'en']
         formattedData.thumbnail_image = formattedData?.thumbnail_image ? generateImageUrl(formattedData?.thumbnail_image) : null;
         formattedData.episodeLogo_image = formattedData?.episodeLogo_image ? generateImageUrl(formattedData?.episodeLogo_image) : null;
 

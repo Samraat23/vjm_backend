@@ -16,6 +16,7 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
     sequence,
     tags,
     categories,
+    createdAt,
     prefered_language,
     content_type,
     google_speech,
@@ -110,6 +111,7 @@ exports.createWisdomList = catchAsyncErrors(async (req, res, next) => {
     banner_image: bannerImgURL,
     thumbnail_image: thumbnailImgURL,
     sequence: sequence,
+    createdAt: createdAt ? new Date(createdAt) : Date.now(),
   });
 
   res.status(200).json({
@@ -322,6 +324,7 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     active,
     tags,
     categories,
+    createdAt,
     prefered_language,
     content_type,
     google_speech,
@@ -336,6 +339,9 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     web,
     app,
   } = req.body;
+
+
+  console.log("The createdAt value is:", createdAt);
 
   // Fetch the existing WisdomList
   const existingWisdomList = await WisdomList.findById(listId);
@@ -383,18 +389,25 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     }
   }
 
-  if (content_type === "quotes" && quotes_content === "image") {
+  if (web) {
     web = JSON.parse(web);
+  }
+  if (app) {
+    app = JSON.parse(app);
+  }
+
+  if (content_type === "quotes" && quotes_content === "image") {
     if (web.quotes) {
       web.quotes.quote_image.en = cleanPathURL(web.quotes.quote_image.en);
       web.quotes.quote_image.hi = cleanPathURL(web.quotes.quote_image.hi);
     }
-    app = JSON.parse(app);
     if (app.quotes) {
       app.quotes.quote_image.en = cleanPathURL(app.quotes.quote_image.en);
       app.quotes.quote_image.hi = cleanPathURL(app.quotes.quote_image.hi);
     }
   }
+
+  console.log("The web and app value is:", web, app);
 
   if (categories !== undefined) {
     if (categories) {
@@ -450,6 +463,10 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     if (logo_image) {
       existingWisdomList.logo_image = `/images/${logo_image[0]?.filename}`;
     }
+  }
+
+  if (createdAt) {
+    existingWisdomList.set('createdAt', new Date(createdAt));
   }
 
   await existingWisdomList.save();
