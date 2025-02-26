@@ -5,6 +5,7 @@ const ErrorHandler = require("../../utils/errorHandler");
 exports.createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
     let {
         title,
+        slug,
         sequence,
         metaTitle,
         metaDescription,
@@ -28,6 +29,7 @@ exports.createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
         web: web ? JSON.parse(web) : undefined,
         app: app ? JSON.parse(app) : undefined,
         title,
+        slug,
         sequence,
         metaTitle,
         metaDescription,
@@ -129,6 +131,7 @@ exports.getSinglePressRelease = catchAsyncErrors(async (req, res, next) => {
 exports.updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
     const storyId = req.params.storyId;
     let { web, app, title,
+        slug,
         sequence,
         metaTitle,
         metaDescription,
@@ -154,6 +157,7 @@ exports.updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
 
     // Update other fields only when active is false or normal updates
     if (title) existingPressRelease.title = title;
+    if (slug) existingPressRelease.slug = slug;
     if (sequence) existingPressRelease.sequence = sequence;
     if (metaTitle) existingPressRelease.metaTitle = metaTitle;
     if (metaDescription) existingPressRelease.metaDescription = metaDescription;

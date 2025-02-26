@@ -6,6 +6,11 @@ const pressReleaseSchema = new mongoose.Schema(
         title: {
             type: String
         },
+        slug: {
+            type: String,
+            required: true,
+            unique: true,
+        },
         sequence: {
             type: Number
         },

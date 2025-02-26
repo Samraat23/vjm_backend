@@ -5,6 +5,7 @@ const ErrorHandler = require("../../utils/errorHandler");
 exports.createfeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     let {
         title,
+        slug,
         sequence,
         metaTitle,
         metaDescription,
@@ -30,6 +31,7 @@ exports.createfeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         title,
         sequence,
         metaTitle,
+        slug,
         metaDescription,
         readMore,
         metaKeyword,
@@ -129,6 +131,7 @@ exports.getSingleFeaturedStories = catchAsyncErrors(async (req, res, next) => {
 exports.updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     const storyId = req.params.storyId;
     let { web, app, title,
+        slug,
         sequence,
         metaTitle,
         metaDescription,
@@ -154,6 +157,7 @@ exports.updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
 
     // Update other fields only when active is false or normal updates
     if (title) existingFeaturedStories.title = title;
+    if (slug) existingFeaturedStories.slug = slug;
     if (sequence) existingFeaturedStories.sequence = sequence;
     if (metaTitle) existingFeaturedStories.metaTitle = metaTitle;
     if (metaDescription) existingFeaturedStories.metaDescription = metaDescription;
