@@ -1,10 +1,12 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const PressReleaseModel = require("../../models/news/pressRelease");
+const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../utils/errorHandler");
 
 exports.createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
     let {
         title,
+        slug,
         sequence,
         metaTitle,
         metaDescription,
@@ -28,6 +30,7 @@ exports.createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
         web: web ? JSON.parse(web) : undefined,
         app: app ? JSON.parse(app) : undefined,
         title,
+        slug,
         sequence,
         metaTitle,
         metaDescription,
@@ -129,6 +132,7 @@ exports.getSinglePressRelease = catchAsyncErrors(async (req, res, next) => {
 exports.updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
     const storyId = req.params.storyId;
     let { web, app, title,
+        slug,
         sequence,
         metaTitle,
         metaDescription,
@@ -154,6 +158,7 @@ exports.updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
 
     // Update other fields only when active is false or normal updates
     if (title) existingPressRelease.title = title;
+    if (slug) existingPressRelease.slug = slug;
     if (sequence) existingPressRelease.sequence = sequence;
     if (metaTitle) existingPressRelease.metaTitle = metaTitle;
     if (metaDescription) existingPressRelease.metaDescription = metaDescription;
@@ -212,6 +217,7 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
 
         if (type === "web") {
             formattedData.title = story?.title;
+            formattedData.slug = story?.slug;
             formattedData.metaTitle = story?.metaTitle;
             formattedData.metaDescription = story?.metaDescription;
             formattedData.metaKeyword = story?.metaKeyword;
@@ -253,3 +259,56 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
         totalRelease: totalCount,
     });
 });
+
+
+
+exports.getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
+    const url = process.env.SERVER_URL;
+    const StorySlug = req.params.storyId;
+    const selectedLanguage = req.query.selectedLanguage || "en";
+    const type = req.query.type || "web";
+
+
+    const existingPressRelease = await PressReleaseModel.findOne({ slug: StorySlug });
+
+    let formattedData = null;
+
+    if(!existingPressRelease){
+        return next(new ErrorHandler("News press Release Doesn't Existing or Found", 404));
+    }
+
+    if (type === "web") {
+        formattedData = {
+            thumbnail_image: generateImageUrl(existingPressRelease?.thumbnail_image),
+            metaTitle: existingPressRelease?.metaTitle,
+            metaDescription: existingPressRelease?.metaDescription,
+            createdAt: existingPressRelease?.createdAt,
+            metaKeyword: existingPressRelease?.metaKeyword,
+            title: existingPressRelease?.web?.title?.[selectedLanguage] || "",
+            shortDescription: existingPressRelease?.web?.shortDescription?.[selectedLanguage] || "",
+            description: existingPressRelease?.web?.description?.[selectedLanguage] || "",
+        };
+    } else if (type === "app") {
+        formattedData = {
+            thumbnail_image: generateImageUrl(existingPressRelease?.thumbnail_image),
+            name: existingPressRelease?.name,
+            mrp: existingPressRelease?.mrp,
+            selling_price: existingPressRelease?.selling_price,
+            app: {
+                title: existingPressRelease.app.title?.[selectedLanguage] || "",
+                description: existingPressRelease.app.description?.[selectedLanguage] || "",
+                shortDescription: existingPressRelease.app.shortDescription?.[selectedLanguage] || "",
+            },
+        };
+    }
+
+
+    console.log("formattedData", formattedData)
+
+    res.status(200).json({
+        success: true,
+        message: "News press Release is Fetched Successfully",
+        pressReleaseData: formattedData || {},
+    })
+
+})
