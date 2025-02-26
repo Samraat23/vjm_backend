@@ -1,7 +1,7 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
 const { createWisdomCategory, getWisdomCategory, updateWisdomCategory, getSingleWisdomCategory, getWisdomCategoryForUser } = require("../controllers/wisdom/wisdomCategory");
-const { createWisdomList, getWisdomList, updateWisdomList, getSingleWisdomList, getAllWisdomPodcastAlbumList, getSingleWisdomListBasedOnSlug } = require("../controllers/wisdom/wisdomList");
+const { createWisdomList, getWisdomList, updateWisdomList, getSingleWisdomList, getAllWisdomPodcastAlbumList, getSingleWisdomListBasedOnSlug, getSingleWisdomCategoryTypeData } = require("../controllers/wisdom/wisdomList");
 const { createWisdomPodcastAlbumList, getWisdomPodcastAlbumList, updateWisdomPodcastAlbum, getSingleWisdomPodcastAlbum, getWisdomPodcastAlbumListForUser, getSinglePodcastAlbumBasedOnSlug, getSingleAlbumEpisodeBasedOnSlug } = require("../controllers/wisdom/wisdomPodcastAlbum");
 const { getSingleWisdomPodcastEpisode, updateWisdomPodcastEpisode, getWisdomPodcastEpisodeList, createWisdomPodcastEpisodeList } = require("../controllers/wisdom/wisdomPodcastAlbumEpisode");
 const { createYoutubeShortsList, getYoutubeShorts, getSingleYoutubeShorts, updateYoutubeShorts, getAllYoutubeShortsListForUser } = require("../controllers/wisdom/youtubeShorts");
@@ -26,6 +26,7 @@ router.route("/category/update/:categoryId").put(
   updateWisdomCategory
 );
 router.route("/category/get/:categoryId").get(getSingleWisdomCategory);
+router.route("/category/count/:categoryId").get(getSingleWisdomCategoryTypeData);
 
 // Wisdom List Routes
 router.route("/list/create").post(

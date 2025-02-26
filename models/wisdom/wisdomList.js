@@ -90,6 +90,9 @@ const wisdomListSchema = new mongoose.Schema(
         type: String,
       }
     },
+    quotes_content: {
+      type: String,
+    },
     metaTitle: {
       type: String,
     },
@@ -136,21 +139,27 @@ const wisdomListSchema = new mongoose.Schema(
         },
       },
       quotes: {
-        by: {
-          en: {
-            type: String,
+        text: {
+          by: {
+            en: {
+              type: String,
+            },
+            hi: {
+              type: String,
+            },
           },
-          hi: {
-            type: String,
+          quote: {
+            en: {
+              type: String,
+            },
+            hi: {
+              type: String,
+            },
           },
         },
-        quote: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
+        quote_image: {
+          en: String,
+          hi: String,
         },
       },
       jaago: {
@@ -204,21 +213,27 @@ const wisdomListSchema = new mongoose.Schema(
         },
       },
       quotes: {
-        by: {
-          en: {
-            type: String,
+        text: {
+          by: {
+            en: {
+              type: String,
+            },
+            hi: {
+              type: String,
+            },
           },
-          hi: {
-            type: String,
+          quote: {
+            en: {
+              type: String,
+            },
+            hi: {
+              type: String,
+            },
           },
         },
-        quote: {
-          en: {
-            type: String,
-          },
-          hi: {
-            type: String,
-          },
+        quote_image: {
+          en: String,
+          hi: String,
         },
       },
       jaagoo: {

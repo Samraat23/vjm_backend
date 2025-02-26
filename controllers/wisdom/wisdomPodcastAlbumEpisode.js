@@ -122,11 +122,11 @@ exports.getWisdomPodcastEpisodeList = catchAsyncErrors(
 
     let wisdomPodcastEpisodeList;
     if (req.query.exportData === "true") {
-      wisdomPodcastEpisodeList = await WisdomPodcastEpisodeList.find(query);
+      wisdomPodcastEpisodeList = await WisdomPodcastEpisodeList.find(query).sort({ createdAt: -1 });
     } else {
       wisdomPodcastEpisodeList = await WisdomPodcastEpisodeList.find(query).populate({ path: "tags" }).populate({ path: "categories" })
         .limit(limit)
-        .skip(skip);
+        .skip(skip).sort({ createdAt: -1 });
     }
     const totalCount = await WisdomPodcastEpisodeList.find(
       query
@@ -154,7 +154,7 @@ exports.getWisdomPodcastEpisodeList = catchAsyncErrors(
 // Controller To Get the SingleWisdom Podcast Episode
 exports.getSingleWisdomPodcastEpisode = catchAsyncErrors(
   async (req, res, next) => {
-    const url = req.protocol + "://" + req.get("host");
+    const url = process.env.SERVER_URL;
     const episodeId = req.params.episodeId;
 
     const existingWisdomPodcastEpisode =
@@ -175,15 +175,20 @@ exports.getSingleWisdomPodcastEpisode = catchAsyncErrors(
       );
     }
 
+    // Episode Content Full URL Generate
+    if (existingWisdomPodcastEpisode?.episodeContent?.audio?.audiofile) {
+      existingWisdomPodcastEpisode.episodeContent.audio.audiofile  = `${url}public${existingWisdomPodcastEpisode?.episodeContent?.audio?.audiofile}`
+    }
+
     if (existingWisdomPodcastEpisode) {
       existingWisdomPodcastEpisode.banner_image
-        ? (existingWisdomPodcastEpisode.banner_image = `${url}/public${existingWisdomPodcastEpisode?.banner_image}`)
+        ? (existingWisdomPodcastEpisode.banner_image = `${url}public${existingWisdomPodcastEpisode?.banner_image}`)
         : existingWisdomPodcastEpisode?.banner_image;
       existingWisdomPodcastEpisode.episodeLogo_image
-        ? (existingWisdomPodcastEpisode.episodeLogo_image = `${url}/public${existingWisdomPodcastEpisode?.episodeLogo_image}`)
+        ? (existingWisdomPodcastEpisode.episodeLogo_image = `${url}public${existingWisdomPodcastEpisode?.episodeLogo_image}`)
         : existingWisdomPodcastEpisode?.episodeLogo_image;
       existingWisdomPodcastEpisode.thumbnail_image
-        ? (existingWisdomPodcastEpisode.thumbnail_image = `${url}/public${existingWisdomPodcastEpisode?.thumbnail_image}`)
+        ? (existingWisdomPodcastEpisode.thumbnail_image = `${url}public${existingWisdomPodcastEpisode?.thumbnail_image}`)
         : existingWisdomPodcastEpisode?.thumbnail_image;
     }
 
