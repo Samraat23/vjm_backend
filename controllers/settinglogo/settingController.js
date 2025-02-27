@@ -27,6 +27,7 @@ exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
         light_logo: cleanPathURL(img?.light_logo),
         fav_icon: cleanPathURL(img?.fav_icon),
         advertisement_image: cleanPathURL(img?.advertisement_image),
+        donation: cleanPathURL(img?.donation),
     }
 
     
@@ -40,6 +41,8 @@ exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
             app:{
                 play_store_link: app?.play_store_link,
                 app_store_link: app?.app_store_link,
+                spotify_link: app?.spotify_link,
+                soundcloud_link: app?.soundcloud_link,
             },
             social_links : {
                 facebook: social_links?.facebook,
@@ -94,6 +97,9 @@ exports.getSetting = catchAsyncErrors(async (req, res, next) => {
         if (setting.img.advertisement_image) {
             setting.img.advertisement_image = `${url}public${setting.img.advertisement_image}`;
         }
+        if (setting.img.donation) {
+            setting.img.donation = `${url}public${setting.img.donation}`;
+        }
     }
     
 
@@ -124,12 +130,16 @@ exports.getSettingForUser = catchAsyncErrors(async (req, res, next) => {
     const dark_logo = setting.img?.dark_logo
     ? `${url}public${setting.img?.dark_logo}`
     : null;
+    const donation = setting.img?.donation
+    ? `${url}public${setting.img?.donation}`
+    : null;
 
     const formattedData = {
         img:{
             fav_icon,
             light_logo,
             dark_logo,
+            donation,
         },
         general:{
             copyright :setting?.general?.copyright,
@@ -137,6 +147,8 @@ exports.getSettingForUser = catchAsyncErrors(async (req, res, next) => {
         app:{
             play_store_link: setting?.app?.play_store_link,
             app_store_link: setting?.app?.app_store_link,
+            spotify_link: setting?.app?.spotify_link,
+            soundcloud_link: setting?.app?.soundcloud_link,
         },
         social_links: {
             facebook: setting?.social_links?.facebook,

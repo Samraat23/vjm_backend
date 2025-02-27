@@ -7,13 +7,16 @@ const settingImage = new mongoose.Schema({
         light_logo:{type: String },
         fav_icon:{ type: String },
         advertisement_image: {type:String},
+        donation: {type:String},
     },
     general : {
         copyright:{type: String },
     }, 
     app:{
         play_store_link:{type: String},
-        app_store_link:{type: String }
+        app_store_link:{type: String },
+        spotify_link:{type: String },
+        soundcloud_link:{type: String },
     }, 
     social_links : {
         facebook:{type: String},
