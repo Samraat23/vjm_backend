@@ -195,19 +195,11 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
     const generateImageUrl = (imgPath) => (imgPath ? `${url}public${imgPath}` : null);
     const skip = (page - 1) * limit;
 
-    // Query to fetch active press stories based on type
-    const query = { active: true };
+    const query = { active: true, [`${type}.active`]: true };
 
-
-    // console.log("khsbchbabac", query)
-    // Fetch press Stories sorted by latest createdAt
     const pressReleaseList = await PressReleaseModel.find(query).sort({ sequence: 1 });
 
     const totalCount = await PressReleaseModel.countDocuments(query);
-
-    // if (!pressReleaseList?.length) {
-    //     return next(new ErrorHandler("No press Stories Found", 404));
-    // }
 
     // Format response data
     const formattedStoriesList = pressReleaseList.map((story) => {

@@ -193,11 +193,8 @@ exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, nex
     const generateImageUrl = (imgPath) => (imgPath ? `${url}public${imgPath}` : null);
 
     // Query to fetch active featured stories based on type
-    const query = { active: true };
+    const query = { active: true, [`${type}.active`]: true };
 
-
-    // console.log("khsbchbabac", query)
-    // Fetch Featured Stories sorted by latest createdAt
     const featuredStoriesList = await FeaturedStoriesModel.find(query).sort({ sequence: 1 });
 
     // if (!featuredStoriesList.length) {
