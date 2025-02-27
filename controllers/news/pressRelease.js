@@ -189,18 +189,17 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
     const url = process.env.SERVER_URL;
     const type = req.query.type || "web";
     const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 8;
+    const limit = parseInt(req.query.limit) || 4;
     const selectedLanguage = req.query.selectedLanguage || "en";
 
-    const generateImageUrl = (imgPath) => (imgPath ? `${url}public${imgPath}` : null);
     const skip = (page - 1) * limit;
 
     const query = { active: true, [`${type}.active`]: true };
 
-    const pressReleaseList = await PressReleaseModel.find(query).sort({ sequence: 1 });
+    const pressReleaseList = await PressReleaseModel.find(query).limit(limit).skip(skip).sort({ sequence: 1 });
 
     const totalCount = await PressReleaseModel.countDocuments(query);
-
+    console.log("kjscnkasnckansd", totalCount);
     // Format response data
     const formattedStoriesList = pressReleaseList.map((story) => {
         const formattedData = {
@@ -243,12 +242,12 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
         success: true,
         message: "News press Stories data fetched successfully",
         pressReleaseList: paginatedList || [],
-        data: formattedStoriesList || [],
         currentPage: page,
         limit: limit,
         skip: skip,
         totalPage: Math.ceil(totalCount / limit),
         totalRelease: totalCount,
+        recentRelease: formattedStoriesList || [],
     });
 });
 

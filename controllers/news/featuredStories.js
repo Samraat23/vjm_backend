@@ -145,16 +145,6 @@ exports.updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         return next(new ErrorHandler("News featured stories is Not Found", 400));
     }
 
-    // if (active === "true") {
-    //     // Deactivate all other records except the one being updated
-    //     await FeaturedStoriesModel.updateMany(
-    //         { _id: { $ne: storyId } },
-    //         { $set: { active: "false" } }
-    //     );
-    //     existingFeaturedStories.active = "true";
-    // } else if (active === "false") {
-    //     existingFeaturedStories.active = "false";
-    // }
 
     // Update other fields only when active is false or normal updates
     if (title) existingFeaturedStories.title = title;
@@ -186,20 +176,17 @@ exports.updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
 });
 
 exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next) => {
-    const url = process.env.SERVER_URL;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 4;
     const type = req.query.type || "web";
     const selectedLanguage = req.query.selectedLanguage || "en";
+    const skip = (page - 1) * limit;
+    let query = { active: true, [`${type}.active`]: true };
 
-    const generateImageUrl = (imgPath) => (imgPath ? `${url}public${imgPath}` : null);
+    const featuredStoriesList = await FeaturedStoriesModel.find(query).limit(limit)
+    .skip(skip).sort({ sequence: 1 });
 
-    // Query to fetch active featured stories based on type
-    const query = { active: true, [`${type}.active`]: true };
-
-    const featuredStoriesList = await FeaturedStoriesModel.find(query).sort({ sequence: 1 });
-
-    // if (!featuredStoriesList.length) {
-    //     return next(new ErrorHandler("No Featured Stories Found", 404));
-    // }
+    const totalCount = await FeaturedStoriesModel.countDocuments(query);
 
     // Format response data
     const formattedStoriesList = featuredStoriesList.map((story) => {
@@ -237,9 +224,18 @@ exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, nex
         return formattedData;
     });
 
+
+    const paginatedList = formattedStoriesList.slice(skip, skip + limit);
+
     res.status(200).json({
         success: true,
         message: "News Featured Stories data fetched successfully",
+        featuredStoriesList: paginatedList,
+        currentPage: page,
+        limit: limit,
+        skip: skip,
+        totalPage: Math.ceil(totalCount / limit),
+        totalFeaturedStories: totalCount,
         data: formattedStoriesList || [],
     });
 });
