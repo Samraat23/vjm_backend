@@ -9,4 +9,8 @@ router.route("/category/all").get(getPoojaCategoryList);
 router.route("/category/update/:categoryId").put(updatePoojaCategory);
 router.route("/category/get/:categoryId").get(getSinglePoojaCategory);
 
+
+
+
+
 module.exports = router;
