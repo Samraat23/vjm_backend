@@ -3,51 +3,7 @@ const HeroSlider = require("../../models/yugrishi_pooja_center/slider");
 const ErrorHandler = require("../../utils/errorHandler");
 const {SliderActivityModel,SliderIconModel} = require("../../models/yugrishi_pooja_center/slider")
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 //Create controller for Activity
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 exports.createSliderActivity=catchAsyncErrors(async (req, res, next) => {
     
     let {
@@ -271,43 +227,6 @@ exports.getSingleSliderIcon = catchAsyncErrors(async (req, res, next) => {
 });
 
 
-
-//Controller To Update Yugrishi Pooja Activity Slider
-exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
-    const ActivityId = req.params.ActivityId;
-    let {
-        name,
-        title
-    } = req.body;
-
-    // Fetch the existing Category
-    const existingSliderActivity = await SliderActivityModel.findById(ActivityId);
-    if (!existingSliderActivity) {
-        return next(new ErrorHandler("Activity Not Found", 400));
-    }
-
-    // Update Category details
-    if (name) existingSliderActivity.name = name;
-    if (title) existingSliderActivity.title=title;
-
-    if (req.files) {
-        const {activity_img} = req.files;
-        if (activity_img) {
-            existingSliderActivity.activity_img = `/images/${activity_img[0]?.filename}`;
-        }
-    }
-
-    //save updated slider activity
-    await existingSliderActivity.save();
-
-    res.status(200).json({
-        success:true,
-        message:"Yugrishi Slider Activity is Updated Successfully",
-        existingSliderActivity
-    });
-});
-
-
 //Controller To Update Yugrishi Pooja Icon Slider
 exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
     const IconId = req.params.IconId;
@@ -425,8 +344,6 @@ exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
 });
 
 
-
-
 //Controller To Update Yugrishi Pooja Activity Slider
 exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
     const ActivityId = req.params.ActivityId;
@@ -460,123 +377,6 @@ exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
         message:"Yugrishi Slider Activity is Updated Successfully",
         existingSliderActivity
     });
-});
-
-
-//Controller To Update Yugrishi Pooja Icon Slider
-exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
-    const IconId = req.params.IconId;
-    let {
-        name,
-        title
-    } = req.body;
-
-    // Fetch the existing Category
-    const existingSliderIcon = await SliderIconModel.findById(IconId);
-    if (!existingSliderIcon) {
-        return next(new ErrorHandler("Icon Not Found", 400));
-    }
-
-    // Update Category details
-    if (name) existingSliderIcon.name = name;
-    if (title) existingSliderIcon.title=title;
-
-    if (req.files) {
-        const { icon_img } = req.files;
-        if (icon_img) {
-            existingSliderIcon.icon_img = `/images/${icon_img[0]?.filename}`;
-        }
-    }
-
-    //save updated slider activity
-    await existingSliderIcon.save();
-
-    res.status(200).json({
-        success:true,
-        message:"Yugrishi Slider Icon is Updated Successfully",
-        existingSliderIcon
-    });
-});
-
-
-// get all slider activity user controller
-exports.getAllSliderActivityListUser=catchAsyncErrors(async (req,res,next)=>{
-    const page=parseInt(req.query.page)||1;
-    const limit=parseInt(req.query.limit)||4;
-    const selectedLanguage = req.query.selectedLanguage || "en";
-    const skip = (page - 1) * limit;
-    let query = { active: true, [`${type}.active`]: true };
-
-    const SliderActivityList = await SliderActivityModel.find(query).limit(limit)
-    .skip(skip);
-
-    const totalCount = await SliderActivityModel.countDocuments(query);
-
-    //format response data
-    const formattedSliderActivityList =SliderActivityList.map((story)=>{
-        const formattedData={
-            activity_img: generateImageUrl(story?.activity_img),
-        };
-
-        formattedData.title=story?.title;
-        formattedData.name=story?.name;
-
-        return formattedData;
-    });
-
-        const paginatedList = formattedSliderActivityList.slice(skip, skip + limit);
-
-        res.status(200).json({
-            success: true,
-            message: "News Slider Activity data fetched successfully",
-            featuredStoriesList: paginatedList,
-            currentPage: page,
-            limit: limit,
-            skip: skip,
-            totalPage: Math.ceil(totalCount / limit),
-            totalFeaturedStories: totalCount,
-            data: formattedSliderActivityList || [],
-        });
-});
-
-// get all slider activity user controller
-exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
-    const page=parseInt(req.query.page)||1;
-    const limit=parseInt(req.query.limit)||4;
-    const selectedLanguage = req.query.selectedLanguage || "en";
-    const skip = (page - 1) * limit;
-    let query = { active: true, [`${type}.active`]: true };
-
-    const SliderIconList = await SliderIconModel.find(query).limit(limit)
-    .skip(skip);
-
-    const totalCount = await SliderIconModel.countDocuments(query);
-
-    //format response data
-    const formattedSliderIconList =SliderIconList.map((story)=>{
-        const formattedData={
-            icon_img: generateImageUrl(story?.icon_img),
-        };
-
-        formattedData.title=story?.title;
-        formattedData.name=story?.name;
-
-        return formattedData;
-    });
-
-        const paginatedList = formattedSliderIconList.slice(skip, skip + limit);
-
-        res.status(200).json({
-            success: true,
-            message: "News Slider Icon data fetched successfully",
-            featuredStoriesList: paginatedList,
-            currentPage: page,
-            limit: limit,
-            skip: skip,
-            totalPage: Math.ceil(totalCount / limit),
-            totalFeaturedStories: totalCount,
-            data: formattedSliderActivityList || [],
-        });
 });
 
 
