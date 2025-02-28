@@ -52,9 +52,6 @@ const wisdomListSchema = new mongoose.Schema(
         thumbnail_image: {
           type: String,
         },
-        article_content: {
-          type: String,
-        },
       },
       video: {
         banner_image: {
