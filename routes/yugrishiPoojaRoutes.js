@@ -1,5 +1,6 @@
 const express = require("express");
 const { createPoojaCategory, getPoojaCategoryList, updatePoojaCategory, getSinglePoojaCategory } = require("../controllers/yugrishi_pooja_center/category");
+const { createPoojaMainItems, getPoojaMainItemsList, updatePoojaMainItem, getSinglePoojaMainItem, createPoojaSubItems, getPoojaSubItemsList, getSinglePoojaSubItem, updatePoojaSubItem } = require("../controllers/yugrishi_pooja_center/items");
 const { createYugrishiPoojaFaq, getAllYugrishiPoojaFaq, updateYugrishiPoojaFaq, getSingleYugrishiPoojaFaq, getYugrishiPoojaFAQForUser } = require("../controllers/yugrishi_pooja_center/faq");
 const upload = require("../middlewares/multerConfig");
 const { createHeroSlider, getAllHeroSlider, updateHeroSlider, getSingleHeroSlider, getAllHeroSliderListForUser } = require("../controllers/yugrishi_pooja_center/slider");
@@ -34,6 +35,18 @@ router.route("/faq/foruser/get").get(getYugrishiPoojaFAQForUser)
 
 
 
+// Yugrishi Pooja Main Items Routes
+router.route("/mainitem/create").post(createPoojaMainItems);
+router.route("/mainitem/all").get(getPoojaMainItemsList);
+router.route("/mainitem/update/:mainItemId").put(updatePoojaMainItem);
+router.route("/mainitem/get/:mainItemId").get(getSinglePoojaMainItem);
+
+
+// Yugrishi Pooja Sub Items Routes
+router.route("/subitem/create").post(createPoojaSubItems);
+router.route("/subitem/all").get(getPoojaSubItemsList);
+router.route("/subitem/update/:subItemId").put(updatePoojaSubItem);
+router.route("/subitem/get/:subItemId").get(getSinglePoojaSubItem);
 
 
 module.exports = router;
