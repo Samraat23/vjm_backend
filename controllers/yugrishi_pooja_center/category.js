@@ -12,6 +12,16 @@ exports.createPoojaCategory = catchAsyncErrors(async (req, res, next) => {
         app,
     } = req.body;
 
+
+    if (tags !== undefined) {
+        if (tags) {
+            tags = tags?.split(",").filter(Boolean);
+        } else {
+            tags = [];
+        }
+    }
+
+
     const existingPoojaCategory = await PoojaCategoryModel.findOne({
         name: name,
     });
@@ -115,6 +125,14 @@ exports.updatePoojaCategory = catchAsyncErrors(async (req, res, next) => {
         active,
     } = req.body;
 
+    if (tags !== undefined) {
+        if (tags) {
+            tags = tags?.split(",").filter(Boolean);
+        } else {
+            tags = [];
+        }
+    }
+
     // Fetch the existing Category
     const existingCategory = await PoojaCategoryModel.findById(categoryId);
     if (!existingCategory) {
@@ -124,7 +142,7 @@ exports.updatePoojaCategory = catchAsyncErrors(async (req, res, next) => {
     // Update Category details
     if (name) existingCategory.name = name;
     if (active !== null && active !== undefined) existingCategory.active = active;
-    if (tags) existingCategory.tags = tags ? tags?.split(",").filter(Boolean) : [];
+    if (tags) existingCategory.tags = tags;
     if (sequence) existingCategory.sequence = sequence;
     if (web) existingCategory.web = JSON.parse(web);
     if (app) existingCategory.app = JSON.parse(app);
