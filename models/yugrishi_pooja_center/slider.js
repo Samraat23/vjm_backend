@@ -20,11 +20,6 @@ const sliderActivitySchema = new mongoose.Schema({
 })
 
 
-const sliderActivityModel = mongoose.models.sliderActivity || mongoose.model("sliderActivity", sliderActivitySchema);
-module.exports = sliderActivityModel;
-
-
-
 const sliderIconSchema = new mongoose.Schema({
     name: {
         type: String,
@@ -43,5 +38,35 @@ const sliderIconSchema = new mongoose.Schema({
     timestamps: true
 })
 
+
+
+const heroSliderSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: [true, 'Please Provide a Valid Yugrishi Pooja Slider Category Name']
+    },
+    sequence: {
+        type: Number
+    },
+    title: languageSchema,
+    icon_img: {
+        type: String,
+    },
+    active: {
+        type: Boolean,
+        default: false,
+    }
+    
+}, {
+    timestamps: true
+})
+
+
+const sliderActivityModel = mongoose.models.sliderActivity || mongoose.model("sliderActivity", sliderActivitySchema);
+module.exports = sliderActivityModel;
+
 const sliderIconModel = mongoose.models.sliderIcon || mongoose.model("sliderIcon", sliderIconSchema);
 module.exports = sliderIconModel; 
+
+const HeroSlider = mongoose.models.heroSlider || mongoose.model("heroSlider", heroSliderSchema);
+module.exports = HeroSlider; 
