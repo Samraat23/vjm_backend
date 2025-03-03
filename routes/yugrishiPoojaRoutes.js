@@ -17,7 +17,7 @@ router.route("/category/get/:categoryId").get(getSinglePoojaCategory);
 
 // Yugrishi Pooja Slider Activity
 router.route("/sliderActivity/create").post(upload.fields([
-    { name: "activity_img", maxCount: 5 },
+    { name: "activity_image", maxCount: 5 },
 ]), createSliderActivity);
 router.route("/sliderActivity/all").get(getAllSliderActivityList);
 router.route("/sliderActivity/update/:ActivityId").put(updateSliderActivity);
@@ -26,7 +26,7 @@ router.route("/sliderActivity/get/:ActivityId").get(getSingleSliderActivity);
 
 // Yugrishi Pooja Slider Icon
 router.route("/sliderIcon/create").post(upload.fields([
-    { name: "activity_img", maxCount: 5 },
+    { name: "activity_image", maxCount: 5 },
 ]), createSliderIcon);
 router.route("/sliderIcon/all").get(getAllSliderIconList);
 router.route("/sliderIcon/update/:IconId").put(updateSliderIcon);
@@ -35,11 +35,11 @@ router.route("/sliderIcon/get/:IconId").get(getSingleSliderIcon);
 
 //  Hero Slider 
 router.route("/hero/create").post(upload.fields([
-    { name: "icon_img", maxCount: 5 }
+    { name: "banner_image", maxCount: 5 }
 ]), createHeroSlider);
 router.route("/hero/all").get(getAllHeroSlider);
 router.route("/hero/update/:id").put(upload.fields([
-    { name: "icon_img", maxCount: 5 }
+    { name: "banner_image", maxCount: 5 }
 ]), updateHeroSlider);
 router.route("/hero/get/:id").get(getSingleHeroSlider)
 router.route("/hero/foruser/get").get(getAllHeroSliderListForUser)

@@ -129,20 +129,14 @@ exports.updateYugrishiPoojaFaq = catchAsyncErrors(async (req, res, next) => {
 // For User End
 exports.getYugrishiPoojaFAQForUser = catchAsyncErrors(async (req, res, next) => {
     const selectedLanguage = req.query.selectedLanguage || "en";
-    const pageType = req.query.pageType || "spiritual";
     const type = req.query.type ?? "web";
 
     // let query = {
 
     // }
 
-
     // Fetch all active FAQs
-    const yugrishiPoojaFaqs = await YugrishiPoojaFAQ.find({ active: true , type: pageType});
-
-    if (!yugrishiPoojaFaqs.length) {
-        return next(new ErrorHandler("No yugrishi Pooja FAQs found", 404));
-    }
+    const yugrishiPoojaFaqs = await YugrishiPoojaFAQ.find({ active: true, [`${type}.active`]: true });
 
     // Format the data
     const formattedData = yugrishiPoojaFaqs.map((faq) => ({

@@ -10,7 +10,7 @@ const sliderActivitySchema = new mongoose.Schema({
         type: Number
     },
     title: languageSchema,
-    activity_img: {
+    activity_image: {
         type: String,
     },
     active: {
@@ -31,7 +31,7 @@ const sliderIconSchema = new mongoose.Schema({
         type: Number
     },
     title: languageSchema,
-    icon_img: {
+    icon_image: {
         type: String,
     },
     active: {
@@ -52,7 +52,7 @@ const heroSliderSchema = new mongoose.Schema({
         type: Number
     },
     title: languageSchema,
-    icon_img: {
+    banner_image: {
         type: String,
     },
     active: {

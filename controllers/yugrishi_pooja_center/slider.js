@@ -1,6 +1,7 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const HeroSlider = require("../../models/yugrishi_pooja_center/slider");
 const ErrorHandler = require("../../utils/errorHandler");
+const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const {SliderActivityModel,SliderIconModel} = require("../../models/yugrishi_pooja_center/slider")
 
 //Create controller for Activity
@@ -17,9 +18,9 @@ exports.createSliderActivity=catchAsyncErrors(async (req, res, next) => {
     let ActivityImgURL;
 
     if (req.files) {
-        let { activity_img } = req.files
-        if (activity_img) {
-            ActivityImgURL = `/images/${activity_img[0]?.filename}`
+        let { activity_image } = req.files
+        if (activity_image) {
+            ActivityImgURL = `/images/${activity_image[0]?.filename}`
         }
     } 
 
@@ -28,7 +29,7 @@ exports.createSliderActivity=catchAsyncErrors(async (req, res, next) => {
         active,
         sequence,
         title: title ? JSON.parse(title) : undefined,
-        activity_img:ActivityImgURL
+        activity_image:ActivityImgURL
     });
 
     res.status(200).json({
@@ -53,9 +54,9 @@ exports.createSliderIcon=catchAsyncErrors(async (req, res, next) => {
     let IconImgURL;
 
     if (req.files) {
-        let { icon_img } = req.files
-        if (icon_img) {
-            IconImgURL = `/images/${icon_img[0]?.filename}`
+        let { icon_image } = req.files
+        if (icon_image) {
+            IconImgURL = `/images/${icon_image[0]?.filename}`
         }
     } 
 
@@ -64,7 +65,7 @@ exports.createSliderIcon=catchAsyncErrors(async (req, res, next) => {
         active,
         sequence,
         title: title ? JSON.parse(title) : undefined,
-        icon_img:IconImgURL
+        icon_image:IconImgURL
     });
 
     res.status(200).json({
@@ -111,8 +112,8 @@ exports.getAllSliderActivityList=catchAsyncErrors(async(req,res,next)=>{
     }
 
     for (let SliderActivity of SliderActivityList) {
-        if (SliderActivity.activity_img) {
-            SliderActivity.activity_img = `${url}public${SliderActivity.activity_img}`
+        if (SliderActivity.activity_image) {
+            SliderActivity.activity_image = `${url}public${SliderActivity.activity_image}`
         }
     }
 
@@ -163,8 +164,8 @@ exports.getAllSliderIconList=catchAsyncErrors(async(req,res,next)=>{
     }
 
     for (let SliderIcon of SliderActivityList) {
-        if (SliderIcon.icon_img) {
-            SliderIcon.icon_img = `${url}public${SliderIcon.icon_img}`
+        if (SliderIcon.icon_image) {
+            SliderIcon.icon_image = `${url}public${SliderIcon.icon_image}`
         }
     }
 
@@ -193,9 +194,9 @@ exports.getSingleSliderActivity = catchAsyncErrors(async (req, res, next) => {
     }
 
     if (existingSliderActivity) {
-        existingSliderActivity.activity_img
-            ? (existingSliderActivity.activity_img = `${url}public${existingSliderActivity?.activity_img}`)
-            : existingSliderActivity?.activity_img;
+        existingSliderActivity.activity_image
+            ? (existingSliderActivity.activity_image = `${url}public${existingSliderActivity?.activity_image}`)
+            : existingSliderActivity?.activity_image;
     }
 
     res.status(200).json({
@@ -218,9 +219,9 @@ exports.getSingleSliderIcon = catchAsyncErrors(async (req, res, next) => {
     }
 
     if (existingSliderIcon) {
-        existingSliderIcon.icon_img
-            ? (existingSliderIcon.icon_img = `${url}public${existingSliderIcon?.icon_img}`)
-            : existingSliderIcon?.icon_img;
+        existingSliderIcon.icon_image
+            ? (existingSliderIcon.icon_image = `${url}public${existingSliderIcon?.icon_image}`)
+            : existingSliderIcon?.icon_image;
     }
 
     res.status(200).json({
@@ -252,9 +253,9 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
     if (sequence) existingSliderIcon.sequence = sequence;
 
     if (req.files) {
-        const { icon_img } = req.files;
-        if (icon_img) {
-            existingSliderIcon.icon_img = `/images/${icon_img[0]?.filename}`;
+        const { icon_image } = req.files;
+        if (icon_image) {
+            existingSliderIcon.icon_image = `/images/${icon_image[0]?.filename}`;
         }
     }
 
@@ -285,7 +286,7 @@ exports.getAllSliderActivityListUser=catchAsyncErrors(async (req,res,next)=>{
     //format response data
     const formattedSliderActivityList =SliderActivityList.map((story)=>{
         const formattedData={
-            activity_img: generateImageUrl(story?.activity_img),
+            activity_image: generateImageUrl(story?.activity_image),
         };
 
         formattedData.title=story?.title;
@@ -324,7 +325,7 @@ exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
     //format response data
     const formattedSliderIconList =SliderIconList.map((story)=>{
         const formattedData={
-            icon_img: generateImageUrl(story?.icon_img),
+            icon_image: generateImageUrl(story?.icon_image),
         };
 
         formattedData.title=story?.title;
@@ -368,9 +369,9 @@ exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
     if (title) existingSliderActivity.title=title;
 
     if (req.files) {
-        const {activity_img} = req.files;
-        if (activity_img) {
-            existingSliderActivity.activity_img = `/images/${activity_img[0]?.filename}`;
+        const {activity_image} = req.files;
+        if (activity_image) {
+            existingSliderActivity.activity_image = `/images/${activity_image[0]?.filename}`;
         }
     }
 
@@ -412,9 +413,9 @@ exports.createHeroSlider = catchAsyncErrors(async (req, res, next) => {
     let iconImgURL;
 
     if (req.files) {
-        const { icon_img } = req.files
-        if (icon_img) {
-            iconImgURL = `/images/${icon_img[0]?.filename}`
+        const { banner_image } = req.files
+        if (banner_image) {
+            iconImgURL = `/images/${banner_image[0]?.filename}`
         }
     }
     
@@ -422,7 +423,7 @@ exports.createHeroSlider = catchAsyncErrors(async (req, res, next) => {
       name,
       active,
       sequence,
-      icon_img: iconImgURL,
+      banner_image: iconImgURL,
       title: title && JSON.parse(title),
     });
     res.status(201).json({
@@ -474,8 +475,8 @@ exports.getAllHeroSlider = catchAsyncErrors(async (req, res, next) => {
 
 
     for (let heroSliders of heroSlidersData) {
-        if (heroSliders.icon_img) {
-            heroSliders.icon_img = `${url}public${heroSliders.icon_img}`
+        if (heroSliders.banner_image) {
+            heroSliders.banner_image = `${url}public${heroSliders.banner_image}`
         }
     }
 
@@ -511,9 +512,9 @@ exports.getSingleHeroSlider = catchAsyncErrors(async (req, res, next) => {
     }
 
     if (existingHeroSlider) {
-        existingHeroSlider.icon_img
-            ? (existingHeroSlider.icon_img = `${url}public${existingHeroSlider?.icon_img}`)
-            : existingHeroSlider?.icon_img;
+        existingHeroSlider.banner_image
+            ? (existingHeroSlider.banner_image = `${url}public${existingHeroSlider?.banner_image}`)
+            : existingHeroSlider?.banner_image;
     }
 
 
@@ -548,9 +549,9 @@ exports.updateHeroSlider = catchAsyncErrors(async (req, res, next) => {
     if (active) existingHeroSlider.active = active;
 
     if (req.files) {
-        const { icon_img } = req.files;
-        if (icon_img) {
-            existingHeroSlider.icon_img = `/images/${icon_img[0]?.filename}`;
+        const { banner_image } = req.files;
+        if (banner_image) {
+            existingHeroSlider.banner_image = `/images/${banner_image[0]?.filename}`;
         }
     }
 
@@ -577,7 +578,7 @@ exports.getAllHeroSliderListForUser = catchAsyncErrors(async (req, res, next) =>
     // Format response data
     const formattedHeroList = heroSliderList.map((story) => {
         const formattedData = {
-            icon_img: generateImageUrl(story?.icon_img),
+            banner_image: generateImageUrl(story?.banner_image),
         };
 
         if (type === "web") {
