@@ -1,6 +1,7 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const HeroSlider = require("../../models/yugrishi_pooja_center/slider");
 const ErrorHandler = require("../../utils/errorHandler");
+const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const {SliderActivityModel,SliderIconModel} = require("../../models/yugrishi_pooja_center/slider")
 
 //Create controller for Activity
