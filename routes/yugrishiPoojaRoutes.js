@@ -6,8 +6,8 @@ const { createYugrishiPoojaFaq, getAllYugrishiPoojaFaq, updateYugrishiPoojaFaq, 
 const { createHeroSlider, getAllHeroSlider, updateHeroSlider, getSingleHeroSlider, getAllHeroSliderListForUser } = require("../controllers/yugrishi_pooja_center/slider");
 const { createSliderActivity, getAllSliderActivityList, getSingleSliderActivity, updateSliderActivity } = require("../controllers/yugrishi_pooja_center/slider");
 const { createSliderIcon, getAllSliderIconList, getSingleSliderIcon, updateSliderIcon } = require("../controllers/yugrishi_pooja_center/slider");
+const { createPoojaList, getYugrishiPoojaList, updatePoojaList, getSingleYugrishiPoojaList } = require("../controllers/yugrishi_pooja_center/list");
 const router = express.Router();
-
 
 // Yugrishi Pooja Category Routes
 router.route("/category/create").post(createPoojaCategory);
@@ -33,7 +33,6 @@ router.route("/sliderIcon/update/:IconId").put(updateSliderIcon);
 router.route("/sliderIcon/get/:IconId").get(getSingleSliderIcon);
 
 
-
 //  Hero Slider 
 router.route("/hero/create").post(upload.fields([
     { name: "icon_image", maxCount: 5 }
@@ -52,20 +51,23 @@ router.route("/faq/update/:id").put(upload.fields([]), updateYugrishiPoojaFaq);
 router.route("/faq/get/:id").get(getSingleYugrishiPoojaFaq)
 router.route("/faq/foruser/get").get(getYugrishiPoojaFAQForUser)
 
-
-
 // Yugrishi Pooja Main Items Routes
 router.route("/mainitem/create").post(createPoojaMainItems);
 router.route("/mainitem/all").get(getPoojaMainItemsList);
 router.route("/mainitem/update/:mainItemId").put(updatePoojaMainItem);
 router.route("/mainitem/get/:mainItemId").get(getSinglePoojaMainItem);
 
-
 // Yugrishi Pooja Sub Items Routes
 router.route("/subitem/create").post(createPoojaSubItems);
 router.route("/subitem/all").get(getPoojaSubItemsList);
 router.route("/subitem/update/:subItemId").put(updatePoojaSubItem);
 router.route("/subitem/get/:subItemId").get(getSinglePoojaSubItem);
+
+// Yugrishi Pooja List 
+router.route("/list/create").post(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }]), createPoojaList);
+router.route("/list/all").get(getYugrishiPoojaList);
+router.route("/list/update/:poojaId").put(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }]), updatePoojaList);
+router.route("/list/get/:poojaId").get(getSingleYugrishiPoojaList);
 
 
 module.exports = router;
