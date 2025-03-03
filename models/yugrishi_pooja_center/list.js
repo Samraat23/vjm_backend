@@ -1,0 +1,63 @@
+const mongoose = require("mongoose")
+const { languageSchema } = require("../../utils/schema");
+
+const poojaListSchema = new mongoose.Schema({
+    title: {
+        type: String,
+        required: [true, "Please Provide a Valid Yugrishi Pooja Titie"]
+    },
+    slug: {
+        type: String
+    },
+    shortDescription: {
+        type: String,
+    },
+    sequence: {
+        type: Number,
+    },
+    categories: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "poojacategories"
+    },
+    metaTitle: {
+        type: String,
+    },
+    metaDescription: {
+        type: String,
+    },
+    metaKeywords: {
+        type: String
+    },
+    active: {
+        type: Boolean,
+        default: false
+    },
+    desk_banner_image: {
+        type: String,
+    },
+    mob_banner_image: {
+        type: String,
+    },
+    web: {
+        title: languageSchema,
+        shortDescription: languageSchema,
+        description: languageSchema,
+        active: {
+            type: Boolean,
+            default: false
+        }
+    },
+    app: {
+        title: languageSchema,
+        shortDescription: languageSchema,
+        description: languageSchema,
+        active: {
+            type: Boolean,
+            default: false
+        }
+    }
+}, {
+    timestamps: true,
+})
+const PoojaListModel = mongoose.models.poojalists || mongoose.model("poojalists", poojaListSchema);
+module.exports = PoojaListModel;
