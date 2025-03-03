@@ -35,11 +35,11 @@ router.route("/sliderIcon/get/:IconId").get(getSingleSliderIcon);
 
 //  Hero Slider 
 router.route("/hero/create").post(upload.fields([
-    { name: "icon_image", maxCount: 5 }
+    { name: "banner_image", maxCount: 5 }
 ]), createHeroSlider);
 router.route("/hero/all").get(getAllHeroSlider);
 router.route("/hero/update/:id").put(upload.fields([
-    { name: "icon_image", maxCount: 5 }
+    { name: "banner_image", maxCount: 5 }
 ]), updateHeroSlider);
 router.route("/hero/get/:id").get(getSingleHeroSlider)
 router.route("/hero/foruser/get").get(getAllHeroSliderListForUser)

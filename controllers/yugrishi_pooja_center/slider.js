@@ -407,9 +407,9 @@ exports.createHeroSlider = catchAsyncErrors(async (req, res, next) => {
     let iconImgURL;
 
     if (req.files) {
-        const { icon_image } = req.files
-        if (icon_image) {
-            iconImgURL = `/images/${icon_image[0]?.filename}`
+        const { banner_image } = req.files
+        if (banner_image) {
+            iconImgURL = `/images/${banner_image[0]?.filename}`
         }
     }
     
@@ -417,7 +417,7 @@ exports.createHeroSlider = catchAsyncErrors(async (req, res, next) => {
       name,
       active,
       sequence,
-      icon_image: iconImgURL,
+      banner_image: iconImgURL,
       title: title && JSON.parse(title),
     });
     res.status(201).json({
@@ -469,8 +469,8 @@ exports.getAllHeroSlider = catchAsyncErrors(async (req, res, next) => {
 
 
     for (let heroSliders of heroSlidersData) {
-        if (heroSliders.icon_image) {
-            heroSliders.icon_image = `${url}public${heroSliders.icon_image}`
+        if (heroSliders.banner_image) {
+            heroSliders.banner_image = `${url}public${heroSliders.banner_image}`
         }
     }
 
@@ -506,9 +506,9 @@ exports.getSingleHeroSlider = catchAsyncErrors(async (req, res, next) => {
     }
 
     if (existingHeroSlider) {
-        existingHeroSlider.icon_image
-            ? (existingHeroSlider.icon_image = `${url}public${existingHeroSlider?.icon_image}`)
-            : existingHeroSlider?.icon_image;
+        existingHeroSlider.banner_image
+            ? (existingHeroSlider.banner_image = `${url}public${existingHeroSlider?.banner_image}`)
+            : existingHeroSlider?.banner_image;
     }
 
 
@@ -543,9 +543,9 @@ exports.updateHeroSlider = catchAsyncErrors(async (req, res, next) => {
     if (active) existingHeroSlider.active = active;
 
     if (req.files) {
-        const { icon_image } = req.files;
-        if (icon_image) {
-            existingHeroSlider.icon_image = `/images/${icon_image[0]?.filename}`;
+        const { banner_image } = req.files;
+        if (banner_image) {
+            existingHeroSlider.banner_image = `/images/${banner_image[0]?.filename}`;
         }
     }
 
@@ -572,7 +572,7 @@ exports.getAllHeroSliderListForUser = catchAsyncErrors(async (req, res, next) =>
     // Format response data
     const formattedHeroList = heroSliderList.map((story) => {
         const formattedData = {
-            icon_image: generateImageUrl(story?.icon_image),
+            banner_image: generateImageUrl(story?.banner_image),
         };
 
         if (type === "web") {

@@ -46,7 +46,7 @@ const heroSliderSchema = new mongoose.Schema({
         type: Number
     },
     title: languageSchema,
-    icon_image: {
+    banner_image: {
         type: String,
     },
     active: {
