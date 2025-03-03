@@ -15,10 +15,10 @@ const poojaListSchema = new mongoose.Schema({
     sequence: {
         type: Number,
     },
-    categories: {
+    categories: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: "poojacategories"
-    },
+    }],
     metaTitle: {
         type: String,
     },
@@ -36,6 +36,9 @@ const poojaListSchema = new mongoose.Schema({
         type: String,
     },
     mob_banner_image: {
+        type: String,
+    },
+    thumbnail_image: {
         type: String,
     },
     web: {

@@ -105,9 +105,9 @@ exports.getYugrishiPoojaList = catchAsyncErrors(async (req, res, next) => {
 
     let poojaList;
     if (req.query.exportData === "true") {
-        poojaList = await PoojaListModel.find(query);
+        poojaList = await PoojaListModel.find(query).populate({ path: "categories" });
     } else {
-        poojaList = await PoojaListModel.find(query)
+        poojaList = await PoojaListModel.find(query).populate({ path: "categories" })
             .limit(limit)
             .skip(skip);
     }
