@@ -7,7 +7,7 @@ const sliderActivitySchema = new mongoose.Schema({
         // required: [true, 'Please Provide a Valid Yugrishi Pooja Slider Category Name']
     },
     title: languageSchema,
-    activity_img: {
+    activity_image: {
         type: String,
     },
     active: {
@@ -25,7 +25,7 @@ const sliderIconSchema = new mongoose.Schema({
         // required: [true, 'Please Provide a Valid Yugrishi Pooja Slider Category Name']
     },
     title: languageSchema,
-    icon_img: {
+    icon_image: {
         type: String,
     },
     active: {
@@ -46,7 +46,7 @@ const heroSliderSchema = new mongoose.Schema({
         type: Number
     },
     title: languageSchema,
-    icon_img: {
+    icon_image: {
         type: String,
     },
     active: {
