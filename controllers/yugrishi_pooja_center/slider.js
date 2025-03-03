@@ -9,6 +9,7 @@ exports.createSliderActivity=catchAsyncErrors(async (req, res, next) => {
     let {
         name,
         title,
+        sequence,
         active
     } = req.body;
 
@@ -25,6 +26,7 @@ exports.createSliderActivity=catchAsyncErrors(async (req, res, next) => {
     const SliderActivityData= await SliderActivityModel.create({
         name,
         active,
+        sequence,
         title: title ? JSON.parse(title) : undefined,
         activity_img:ActivityImgURL
     });
@@ -43,6 +45,7 @@ exports.createSliderIcon=catchAsyncErrors(async (req, res, next) => {
     let {
         name,
         title,
+        sequence,
         active
     } = req.body;
 
@@ -59,6 +62,7 @@ exports.createSliderIcon=catchAsyncErrors(async (req, res, next) => {
     const SliderIconData= await SliderIconModel.create({
         name,
         active,
+        sequence,
         title: title ? JSON.parse(title) : undefined,
         icon_img:IconImgURL
     });
@@ -232,7 +236,8 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
     const IconId = req.params.IconId;
     let {
         name,
-        title
+        title,
+        sequence
     } = req.body;
 
     // Fetch the existing Category
@@ -244,6 +249,7 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
     // Update Category details
     if (name) existingSliderIcon.name = name;
     if (title) existingSliderIcon.title=title;
+    if (sequence) existingSliderIcon.sequence = sequence;
 
     if (req.files) {
         const { icon_img } = req.files;
@@ -272,7 +278,7 @@ exports.getAllSliderActivityListUser=catchAsyncErrors(async (req,res,next)=>{
     let query = { active: true, [`${type}.active`]: true };
 
     const SliderActivityList = await SliderActivityModel.find(query).limit(limit)
-    .skip(skip);
+    .skip(skip).sort({ sequence: 1 })
 
     const totalCount = await SliderActivityModel.countDocuments(query);
 
@@ -303,7 +309,7 @@ exports.getAllSliderActivityListUser=catchAsyncErrors(async (req,res,next)=>{
         });
 });
 
-// get all slider activity user controller
+// get all slider icon user controller
 exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
     const page=parseInt(req.query.page)||1;
     const limit=parseInt(req.query.limit)||4;
@@ -311,8 +317,7 @@ exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
     const skip = (page - 1) * limit;
     let query = { active: true, [`${type}.active`]: true };
 
-    const SliderIconList = await SliderIconModel.find(query).limit(limit)
-    .skip(skip);
+    const SliderIconList = await SliderIconModel.find(query).sort({ sequence: 1 })
 
     const totalCount = await SliderIconModel.countDocuments(query);
 
