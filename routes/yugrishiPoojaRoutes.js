@@ -7,6 +7,7 @@ const { createHeroSlider, getAllHeroSlider, updateHeroSlider, getSingleHeroSlide
 const { createSliderActivity, getAllSliderActivityList, getSingleSliderActivity, updateSliderActivity } = require("../controllers/yugrishi_pooja_center/slider");
 const { createSliderIcon, getAllSliderIconList, getSingleSliderIcon, updateSliderIcon } = require("../controllers/yugrishi_pooja_center/slider");
 const { createPoojaList, getYugrishiPoojaList, updatePoojaList, getSingleYugrishiPoojaList } = require("../controllers/yugrishi_pooja_center/list");
+const { createPoojaEvent, getPoojaEventList, updatePoojaEvent, getSinglePoojaEvent } = require("../controllers/yugrishi_pooja_center/event");
 const { createOrUpdateMainPageConfig, getMainPageConfig } = require("../controllers/configPages/yugrishi/config");
 const router = express.Router();
 
@@ -80,6 +81,12 @@ router.route("/list/create").post(upload.fields([{ name: "desk_banner_image", ma
 router.route("/list/all").get(getYugrishiPoojaList);
 router.route("/list/update/:poojaId").put(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }]), updatePoojaList);
 router.route("/list/get/:poojaId").get(getSingleYugrishiPoojaList);
+
+// Yugrishi Pooja List 
+router.route("/event/create").post(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }]), createPoojaEvent);
+router.route("/event/all").get(getPoojaEventList);
+router.route("/event/update/:eventId").put(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }]), updatePoojaEvent);
+router.route("/event/get/:eventId").get(getSinglePoojaEvent);
 
 
 module.exports = router;
