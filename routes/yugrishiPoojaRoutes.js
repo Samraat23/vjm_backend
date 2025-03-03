@@ -7,7 +7,19 @@ const { createHeroSlider, getAllHeroSlider, updateHeroSlider, getSingleHeroSlide
 const { createSliderActivity, getAllSliderActivityList, getSingleSliderActivity, updateSliderActivity } = require("../controllers/yugrishi_pooja_center/slider");
 const { createSliderIcon, getAllSliderIconList, getSingleSliderIcon, updateSliderIcon } = require("../controllers/yugrishi_pooja_center/slider");
 const { createPoojaList, getYugrishiPoojaList, updatePoojaList, getSingleYugrishiPoojaList } = require("../controllers/yugrishi_pooja_center/list");
+const { createOrUpdateMainPageConfig, getMainPageConfig } = require("../controllers/configPages/yugrishi/config");
 const router = express.Router();
+
+
+// Yugrishi Pooja Config Routes
+router.route("/config/create").post(upload.fields([ 
+    { name: "video_banner_image", maxCount: 1 }, 
+    { name: "online_pooja_image", maxCount: 1 },
+    { name: "offline_pooja_image", maxCount: 1 },
+]),createOrUpdateMainPageConfig);
+
+router.route("/config/get").get(getMainPageConfig)
+// router.route("/config/getforuser").get() 
 
 // Yugrishi Pooja Category Routes
 router.route("/category/create").post(createPoojaCategory);
