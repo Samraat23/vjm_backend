@@ -1,6 +1,7 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const HeroSlider = require("../../models/yugrishi_pooja_center/slider");
 const ErrorHandler = require("../../utils/errorHandler");
+const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const {SliderActivityModel,SliderIconModel} = require("../../models/yugrishi_pooja_center/slider")
 
 //Create controller for Activity
@@ -9,6 +10,7 @@ exports.createSliderActivity=catchAsyncErrors(async (req, res, next) => {
     let {
         name,
         title,
+        sequence,
         active
     } = req.body;
 
@@ -25,6 +27,7 @@ exports.createSliderActivity=catchAsyncErrors(async (req, res, next) => {
     const SliderActivityData= await SliderActivityModel.create({
         name,
         active,
+        sequence,
         title: title ? JSON.parse(title) : undefined,
         activity_image:ActivityImgURL
     });
@@ -43,6 +46,7 @@ exports.createSliderIcon=catchAsyncErrors(async (req, res, next) => {
     let {
         name,
         title,
+        sequence,
         active
     } = req.body;
 
@@ -59,6 +63,7 @@ exports.createSliderIcon=catchAsyncErrors(async (req, res, next) => {
     const SliderIconData= await SliderIconModel.create({
         name,
         active,
+        sequence,
         title: title ? JSON.parse(title) : undefined,
         icon_image:IconImgURL
     });
@@ -232,7 +237,8 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
     const IconId = req.params.IconId;
     let {
         name,
-        title
+        title,
+        sequence
     } = req.body;
 
     // Fetch the existing Category
@@ -244,6 +250,7 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
     // Update Category details
     if (name) existingSliderIcon.name = name;
     if (title) existingSliderIcon.title=title;
+    if (sequence) existingSliderIcon.sequence = sequence;
 
     if (req.files) {
         const { icon_image } = req.files;
@@ -272,7 +279,7 @@ exports.getAllSliderActivityListUser=catchAsyncErrors(async (req,res,next)=>{
     let query = { active: true, [`${type}.active`]: true };
 
     const SliderActivityList = await SliderActivityModel.find(query).limit(limit)
-    .skip(skip);
+    .skip(skip).sort({ sequence: 1 })
 
     const totalCount = await SliderActivityModel.countDocuments(query);
 
@@ -303,7 +310,7 @@ exports.getAllSliderActivityListUser=catchAsyncErrors(async (req,res,next)=>{
         });
 });
 
-// get all slider activity user controller
+// get all slider icon user controller
 exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
     const page=parseInt(req.query.page)||1;
     const limit=parseInt(req.query.limit)||4;
@@ -311,8 +318,7 @@ exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
     const skip = (page - 1) * limit;
     let query = { active: true, [`${type}.active`]: true };
 
-    const SliderIconList = await SliderIconModel.find(query).limit(limit)
-    .skip(skip);
+    const SliderIconList = await SliderIconModel.find(query).sort({ sequence: 1 })
 
     const totalCount = await SliderIconModel.countDocuments(query);
 
@@ -407,9 +413,9 @@ exports.createHeroSlider = catchAsyncErrors(async (req, res, next) => {
     let iconImgURL;
 
     if (req.files) {
-        const { icon_image } = req.files
-        if (icon_image) {
-            iconImgURL = `/images/${icon_image[0]?.filename}`
+        const { banner_image } = req.files
+        if (banner_image) {
+            iconImgURL = `/images/${banner_image[0]?.filename}`
         }
     }
     
@@ -417,7 +423,7 @@ exports.createHeroSlider = catchAsyncErrors(async (req, res, next) => {
       name,
       active,
       sequence,
-      icon_image: iconImgURL,
+      banner_image: iconImgURL,
       title: title && JSON.parse(title),
     });
     res.status(201).json({
@@ -469,8 +475,8 @@ exports.getAllHeroSlider = catchAsyncErrors(async (req, res, next) => {
 
 
     for (let heroSliders of heroSlidersData) {
-        if (heroSliders.icon_image) {
-            heroSliders.icon_image = `${url}public${heroSliders.icon_image}`
+        if (heroSliders.banner_image) {
+            heroSliders.banner_image = `${url}public${heroSliders.banner_image}`
         }
     }
 
@@ -506,9 +512,9 @@ exports.getSingleHeroSlider = catchAsyncErrors(async (req, res, next) => {
     }
 
     if (existingHeroSlider) {
-        existingHeroSlider.icon_image
-            ? (existingHeroSlider.icon_image = `${url}public${existingHeroSlider?.icon_image}`)
-            : existingHeroSlider?.icon_image;
+        existingHeroSlider.banner_image
+            ? (existingHeroSlider.banner_image = `${url}public${existingHeroSlider?.banner_image}`)
+            : existingHeroSlider?.banner_image;
     }
 
 
@@ -543,9 +549,9 @@ exports.updateHeroSlider = catchAsyncErrors(async (req, res, next) => {
     if (active) existingHeroSlider.active = active;
 
     if (req.files) {
-        const { icon_image } = req.files;
-        if (icon_image) {
-            existingHeroSlider.icon_image = `/images/${icon_image[0]?.filename}`;
+        const { banner_image } = req.files;
+        if (banner_image) {
+            existingHeroSlider.banner_image = `/images/${banner_image[0]?.filename}`;
         }
     }
 
@@ -572,7 +578,7 @@ exports.getAllHeroSliderListForUser = catchAsyncErrors(async (req, res, next) =>
     // Format response data
     const formattedHeroList = heroSliderList.map((story) => {
         const formattedData = {
-            icon_image: generateImageUrl(story?.icon_image),
+            banner_image: generateImageUrl(story?.banner_image),
         };
 
         if (type === "web") {
