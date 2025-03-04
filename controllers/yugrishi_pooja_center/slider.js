@@ -163,7 +163,7 @@ exports.getAllSliderIconList=catchAsyncErrors(async(req,res,next)=>{
         );
     }
 
-    for (let SliderIcon of SliderActivityList) {
+    for (let SliderIcon of SliderIconList) {
         if (SliderIcon.icon_image) {
             SliderIcon.icon_image = `${url}public${SliderIcon.icon_image}`
         }
@@ -172,12 +172,12 @@ exports.getAllSliderIconList=catchAsyncErrors(async(req,res,next)=>{
     res.status(200).json({
         success: true,
         message: "All Yugrishi Pooja SliderIcon List is Fetched Successfully",
-        SliderActivityList,
+        SliderIconList,
         currentPage: page,
         limit: limit,
         skip: skip,
         totalPage: Math.ceil(totalCount / limit),
-        totalActivitySlider: totalCount,
+        totalIconSlider: totalCount,
     });
 });
 
@@ -185,6 +185,8 @@ exports.getAllSliderIconList=catchAsyncErrors(async(req,res,next)=>{
 exports.getSingleSliderActivity = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const ActivityId = req.params.ActivityId;
+
+    
 
     //finding the existing user from the database by user_ID
     const existingSliderActivity = await SliderActivityModel.findById(ActivityId).lean();
@@ -238,7 +240,8 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
     let {
         name,
         title,
-        sequence
+        sequence,
+        active
     } = req.body;
 
     // Fetch the existing Category
@@ -251,6 +254,7 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
     if (name) existingSliderIcon.name = name;
     if (title) existingSliderIcon.title=title;
     if (sequence) existingSliderIcon.sequence = sequence;
+    if (active) existingSliderIcon.active = active;
 
     if (req.files) {
         const { icon_image } = req.files;
@@ -344,18 +348,20 @@ exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
             limit: limit,
             skip: skip,
             totalPage: Math.ceil(totalCount / limit),
-            totalFeaturedStories: totalCount,
-            data: formattedSliderActivityList || [],
+            totalIconSlider: totalCount,
+            data: formattedSliderIconList || [],
         });
 });
 
 
 //Controller To Update Yugrishi Pooja Activity Slider
 exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
-    const ActivityId = req.params.ActivityId;
+    const ActivityId = req.params.id;
     let {
         name,
-        title
+        title,
+        active,
+        sequence
     } = req.body;
 
     // Fetch the existing Category
@@ -367,6 +373,8 @@ exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
     // Update Category details
     if (name) existingSliderActivity.name = name;
     if (title) existingSliderActivity.title=title;
+    if (active) existingSliderActivity.active = active;
+    if (sequence) existingSliderActivity.sequence = sequence;
 
     if (req.files) {
         const {activity_image} = req.files;
