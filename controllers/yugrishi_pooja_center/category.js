@@ -7,16 +7,17 @@ exports.createPoojaCategory = catchAsyncErrors(async (req, res, next) => {
     let {
         name,
         sequence,
+        type,
         tags,
         web,
         app,
     } = req.body;
 
-
     if (tags !== undefined) {
         if (tags) {
             tags = tags?.split(",").filter(Boolean);
         } else {
+            console.log("")
             tags = [];
         }
     }
@@ -35,7 +36,8 @@ exports.createPoojaCategory = catchAsyncErrors(async (req, res, next) => {
 
     const poojaCategory = await PoojaCategoryModel.create({
         name: name,
-        tags: tags ? tags?.split(",").filter(Boolean) : [],
+        tags: tags,
+        type: type,
         web: web && JSON.parse(web),
         app: app && JSON.parse(app),
         sequence: sequence,
@@ -119,6 +121,7 @@ exports.updatePoojaCategory = catchAsyncErrors(async (req, res, next) => {
     let {
         name,
         sequence,
+        type,
         tags,
         web,
         app,
@@ -142,6 +145,7 @@ exports.updatePoojaCategory = catchAsyncErrors(async (req, res, next) => {
     // Update Category details
     if (name) existingCategory.name = name;
     if (active !== null && active !== undefined) existingCategory.active = active;
+    if (type) existingCategory.type = type;
     if (tags) existingCategory.tags = tags;
     if (sequence) existingCategory.sequence = sequence;
     if (web) existingCategory.web = JSON.parse(web);

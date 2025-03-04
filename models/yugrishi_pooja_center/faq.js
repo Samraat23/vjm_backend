@@ -9,11 +9,6 @@ const yugrishiPoojaFAQSchema = new mongoose.Schema(
         sequence: {
             type: Number,
         },
-        // type: {
-        //     type: String,
-        //     enum: ["spiritual", "ebook", "jeeven", "enews"],
-        //     default: "spiritual",
-        // },
         web: {
             question: {
                 en: String,
@@ -49,5 +44,5 @@ const yugrishiPoojaFAQSchema = new mongoose.Schema(
     }
 )
 
-const YugrishiPoojaFAQ = mongoose.models.YugrishiPoojafaqs || mongoose.model("YugrishiPoojafaqs", yugrishiPoojaFAQSchema);
+const YugrishiPoojaFAQ = mongoose.models.poojafaqs || mongoose.model("poojafaqs", yugrishiPoojaFAQSchema);
 module.exports = YugrishiPoojaFAQ;

@@ -1,5 +1,5 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const PoojaListModel = require("../../models/yugrishi_pooja_center/list");
+const { PoojaListModel, PoojaListFAQModel } = require("../../models/yugrishi_pooja_center/list");
 const ErrorHandler = require("../../utils/errorHandler");
 
 // Create Yugrishi Pooja List Controller 
@@ -11,6 +11,8 @@ exports.createPoojaList = catchAsyncErrors(
             slug,
             sequence,
             categories,
+            mainItems,
+            subItems,
             metaTitle,
             metaKeywords,
             metaDescription,
@@ -18,13 +20,36 @@ exports.createPoojaList = catchAsyncErrors(
             app,
         } = req.body;
 
+        // if (categories !== undefined) {
+        //     if (categories) {
+        //         categories = categories.split(",").filter(Boolean);
+        //     } else {
+        //         categories = [];
+        //     }
+        // }
+
         if (categories !== undefined) {
-            if (categories) {
-                categories = categories.split(",").filter(Boolean);
-            } else {
-                categories = [];
+            if (typeof categories === "string") {
+                categories = categories.trim();
             }
         }
+
+
+        if (mainItems !== undefined) {
+            if (mainItems) {
+                mainItems = mainItems.split(",").filter(Boolean);
+            } else {
+                mainItems = [];
+            }
+        }
+        if (subItems !== undefined) {
+            if (subItems) {
+                subItems = subItems.split(",").filter(Boolean);
+            } else {
+                subItems = [];
+            }
+        }
+
 
         let deskBannerImgURL;
         let mobBannerImgURL;
@@ -66,6 +91,8 @@ exports.createPoojaList = catchAsyncErrors(
             slug: slug,
             shortDescription: shortDescription,
             categories: categories,
+            mainItems: mainItems,
+            subItems: subItems,
             metaTitle: metaTitle,
             metaDescription: metaDescription,
             metaKeywords: metaKeywords,
@@ -105,9 +132,9 @@ exports.getYugrishiPoojaList = catchAsyncErrors(async (req, res, next) => {
 
     let poojaList;
     if (req.query.exportData === "true") {
-        poojaList = await PoojaListModel.find(query).populate({ path: "categories" });
+        poojaList = await PoojaListModel.find(query).populate({ path: "categories" }).populate({ path: "mainItems" }).populate({ path: "subItems" });
     } else {
-        poojaList = await PoojaListModel.find(query).populate({ path: "categories" })
+        poojaList = await PoojaListModel.find(query).populate({ path: "categories" }).populate({ path: "mainItems" }).populate({ path: "subItems" })
             .limit(limit)
             .skip(skip);
     }
@@ -149,15 +176,43 @@ exports.getSingleYugrishiPoojaList = catchAsyncErrors(
         const url = req.protocol + "://" + req.get("host");
         const poojaId = req.params.poojaId;
 
-        const existingPoojaList = await PoojaListModel.findById(
+        let existingPoojaList = await PoojaListModel.findById(
             poojaId
         ).populate({
             path: "categories",
-        }).lean();
+        }).populate({ path: "mainItems" }).populate({ path: "subItems" }).lean();
 
         if (!existingPoojaList) {
             return new ErrorHandler("Yugrishi Pooja List Doesn't Existing or Found", 404);
         }
+
+
+        // Create a mapping of mainItemId to its title/name
+        const mainItemTitleMap = {};
+        existingPoojaList.mainItems.forEach((mainItem) => {
+            mainItemTitleMap[mainItem._id.toString()] = mainItem.name; // Assuming mainItem has a 'name' field
+        });
+
+        // Modifying subItems with formatted names
+        existingPoojaList.subItems = existingPoojaList.subItems.map((subItem) => {
+            // Check if subItem.mainItems is an array
+            if (Array.isArray(subItem.mainItems)) {  // Fix: Use mainItems instead of mainItem
+                // Get the titles of associated mainItems
+                const mainItemTitles = subItem.mainItems
+                    .map((id) => mainItemTitleMap[id.toString()] || null)
+                    .filter((name) => name !== null); // Remove null values
+
+                return {
+                    ...subItem,
+                    name: mainItemTitles.length > 0
+                        ? `(${mainItemTitles.join(", ")}) ${subItem.name}` // Format name
+                        : subItem.name,
+                };
+            }
+
+            return subItem; // Return as is if mainItems is not an array
+        });
+
 
         if (existingPoojaList) {
             existingPoojaList.desk_banner_image
@@ -188,6 +243,8 @@ exports.updatePoojaList = catchAsyncErrors(async (req, res, next) => {
         slug,
         sequence,
         categories,
+        mainItems,
+        subItems,
         metaTitle,
         metaKeywords,
         metaDescription,
@@ -205,12 +262,27 @@ exports.updatePoojaList = catchAsyncErrors(async (req, res, next) => {
     }
 
     if (categories !== undefined) {
-        if (categories) {
-            categories = categories?.split(",").filter(Boolean);
-        } else {
-            categories = [];
+        if (typeof categories === "string") {
+            categories = categories.trim();
         }
     }
+
+    if (mainItems !== undefined) {
+        if (mainItems) {
+            mainItems = mainItems.split(",").filter(Boolean);
+        } else {
+            mainItems = [];
+        }
+    }
+    if (subItems !== undefined) {
+        if (subItems) {
+            subItems = subItems.split(",").filter(Boolean);
+        } else {
+            subItems = [];
+        }
+    };
+
+
 
     // Update Pooja List Details 
     if (title) existingPoojaList.title = title;
@@ -224,6 +296,8 @@ exports.updatePoojaList = catchAsyncErrors(async (req, res, next) => {
         existingPoojaList.metaDescription = metaDescription;
     if (metaKeywords) existingPoojaList.metaKeywords = metaKeywords;
     if (categories) existingPoojaList.categories = categories;
+    if (mainItems) existingPoojaList.mainItems = mainItems;
+    if (subItems) existingPoojaList.subItems = subItems;
     if (sequence) existingPoojaList.sequence = sequence;
     if (web) existingPoojaList.web = JSON.parse(web);
     if (app) existingPoojaList.app = JSON.parse(app);
@@ -251,5 +325,122 @@ exports.updatePoojaList = catchAsyncErrors(async (req, res, next) => {
         success: true,
         message: "Yugrishi Pooja List is Updated Successfully",
         existingPoojaList,
+    });
+});
+
+
+
+
+// Pooja Specific FAQ Controllers 
+exports.createPoojaSpecificFAQ = catchAsyncErrors(async (req, res, next) => {
+    const { name, web, app, sequence } = req.body;
+    const poojaSpecificFAQ = await PoojaListFAQModel.create({
+        name: name,
+        web: web ? JSON.parse(web) : undefined,
+        app: app ? JSON.parse(app) : undefined,
+        sequence: sequence,
+        active: req.body.active
+    })
+    res.status(200).json({
+        success: true,
+        message: "FAQ List is Created Successfully",
+        poojaSpecificFaq: poojaSpecificFAQ,
+    });
+});
+
+
+// Controller To Pooja Specific FAQ's
+exports.getPoojaSpecificFAQList = catchAsyncErrors(async (req, res, next) => {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 5;
+
+    const skip = (page - 1) * limit;
+
+    let query = {};
+    if (req.query.field && req.query.text) {
+        const field = req.query.field;
+        query[field] = { $regex: req.query.text, $options: "i" };
+    }
+
+    if (req.query.active) {
+        query.active = req.query.active === "true";
+    }
+
+    let poojaSpecificFAQList;
+    if (req.query.exportData === "true") {
+        poojaSpecificFAQList = await PoojaListFAQModel.find(query);
+    } else {
+        poojaSpecificFAQList = await PoojaListFAQModel.find(query)
+            .limit(limit)
+            .skip(skip);
+    }
+    const totalCount = await PoojaListFAQModel.find(query).countDocuments();
+
+    if (!poojaSpecificFAQList) {
+        return next(
+            new ErrorHandler("No yugrishi Pooja FAQ are Found to Fetched", 400)
+        );
+    }
+
+    res.status(200).json({
+        success: true,
+        message: "All  yugrishi Pooja FAQ is Fetched Successfully",
+        poojaSpecificFAQList,
+        currentPage: page,
+        limit: limit,
+        skip: skip,
+        totalPage: Math.ceil(totalCount / limit),
+        totalPoojaFaq: totalCount,
+    });
+});
+
+// Controller To Get the Pooja Specific FAQ
+exports.getSinglePoojaSpecificFaq = catchAsyncErrors(
+    async (req, res, next) => {
+        const YugrishiFaqId = req.params.id;
+        const existingYugrishiPoojaFaq = await PoojaListFAQModel.findById(YugrishiFaqId)
+
+        if (!existingYugrishiPoojaFaq) {
+            return new ErrorHandler("  Yugrishi FAQ Doesn't Existing or Found", 404);
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "  YugrishiPooja is Fetched Successfully",
+            YugrishiFaqData: existingYugrishiPoojaFaq,
+        });
+    }
+);
+
+//Controller To Update yugrishi Pooja FAQ
+exports.updatePoojaSpecificFaq = catchAsyncErrors(async (req, res, next) => {
+    const faqId = req.params.faqId;
+    let {
+        name,
+        sequence,
+        web,
+        app,
+        active
+    } = req.body;
+
+    // Fetch the existing Pooja Specific FAQ 
+    const existingPoojaSpecificFaq = await PoojaListFAQModel.findById(faqId);
+    if (!existingPoojaSpecificFaq) {
+        return next(new ErrorHandler("Pooja Specific Faq is Not Found", 400));
+    }
+
+    // Update Category details
+    if (name) existingPoojaSpecificFaq.name = name;
+    if (active !== null && active !== undefined) existingPoojaSpecificFaq.active = active
+    if (sequence) existingPoojaSpecificFaq.sequence = sequence;
+    if (web) existingPoojaSpecificFaq.web = JSON.parse(web);
+    if (app) existingPoojaSpecificFaq.app = JSON.parse(app);
+
+    await existingPoojaSpecificFaq.save();
+
+    res.status(200).json({
+        success: true,
+        message: "Faq is Updated Successfully",
+        existingPoojaSpecificFaq,
     });
 });
