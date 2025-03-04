@@ -8,7 +8,7 @@ const { createSliderActivity, getAllSliderActivityList, getSingleSliderActivity,
 const { createSliderIcon, getAllSliderIconList, getSingleSliderIcon, updateSliderIcon } = require("../controllers/yugrishi_pooja_center/slider");
 const { createPoojaList, getYugrishiPoojaList, updatePoojaList, getSingleYugrishiPoojaList } = require("../controllers/yugrishi_pooja_center/list");
 const { createPoojaEvent, getPoojaEventList, updatePoojaEvent, getSinglePoojaEvent } = require("../controllers/yugrishi_pooja_center/event");
-const { createOrUpdateMainPageConfig, getMainPageConfig } = require("../controllers/configPages/yugrishi/config");
+const { createOrUpdateMainPageConfig, getMainPageConfig, getMainPageConfigForUser } = require("../controllers/configPages/yugrishi/config");
 const router = express.Router();
 
 
@@ -20,7 +20,7 @@ router.route("/config/create").post(upload.fields([
 ]), createOrUpdateMainPageConfig);
 
 router.route("/config/get").get(getMainPageConfig)
-// router.route("/config/getforuser").get() 
+router.route("/config/get/foruser").get(getMainPageConfigForUser) 
 
 // Yugrishi Pooja Category Routes
 router.route("/category/create").post(createPoojaCategory);
