@@ -1,7 +1,7 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
 const { createPoojaCategory, getPoojaCategoryList, updatePoojaCategory, getSinglePoojaCategory } = require("../controllers/yugrishi_pooja_center/category");
-const { createPoojaMainItems, getPoojaMainItemsList, updatePoojaMainItem, getSinglePoojaMainItem, createPoojaSubItems, getPoojaSubItemsList, getSinglePoojaSubItem, updatePoojaSubItem } = require("../controllers/yugrishi_pooja_center/items");
+const { createPoojaMainItems, getPoojaMainItemsList, updatePoojaMainItem, getSinglePoojaMainItem, createPoojaSubItems, getPoojaSubItemsList, getSinglePoojaSubItem, updatePoojaSubItem, getSubItemsBasedOnMainItems } = require("../controllers/yugrishi_pooja_center/items");
 const { createYugrishiPoojaFaq, getAllYugrishiPoojaFaq, updateYugrishiPoojaFaq, getSingleYugrishiPoojaFaq, getYugrishiPoojaFAQForUser } = require("../controllers/yugrishi_pooja_center/faq");
 const { createHeroSlider, getAllHeroSlider, updateHeroSlider, getSingleHeroSlider, getAllHeroSliderListForUser } = require("../controllers/yugrishi_pooja_center/slider");
 const { createSliderActivity, getAllSliderActivityList, getSingleSliderActivity, updateSliderActivity } = require("../controllers/yugrishi_pooja_center/slider");
@@ -13,11 +13,11 @@ const router = express.Router();
 
 
 // Yugrishi Pooja Config Routes
-router.route("/config/create").post(upload.fields([ 
-    { name: "video_banner_image", maxCount: 1 }, 
+router.route("/config/create").post(upload.fields([
+    { name: "video_banner_image", maxCount: 1 },
     { name: "online_pooja_image", maxCount: 1 },
     { name: "offline_pooja_image", maxCount: 1 },
-]),createOrUpdateMainPageConfig);
+]), createOrUpdateMainPageConfig);
 
 router.route("/config/get").get(getMainPageConfig)
 router.route("/config/get/foruser").get(getMainPageConfigForUser) 
@@ -79,6 +79,8 @@ router.route("/subitem/create").post(createPoojaSubItems);
 router.route("/subitem/all").get(getPoojaSubItemsList);
 router.route("/subitem/update/:subItemId").put(updatePoojaSubItem);
 router.route("/subitem/get/:subItemId").get(getSinglePoojaSubItem);
+// Yugrishi Pooja Sub Items Routes For List of Sub Items Having MainItems
+router.route("/subitems/mainitems").post(getSubItemsBasedOnMainItems);
 
 // Yugrishi Pooja List 
 router.route("/list/create").post(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }]), createPoojaList);

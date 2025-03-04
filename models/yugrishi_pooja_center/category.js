@@ -13,6 +13,11 @@ const poojaCategorySchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "tags"
     }],
+    type: {
+        type: String,
+        enum: ['reference', 'occasion'],
+        required: [true, "Please Select a Valid Category Type"]
+    },
     web: {
         title: languageSchema,
         shortDescription: languageSchema,

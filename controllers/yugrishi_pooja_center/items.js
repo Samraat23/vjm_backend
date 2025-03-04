@@ -31,8 +31,6 @@ exports.getPoojaMainItemsList = catchAsyncErrors(async (req, res, next) => {
     const limit = parseInt(req.query.limit) || 10;
 
     const skip = (page - 1) * limit;
-
-    console.log("The Request.Query value is:", req.query);
     let query = {};
     if (req.query.field && req.query.text) {
         const field = req.query.field;
@@ -45,8 +43,6 @@ exports.getPoojaMainItemsList = catchAsyncErrors(async (req, res, next) => {
     if (req.query.active) {
         query.active = req.query.active === "true";
     }
-
-    console.log("The query value is:", query);
 
     let poojaMainItemsList;
     if (req.query.exportData === "true") {
@@ -128,7 +124,6 @@ exports.updatePoojaMainItem = catchAsyncErrors(async (req, res, next) => {
 // Yugrishi Pooja Sub Items Controller Section
 exports.createPoojaSubItems = catchAsyncErrors(async (req, res, next) => {
     let { name, mainItems, price, content } = req.body;
-
 
     // if (mainItems != undefined) {
     //     if (mainItems) {
@@ -260,3 +255,48 @@ exports.updatePoojaSubItem = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
+
+
+// Get Sub Items Based on the Selected Main Item for Creation of Pooja List
+exports.getSubItemsBasedOnMainItems = catchAsyncErrors(async (req, res, next) => {
+    const { mainItems } = req.body;
+
+    if (!mainItems || !Array.isArray(mainItems) || mainItems.length === 0) {
+        return res.status(200).json({
+            success: true,
+            message: "Sub Items List are Fetched Successfully",
+            poojaSubItemsList: [],
+        });
+    }
+
+    const mainItemsData = await PoojaMainItemsModel.find({ _id: { $in: mainItems } });
+
+    // Create a map for quick lookup of mainItem titles by ID
+    const mainItemTitleMap = mainItemsData.reduce((acc, mainItem) => {
+        acc[mainItem._id.toString()] = mainItem.name;
+        return acc;
+    }, {});
+
+    // Fetch sub-items that contain any of the requested mainItems
+    const subItemsHavingMainItems = await PoojaSubItemsModel.find({
+        mainItems: { $in: mainItems },
+        active: true,
+    });
+
+
+    // Format the response by mapping each sub-item to its respective main item title(s)
+    const formattedResponse = subItemsHavingMainItems.flatMap(subItem =>
+        mainItems
+            .filter(mainItemId => subItem.mainItems.includes(mainItemId))
+            .map(mainItemId => ({
+                _id: subItem._id,
+                name: `(${mainItemTitleMap[mainItemId]}) ${subItem.name}`
+            }))
+    );
+
+    res.status(200).json({
+        success: true,
+        message: "Sub Items List are Fetched Successfully",
+        poojaSubItemsList: formattedResponse,
+    })
+})

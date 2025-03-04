@@ -15,9 +15,17 @@ const poojaListSchema = new mongoose.Schema({
     sequence: {
         type: Number,
     },
-    categories: [{
+    categories: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "poojacategories"
+    },
+    mainItems: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "poojamainitems"
+    }],
+    subItems: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "poojasubitems"
     }],
     metaTitle: {
         type: String,
@@ -62,5 +70,52 @@ const poojaListSchema = new mongoose.Schema({
 }, {
     timestamps: true,
 })
-const PoojaListModel = mongoose.models.poojalists || mongoose.model("poojalists", poojaListSchema);
-module.exports = PoojaListModel;
+
+const PoojaListFAQSchema = new mongoose.Schema(
+    {
+        name: {
+            type: String,
+            require: [true, "Please Provide a Valid Name"]
+        },
+        sequence: {
+            type: Number,
+        },
+        web: {
+            question: {
+                en: String,
+                hi: String
+            },
+            answer: {
+                en: String,
+                hi: String,
+            },
+            active: {
+                type: Boolean,
+                default: false,
+            },
+        },
+        app: {
+            question: {
+                en: String,
+                hi: String
+            },
+            answer: {
+                en: String,
+                hi: String,
+            },
+            active: {
+                type: Boolean,
+                default: false,
+            },
+        },
+        active: {
+            type: Boolean,
+            default: false,
+        },
+    }
+)
+
+module.exports = {
+    PoojaListModel: mongoose.models.poojalists || mongoose.model("poojalists", poojaListSchema),
+    PoojaListFAQModel: mongoose.models.poojalistfaqs || mongoose.model("poojalistfaqs", PoojaListFAQSchema),
+};
