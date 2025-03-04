@@ -20,7 +20,7 @@ router.route("/config/create").post(upload.fields([
 ]),createOrUpdateMainPageConfig);
 
 router.route("/config/get").get(getMainPageConfig)
-router.route("/config/getforuser").get(getMainPageConfigForUser) 
+router.route("/config/get/foruser").get(getMainPageConfigForUser) 
 
 // Yugrishi Pooja Category Routes
 router.route("/category/create").post(createPoojaCategory);
