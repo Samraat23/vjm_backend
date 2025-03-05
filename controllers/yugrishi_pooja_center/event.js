@@ -148,13 +148,13 @@ exports.updatePoojaEvent = catchAsyncErrors(async (req, res, next) => {
             mob_banner_image,
         } = req.files;
         if (thumbnail_image) {
-            existingPoojaList.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
+            existingPoojaEvent.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
         }
         if (desk_banner_image) {
-            existingPoojaList.desk_banner_image = `/images/${desk_banner_image[0]?.filename}`;
+            existingPoojaEvent.desk_banner_image = `/images/${desk_banner_image[0]?.filename}`;
         }
         if (mob_banner_image) {
-            existingPoojaList.mob_banner_image = `/images/${mob_banner_image[0]?.filename}`;
+            existingPoojaEvent.mob_banner_image = `/images/${mob_banner_image[0]?.filename}`;
         }
     }
 
