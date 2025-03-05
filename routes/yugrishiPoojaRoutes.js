@@ -29,21 +29,25 @@ router.route("/category/update/:categoryId").put(updatePoojaCategory);
 router.route("/category/get/:categoryId").get(getSinglePoojaCategory);
 
 // Yugrishi Pooja Slider Activity
-router.route("/sliderActivity/create").post(upload.fields([
+router.route("/activity/create").post(upload.fields([
     { name: "activity_image", maxCount: 5 },
 ]), createSliderActivity);
-router.route("/sliderActivity/all").get(getAllSliderActivityList);
-router.route("/sliderActivity/update/:ActivityId").put(updateSliderActivity);
-router.route("/sliderActivity/get/:ActivityId").get(getSingleSliderActivity);
+router.route("/activity/all").get(getAllSliderActivityList);
+router.route("/activity/update/:activityId").put(upload.fields([
+    { name: "activity_image", maxCount: 5 }
+]), updateSliderActivity);
+router.route("/activity/get/:activityId").get(getSingleSliderActivity);
 
 
 // Yugrishi Pooja Slider Icon
-router.route("/sliderIcon/create").post(upload.fields([
-    { name: "activity_image", maxCount: 5 },
+router.route("/icon/create").post(upload.fields([
+    { name: "icon_image", maxCount: 5 },
 ]), createSliderIcon);
-router.route("/sliderIcon/all").get(getAllSliderIconList);
-router.route("/sliderIcon/update/:IconId").put(updateSliderIcon);
-router.route("/sliderIcon/get/:IconId").get(getSingleSliderIcon);
+router.route("/icon/all").get(getAllSliderIconList);
+router.route("/icon/update/:IconId").put(upload.fields([
+    { name: "icon_image", maxCount: 5 }
+]), updateSliderIcon);
+router.route("/icon/get/:IconId").get(getSingleSliderIcon);
 
 
 //  Hero Slider 

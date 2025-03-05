@@ -1,8 +1,7 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const HeroSlider = require("../../models/yugrishi_pooja_center/slider");
 const ErrorHandler = require("../../utils/errorHandler");
 const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
-const {SliderActivityModel,SliderIconModel} = require("../../models/yugrishi_pooja_center/slider")
+const {SliderActivityModel,SliderIconModel, HeroSlider} = require("../../models/yugrishi_pooja_center/slider")
 
 //Create controller for Activity
 exports.createSliderActivity=catchAsyncErrors(async (req, res, next) => {
@@ -163,7 +162,7 @@ exports.getAllSliderIconList=catchAsyncErrors(async(req,res,next)=>{
         );
     }
 
-    for (let SliderIcon of SliderActivityList) {
+    for (let SliderIcon of SliderIconList) {
         if (SliderIcon.icon_image) {
             SliderIcon.icon_image = `${url}public${SliderIcon.icon_image}`
         }
@@ -172,19 +171,19 @@ exports.getAllSliderIconList=catchAsyncErrors(async(req,res,next)=>{
     res.status(200).json({
         success: true,
         message: "All Yugrishi Pooja SliderIcon List is Fetched Successfully",
-        SliderActivityList,
+        SliderIconList,
         currentPage: page,
         limit: limit,
         skip: skip,
         totalPage: Math.ceil(totalCount / limit),
-        totalActivitySlider: totalCount,
+        totalIconSlider: totalCount,
     });
 });
 
 // Controller To Get the Single Yugrishi Pooja Activity Slider
 exports.getSingleSliderActivity = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
-    const ActivityId = req.params.ActivityId;
+    const ActivityId = req.params.activityId;
 
     //finding the existing user from the database by user_ID
     const existingSliderActivity = await SliderActivityModel.findById(ActivityId).lean();
@@ -238,7 +237,8 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
     let {
         name,
         title,
-        sequence
+        sequence,
+        active
     } = req.body;
 
     // Fetch the existing Category
@@ -249,8 +249,9 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
 
     // Update Category details
     if (name) existingSliderIcon.name = name;
-    if (title) existingSliderIcon.title=title;
+    if (title) existingSliderIcon.title=JSON.parse(title);
     if (sequence) existingSliderIcon.sequence = sequence;
+    if (active) existingSliderIcon.active = active;
 
     if (req.files) {
         const { icon_image } = req.files;
@@ -344,29 +345,35 @@ exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
             limit: limit,
             skip: skip,
             totalPage: Math.ceil(totalCount / limit),
-            totalFeaturedStories: totalCount,
-            data: formattedSliderActivityList || [],
+            totalIconSlider: totalCount,
+            data: formattedSliderIconList || [],
         });
 });
 
 
 //Controller To Update Yugrishi Pooja Activity Slider
 exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
-    const ActivityId = req.params.ActivityId;
+    const ActivityId = req.params.activityId;
     let {
         name,
-        title
+        title,
+        active,
+        sequence
     } = req.body;
+
 
     // Fetch the existing Category
     const existingSliderActivity = await SliderActivityModel.findById(ActivityId);
+
     if (!existingSliderActivity) {
         return next(new ErrorHandler("Activity Not Found", 400));
     }
 
     // Update Category details
     if (name) existingSliderActivity.name = name;
-    if (title) existingSliderActivity.title=title;
+    if (title) existingSliderActivity.title=  JSON.parse(title);
+    if (active) existingSliderActivity.active = active;
+    if (sequence) existingSliderActivity.sequence = sequence;
 
     if (req.files) {
         const {activity_image} = req.files;
@@ -384,19 +391,6 @@ exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
         existingSliderActivity
     });
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -479,11 +473,7 @@ exports.getAllHeroSlider = catchAsyncErrors(async (req, res, next) => {
             heroSliders.banner_image = `${url}public${heroSliders.banner_image}`
         }
     }
-
-
-
-
-  
+ 
     res.status(201).json({
       totalCount,
       heroSlidersData,

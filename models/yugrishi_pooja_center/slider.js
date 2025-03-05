@@ -4,7 +4,7 @@ const { languageSchema } = require("../../utils/schema");
 const sliderActivitySchema = new mongoose.Schema({
     name: {
         type: String,
-        // required: [true, 'Please Provide a Valid Yugrishi Pooja Slider Category Name']
+        required: [true, 'Please Provide a Valid Yugrishi Pooja Slider Category Name']
     },
     sequence: {
         type: Number
@@ -17,7 +17,7 @@ const sliderActivitySchema = new mongoose.Schema({
         type: Boolean,
         default: false,
     }
-    
+
 }, {
     timestamps: true
 })
@@ -25,7 +25,7 @@ const sliderActivitySchema = new mongoose.Schema({
 const sliderIconSchema = new mongoose.Schema({
     name: {
         type: String,
-        // required: [true, 'Please Provide a Valid Yugrishi Pooja Slider Category Name']
+        required: [true, 'Please Provide a Valid Yugrishi Pooja Slider Category Name']
     },
     sequence: {
         type: Number
@@ -38,7 +38,7 @@ const sliderIconSchema = new mongoose.Schema({
         type: Boolean,
         default: false,
     }
-    
+
 }, {
     timestamps: true
 })
@@ -59,17 +59,13 @@ const heroSliderSchema = new mongoose.Schema({
         type: Boolean,
         default: false,
     }
-    
+
 }, {
     timestamps: true
 })
 
-
-const SliderActivityModel = mongoose.models.sliderActivity || mongoose.model("sliderActivity", sliderActivitySchema);
-module.exports = SliderActivityModel;
-
-const SliderIconModel = mongoose.models.sliderIcon || mongoose.model("sliderIcon", sliderIconSchema);
-module.exports = SliderIconModel; 
-
-const HeroSlider = mongoose.models.heroSlider || mongoose.model("heroSlider", heroSliderSchema);
-module.exports = HeroSlider; 
+module.exports = {
+    SliderActivityModel : mongoose.models.sliderActivity || mongoose.model("sliderActivity", sliderActivitySchema),
+    SliderIconModel :  mongoose.models.sliderIcon || mongoose.model("sliderIcon", sliderIconSchema),
+    HeroSlider : mongoose.models.heroSlider || mongoose.model("heroSlider", heroSliderSchema)
+}
