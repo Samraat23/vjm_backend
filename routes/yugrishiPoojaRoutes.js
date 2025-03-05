@@ -8,19 +8,10 @@ const { createSliderActivity, getAllSliderActivityList, getSingleSliderActivity,
 const { createSliderIcon, getAllSliderIconList, getSingleSliderIcon, updateSliderIcon } = require("../controllers/yugrishi_pooja_center/slider");
 const { createPoojaList, getYugrishiPoojaList, updatePoojaList, getSingleYugrishiPoojaList, createPoojaSpecificFAQ, getPoojaSpecificFAQList, updatePoojaSpecificFaq, getSinglePoojaSpecificFaq } = require("../controllers/yugrishi_pooja_center/list");
 const { createPoojaEvent, getPoojaEventList, updatePoojaEvent, getSinglePoojaEvent } = require("../controllers/yugrishi_pooja_center/event");
-const { createOrUpdateMainPageConfig, getMainPageConfig, getMainPageConfigForUser } = require("../controllers/configPages/yugrishi/config");
 const router = express.Router();
 
 
-// Yugrishi Pooja Config Routes
-router.route("/config/create").post(upload.fields([
-    { name: "video_banner_image", maxCount: 1 },
-    { name: "online_pooja_image", maxCount: 1 },
-    { name: "offline_pooja_image", maxCount: 1 },
-]), createOrUpdateMainPageConfig);
 
-router.route("/config/get").get(getMainPageConfig)
-router.route("/config/get/foruser").get(getMainPageConfigForUser)
 
 // Yugrishi Pooja Category Routes
 router.route("/category/create").post(createPoojaCategory);
@@ -62,6 +53,7 @@ router.route("/hero/update/:id").put(upload.fields([
 ]), updateHeroSlider);
 router.route("/hero/get/:id").get(getSingleHeroSlider)
 router.route("/hero/foruser/get").get(getAllHeroSliderListForUser)
+
 
 // Book List FAQ
 router.route("/faq/create").post(upload.fields([]), createYugrishiPoojaFaq);
