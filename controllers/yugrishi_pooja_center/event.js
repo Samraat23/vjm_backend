@@ -7,9 +7,12 @@ const ErrorHandler = require("../../utils/errorHandler");
 exports.createPoojaEvent = catchAsyncErrors(async (req, res, next) => {
     const { title, sequence, pooja, dateTime, content } = req.body;
 
-    const existingPoojaEvent = await PoojaEventModel.findOne({ title: title });
+    const eventDateTime = new Date(Number(dateTime));
+    // Check if an event with the same pooja ID and exact dateTime already exists
+    const existingPoojaEvent = await PoojaEventModel.findOne({ pooja, dateTime: eventDateTime });
+
     if (existingPoojaEvent) {
-        return next(new ErrorHandler("A Yurgishi Pooja Event is Already Exists with Provided Title"));
+        return next(new ErrorHandler("A Yugrishi Pooja Event already exists with the same date and time for this Pooja ID"));
     }
 
     let deskBannerImgURL;
@@ -126,6 +129,15 @@ exports.getSinglePoojaEvent = catchAsyncErrors(async (req, res, next) => {
 exports.updatePoojaEvent = catchAsyncErrors(async (req, res, next) => {
     const eventId = req.params.eventId;
     let { title, sequence, pooja, dateTime, content, active } = req.body;
+
+
+    const eventDateTime = new Date(Number(dateTime));
+    // Check if an event with the same pooja ID and exact dateTime already exists
+    const existingPoojaEventData = await PoojaEventModel.findOne({ pooja, dateTime: eventDateTime });
+
+    if (existingPoojaEventData) {
+        return next(new ErrorHandler("A Yugrishi Pooja Event already exists with the same date and time for this Pooja ID"));
+    }
 
     // Fetch the existing Pooja Event
     const existingPoojaEvent = await PoojaEventModel.findById(eventId);
