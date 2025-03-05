@@ -1,11 +1,11 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const ErrorHandler = require("../../utils/errorHandler");
 const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
-const {SliderActivityModel,SliderIconModel, HeroSlider} = require("../../models/yugrishi_pooja_center/slider")
+const { SliderActivityModel, SliderIconModel, HeroSlider } = require("../../models/yugrishi_pooja_center/slider")
 
 //Create controller for Activity
-exports.createSliderActivity=catchAsyncErrors(async (req, res, next) => {
-    
+exports.createSliderActivity = catchAsyncErrors(async (req, res, next) => {
+
     let {
         name,
         title,
@@ -21,27 +21,27 @@ exports.createSliderActivity=catchAsyncErrors(async (req, res, next) => {
         if (activity_image) {
             ActivityImgURL = `/images/${activity_image[0]?.filename}`
         }
-    } 
+    }
 
-    const SliderActivityData= await SliderActivityModel.create({
+    const SliderActivityData = await SliderActivityModel.create({
         name,
         active,
         sequence,
         title: title ? JSON.parse(title) : undefined,
-        activity_image:ActivityImgURL
+        activity_image: ActivityImgURL
     });
 
     res.status(200).json({
-        success:true,
-        message:"Yugrishi Pooja Slider Activity is Creaated Successfully",
-        SliderActivity:SliderActivityData
+        success: true,
+        message: "Yugrishi Pooja Slider Activity is Creaated Successfully",
+        SliderActivity: SliderActivityData
     })
 
 });
 
 //Create controller for Icon Slider
-exports.createSliderIcon=catchAsyncErrors(async (req, res, next) => {
-    
+exports.createSliderIcon = catchAsyncErrors(async (req, res, next) => {
+
     let {
         name,
         title,
@@ -57,28 +57,28 @@ exports.createSliderIcon=catchAsyncErrors(async (req, res, next) => {
         if (icon_image) {
             IconImgURL = `/images/${icon_image[0]?.filename}`
         }
-    } 
+    }
 
-    const SliderIconData= await SliderIconModel.create({
+    const SliderIconData = await SliderIconModel.create({
         name,
         active,
         sequence,
         title: title ? JSON.parse(title) : undefined,
-        icon_image:IconImgURL
+        icon_image: IconImgURL
     });
 
     res.status(200).json({
-        success:true,
-        message:"Yugrishi Pooja Slider Icon is Creaated Successfully",
-        SliderIcon:SliderIconData
+        success: true,
+        message: "Yugrishi Pooja Slider Icon is Creaated Successfully",
+        SliderIcon: SliderIconData
     })
 
 });
 
 
 // Controller To Get All Activity Yugrishi Pooja
-exports.getAllSliderActivityList=catchAsyncErrors(async(req,res,next)=>{
-    const url=process.env.SERVER_URL;
+exports.getAllSliderActivityList = catchAsyncErrors(async (req, res, next) => {
+    const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
@@ -129,8 +129,8 @@ exports.getAllSliderActivityList=catchAsyncErrors(async(req,res,next)=>{
 });
 
 // Controller To Get All Icon Yugrishi Pooja
-exports.getAllSliderIconList=catchAsyncErrors(async(req,res,next)=>{
-    const url=process.env.SERVER_URL;
+exports.getAllSliderIconList = catchAsyncErrors(async (req, res, next) => {
+    const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
@@ -249,7 +249,7 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
 
     // Update Category details
     if (name) existingSliderIcon.name = name;
-    if (title) existingSliderIcon.title=JSON.parse(title);
+    if (title) existingSliderIcon.title = JSON.parse(title);
     if (sequence) existingSliderIcon.sequence = sequence;
     if (active) existingSliderIcon.active = active;
 
@@ -264,57 +264,57 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
     await existingSliderIcon.save();
 
     res.status(200).json({
-        success:true,
-        message:"Yugrishi Slider Icon is Updated Successfully",
+        success: true,
+        message: "Yugrishi Slider Icon is Updated Successfully",
         existingSliderIcon
     });
 });
 
 
 // get all slider activity user controller
-exports.getAllSliderActivityListUser=catchAsyncErrors(async (req,res,next)=>{
-    const page=parseInt(req.query.page)||1;
-    const limit=parseInt(req.query.limit)||4;
+exports.getAllSliderActivityListForUser = catchAsyncErrors(async (req, res, next) => {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 4;
     const selectedLanguage = req.query.selectedLanguage || "en";
     const skip = (page - 1) * limit;
     let query = { active: true, [`${type}.active`]: true };
 
     const SliderActivityList = await SliderActivityModel.find(query).limit(limit)
-    .skip(skip).sort({ sequence: 1 })
+        .skip(skip).sort({ sequence: 1 })
 
     const totalCount = await SliderActivityModel.countDocuments(query);
 
     //format response data
-    const formattedSliderActivityList =SliderActivityList.map((story)=>{
-        const formattedData={
+    const formattedSliderActivityList = SliderActivityList.map((story) => {
+        const formattedData = {
             activity_image: generateImageUrl(story?.activity_image),
         };
 
-        formattedData.title=story?.title;
-        formattedData.name=story?.name;
+        formattedData.title = story?.title;
+        formattedData.name = story?.name;
 
         return formattedData;
     });
 
-        const paginatedList = formattedSliderActivityList.slice(skip, skip + limit);
+    const paginatedList = formattedSliderActivityList.slice(skip, skip + limit);
 
-        res.status(200).json({
-            success: true,
-            message: "News Slider Activity data fetched successfully",
-            featuredStoriesList: paginatedList,
-            currentPage: page,
-            limit: limit,
-            skip: skip,
-            totalPage: Math.ceil(totalCount / limit),
-            totalFeaturedStories: totalCount,
-            data: formattedSliderActivityList || [],
-        });
+    res.status(200).json({
+        success: true,
+        message: "News Slider Activity data fetched successfully",
+        featuredStoriesList: paginatedList,
+        currentPage: page,
+        limit: limit,
+        skip: skip,
+        totalPage: Math.ceil(totalCount / limit),
+        totalFeaturedStories: totalCount,
+        data: formattedSliderActivityList || [],
+    });
 });
 
 // get all slider icon user controller
-exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
-    const page=parseInt(req.query.page)||1;
-    const limit=parseInt(req.query.limit)||4;
+exports.getAllSliderIconListForUser = catchAsyncErrors(async (req, res, next) => {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 4;
     const selectedLanguage = req.query.selectedLanguage || "en";
     const skip = (page - 1) * limit;
     let query = { active: true, [`${type}.active`]: true };
@@ -324,30 +324,30 @@ exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
     const totalCount = await SliderIconModel.countDocuments(query);
 
     //format response data
-    const formattedSliderIconList =SliderIconList.map((story)=>{
-        const formattedData={
+    const formattedSliderIconList = SliderIconList.map((story) => {
+        const formattedData = {
             icon_image: generateImageUrl(story?.icon_image),
         };
 
-        formattedData.title=story?.title;
-        formattedData.name=story?.name;
+        formattedData.title = story?.title;
+        formattedData.name = story?.name;
 
         return formattedData;
     });
 
-        const paginatedList = formattedSliderIconList.slice(skip, skip + limit);
+    const paginatedList = formattedSliderIconList.slice(skip, skip + limit);
 
-        res.status(200).json({
-            success: true,
-            message: "News Slider Icon data fetched successfully",
-            featuredStoriesList: paginatedList,
-            currentPage: page,
-            limit: limit,
-            skip: skip,
-            totalPage: Math.ceil(totalCount / limit),
-            totalIconSlider: totalCount,
-            data: formattedSliderIconList || [],
-        });
+    res.status(200).json({
+        success: true,
+        message: "News Slider Icon data fetched successfully",
+        featuredStoriesList: paginatedList,
+        currentPage: page,
+        limit: limit,
+        skip: skip,
+        totalPage: Math.ceil(totalCount / limit),
+        totalIconSlider: totalCount,
+        data: formattedSliderIconList || [],
+    });
 });
 
 
@@ -371,12 +371,12 @@ exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
 
     // Update Category details
     if (name) existingSliderActivity.name = name;
-    if (title) existingSliderActivity.title=  JSON.parse(title);
+    if (title) existingSliderActivity.title = JSON.parse(title);
     if (active) existingSliderActivity.active = active;
     if (sequence) existingSliderActivity.sequence = sequence;
 
     if (req.files) {
-        const {activity_image} = req.files;
+        const { activity_image } = req.files;
         if (activity_image) {
             existingSliderActivity.activity_image = `/images/${activity_image[0]?.filename}`;
         }
@@ -386,8 +386,8 @@ exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
     await existingSliderActivity.save();
 
     res.status(200).json({
-        success:true,
-        message:"Yugrishi Slider Activity is Updated Successfully",
+        success: true,
+        message: "Yugrishi Slider Activity is Updated Successfully",
         existingSliderActivity
     });
 });
@@ -396,12 +396,12 @@ exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
 
 // Hero Slider 
 exports.createHeroSlider = catchAsyncErrors(async (req, res, next) => {
-    
-    let { 
-        name, 
+
+    let {
+        name,
         title,
         sequence,
-        active 
+        active
     } = req.body;
 
     let iconImgURL;
@@ -412,59 +412,59 @@ exports.createHeroSlider = catchAsyncErrors(async (req, res, next) => {
             iconImgURL = `/images/${banner_image[0]?.filename}`
         }
     }
-    
+
     const heroSlider = await HeroSlider.create({
-      name,
-      active,
-      sequence,
-      banner_image: iconImgURL,
-      title: title && JSON.parse(title),
+        name,
+        active,
+        sequence,
+        banner_image: iconImgURL,
+        title: title && JSON.parse(title),
     });
     res.status(201).json({
-      success: true,
-      message: "Hero Slider is Created Successfuly",
-      heroSlider,
+        success: true,
+        message: "Hero Slider is Created Successfuly",
+        heroSlider,
     });
 });
 
 
 // GetAllHero Slider
 exports.getAllHeroSlider = catchAsyncErrors(async (req, res, next) => {
-    
+
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
-    
+
     const skip = (page - 1) * limit;
-    
+
     let query = {};
-    
+
     if (req.query.field && req.query.text) {
 
         const field = req.query.field;
         query.name = { $regex: req.query.text, $options: "i" };
-    
+
     }
-    
+
     if (req.query.active) {
-      query.active = req.query.active === "true";
+        query.active = req.query.active === "true";
     }
-  
+
     let heroSlidersData;
-  
+
     if (req.query.exportData === "true") {
-      heroSlidersData = await HeroSlider.find(query);
+        heroSlidersData = await HeroSlider.find(query);
     } else {
-      heroSlidersData = await HeroSlider.find(query)
-        .skip(skip)
-        .limit(limit)
-        .sort({ createdAt: -1 });
+        heroSlidersData = await HeroSlider.find(query)
+            .skip(skip)
+            .limit(limit)
+            .sort({ createdAt: -1 });
     }
 
     const totalCount = await HeroSlider.find(query).countDocuments();
-  
+
     if (!heroSlidersData) {
-      return next(new ErrorHandler("No HeroSliders are Found to Fetched", 400));
+        return next(new ErrorHandler("No HeroSliders are Found to Fetched", 400));
     }
 
 
@@ -473,32 +473,32 @@ exports.getAllHeroSlider = catchAsyncErrors(async (req, res, next) => {
             heroSliders.banner_image = `${url}public${heroSliders.banner_image}`
         }
     }
- 
+
     res.status(201).json({
-      totalCount,
-      heroSlidersData,
-      currentPage: page,
-      limit: limit,
-      skip: skip,
-      totalPage: Math.ceil(totalCount / limit),
-      success: true,
-      message: "HeroSliders are Fetched Successfuly",
+        totalCount,
+        heroSlidersData,
+        currentPage: page,
+        limit: limit,
+        skip: skip,
+        totalPage: Math.ceil(totalCount / limit),
+        success: true,
+        message: "HeroSliders are Fetched Successfuly",
     });
 });
 
 // Single Hero Slider
 
 exports.getSingleHeroSlider = catchAsyncErrors(async (req, res, next) => {
-    
+
     const url = process.env.SERVER_URL;
     const heroId = req.params.id;
-    
+
     const existingHeroSlider = await HeroSlider.findById(heroId);
 
 
   
     if (!existingHeroSlider) {
-      return next(new ErrorHandler("No hero found ", 404));
+        return next(new ErrorHandler("No hero found ", 404));
     }
 
     if (existingHeroSlider) {
@@ -508,20 +508,20 @@ exports.getSingleHeroSlider = catchAsyncErrors(async (req, res, next) => {
     }
   
     res.status(201).json({
-      success: true,
-      message: "HeroSlider get successfuly",
-      heroSlidersData: existingHeroSlider,
+        success: true,
+        message: "HeroSlider get successfuly",
+        heroSlidersData: existingHeroSlider,
     });
 });
 
 
 exports.updateHeroSlider = catchAsyncErrors(async (req, res, next) => {
     const storyId = req.params.id;
-    let { 
-        name, 
+    let {
+        name,
         title,
         sequence,
-        active  } = req.body;
+        active } = req.body;
 
     const existingHeroSlider = await HeroSlider.findById(storyId);
     if (!existingHeroSlider) {

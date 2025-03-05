@@ -5,8 +5,7 @@ const { createOrUpdateWisdomPrayerConfig, getWisdomPrayerConfig, getWisdomPrayer
 const { createOrUpdateWisdomDetailsConfig, getWisdomDetailsConfig } = require("../controllers/configPages/wisdom/wisdomdetail");
 const { createOrUpdateWisdomCategoryConfig, getWisdomCategoryConfig, getWisdomCategoryConfigForUser } = require("../controllers/configPages/wisdom/wisdomcategory");
 const { createOrUpdateWisdomPodcastPageConfig, getWisdomPodcastPageConfig, getWisdomPodcastPageConfigForUser } = require("../controllers/configPages/wisdom/wisdompodcastpage");
-const { createOrUpdateMainPageConfig, getMainPageConfig, getMainPageConfigForUser } = require("../controllers/configPages/yugrishi/config");
-const {createorUpdateListPageConfig,getListPageConfig,getListPageConfigForUser}=require("../controllers/configPages/yugrishi/config");
+const { createOrUpdateMainPageConfig, getMainPageConfig, getMainPageConfigForUser, createOrUpdateListPageConfig, getListPageConfig, getListPageConfigForUser } = require("../controllers/configPages/yugrishi/config");
 
 const router = express.Router();
 
@@ -92,7 +91,7 @@ router.route("/config/list/create").post(upload.fields([
   { name: "video_banner_image", maxCount: 1 },
   { name: "online_pooja_image", maxCount: 1 },
   { name: "offline_pooja_image", maxCount: 1 },
-]), createorUpdateListPageConfig);
+]), createOrUpdateListPageConfig);
 
 router.route("/config/list/get").get(getListPageConfig)
 router.route("/config/list/get/foruser").get(getListPageConfigForUser)

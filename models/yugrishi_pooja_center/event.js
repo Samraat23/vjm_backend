@@ -30,9 +30,13 @@ const eventSchema = new mongoose.Schema({
         title: languageSchema,
         shortDescription: languageSchema,
         description: languageSchema,
+    },
+    active: {
+        type: Boolean,
+        default: false
     }
 }, {
-    timeStamps: true
+    timestamps: true
 })
 
 const PoojaEventModel = mongoose.models.poojaevents || mongoose.model("poojaevents", eventSchema);

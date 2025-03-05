@@ -3,7 +3,7 @@ const upload = require("../middlewares/multerConfig");
 const { createPoojaCategory, getPoojaCategoryList, updatePoojaCategory, getSinglePoojaCategory } = require("../controllers/yugrishi_pooja_center/category");
 const { createPoojaMainItems, getPoojaMainItemsList, updatePoojaMainItem, getSinglePoojaMainItem, createPoojaSubItems, getPoojaSubItemsList, getSinglePoojaSubItem, updatePoojaSubItem, getSubItemsBasedOnMainItems } = require("../controllers/yugrishi_pooja_center/items");
 const { createYugrishiPoojaFaq, getAllYugrishiPoojaFaq, updateYugrishiPoojaFaq, getSingleYugrishiPoojaFaq, getYugrishiPoojaFAQForUser } = require("../controllers/yugrishi_pooja_center/faq");
-const { createHeroSlider, getAllHeroSlider, updateHeroSlider, getSingleHeroSlider, getAllHeroSliderListForUser } = require("../controllers/yugrishi_pooja_center/slider");
+const { createHeroSlider, getAllHeroSlider, updateHeroSlider, getSingleHeroSlider, getAllHeroSliderListForUser, getAllSliderActivityListForUser, getAllSliderIconListForUser } = require("../controllers/yugrishi_pooja_center/slider");
 const { createSliderActivity, getAllSliderActivityList, getSingleSliderActivity, updateSliderActivity } = require("../controllers/yugrishi_pooja_center/slider");
 const { createSliderIcon, getAllSliderIconList, getSingleSliderIcon, updateSliderIcon } = require("../controllers/yugrishi_pooja_center/slider");
 const { createPoojaList, getYugrishiPoojaList, updatePoojaList, getSingleYugrishiPoojaList, createPoojaSpecificFAQ, getPoojaSpecificFAQList, updatePoojaSpecificFaq, getSinglePoojaSpecificFaq } = require("../controllers/yugrishi_pooja_center/list");
@@ -28,7 +28,7 @@ router.route("/activity/update/:activityId").put(upload.fields([
     { name: "activity_image", maxCount: 5 }
 ]), updateSliderActivity);
 router.route("/activity/get/:activityId").get(getSingleSliderActivity);
-
+router.route("/activity/user").get(getAllSliderActivityListForUser);
 
 // Yugrishi Pooja Slider Icon
 router.route("/icon/create").post(upload.fields([
@@ -39,6 +39,8 @@ router.route("/icon/update/:IconId").put(upload.fields([
     { name: "icon_image", maxCount: 5 }
 ]), updateSliderIcon);
 router.route("/icon/get/:IconId").get(getSingleSliderIcon);
+router.route("/icon/user").get(getAllSliderIconListForUser);
+
 
 
 //  Hero Slider 
