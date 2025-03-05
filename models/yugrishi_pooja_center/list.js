@@ -73,28 +73,18 @@ const poojaListSchema = new mongoose.Schema({
 
 const PoojaListFAQSchema = new mongoose.Schema(
     {
-        name: {
+        regards: {
             type: String,
             require: [true, "Please Provide a Valid Name"]
         },
         sequence: {
             type: Number,
         },
-        web: {
-            question: {
-                en: String,
-                hi: String
-            },
-            answer: {
-                en: String,
-                hi: String,
-            },
-            active: {
-                type: Boolean,
-                default: false,
-            },
+        pooja: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "poojalists"
         },
-        app: {
+        faq: {
             question: {
                 en: String,
                 hi: String
@@ -102,10 +92,6 @@ const PoojaListFAQSchema = new mongoose.Schema(
             answer: {
                 en: String,
                 hi: String,
-            },
-            active: {
-                type: Boolean,
-                default: false,
             },
         },
         active: {

@@ -329,15 +329,14 @@ exports.updatePoojaList = catchAsyncErrors(async (req, res, next) => {
 });
 
 
-
-
 // Pooja Specific FAQ Controllers 
 exports.createPoojaSpecificFAQ = catchAsyncErrors(async (req, res, next) => {
-    const { name, web, app, sequence } = req.body;
+    const poojaId = req.params.poojaId;
+    const { regards, faq, sequence } = req.body;
     const poojaSpecificFAQ = await PoojaListFAQModel.create({
-        name: name,
-        web: web ? JSON.parse(web) : undefined,
-        app: app ? JSON.parse(app) : undefined,
+        regards: regards,
+        pooja: poojaId,
+        faq: faq ? JSON.parse(faq) : undefined,
         sequence: sequence,
         active: req.body.active
     })
@@ -351,12 +350,15 @@ exports.createPoojaSpecificFAQ = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Pooja Specific FAQ's
 exports.getPoojaSpecificFAQList = catchAsyncErrors(async (req, res, next) => {
+    const poojaId = req.params.poojaId;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
     const skip = (page - 1) * limit;
 
-    let query = {};
+    let query = {
+        pooja: poojaId
+    };
     if (req.query.field && req.query.text) {
         const field = req.query.field;
         query[field] = { $regex: req.query.text, $options: "i" };
@@ -384,7 +386,7 @@ exports.getPoojaSpecificFAQList = catchAsyncErrors(async (req, res, next) => {
 
     res.status(200).json({
         success: true,
-        message: "All  yugrishi Pooja FAQ is Fetched Successfully",
+        message: "All Yugrishi Pooja Specific FAQ is Fetched Successfully",
         poojaSpecificFAQList,
         currentPage: page,
         limit: limit,
@@ -414,12 +416,12 @@ exports.getSinglePoojaSpecificFaq = catchAsyncErrors(
 
 //Controller To Update yugrishi Pooja FAQ
 exports.updatePoojaSpecificFaq = catchAsyncErrors(async (req, res, next) => {
+    const poojaId = req.params.poojaId;
     const faqId = req.params.faqId;
     let {
-        name,
+        regards,
         sequence,
-        web,
-        app,
+        faq,
         active
     } = req.body;
 
@@ -430,11 +432,10 @@ exports.updatePoojaSpecificFaq = catchAsyncErrors(async (req, res, next) => {
     }
 
     // Update Category details
-    if (name) existingPoojaSpecificFaq.name = name;
+    if (regards) existingPoojaSpecificFaq.regards = regards;
     if (active !== null && active !== undefined) existingPoojaSpecificFaq.active = active
     if (sequence) existingPoojaSpecificFaq.sequence = sequence;
-    if (web) existingPoojaSpecificFaq.web = JSON.parse(web);
-    if (app) existingPoojaSpecificFaq.app = JSON.parse(app);
+    if (faq) existingPoojaSpecificFaq.faq = JSON.parse(faq);
 
     await existingPoojaSpecificFaq.save();
 
