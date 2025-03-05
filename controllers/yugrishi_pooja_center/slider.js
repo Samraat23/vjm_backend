@@ -1,8 +1,7 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const HeroSlider = require("../../models/yugrishi_pooja_center/slider");
 const ErrorHandler = require("../../utils/errorHandler");
 const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
-const {SliderActivityModel,SliderIconModel} = require("../../models/yugrishi_pooja_center/slider")
+const {SliderActivityModel,SliderIconModel, HeroSlider} = require("../../models/yugrishi_pooja_center/slider")
 
 //Create controller for Activity
 exports.createSliderActivity=catchAsyncErrors(async (req, res, next) => {
@@ -184,9 +183,7 @@ exports.getAllSliderIconList=catchAsyncErrors(async(req,res,next)=>{
 // Controller To Get the Single Yugrishi Pooja Activity Slider
 exports.getSingleSliderActivity = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
-    const ActivityId = req.params.ActivityId;
-
-    
+    const ActivityId = req.params.activityId;
 
     //finding the existing user from the database by user_ID
     const existingSliderActivity = await SliderActivityModel.findById(ActivityId).lean();
@@ -252,7 +249,7 @@ exports.updateSliderIcon = catchAsyncErrors(async (req, res, next) => {
 
     // Update Category details
     if (name) existingSliderIcon.name = name;
-    if (title) existingSliderIcon.title=title;
+    if (title) existingSliderIcon.title=JSON.parse(title);
     if (sequence) existingSliderIcon.sequence = sequence;
     if (active) existingSliderIcon.active = active;
 
@@ -356,7 +353,7 @@ exports.getAllSliderIconListUser=catchAsyncErrors(async (req,res,next)=>{
 
 //Controller To Update Yugrishi Pooja Activity Slider
 exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
-    const ActivityId = req.params.id;
+    const ActivityId = req.params.activityId;
     let {
         name,
         title,
@@ -364,15 +361,17 @@ exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
         sequence
     } = req.body;
 
+
     // Fetch the existing Category
     const existingSliderActivity = await SliderActivityModel.findById(ActivityId);
+
     if (!existingSliderActivity) {
         return next(new ErrorHandler("Activity Not Found", 400));
     }
 
     // Update Category details
     if (name) existingSliderActivity.name = name;
-    if (title) existingSliderActivity.title=title;
+    if (title) existingSliderActivity.title=  JSON.parse(title);
     if (active) existingSliderActivity.active = active;
     if (sequence) existingSliderActivity.sequence = sequence;
 
@@ -392,19 +391,6 @@ exports.updateSliderActivity = catchAsyncErrors(async (req, res, next) => {
         existingSliderActivity
     });
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -487,11 +473,7 @@ exports.getAllHeroSlider = catchAsyncErrors(async (req, res, next) => {
             heroSliders.banner_image = `${url}public${heroSliders.banner_image}`
         }
     }
-
-
-
-
-  
+ 
     res.status(201).json({
       totalCount,
       heroSlidersData,

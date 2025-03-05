@@ -33,10 +33,10 @@ router.route("/activity/create").post(upload.fields([
     { name: "activity_image", maxCount: 5 },
 ]), createSliderActivity);
 router.route("/activity/all").get(getAllSliderActivityList);
-router.route("/activity/update/:ActivityId").put(upload.fields([
+router.route("/activity/update/:activityId").put(upload.fields([
     { name: "activity_image", maxCount: 5 }
 ]), updateSliderActivity);
-router.route("/activity/get/:id").get(getSingleSliderActivity);
+router.route("/activity/get/:activityId").get(getSingleSliderActivity);
 
 
 // Yugrishi Pooja Slider Icon
