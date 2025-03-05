@@ -97,7 +97,7 @@ exports.deleteWallpaper = catchAsyncErrors(async (req, res, next) => {
         const fullPath = path.join(__dirname, "..", "public", filePath);
         fs.unlink(fullPath, (err) => {
             if (err) {
-                console.error(`Failed to delete file: ${filePath}`, err);
+              
             }
         });
     };

@@ -13,7 +13,7 @@ exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
         contactUs,
     } = req.body;
 
-    console.log("data was come", req.body)
+
 
     if (img) { img = JSON.parse(img); }
     if (general) { general = JSON.parse(general);}

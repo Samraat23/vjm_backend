@@ -341,7 +341,7 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
   } = req.body;
 
 
-  console.log("The createdAt value is:", createdAt);
+
 
   // Fetch the existing WisdomList
   const existingWisdomList = await WisdomList.findById(listId);
@@ -407,7 +407,6 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     }
   }
 
-  console.log("The web and app value is:", web, app);
 
   if (categories !== undefined) {
     if (categories) {

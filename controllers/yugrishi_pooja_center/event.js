@@ -58,7 +58,7 @@ exports.getPoojaEventList = catchAsyncErrors(async (req, res, next) => {
 
     const skip = (page - 1) * limit;
 
-    console.log("The Request.Query value is:", req.query);
+
     let query = {};
     if (req.query.field && req.query.text) {
         const field = req.query.field;
@@ -72,7 +72,7 @@ exports.getPoojaEventList = catchAsyncErrors(async (req, res, next) => {
         query.active = req.query.active === "true";
     }
 
-    console.log("The query value is:", query);
+
 
     let poojaEventList;
     if (req.query.exportData === "true") {

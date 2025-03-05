@@ -9,9 +9,9 @@ exports.getTranslatedCartItemsBasedOnSelectedLang = catchAsyncErrors(
         const type = req.query.type || "web";
         let { cartItems } = req.body;
 
-        console.log("The selectedLanguage and type value is:", selectedLanguage, type);
+       
 
-        console.log("Cart Items:", cartItems);
+        
 
         if (!cartItems || !Array.isArray(cartItems)) {
             return next(new ErrorHandler("Invalid cart items array", 400));
@@ -20,11 +20,11 @@ exports.getTranslatedCartItemsBasedOnSelectedLang = catchAsyncErrors(
         // Fetch books based on each item's orderType
         const fetchedBooks = await Promise.all(
             cartItems.map(async (item, index) => { // Capture the index
-                console.log("The item value is:", item);
+               
                 const { _id, orderType } = item;
-console.log("the id and orderType value is:", _id, orderType);
+
                 let bookDetails = await BookList.findById(_id);
-                console.log("The bookDetails value is:", bookDetails);
+             
                 if (!bookDetails) return { ...item, index }; // Preserve original if not found
 
                 let formattedBook = {

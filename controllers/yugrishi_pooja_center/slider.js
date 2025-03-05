@@ -495,8 +495,8 @@ exports.getSingleHeroSlider = catchAsyncErrors(async (req, res, next) => {
 
     const existingHeroSlider = await HeroSlider.findById(heroId);
 
-    console.log("existingHeroSlider", existingHeroSlider)
 
+  
     if (!existingHeroSlider) {
         return next(new ErrorHandler("No hero found ", 404));
     }
@@ -506,10 +506,7 @@ exports.getSingleHeroSlider = catchAsyncErrors(async (req, res, next) => {
             ? (existingHeroSlider.banner_image = `${url}public${existingHeroSlider?.banner_image}`)
             : existingHeroSlider?.banner_image;
     }
-
-
-    console.log("anscasbc", existingHeroSlider)
-
+  
     res.status(201).json({
         success: true,
         message: "HeroSlider get successfuly",
