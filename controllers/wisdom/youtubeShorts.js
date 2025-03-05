@@ -94,7 +94,7 @@ exports.getYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
 
 
 exports.getSingleYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
-    console.log("this is a req data youtube",req.body)
+    
     const url = process.env.SERVER_URL;
     const youtubeShortsId = req.params.youtubeShortsId;
 
@@ -108,7 +108,7 @@ exports.getSingleYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
         existingYoutubeShorts.thumbnail_image = `${url}public${existingYoutubeShorts.thumbnail_image}`;
     }
 
-    console.log("existingYoutubeShorts",existingYoutubeShorts)
+   
 
     res.status(200).json({
         success: true,
@@ -176,13 +176,13 @@ exports.getAllYoutubeShortsListForUser = catchAsyncErrors(async (req, res, next)
 
     // Format response data
     const formattedStoriesList = youtubeShortsList.map((story) => {
-        console.log("kackjans", story);
+     
         let formattedData = {
             thumbnail_image: generateImageUrl(story?.thumbnail_image),
             title: story.title?.[selectedLanguage] || "",
             youtube_link: story.youtube_link || "",
         };
-        console.log("kasckacabjcnacnk", formattedData)
+     
         return formattedData;
     });
 

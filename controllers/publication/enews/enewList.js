@@ -194,7 +194,6 @@ exports.getAllEnewsListForUser = catchAsyncErrors(async (req, res, next) => {
         return next(new ErrorHandler("No Enews List Found", 400));
     }
 
-    console.log("kajsckacsk",enewsList);
 
   
 

@@ -50,26 +50,26 @@ exports.createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
 
 exports.getAllPressReleaseList = catchAsyncErrors(async (req, res, next) => {
 
-    console.log("reqest data come from deacther data", req.query)
+ 
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
     const skip = (page - 1) * limit;
     let query = {};
-    console.log("startset 1 ")
+  
     if (req.query.field && req.query.text) {
-        console.log("startset 2 ")
+     
         const field = req.query.field;
         query[field] = { $regex: req.query.text, $options: "i" };
-        console.log("startset 3 ")
+   
     }
-    console.log("startset 4 ")
+ 
     if (req.query.active) {
         query.active = req.query.active === "true";
     }
 
-    console.log("backend query data in featcher keyword", query)
+  
 
     let pressReleaseList;
     if (req.query.exportData === "true") {
@@ -199,7 +199,7 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
     const pressReleaseList = await PressReleaseModel.find(query).limit(limit).skip(skip).sort({ sequence: 1 });
 
     const totalCount = await PressReleaseModel.countDocuments(query);
-    console.log("kjscnkasnckansd", totalCount);
+ 
     // Format response data
     const formattedStoriesList = pressReleaseList.map((story) => {
         const formattedData = {
@@ -294,7 +294,7 @@ exports.getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, r
     }
 
 
-    console.log("formattedData", formattedData)
+  
 
     res.status(200).json({
         success: true,

@@ -4,7 +4,7 @@ const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 
 exports.createYugrishiPoojaFaq = catchAsyncErrors(async (req, res, next) => {
 
-    console.log("yugrishi pooja faq", req.body)
+
 
     try {
         const createdYugrishiPoojaFaq = await YugrishiPoojaFAQ.create({

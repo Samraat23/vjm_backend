@@ -17,7 +17,6 @@ exports.createPoojaCategory = catchAsyncErrors(async (req, res, next) => {
         if (tags) {
             tags = tags?.split(",").filter(Boolean);
         } else {
-            console.log("")
             tags = [];
         }
     }

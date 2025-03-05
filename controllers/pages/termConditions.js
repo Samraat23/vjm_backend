@@ -5,7 +5,7 @@ const ErrorHandler = require("../../utils/errorHandler");
 exports.createOrUpdateTermConditions = catchAsyncErrors(
     async (req, res, next) => {
         let { web, app } = req.body;
-        console.log("Starte1", req.body)
+  
 
       
       if (web) {
