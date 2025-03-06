@@ -6,7 +6,7 @@ const { SliderIconModel, SliderActivityModel, HeroSlider } = require("../../../m
 const { MainPageConfigModel, ListPageConfigModel } = require("../../../models/configPages/yugrishi/config");
 const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
 const { generateImageUrl } = require("../../../utils/configUtils/generateFullURL");
-const ErrorHandler = require("../../../middlewares/error")
+const ErrorHandler = require("../../../utils/errorHandler");
 
 
 // Main page controller
