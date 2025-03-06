@@ -76,24 +76,24 @@ router.route("/getwisdompodcastconfigforuser").get(getWisdomPodcastPageConfigFor
 
 
 // Yugrishi Pooja Config Main Page Routes
-router.route("/config/create").post(upload.fields([
+router.route("/pooja/main/create").post(upload.fields([
     { name: "video_banner_image", maxCount: 1 },
     { name: "online_pooja_image", maxCount: 1 },
     { name: "offline_pooja_image", maxCount: 1 },
 ]), createOrUpdateMainPageConfig);
 
-router.route("/config/get").get(getMainPageConfig)
-router.route("/config/get/foruser").get(getMainPageConfigForUser)
+router.route("/pooja/main/get").get(getMainPageConfig)
+router.route("/pooja/main/get/foruser").get(getMainPageConfigForUser)
 
 
 // Yugrishi Pooja Config List Routes
-router.route("/config/list/create").post(upload.fields([
+router.route("/pooja/list/create").post(upload.fields([
   { name: "video_banner_image", maxCount: 1 },
   { name: "online_pooja_image", maxCount: 1 },
   { name: "offline_pooja_image", maxCount: 1 },
 ]), createOrUpdateListPageConfig);
 
-router.route("/config/list/get").get(getListPageConfig)
-router.route("/config/list/get/foruser").get(getListPageConfigForUser)
+router.route("/pooja/list/get").get(getListPageConfig)
+router.route("/pooja/list/get/foruser").get(getListPageConfigForUser)
 
 module.exports = router;

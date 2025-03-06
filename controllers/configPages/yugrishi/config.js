@@ -1,9 +1,9 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { MainPageConfig, ListPageConfig } = require("../../../models/configPages/yugrishi/config");
 const PoojaCategoryModel = require("../../../models/yugrishi_pooja_center/category");
 const PoojaEventModel = require("../../../models/yugrishi_pooja_center/event");
 const { PoojaListModel } = require("../../../models/yugrishi_pooja_center/list");
 const { SliderIconModel, SliderActivityModel, HeroSlider } = require("../../../models/yugrishi_pooja_center/slider");
+const {MainPageConfigModel, ListPageConfigModel} = require("../../../models/configPages/yugrishi/config");
 const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
 const { generateImageUrl } = require("../../../utils/configUtils/generateFullURL");
 
@@ -24,7 +24,7 @@ exports.createOrUpdateMainPageConfig = catchAsyncErrors(
     };
 
 
-    const mainPageConfig = await MainPageConfig.findOneAndUpdate(
+    const mainPageConfig = await MainPageConfigModel.findOneAndUpdate(
       {},
       {
         $set: {
@@ -64,7 +64,7 @@ exports.createOrUpdateMainPageConfig = catchAsyncErrors(
 exports.getMainPageConfig = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
 
-  const mainPage = await MainPageConfig.findOne({});
+  const mainPage = await MainPageConfigModel.findOne({});
 
   if (!mainPage) {
     return next(
@@ -104,7 +104,7 @@ exports.getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   let referencePoojaList = [];
   let occasionalPoojaList = [];
   let upcomingEventList = [];
-  const mainPage = await MainPageConfig.findOne({});
+  const mainPage = await MainPageConfigModel.findOne({});
 
   // Format the response with Dynamic SelectedLanguage selection
   const formattedData = {
@@ -295,7 +295,7 @@ exports.createOrUpdateListPageConfig = catchAsyncErrors(
       app_banner_image: cleanPathURL(app?.app_images?.app_banner_image),
     };
 
-    const ListPageConfig = await ListPageConfig.findOneAndUpdate(
+    const ListPageConfig = await ListPageConfigModel.findOneAndUpdate(
       {},
       {
         $set: {
@@ -340,7 +340,7 @@ exports.createOrUpdateListPageConfig = catchAsyncErrors(
 exports.getListPageConfig = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
 
-  const listPage = await ListPageConfig.findOne({});
+  const listPage = await ListPageConfigModel.findOne({});
   if (!listPage) {
     return next(
       new ErrorHandler("No List Page Config is Found or Fetched", 404)
@@ -371,14 +371,14 @@ exports.getListPageConfig = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
+// list for user
 exports.getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   
   const type = req.query.type || "web"; 
   const url = process.env.SERVER_URL;
   const language = req.query.selectedLanguage || "en";
   
-  const listPage = await ListPageConfig.findOne({});
+  const listPage = await ListPageConfigModel.findOne({});
   if (!listPage) {
     return next(new ErrorHandler("No List Page Config is Found or Fetched", 404));
   }
