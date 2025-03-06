@@ -120,7 +120,7 @@ exports.getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
       fullDescription: mainPage.web.overviewSection.fullDescription?.[selectedLanguage],
     },
     videoSection: {
-      video_link: mainPage.web.videoSection.video_link?.[selectedLanguage],
+      video_link: mainPage.web.videoSection.video_link,
       video_banner_image: generateImageUrl(mainPage?.web?.web_images?.video_banner_image)
     },
     poojaModelSection: {
