@@ -3,9 +3,10 @@ const PoojaCategoryModel = require("../../../models/yugrishi_pooja_center/catego
 const PoojaEventModel = require("../../../models/yugrishi_pooja_center/event");
 const { PoojaListModel } = require("../../../models/yugrishi_pooja_center/list");
 const { SliderIconModel, SliderActivityModel, HeroSlider } = require("../../../models/yugrishi_pooja_center/slider");
-const {MainPageConfigModel, ListPageConfigModel} = require("../../../models/configPages/yugrishi/config");
+const { MainPageConfigModel, ListPageConfigModel } = require("../../../models/configPages/yugrishi/config");
 const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
 const { generateImageUrl } = require("../../../utils/configUtils/generateFullURL");
+const ErrorHandler = require("../../../middlewares/error")
 
 
 // Main page controller
@@ -302,8 +303,8 @@ exports.createOrUpdateListPageConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
-          
-          
+
+
           web: {
             web_images: cleanedWebImages,
             advertisement_link: web?.advertisement_link,
@@ -311,7 +312,7 @@ exports.createOrUpdateListPageConfig = catchAsyncErrors(
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
-              
+
             },
             mob: {
               title: web?.mob?.title,
@@ -373,11 +374,11 @@ exports.getListPageConfig = catchAsyncErrors(async (req, res, next) => {
 
 // list for user
 exports.getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
-  
-  const type = req.query.type || "web"; 
+
+  const type = req.query.type || "web";
   const url = process.env.SERVER_URL;
   const language = req.query.selectedLanguage || "en";
-  
+
   const listPage = await ListPageConfigModel.findOne({});
   if (!listPage) {
     return next(new ErrorHandler("No List Page Config is Found or Fetched", 404));
@@ -394,16 +395,16 @@ exports.getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   let advertisement_image = "";
   let advertisement_link = "";
 
-  if (listPage.web.advertisement_status){
-    
+  if (listPage.web.advertisement_status) {
+
     advertisement_image = listPage.web.web_images?.advertisement_image
-    ? `${url}public${listPage.web?.web_images?.advertisement_image}`
-    : null;
+      ? `${url}public${listPage.web?.web_images?.advertisement_image}`
+      : null;
 
     advertisement_link = listPage.web?.advertisement_link || "";
   }
 
-  
+
 
   const appBannerImage = listPage.app.app_images?.app_banner_image
     ? `${url}public${listPage.app.app_images.app_banner_image}`
@@ -412,9 +413,9 @@ exports.getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   // Format the response based on type
   let formattedData = {};
 
-  if (type === "web" ) {
+  if (type === "web") {
     formattedData = {
-      
+
       meta: {
         title: listPage.metaTitle,
         description: listPage.metaDescription,
@@ -425,7 +426,7 @@ exports.getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
         desk: {
           title: listPage.web.desk.title?.[language],
           description: listPage.web.desk.description?.[language],
-          
+
         },
         mob: {
           title: listPage.web.mob.title?.[language],
