@@ -6,7 +6,7 @@ const { createYugrishiPoojaFaq, getAllYugrishiPoojaFaq, updateYugrishiPoojaFaq, 
 const { createHeroSlider, getAllHeroSlider, updateHeroSlider, getSingleHeroSlider, getAllHeroSliderListForUser, getAllSliderActivityListForUser, getAllSliderIconListForUser } = require("../controllers/yugrishi_pooja_center/slider");
 const { createSliderActivity, getAllSliderActivityList, getSingleSliderActivity, updateSliderActivity } = require("../controllers/yugrishi_pooja_center/slider");
 const { createSliderIcon, getAllSliderIconList, getSingleSliderIcon, updateSliderIcon } = require("../controllers/yugrishi_pooja_center/slider");
-const { createPoojaList, getYugrishiPoojaList, updatePoojaList, getSingleYugrishiPoojaList, createPoojaSpecificFAQ, getPoojaSpecificFAQList, updatePoojaSpecificFaq, getSinglePoojaSpecificFaq } = require("../controllers/yugrishi_pooja_center/list");
+const { createPoojaList, getYugrishiPoojaList, updatePoojaList, getSingleYugrishiPoojaList, createPoojaSpecificFAQ, getPoojaSpecificFAQList, updatePoojaSpecificFaq, getSinglePoojaSpecificFaq, getPoojaListForUser, getSinglePoojaDetailsForUser } = require("../controllers/yugrishi_pooja_center/list");
 const { createPoojaEvent, getPoojaEventList, updatePoojaEvent, getSinglePoojaEvent } = require("../controllers/yugrishi_pooja_center/event");
 const router = express.Router();
 
@@ -96,6 +96,11 @@ router.route("/poojafaq/all/:poojaId").get(getPoojaSpecificFAQList);
 router.route("/poojafaq/update/:faqId").put(updatePoojaSpecificFaq);
 router.route("/poojafaq/get/:faqId/:poojaId").get(getSinglePoojaSpecificFaq);
 
+
+
+// Yugrishi Pooja Routes for User 
+router.route("/list/user").get(getPoojaListForUser);
+router.route("/single/foruser/:poojaSlug").get(getSinglePoojaDetailsForUser);
 
 
 module.exports = router;

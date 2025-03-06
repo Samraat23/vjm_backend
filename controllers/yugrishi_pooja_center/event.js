@@ -133,7 +133,7 @@ exports.updatePoojaEvent = catchAsyncErrors(async (req, res, next) => {
 
     const eventDateTime = new Date(Number(dateTime));
     // Check if an event with the same pooja ID and exact dateTime already exists
-    const existingPoojaEventData = await PoojaEventModel.findOne({ pooja, dateTime: eventDateTime });
+    const existingPoojaEventData = await PoojaEventModel.findOne({ pooja, dateTime: eventDateTime, _id: { $ne: eventId } });
 
     if (existingPoojaEventData) {
         return next(new ErrorHandler("A Yugrishi Pooja Event already exists with the same date and time for this Pooja ID"));

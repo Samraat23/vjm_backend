@@ -1,5 +1,7 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
+const PoojaEventModel = require("../../models/yugrishi_pooja_center/event");
 const { PoojaListModel, PoojaListFAQModel } = require("../../models/yugrishi_pooja_center/list");
+const { getMatchingTagIds } = require("../../utils/configUtils/matchingTags");
 const ErrorHandler = require("../../utils/errorHandler");
 
 // Create Yugrishi Pooja List Controller 
@@ -445,3 +447,275 @@ exports.updatePoojaSpecificFaq = catchAsyncErrors(async (req, res, next) => {
         existingPoojaSpecificFaq,
     });
 });
+
+// Controller To Get the Pooja List Based on the Selected Langugae, Type and Filter Query For User
+exports.getPoojaListForUser = catchAsyncErrors(async (req, res, next) => {
+    const url = process.env.SERVER_URL;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 6;
+    const selectedLanguage = req.query.selectedLanguage ?? "en";
+    const type = req.query.type ?? "web";
+
+    const skip = (page - 1) * limit;
+
+    let query = { "active": true, [`${type}.active`]: true };
+    if (req.query.categories) {
+        query.categories = { $in: req.query.categories.split(",").map(cat => cat.trim()) };
+    }
+
+    if (req.query.tags) {
+        query.tags = { $in: req.query.tags.split(",").map(tag => tag.trim()) };
+    }
+
+    // Handle search text for title and tags
+    if (req.query.text) {
+        const textSearch = req.query.text.trim();
+        const titleField = `${type}.title.${selectedLanguage}`;
+        const matchingTagIds = await getMatchingTagIds(textSearch, selectedLanguage);
+
+        query.$or = [
+            { [titleField]: { $regex: new RegExp(textSearch, "i") } },
+            { tags: { $in: matchingTagIds } }
+        ];
+    }
+
+    let sortvalue = { sequence: 1 }
+    if (req.query.sort === "atoz") {
+        sortvalue = { [`${type}.title.${selectedLanguage}`]: 1 }
+    } else if (req.query.sort === "ztoa") {
+        sortvalue = { [`${type}.title.${selectedLanguage}`]: -1 }
+    } else if (req.query.sort === "newest") {
+        sortvalue = { createdAt: -1 }
+    } else if (req.query.sort === "oldest") {
+        sortvalue = { createdAt: 1 }
+    }
+
+    // Pooja List Fetch Start
+    let poojaList = await PoojaListModel.find(query).populate({
+        path: "categories",
+    }).populate({
+        path: "tags",
+    }).sort(sortvalue);
+
+    const totalCount = await PoojaListModel.find(query).countDocuments();
+
+    if (!poojaList) {
+        return next(
+            new ErrorHandler("No Yugrishi Pooja List are Found to Fetched", 400)
+        );
+    }
+
+    // Validate the Each Category and Tags Status is True For Yugrishi Pooja List
+    const filteredPoojaList = poojaList.filter((book) => {
+        const areAllCategoriesActive = book.categories.active;
+        const areAllTagsActive = book.tags.every((tag) => tag.active);
+        return areAllCategoriesActive && areAllTagsActive;
+    });
+
+    const formattedPoojaList = filteredPoojaList.map((poojaData) => {
+        const formattedData = { ...poojaData._doc };
+
+        if (type === "web") {
+            delete formattedData.app;
+            if (poojaData.web) {
+                if (poojaData.web) {
+                    formattedData.web.title = poojaData.web.title?.[selectedLanguage] || "";
+                    formattedData.web.description = poojaData.web.description?.[selectedLanguage] || "";
+                    formattedData.web.shortDescription = poojaData.web.shortDescription?.[selectedLanguage] || "";
+                }
+            }
+        }
+        if (type === "app") {
+            delete formattedData.web;
+            if (poojaData.app) {
+                if (poojaData.app) {
+                    formattedData.app.title = poojaData.app.title?.[selectedLanguage] || "";
+                    formattedData.app.description = poojaData.app.description?.[selectedLanguage] || "";
+                    formattedData.app.shortDescription = poojaData.app.shortDescription?.[selectedLanguage] || "";
+                }
+            }
+        }
+        return formattedData;
+    });
+
+    for (let poojaData of formattedPoojaList) {
+        if (poojaData.desk_banner_image) {
+            poojaData.desk_banner_image = `${url}public${poojaData.desk_banner_image}`;
+        }
+        if (poojaData.mob_banner_image) {
+            poojaData.mob_banner_image = `${url}public${poojaData.mob_banner_image}`;
+        }
+        if (poojaData.thumbnail_image) {
+            poojaData.thumbnail_image = `${url}public${poojaData.thumbnail_image}`;
+        }
+    }
+
+    // Apply pagination
+    const paginatedList = formattedPoojaList.slice(skip, skip + limit);
+
+    res.status(200).json({
+        success: true,
+        message: "All Yugrishi Pooja Book List is Fetched Successfully",
+        yugrishiPoojaList: paginatedList,
+        currentPage: page,
+        limit: limit,
+        skip: skip,
+        totalPage: Math.ceil(totalCount / limit),
+        totalPoojaCount: totalCount,
+    });
+});
+
+
+// Controller To Get the Single Pooja List Based on the Selected Langugae and Type For User
+exports.getSinglePoojaDetailsForUser = catchAsyncErrors(async (req, res, next) => {
+    const url = process.env.SERVER_URL;
+    const type = req.query.type ?? "web";
+    const selectedLanguage = req.query.selectedLanguage ?? "en";
+    const poojaSlug = req.params.poojaSlug;
+
+    let response = null;
+    let poojaSpecificFAQ = [];
+
+    const existingPoojaList =
+        await PoojaListModel.findOne({ slug: poojaSlug, active: true }).populate({
+            path: "categories",
+        }).populate({
+            path: "mainItems"
+        }).populate({
+            path: "subItems"
+        });
+
+    if (!existingPoojaList) {
+        return new ErrorHandler(
+            "Yugrishi Pooja List Doesn't Existing or Found",
+            404
+        );
+    }
+
+
+    // Found the Exisitng Pooja Have Some Upcoming Event or Not
+    const exisitngPoojaEvent = await PoojaEventModel.findOne({ pooja: existingPoojaList?._id, active: true, dateTime: { $gte: new Date() } });
+
+
+    // Found the Existing Pooja Specific FAQ List
+    const existingPoojaFAQList = await PoojaListFAQModel.find({ pooja: existingPoojaList?._id, active: true }).sort({ sequnece: 1 });
+
+    if (Array.isArray(existingPoojaFAQList) && existingPoojaFAQList?.length > 0) {
+        poojaSpecificFAQ = existingPoojaFAQList?.map((poojaFAQData) => {
+            return {
+                ...poojaFAQData._doc,
+                faq: {
+                    question: poojaFAQData?.faq?.question[selectedLanguage] || '',
+                    answer: poojaFAQData?.faq?.answer[selectedLanguage] || ''
+                }
+            }
+        })
+    }
+
+    console.log("The poojaSpecificFAQ Value is:", poojaSpecificFAQ);
+
+    if (existingPoojaList) {
+        const formattedData = { ...existingPoojaList._doc }
+        if (type === "web") {
+            delete formattedData.app
+            if (formattedData.web) {
+                formattedData.web.title = formattedData.web.title?.[selectedLanguage] || "";
+                formattedData.web.description = formattedData.web.description?.[selectedLanguage] || "";
+                formattedData.web.shortDescription = formattedData.web.shortDescription?.[selectedLanguage] || "";
+            }
+        }
+        if (type === "app") {
+            delete formattedData.web;
+            if (formattedData.app) {
+                formattedData.app.title = formattedData.app.title?.[selectedLanguage] || "";
+                formattedData.app.description = formattedData.app.description?.[selectedLanguage] || "";
+                formattedData.app.shortDescription = formattedData.app.shortDescription?.[selectedLanguage] || "";
+            }
+        }
+
+        // **Construct the itemsList array**
+        formattedData.itemsList = formattedData.mainItems.map(mainItem => {
+            return {
+                ...mainItem._doc,
+                content: {
+                    title: mainItem.content?.title[selectedLanguage] || "",
+                    shortDescription: mainItem.content?.shortDescription[selectedLanguage] || "",
+                    description: mainItem.content?.description[selectedLanguage] || "",
+                },
+                subItems: formattedData.subItems
+                    .filter(subItem => subItem.mainItems.some(id => id.toString() === mainItem._id.toString()))
+                    .map(subItem => ({
+                        ...subItem._doc,
+                        content: {
+                            title: subItem.content?.title[selectedLanguage] || "",
+                            shortDescription: subItem.content?.shortDescription[selectedLanguage] || "",
+                            description: subItem.content?.description[selectedLanguage] || "",
+                        }
+                    }))
+            };
+        });
+
+        // Remove `mainItems` and `subItems` as they're now inside `itemsList`
+        delete formattedData.mainItems;
+        delete formattedData.subItems;
+
+        // ✅ If an upcoming event exists, take the banner and thumbnail from it
+        if (exisitngPoojaEvent) {
+            formattedData.desk_banner_image = exisitngPoojaEvent.desk_banner_image
+                ? `${url}public${exisitngPoojaEvent.desk_banner_image}`
+                : formattedData.desk_banner_image;
+
+            formattedData.mob_banner_image = exisitngPoojaEvent.mob_banner_image
+                ? `${url}public${exisitngPoojaEvent.mob_banner_image}`
+                : formattedData.mob_banner_image;
+
+            formattedData.thumbnail_image = exisitngPoojaEvent.thumbnail_image
+                ? `${url}public${exisitngPoojaEvent.thumbnail_image}`
+                : formattedData.thumbnail_image;
+        } else {
+            // If no event, take from the pooja list
+            formattedData.desk_banner_image = formattedData.desk_banner_image
+                ? `${url}public${formattedData.desk_banner_image}`
+                : formattedData.desk_banner_image;
+
+            formattedData.mob_banner_image = formattedData.mob_banner_image
+                ? `${url}public${formattedData.mob_banner_image}`
+                : formattedData.mob_banner_image;
+
+            formattedData.thumbnail_image = formattedData.thumbnail_image
+                ? `${url}public${formattedData.thumbnail_image}`
+                : formattedData.thumbnail_image;
+        }
+
+        if (formattedData?.categories) {
+            let newCategory = { ...formattedData?.categories._doc };
+
+            // Explicitly delete the opposite type field
+            if (type === "web") {
+                delete newCategory.app;
+            } else if (type === "app") {
+                delete newCategory.web;
+            }
+
+            // Add selected language data
+            newCategory[type] = {
+                title: newCategory?.[type]?.title?.[selectedLanguage] || '',
+                description: newCategory?.[type]?.description?.[selectedLanguage] || '',
+                shortDescription: newCategory?.[type]?.shortDescription?.[selectedLanguage] || ''
+            };
+
+            formattedData.categories = newCategory;
+        };
+
+        response = formattedData;
+    }
+
+
+    res.status(200).json({
+        success: true,
+        message: "Yugrishi Pooja List is Fetched Successfully",
+        poojaData: response,
+        poojaSpecificFAQ: poojaSpecificFAQ,
+    });
+}
+);
