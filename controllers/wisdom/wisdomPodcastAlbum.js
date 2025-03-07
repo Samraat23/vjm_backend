@@ -646,7 +646,9 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
         })
         .populate({
           path: "categories",
-        });
+        }).populate({
+          path: "parentAlbum"
+        })
 
 
     if (!existingWisdomPodcastEpisode) {
@@ -697,6 +699,9 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
           ...tag._doc,
           title: tag.title?.[selectedLanguage] || ""
         }));
+      }
+      if(formattedData?.parentAlbum){
+        formattedData.parentAlbum = formattedData?.parentAlbum?.[type]?.title[selectedLanguage]
       }
       response = formattedData;
     }
