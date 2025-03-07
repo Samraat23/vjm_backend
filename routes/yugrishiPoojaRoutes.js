@@ -1,6 +1,6 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
-const { createPoojaCategory, getPoojaCategoryList, updatePoojaCategory, getSinglePoojaCategory } = require("../controllers/yugrishi_pooja_center/category");
+const { createPoojaCategory, getPoojaCategoryList, updatePoojaCategory, getSinglePoojaCategory, getPoojaCategoryForUser } = require("../controllers/yugrishi_pooja_center/category");
 const { createPoojaMainItems, getPoojaMainItemsList, updatePoojaMainItem, getSinglePoojaMainItem, createPoojaSubItems, getPoojaSubItemsList, getSinglePoojaSubItem, updatePoojaSubItem, getSubItemsBasedOnMainItems } = require("../controllers/yugrishi_pooja_center/items");
 const { createYugrishiPoojaFaq, getAllYugrishiPoojaFaq, updateYugrishiPoojaFaq, getSingleYugrishiPoojaFaq, getYugrishiPoojaFAQForUser } = require("../controllers/yugrishi_pooja_center/faq");
 const { createHeroSlider, getAllHeroSlider, updateHeroSlider, getSingleHeroSlider, getAllHeroSliderListForUser, getAllSliderActivityListForUser, getAllSliderIconListForUser } = require("../controllers/yugrishi_pooja_center/slider");
@@ -101,6 +101,7 @@ router.route("/poojafaq/get/:faqId/:poojaId").get(getSinglePoojaSpecificFaq);
 // Yugrishi Pooja Routes for User 
 router.route("/list/user").get(getPoojaListForUser);
 router.route("/single/foruser/:poojaSlug").get(getSinglePoojaDetailsForUser);
+router.route("/category/user/all").get(getPoojaCategoryForUser);
 
 
 module.exports = router;

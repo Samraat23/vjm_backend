@@ -1,4 +1,5 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
+const PoojaCategoryModel = require("../../models/yugrishi_pooja_center/category");
 const PoojaEventModel = require("../../models/yugrishi_pooja_center/event");
 const { PoojaListModel, PoojaListFAQModel } = require("../../models/yugrishi_pooja_center/list");
 const { getMatchingTagIds } = require("../../utils/configUtils/matchingTags");
@@ -459,12 +460,17 @@ exports.getPoojaListForUser = catchAsyncErrors(async (req, res, next) => {
     const skip = (page - 1) * limit;
 
     let query = { "active": true, [`${type}.active`]: true };
-    if (req.query.categories) {
-        query.categories = { $in: req.query.categories.split(",").map(cat => cat.trim()) };
+    if (req.query.categoryId) {
+        query.categories = { $in: req.query.categoryId.trim() };
     }
 
     if (req.query.tags) {
         query.tags = { $in: req.query.tags.split(",").map(tag => tag.trim()) };
+    }
+
+    if (req.query.contentType) {
+        const matchingCategories = await getMatchingPoojaCategoryType(req.query.contentType)
+        query.categories = { $in: matchingCategories };
     }
 
     // Handle search text for title and tags
@@ -493,8 +499,6 @@ exports.getPoojaListForUser = catchAsyncErrors(async (req, res, next) => {
     // Pooja List Fetch Start
     let poojaList = await PoojaListModel.find(query).populate({
         path: "categories",
-    }).populate({
-        path: "tags",
     }).sort(sortvalue);
 
     const totalCount = await PoojaListModel.find(query).countDocuments();
@@ -506,15 +510,13 @@ exports.getPoojaListForUser = catchAsyncErrors(async (req, res, next) => {
     }
 
     // Validate the Each Category and Tags Status is True For Yugrishi Pooja List
-    const filteredPoojaList = poojaList.filter((book) => {
-        const areAllCategoriesActive = book.categories.active;
-        const areAllTagsActive = book.tags.every((tag) => tag.active);
-        return areAllCategoriesActive && areAllTagsActive;
+    const filteredPoojaList = poojaList.filter((pooja) => {
+        const areAllCategoriesActive = pooja.categories.active;
+        return areAllCategoriesActive;
     });
 
     const formattedPoojaList = filteredPoojaList.map((poojaData) => {
         const formattedData = { ...poojaData._doc };
-
         if (type === "web") {
             delete formattedData.app;
             if (poojaData.web) {
@@ -592,11 +594,6 @@ exports.getSinglePoojaDetailsForUser = catchAsyncErrors(async (req, res, next) =
         );
     }
 
-
-    // Found the Exisitng Pooja Have Some Upcoming Event or Not
-    const exisitngPoojaEvent = await PoojaEventModel.findOne({ pooja: existingPoojaList?._id, active: true, dateTime: { $gte: new Date() } });
-
-
     // Found the Existing Pooja Specific FAQ List
     const existingPoojaFAQList = await PoojaListFAQModel.find({ pooja: existingPoojaList?._id, active: true }).sort({ sequnece: 1 });
 
@@ -611,8 +608,6 @@ exports.getSinglePoojaDetailsForUser = catchAsyncErrors(async (req, res, next) =
             }
         })
     }
-
-    console.log("The poojaSpecificFAQ Value is:", poojaSpecificFAQ);
 
     if (existingPoojaList) {
         const formattedData = { ...existingPoojaList._doc }
@@ -659,33 +654,17 @@ exports.getSinglePoojaDetailsForUser = catchAsyncErrors(async (req, res, next) =
         delete formattedData.mainItems;
         delete formattedData.subItems;
 
-        // ✅ If an upcoming event exists, take the banner and thumbnail from it
-        if (exisitngPoojaEvent) {
-            formattedData.desk_banner_image = exisitngPoojaEvent.desk_banner_image
-                ? `${url}public${exisitngPoojaEvent.desk_banner_image}`
-                : formattedData.desk_banner_image;
+        formattedData.desk_banner_image = formattedData.desk_banner_image
+            ? `${url}public${formattedData.desk_banner_image}`
+            : formattedData.desk_banner_image;
 
-            formattedData.mob_banner_image = exisitngPoojaEvent.mob_banner_image
-                ? `${url}public${exisitngPoojaEvent.mob_banner_image}`
-                : formattedData.mob_banner_image;
+        formattedData.mob_banner_image = formattedData.mob_banner_image
+            ? `${url}public${formattedData.mob_banner_image}`
+            : formattedData.mob_banner_image;
 
-            formattedData.thumbnail_image = exisitngPoojaEvent.thumbnail_image
-                ? `${url}public${exisitngPoojaEvent.thumbnail_image}`
-                : formattedData.thumbnail_image;
-        } else {
-            // If no event, take from the pooja list
-            formattedData.desk_banner_image = formattedData.desk_banner_image
-                ? `${url}public${formattedData.desk_banner_image}`
-                : formattedData.desk_banner_image;
-
-            formattedData.mob_banner_image = formattedData.mob_banner_image
-                ? `${url}public${formattedData.mob_banner_image}`
-                : formattedData.mob_banner_image;
-
-            formattedData.thumbnail_image = formattedData.thumbnail_image
-                ? `${url}public${formattedData.thumbnail_image}`
-                : formattedData.thumbnail_image;
-        }
+        formattedData.thumbnail_image = formattedData.thumbnail_image
+            ? `${url}public${formattedData.thumbnail_image}`
+            : formattedData.thumbnail_image;
 
         if (formattedData?.categories) {
             let newCategory = { ...formattedData?.categories._doc };
@@ -719,3 +698,11 @@ exports.getSinglePoojaDetailsForUser = catchAsyncErrors(async (req, res, next) =
     });
 }
 );
+
+// Helper Function to get Type based Categories Id for Pooja List 
+const getMatchingPoojaCategoryType = async (type) => {
+    const matchingCategoryType = await PoojaCategoryModel.find({ type: type });
+    return matchingCategoryType?.map((matchCat) => matchCat._id);
+}
+
+
