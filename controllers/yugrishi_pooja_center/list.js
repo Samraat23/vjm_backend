@@ -135,11 +135,11 @@ exports.getYugrishiPoojaList = catchAsyncErrors(async (req, res, next) => {
 
     let poojaList;
     if (req.query.exportData === "true") {
-        poojaList = await PoojaListModel.find(query).populate({ path: "categories" }).populate({ path: "mainItems" }).populate({ path: "subItems" });
+        poojaList = await PoojaListModel.find(query).populate({ path: "categories" }).populate({ path: "mainItems" }).populate({ path: "subItems" }).sort({ createdAt: -1 });
     } else {
         poojaList = await PoojaListModel.find(query).populate({ path: "categories" }).populate({ path: "mainItems" }).populate({ path: "subItems" })
             .limit(limit)
-            .skip(skip);
+            .skip(skip).sort({ createdAt: -1 });
     }
     const totalCount = await PoojaListModel.find(query).countDocuments();
 
@@ -468,10 +468,14 @@ exports.getPoojaListForUser = catchAsyncErrors(async (req, res, next) => {
         query.tags = { $in: req.query.tags.split(",").map(tag => tag.trim()) };
     }
 
+    console.log("The req.query.contentType is:", req.query.contentType);
+
     if (req.query.contentType) {
-        const matchingCategories = await getMatchingPoojaCategoryType(req.query.contentType)
-        query.categories = { $in: matchingCategories };
+        const matchingCategories = await getMatchingPoojaCategoryType(req.query.contentType, type)
+        console.log("The matchingCategories value is:", matchingCategories);
+        query.categories = { $in: req.query.categoryId ? [req.query.categoryId, ...matchingCategories] : matchingCategories };
     }
+
 
     // Handle search text for title and tags
     if (req.query.text) {
@@ -496,6 +500,8 @@ exports.getPoojaListForUser = catchAsyncErrors(async (req, res, next) => {
         sortvalue = { createdAt: 1 }
     }
 
+
+    console.log("The final query value is:", query);
     // Pooja List Fetch Start
     let poojaList = await PoojaListModel.find(query).populate({
         path: "categories",
@@ -524,6 +530,7 @@ exports.getPoojaListForUser = catchAsyncErrors(async (req, res, next) => {
                     formattedData.web.title = poojaData.web.title?.[selectedLanguage] || "";
                     formattedData.web.description = poojaData.web.description?.[selectedLanguage] || "";
                     formattedData.web.shortDescription = poojaData.web.shortDescription?.[selectedLanguage] || "";
+                    formattedData.web.cardShortDescription = poojaData.web.cardShortDescription?.[selectedLanguage] || "";
                 }
             }
         }
@@ -534,6 +541,7 @@ exports.getPoojaListForUser = catchAsyncErrors(async (req, res, next) => {
                     formattedData.app.title = poojaData.app.title?.[selectedLanguage] || "";
                     formattedData.app.description = poojaData.app.description?.[selectedLanguage] || "";
                     formattedData.app.shortDescription = poojaData.app.shortDescription?.[selectedLanguage] || "";
+                    formattedData.app.cardShortDescription = poojaData.app.cardShortDescription?.[selectedLanguage] || "";
                 }
             }
         }
@@ -617,6 +625,7 @@ exports.getSinglePoojaDetailsForUser = catchAsyncErrors(async (req, res, next) =
                 formattedData.web.title = formattedData.web.title?.[selectedLanguage] || "";
                 formattedData.web.description = formattedData.web.description?.[selectedLanguage] || "";
                 formattedData.web.shortDescription = formattedData.web.shortDescription?.[selectedLanguage] || "";
+                formattedData.web.cardShortDescription = formattedData.web.cardShortDescription?.[selectedLanguage] || "";
             }
         }
         if (type === "app") {
@@ -625,6 +634,7 @@ exports.getSinglePoojaDetailsForUser = catchAsyncErrors(async (req, res, next) =
                 formattedData.app.title = formattedData.app.title?.[selectedLanguage] || "";
                 formattedData.app.description = formattedData.app.description?.[selectedLanguage] || "";
                 formattedData.app.shortDescription = formattedData.app.shortDescription?.[selectedLanguage] || "";
+                formattedData.app.cardShortDescription = poojaData.app.cardShortDescription?.[selectedLanguage] || "";
             }
         }
 
@@ -700,8 +710,8 @@ exports.getSinglePoojaDetailsForUser = catchAsyncErrors(async (req, res, next) =
 );
 
 // Helper Function to get Type based Categories Id for Pooja List 
-const getMatchingPoojaCategoryType = async (type) => {
-    const matchingCategoryType = await PoojaCategoryModel.find({ type: type });
+const getMatchingPoojaCategoryType = async (contentType, type) => {
+    const matchingCategoryType = await PoojaCategoryModel.find({ type: contentType, active: true, [`${type}.active`]: true });
     return matchingCategoryType?.map((matchCat) => matchCat._id);
 }
 

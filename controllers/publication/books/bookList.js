@@ -428,7 +428,7 @@ exports.getPublicationBookListForUser = catchAsyncErrors(async (req, res, next) 
             formattedData.authors = formattedData?.authors?.map((author) => ({
                 ...author._doc,
                 title: author?.title?.[selectedLanguage] || '',
-                
+
             }))
         }
         if (type === "web") {
@@ -518,6 +518,9 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
     const url = process.env.SERVER_URL;
     const type = req.query.type ?? "web";
     const selectedLanguage = req.query.selectedLanguage ?? "en";
+    const bookType = req.query.bookType ?? "";
+
+    console.log("The requested Book Type value is:", bookType);
     const bookSlug = req.params.bookSlug;
 
     let formattedRelatedList = [];
@@ -642,8 +645,8 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
         let relatedQuery = {
             active: true,
             [`${type}.active`]: true,
-            // tags: { $in: tagIds },
-            book_type: existingBookList?.book_type,
+            // book_type: existingBookList?.book_type,
+            [`book_type.${bookType}`]: true,
             _id: { $ne: existingBookList._id },
         };
 
@@ -653,6 +656,7 @@ exports.getSingleBookForUserBasedOnSlug = catchAsyncErrors(async (req, res, next
 
         // Related BooK List Fetching Based on the Type and Tags
         let relatedList = await BookList.find(relatedQuery).sort({ _id: -1 }).limit(10).populate({ path: "categories", select: "name active web.active app.active" }).populate({ path: "tags" });
+
         // Validate the Each Category and Tags Status is True For Latest Article
         const formattedRelatedDataList = relatedList.filter((relatedData) => {
             const areAllCategoriesActive = relatedData.categories.every((cat) => cat.active && cat[type].active);

@@ -53,6 +53,7 @@ const poojaListSchema = new mongoose.Schema({
         title: languageSchema,
         shortDescription: languageSchema,
         description: languageSchema,
+        cardShortDescription: languageSchema,
         active: {
             type: Boolean,
             default: false
@@ -62,6 +63,7 @@ const poojaListSchema = new mongoose.Schema({
         title: languageSchema,
         shortDescription: languageSchema,
         description: languageSchema,
+        cardShortDescription: languageSchema,
         active: {
             type: Boolean,
             default: false

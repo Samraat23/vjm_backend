@@ -182,7 +182,7 @@ exports.getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   }
 
   // Fetch the Pooja By Reference List
-  const categoiresHavingReferenceType = await PoojaCategoryModel.find({ type: "reference", active: true }).select("name type web").sort({ sequence: 1 });
+  const categoiresHavingReferenceType = await PoojaCategoryModel.find({ type: "reference", active: true, [`${type}.active`]: true }).select("name type web").sort({ sequence: 1 });
   referencePoojaList = await Promise.all(
     categoiresHavingReferenceType.map(async (categoryData) => {
       // Fetch All the Pooja List the Having the corresponding Category Id categories key name in mongodb
@@ -208,8 +208,8 @@ exports.getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
       };
     }));
 
-  // Fetch the Pooja By Occasion List
-  const categoiresHavingOcassionType = await PoojaCategoryModel.find({ type: "occasion", active: true }).select("name type web").sort({ sequence: 1 });
+  // Fetch the Pooja By Occasion Lists
+  const categoiresHavingOcassionType = await PoojaCategoryModel.find({ type: "occasion", active: true, [`${type}.active`]: true }).select("name type web").sort({ sequence: 1 });
   occasionalPoojaList = await Promise.all(
     categoiresHavingOcassionType.map(async (categoryData) => {
       // Fetch All the Pooja List the Having the corresponding Category Id categories key name in mongodb
@@ -254,6 +254,7 @@ exports.getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
       title: event.content.title[selectedLanguage] || event.content.title["en"],
       shortDescription: event.content.shortDescription[selectedLanguage] || event.content.shortDescription["en"],
       description: event.content.description[selectedLanguage] || event.content.description["en"],
+      location: event.content.location[selectedLanguage] || event.content.location["en"]
     },
     pooja: event.pooja,
     thumbnail_image: event.thumbnail_image ? generateImageUrl(event?.thumbnail_image) : null,

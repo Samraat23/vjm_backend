@@ -30,6 +30,7 @@ const eventSchema = new mongoose.Schema({
         title: languageSchema,
         shortDescription: languageSchema,
         description: languageSchema,
+        location: languageSchema,
     },
     active: {
         type: Boolean,
