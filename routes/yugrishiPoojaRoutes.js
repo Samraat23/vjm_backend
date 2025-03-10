@@ -8,6 +8,7 @@ const { createSliderActivity, getAllSliderActivityList, getSingleSliderActivity,
 const { createSliderIcon, getAllSliderIconList, getSingleSliderIcon, updateSliderIcon } = require("../controllers/yugrishi_pooja_center/slider");
 const { createPoojaList, getYugrishiPoojaList, updatePoojaList, getSingleYugrishiPoojaList, createPoojaSpecificFAQ, getPoojaSpecificFAQList, updatePoojaSpecificFaq, getSinglePoojaSpecificFaq, getPoojaListForUser, getSinglePoojaDetailsForUser } = require("../controllers/yugrishi_pooja_center/list");
 const { createPoojaEvent, getPoojaEventList, updatePoojaEvent, getSinglePoojaEvent } = require("../controllers/yugrishi_pooja_center/event");
+const { createPurnimaList, getPurnimaList, updatePurnimaList, getSinglePurnimaList } = require("../controllers/yugrishi_pooja_center/purnima");
 const router = express.Router();
 
 
@@ -88,14 +89,17 @@ router.route("/event/all").get(getPoojaEventList);
 router.route("/event/update/:eventId").put(upload.fields([{ name: "desk_banner_image", maxCount: 5 }, { name: "mob_banner_image", maxCount: 5 }, { name: "thumbnail_image", maxCount: 5 }]), updatePoojaEvent);
 router.route("/event/get/:eventId").get(getSinglePoojaEvent);
 
-
-
 // Yugrishi Pooja Specific FAQ Routes
 router.route("/poojafaq/create/:poojaId").post(createPoojaSpecificFAQ);
 router.route("/poojafaq/all/:poojaId").get(getPoojaSpecificFAQList);
 router.route("/poojafaq/update/:faqId").put(updatePoojaSpecificFaq);
 router.route("/poojafaq/get/:faqId/:poojaId").get(getSinglePoojaSpecificFaq);
 
+// Yugrishi Pooja Purnima List
+router.route("/purnima/create").post(upload.fields([]), createPurnimaList);
+router.route("/purnima/all").get(getPurnimaList);
+router.route("/purnima/update/:purnimaId").put(upload.fields([]), updatePurnimaList);
+router.route("/purnima/get/:purnimaId").get(getSinglePurnimaList);
 
 
 // Yugrishi Pooja Routes for User 

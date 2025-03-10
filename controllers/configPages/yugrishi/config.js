@@ -7,6 +7,7 @@ const { MainPageConfigModel, ListPageConfigModel } = require("../../../models/co
 const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
 const { generateImageUrl } = require("../../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../../utils/errorHandler");
+const PoojaPurnimaModel = require("../../../models/yugrishi_pooja_center/purnima");
 
 
 // Main page controller
@@ -105,6 +106,7 @@ exports.getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   let referencePoojaList = [];
   let occasionalPoojaList = [];
   let upcomingEventList = [];
+  let purnimaList = [];
   const mainPage = await MainPageConfigModel.findOne({});
 
   // Format the response with Dynamic SelectedLanguage selection
@@ -261,6 +263,26 @@ exports.getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
     dateTime: event.dateTime
   }));
 
+
+  // Fetch Purnima for the Main Page Purnima List
+  const existingPurnimaList = await PoojaPurnimaModel.find({ active: true }).populate({ path: "pooja", select: `web app slug` }).sort({ sequence: -1 });
+
+  if (existingPurnimaList) {
+    purnimaList = existingPurnimaList?.map((purnimaData) => ({
+      ...purnimaData._doc,
+      content: {
+        title: purnimaData?.content?.title[selectedLanguage] ?? '',
+        date: purnimaData?.content?.date[selectedLanguage] ?? '',
+        time: purnimaData?.content?.time[selectedLanguage] ?? '',
+        vrat: purnimaData?.content?.vrat[selectedLanguage] ?? ''
+      },
+      pooja: {
+        title: purnimaData?.pooja?.[type]?.title[selectedLanguage] ?? '',
+        slug: purnimaData?.pooja?.slug
+      }
+    }))
+  }
+
   res.status(200).json({
     success: true,
     message: "Main Config Page Data is Fetched Successfully",
@@ -271,6 +293,7 @@ exports.getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
     referencePoojaList: referencePoojaList || [],
     occasionalPoojaList: occasionalPoojaList || [],
     upcomingEventList: upcomingEventList || [],
+    purnimaList: purnimaList || [],
   });
 });
 

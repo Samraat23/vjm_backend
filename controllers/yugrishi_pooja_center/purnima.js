@@ -28,8 +28,8 @@ exports.createPurnimaList = catchAsyncErrors(
         const purnimaList = await PoojaPurnimaModel.create({
             name: name,
             pooja: pooja,
-            content: content && content.parse(web),
             sequence: sequence,
+            content: content && JSON.parse(content),
         });
 
         res.status(200).json({
@@ -60,9 +60,9 @@ exports.getPurnimaList = catchAsyncErrors(async (req, res, next) => {
 
     let purnimaList;
     if (req.query.exportData === "true") {
-        purnimaList = await PoojaPurnimaModel.find(query).sort({ createdAt: -1 });
+        purnimaList = await PoojaPurnimaModel.find(query).sort({ createdAt: -1 }).populate({ path: "pooja" });
     } else {
-        purnimaList = await PoojaPurnimaModel.find(query)
+        purnimaList = await PoojaPurnimaModel.find(query).populate({ path: "pooja" })
             .limit(limit)
             .skip(skip).sort({ createdAt: -1 });
     }
@@ -89,157 +89,65 @@ exports.getPurnimaList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get the Single Yugrishi Purnima List
 exports.getSinglePurnimaList = catchAsyncErrors(
     async (req, res, next) => {
-        const url = req.protocol + "://" + req.get("host");
         const purnimaId = req.params.purnimaId;
 
-        let existingpurnimaList = await purnimaListModel.findById(
-            poojaId
+        let existingPurnimaList = await PoojaPurnimaModel.findById(
+            purnimaId
         ).populate({
-            path: "categories",
-        }).populate({ path: "mainItems" }).populate({ path: "subItems" }).lean();
+            path: "pooja"
+        }).lean();
 
-        if (!existingpurnimaList) {
+        if (!existingPurnimaList) {
             return new ErrorHandler("Yugrishi Pooja List Doesn't Existing or Found", 404);
-        }
-
-
-        // Create a mapping of mainItemId to its title/name
-        const mainItemTitleMap = {};
-        existingpurnimaList.mainItems.forEach((mainItem) => {
-            mainItemTitleMap[mainItem._id.toString()] = mainItem.name; // Assuming mainItem has a 'name' field
-        });
-
-        // Modifying subItems with formatted names
-        existingpurnimaList.subItems = existingpurnimaList.subItems.map((subItem) => {
-            // Check if subItem.mainItems is an array
-            if (Array.isArray(subItem.mainItems)) {  // Fix: Use mainItems instead of mainItem
-                // Get the titles of associated mainItems
-                const mainItemTitles = subItem.mainItems
-                    .map((id) => mainItemTitleMap[id.toString()] || null)
-                    .filter((name) => name !== null); // Remove null values
-
-                return {
-                    ...subItem,
-                    name: mainItemTitles.length > 0
-                        ? `(${mainItemTitles.join(", ")}) ${subItem.name}` // Format name
-                        : subItem.name,
-                };
-            }
-
-            return subItem; // Return as is if mainItems is not an array
-        });
-
-
-        if (existingpurnimaList) {
-            existingpurnimaList.desk_banner_image
-                ? (existingpurnimaList.desk_banner_image = `${url}/public${existingpurnimaList?.desk_banner_image}`)
-                : existingpurnimaList?.desk_banner_image;
-            existingpurnimaList.mob_banner_image
-                ? (existingpurnimaList.mob_banner_image = `${url}/public${existingpurnimaList?.mob_banner_image}`)
-                : existingpurnimaList?.mob_banner_image;
-            existingpurnimaList.thumbnail_image
-                ? (existingpurnimaList.thumbnail_image = `${url}/public${existingpurnimaList?.thumbnail_image}`)
-                : existingpurnimaList?.thumbnail_image;
         }
 
         res.status(200).json({
             success: true,
-            message: "Yugrishi Pooja List is Fetched Successfully",
-            YugrishipurnimaData: existingpurnimaList,
+            message: "Yugrishi Purnima List is Fetched Successfully",
+            YugrishipurnimaData: existingPurnimaList,
         });
     }
 );
 
-//Controller To Update Yugrishi Pooja List
-exports.updatepurnimaList = catchAsyncErrors(async (req, res, next) => {
-    const poojaId = req.params.poojaId;
+//Controller To Update Yugrishi Purnima List
+exports.updatePurnimaList = catchAsyncErrors(async (req, res, next) => {
+    const purnimaId = req.params.purnimaId;
     let {
-        title,
-        shortDescription,
-        slug,
+        name,
         sequence,
-        categories,
-        mainItems,
-        subItems,
-        metaTitle,
-        metaKeywords,
-        metaDescription,
-        web,
-        app,
+        pooja,
+        content,
         active,
     } = req.body;
 
     // Fetch the existing Pooja List
-    const existingpurnimaList = await purnimaListModel.findById(
-        poojaId
+    const existingPurnimaList = await PoojaPurnimaModel.findById(
+        purnimaId
     );
-    if (!existingpurnimaList) {
-        return next(new ErrorHandler("Existing Pooja List is Not Found", 400));
+    if (!existingPurnimaList) {
+        return next(new ErrorHandler("Existing Pooja Purnima List is Not Found", 400));
     }
 
-    if (categories !== undefined) {
-        if (typeof categories === "string") {
-            categories = categories.trim();
+    if (pooja !== undefined) {
+        if (typeof pooja === "string") {
+            pooja = pooja.trim();
         }
     }
 
-    if (mainItems !== undefined) {
-        if (mainItems) {
-            mainItems = mainItems.split(",").filter(Boolean);
-        } else {
-            mainItems = [];
-        }
-    }
-    if (subItems !== undefined) {
-        if (subItems) {
-            subItems = subItems.split(",").filter(Boolean);
-        } else {
-            subItems = [];
-        }
-    };
 
-
-
-    // Update Pooja List Details 
-    if (title) existingpurnimaList.title = title;
-    if (shortDescription)
-        existingpurnimaList.shortDescription = shortDescription;
+    // Update Pooja Purnima List Details 
+    if (name) existingPurnimaList.name = name;
     if (active !== null && active !== undefined)
-        existingpurnimaList.active = active;
-    if (slug) existingpurnimaList.slug = slug;
-    if (metaTitle) existingpurnimaList.metaTitle = metaTitle;
-    if (metaDescription)
-        existingpurnimaList.metaDescription = metaDescription;
-    if (metaKeywords) existingpurnimaList.metaKeywords = metaKeywords;
-    if (categories) existingpurnimaList.categories = categories;
-    if (mainItems) existingpurnimaList.mainItems = mainItems;
-    if (subItems) existingpurnimaList.subItems = subItems;
-    if (sequence) existingpurnimaList.sequence = sequence;
-    if (web) existingpurnimaList.web = JSON.parse(web);
-    if (app) existingpurnimaList.app = JSON.parse(app);
+        existingPurnimaList.active = active;
+    if (pooja) existingPurnimaList.pooja = pooja;
+    if (sequence) existingPurnimaList.sequence = sequence;
+    if (content) existingPurnimaList.content = JSON.parse(content);
 
-    if (req.files) {
-        const {
-            thumbnail_image,
-            desk_banner_image,
-            mob_banner_image,
-        } = req.files;
-        if (thumbnail_image) {
-            existingpurnimaList.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
-        }
-        if (desk_banner_image) {
-            existingpurnimaList.desk_banner_image = `/images/${desk_banner_image[0]?.filename}`;
-        }
-        if (mob_banner_image) {
-            existingpurnimaList.mob_banner_image = `/images/${mob_banner_image[0]?.filename}`;
-        }
-    }
-
-    await existingpurnimaList.save();
+    await existingPurnimaList.save();
 
     res.status(200).json({
         success: true,
-        message: "Yugrishi Pooja List is Updated Successfully",
-        existingpurnimaList,
+        message: "Yugrishi Pooja Purnima List is Updated Successfully",
+        existingPurnimaList,
     });
 });

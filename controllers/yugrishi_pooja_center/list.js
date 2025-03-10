@@ -460,22 +460,53 @@ exports.getPoojaListForUser = catchAsyncErrors(async (req, res, next) => {
     const skip = (page - 1) * limit;
 
     let query = { "active": true, [`${type}.active`]: true };
-    if (req.query.categoryId) {
-        query.categories = { $in: req.query.categoryId.trim() };
-    }
 
     if (req.query.tags) {
         query.tags = { $in: req.query.tags.split(",").map(tag => tag.trim()) };
     }
 
-    console.log("The req.query.contentType is:", req.query.contentType);
+    let categoryFilter = [];
 
-    if (req.query.contentType) {
-        const matchingCategories = await getMatchingPoojaCategoryType(req.query.contentType, type)
-        console.log("The matchingCategories value is:", matchingCategories);
-        query.categories = { $in: req.query.categoryId ? [req.query.categoryId, ...matchingCategories] : matchingCategories };
+    if (req.query.categoryId) {
+        const categoryId = req.query.categoryId.trim();
+        categoryFilter.push(categoryId);
+
+        // Fetch the category type of the selected categoryId
+        const selectedCategory = await PoojaCategoryModel.findById(categoryId);
+
+        if (!selectedCategory) {
+            return res.status(200).json({ success: true, message: "No data available", poojaList: [] });
+        }
+
+        // If selected category is 'reference' and contentType is 'occasion', return no data
+        if (selectedCategory.type === "reference" && req.query.contentType === "occasion") {
+            return res.status(200).json({ success: true, message: "No data available", poojaList: [] });
+        }
     }
 
+    if (req.query.contentType) {
+
+        // Get categories that match the contentType
+        const matchingCategories = await getMatchingPoojaCategoryType(req.query.contentType, type);
+
+        if (matchingCategories.length === 0) {
+            return res.status(200).json({ success: true, message: "No data available", poojaList: [] });
+        }
+
+        if (req.query.categoryId) {
+            categoryFilter = categoryFilter.filter(catId => matchingCategories.includes(catId));
+
+            if (categoryFilter.length === 0) {
+                categoryFilter.push(req.query.categoryId);
+            }
+        } else {
+            categoryFilter = matchingCategories;
+        }
+    }
+
+    if (categoryFilter.length > 0) {
+        query.categories = { $in: categoryFilter };
+    }
 
     // Handle search text for title and tags
     if (req.query.text) {
@@ -500,8 +531,6 @@ exports.getPoojaListForUser = catchAsyncErrors(async (req, res, next) => {
         sortvalue = { createdAt: 1 }
     }
 
-
-    console.log("The final query value is:", query);
     // Pooja List Fetch Start
     let poojaList = await PoojaListModel.find(query).populate({
         path: "categories",
