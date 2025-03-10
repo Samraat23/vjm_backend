@@ -10,6 +10,10 @@ const purnimaSchema = new mongoose.Schema({
         type: Boolean,
         default: false,
     },
+    date: {
+        type: Date,
+        required: [true, "Please Provide a Valid Date for Purnima List"],
+    },
     sequence: {
         type: Number,
     },

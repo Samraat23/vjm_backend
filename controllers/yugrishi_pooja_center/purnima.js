@@ -8,6 +8,7 @@ exports.createPurnimaList = catchAsyncErrors(
         let {
             name,
             sequence,
+            date,
             pooja,
             content,
         } = req.body;
@@ -28,6 +29,7 @@ exports.createPurnimaList = catchAsyncErrors(
         const purnimaList = await PoojaPurnimaModel.create({
             name: name,
             pooja: pooja,
+            date: new Date(Number(date)),
             sequence: sequence,
             content: content && JSON.parse(content),
         });
@@ -116,6 +118,7 @@ exports.updatePurnimaList = catchAsyncErrors(async (req, res, next) => {
         name,
         sequence,
         pooja,
+        date,
         content,
         active,
     } = req.body;
@@ -140,6 +143,7 @@ exports.updatePurnimaList = catchAsyncErrors(async (req, res, next) => {
     if (active !== null && active !== undefined)
         existingPurnimaList.active = active;
     if (pooja) existingPurnimaList.pooja = pooja;
+    if (date) existingPurnimaList.date = new Date(Number(date));
     if (sequence) existingPurnimaList.sequence = sequence;
     if (content) existingPurnimaList.content = JSON.parse(content);
 

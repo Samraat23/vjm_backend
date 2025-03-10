@@ -265,7 +265,7 @@ exports.getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
 
 
   // Fetch Purnima for the Main Page Purnima List
-  const existingPurnimaList = await PoojaPurnimaModel.find({ active: true }).populate({ path: "pooja", select: `web app slug` }).sort({ sequence: -1 });
+  const existingPurnimaList = await PoojaPurnimaModel.find({ active: true, date: { $gte: new Date().setHours(0, 0, 0, 0) } }).populate({ path: "pooja", select: `web app slug` }).sort({ sequence: -1 });
 
   if (existingPurnimaList) {
     purnimaList = existingPurnimaList?.map((purnimaData) => ({
