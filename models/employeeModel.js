@@ -10,7 +10,7 @@ const employeeSchema = new mongoose.Schema(
       type: String,
       required: [true, "Please Enter your Name"],
       maxLength: [30, "Name cannot exceed 30 Characters"],
-      minLenght: [5, "Name Should have more than 5 Characters"],
+      minLength: [5, "Name Should have more than 5 Characters"],
     },
     phone: {
       type: String,
@@ -37,7 +37,7 @@ const employeeSchema = new mongoose.Schema(
     password: {
       type: String,
       required: [true, "Please Enter Your Password"],
-      minLenght: [8, "Password Should be greateer than 8 Characters"],
+      minLenght: [8, "Password Should be greater than 8 Characters"],
       select: false,
     },
     isVerified: {

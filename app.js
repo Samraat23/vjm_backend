@@ -51,6 +51,9 @@ const newsRoutes = require("./routes/newsRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const yugrishiPoojaRoutes = require("./routes/yugrishiPoojaRoutes");
 
+// User Routes
+const userRoutes = require("./routes/user/user");
+
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
 app.use("/api/V1", moduleRoutes);
@@ -67,6 +70,7 @@ app.use("/api/V1/publication", publicationRoutes)
 app.use("/api/V1", newsRoutes)
 app.use("/api/V1/cart", cartRoutes);
 app.use("/api/V1/pooja", yugrishiPoojaRoutes);
+app.use("/api/V1/user", userRoutes);
 // Middle ware for Errors
 app.use(errorMiddleware);
 
