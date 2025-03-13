@@ -1,8 +1,7 @@
 const Employee = require("../models/employeeModel");
-const errorHandler = require("../utils/errorHandler");
 const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
 const ErrorHandler = require("../utils/errorHandler");
-const sendToken = require("../utils/jwtToken");
+const { sendEmployeeToken } = require("../utils/jwtToken");
 const crypto = require("crypto");
 const EmployeePermission = require("../models/employePermissionModel");
 const { permission } = require("process");
@@ -106,7 +105,7 @@ exports.loginEmployee = catchAsyncErrors(async (req, res, next) => {
   //     message: "Employee is Login Successfully",
   //     token,
   //   });
-  sendToken(employee, 200, res);
+  sendEmployeeToken(employee, 200, res);
 });
 
 // Get All Employee
@@ -211,7 +210,7 @@ exports.resetPasswordEmployee = catchAsyncErrors(async (req, res, next) => {
   employee.forgotPasswordTokenExpiry = undefined;
 
   await employee.save();
-  sendToken(employee, 200, res);
+  sendEmployeeToken(employee, 200, res);
 });
 
 // Get Employee Details
@@ -295,7 +294,7 @@ exports.updateEmployeePassword = catchAsyncErrors(async (req, res, next) => {
   employee.password = req.body.newPassword;
 
   await employee.save();
-  sendToken(employee, 200, res);
+  sendEmployeeToken(employee, 200, res);
 });
 
 // Update Employee Through Admin

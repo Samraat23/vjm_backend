@@ -1,10 +1,11 @@
 const Employee = require("../models/employeeModel");
+const UserModel = require("../models/user/user");
 const ErrorHandler = require("../utils/errorHandler");
 const catchAsyncErrors = require("./catchAsyncErrors");
 const jwt = require("jsonwebtoken");
 
 // Using Cookies
-exports.isAuthenticatedEmployee = (active = true) =>
+const isAuthenticatedEmployee = (active = true) =>
   catchAsyncErrors(async (req, res, next) => {
     let { token } = req.cookies;
 
@@ -40,7 +41,7 @@ exports.isAuthenticatedEmployee = (active = true) =>
     next();
   });
 
-exports.authorizeRoles = (...roles) => {
+const authorizeRoles = (...roles) => {
   return (req, res, next) => {
     if (!roles.includes(req.employee.role)) {
       return next(
@@ -53,3 +54,46 @@ exports.authorizeRoles = (...roles) => {
     next();
   };
 };
+
+// Authentication Middleware for the User
+const isAuthenticatedUser = (active = true) =>
+  catchAsyncErrors(async (req, res, next) => {
+    let { token } = req.cookies;
+
+    if (!token && req.headers && req.headers.authorization) {
+      let authArr = req.headers.authorization.split(" ");
+
+      if (authArr.length >= 2 && authArr[0] === "Bearer") {
+        token = authArr[1];
+      } else {
+        if (active) {
+          return next(
+            new ErrorHandler("Please Login to access to this resource", 401)
+          );
+        }
+      }
+    }
+
+    if (
+      !token ||
+      token == "null" ||
+      token == " " ||
+      token == "" ||
+      token == null
+    ) {
+      return next(
+        new ErrorHandler("Please Login to Access this Resources", 401)
+      );
+    }
+
+    let decodedData = await jwt.verify(token, process.env.USER_JWT_SECRET);
+    // console.log("The decodedData value is:", decodedData);
+    req.user = await UserModel.findById(decodedData.id);
+    next();
+  });
+
+module.exports = {
+  isAuthenticatedEmployee,
+  authorizeRoles,
+  isAuthenticatedUser,
+}
