@@ -4,7 +4,7 @@ const PoojaEventModel = require("../../../models/yugrishi_pooja_center/event");
 const { PoojaListModel } = require("../../../models/yugrishi_pooja_center/list");
 const { SliderIconModel, SliderActivityModel, HeroSlider } = require("../../../models/yugrishi_pooja_center/slider");
 const { MainPageConfigModel, ListPageConfigModel } = require("../../../models/configPages/yugrishi/config");
-const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
+const { cleanLocalPath} = require("../../../utils/configUtils/cleanPathURL");
 const { generateImageUrl } = require("../../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 const PoojaPurnimaModel = require("../../../models/yugrishi_pooja_center/purnima");
@@ -20,9 +20,9 @@ exports.createOrUpdateMainPageConfig = catchAsyncErrors(
     }
 
     const WebImages = {
-      video_banner_image: cleanPathURL(web?.web_images?.video_banner_image),
-      online_pooja_image: cleanPathURL(web?.web_images?.online_pooja_image),
-      offline_pooja_image: cleanPathURL(web?.web_images?.offline_pooja_image),
+      video_banner_image: cleanLocalPath(web?.web_images?.video_banner_image),
+      online_pooja_image: cleanLocalPath(web?.web_images?.online_pooja_image),
+      offline_pooja_image: cleanLocalPath(web?.web_images?.offline_pooja_image),
     };
 
 
@@ -311,13 +311,13 @@ exports.createOrUpdateListPageConfig = catchAsyncErrors(
     }
 
     const cleanedWebImages = {
-      desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
-      mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
-      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
+      desk_banner_image: cleanLocalPath(web?.web_images?.desk_banner_image),
+      mob_banner_image: cleanLocalPath(web?.web_images?.mob_banner_image),
+      advertisement_image: cleanLocalPath(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
-      app_banner_image: cleanPathURL(app?.app_images?.app_banner_image),
+      app_banner_image: cleanLocalPath(app?.app_images?.app_banner_image),
     };
 
     const ListPageConfig = await ListPageConfigModel.findOneAndUpdate(

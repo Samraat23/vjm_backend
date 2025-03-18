@@ -3,7 +3,7 @@ const PressReleaseModel = require("../../models/news/pressRelease");
 const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../utils/errorHandler");
 
-exports.createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
+const createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
     let {
         title,
         slug,
@@ -20,9 +20,9 @@ exports.createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
     let thumbnailImgURL;
 
     if (req.files) {
-        const { thumbnail_image } = req.files
-        if (thumbnail_image) {
-            thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`
+        const { thumbnailImage } = req.files
+        if (thumbnailImage) {
+            thumbnailImgURL = `/images/${thumbnailImage[0]?.filename}`
         }
     }
 
@@ -37,7 +37,7 @@ exports.createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
         readMore,
         metaKeyword,
         active,
-        thumbnail_image: thumbnailImgURL,
+        thumbnailImage: thumbnailImgURL,
     })
 
     res.status(200).json({
@@ -48,28 +48,28 @@ exports.createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
 })
 
 
-exports.getAllPressReleaseList = catchAsyncErrors(async (req, res, next) => {
+const getAllPressReleaseList = catchAsyncErrors(async (req, res, next) => {
 
- 
+
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
     const skip = (page - 1) * limit;
     let query = {};
-  
+
     if (req.query.field && req.query.text) {
-     
+
         const field = req.query.field;
         query[field] = { $regex: req.query.text, $options: "i" };
-   
+
     }
- 
+
     if (req.query.active) {
         query.active = req.query.active === "true";
     }
 
-  
+
 
     let pressReleaseList;
     if (req.query.exportData === "true") {
@@ -88,8 +88,8 @@ exports.getAllPressReleaseList = catchAsyncErrors(async (req, res, next) => {
     }
 
     for (let pressRelease of pressReleaseList) {
-        if (pressRelease.thumbnail_image) {
-            pressRelease.thumbnail_image = `${url}public${pressRelease.thumbnail_image}`
+        if (pressRelease.thumbnailImage) {
+            pressRelease.thumbnailImage = `${url}public${pressRelease.thumbnailImage}`
         }
     }
 
@@ -105,7 +105,7 @@ exports.getAllPressReleaseList = catchAsyncErrors(async (req, res, next) => {
     })
 })
 
-exports.getSinglePressRelease = catchAsyncErrors(async (req, res, next) => {
+const getSinglePressRelease = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const storyId = req.params.storyId;
 
@@ -116,9 +116,9 @@ exports.getSinglePressRelease = catchAsyncErrors(async (req, res, next) => {
     }
 
     if (existingPressRelease) {
-        existingPressRelease.thumbnail_image
-            ? (existingPressRelease.thumbnail_image = `${url}public${existingPressRelease?.thumbnail_image}`)
-            : existingPressRelease?.thumbnail_image;
+        existingPressRelease.thumbnailImage
+            ? (existingPressRelease.thumbnailImage = `${url}public${existingPressRelease?.thumbnailImage}`)
+            : existingPressRelease?.thumbnailImage;
     }
 
     res.status(200).json({
@@ -129,7 +129,7 @@ exports.getSinglePressRelease = catchAsyncErrors(async (req, res, next) => {
 
 })
 
-exports.updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
+const updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
     const storyId = req.params.storyId;
     let { web, app, title,
         slug,
@@ -169,9 +169,9 @@ exports.updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
     if (app) existingPressRelease.app = JSON.parse(app);
 
     if (req.files) {
-        const { thumbnail_image } = req.files;
-        if (thumbnail_image) {
-            existingPressRelease.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
+        const { thumbnailImage } = req.files;
+        if (thumbnailImage) {
+            existingPressRelease.thumbnailImage = `/images/${thumbnailImage[0]?.filename}`;
         }
     }
 
@@ -185,7 +185,7 @@ exports.updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
-exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) => {
+const getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const type = req.query.type || "web";
     const page = parseInt(req.query.page) || 1;
@@ -199,11 +199,11 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
     const pressReleaseList = await PressReleaseModel.find(query).limit(limit).skip(skip).sort({ sequence: 1 });
 
     const totalCount = await PressReleaseModel.countDocuments(query);
- 
+
     // Format response data
     const formattedStoriesList = pressReleaseList.map((story) => {
         const formattedData = {
-            thumbnail_image: generateImageUrl(story?.thumbnail_image),
+            thumbnailImage: generateImageUrl(story?.thumbnailImage),
         };
 
         if (type === "web") {
@@ -251,9 +251,7 @@ exports.getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) 
     });
 });
 
-
-
-exports.getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
+const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const StorySlug = req.params.storyId;
     const selectedLanguage = req.query.selectedLanguage || "en";
@@ -264,13 +262,13 @@ exports.getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, r
 
     let formattedData = null;
 
-    if(!existingPressRelease){
+    if (!existingPressRelease) {
         return next(new ErrorHandler("News press Release Doesn't Existing or Found", 404));
     }
 
     if (type === "web") {
         formattedData = {
-            thumbnail_image: generateImageUrl(existingPressRelease?.thumbnail_image),
+            thumbnailImage: generateImageUrl(existingPressRelease?.thumbnailImage),
             metaTitle: existingPressRelease?.metaTitle,
             metaDescription: existingPressRelease?.metaDescription,
             createdAt: existingPressRelease?.createdAt,
@@ -281,7 +279,7 @@ exports.getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, r
         };
     } else if (type === "app") {
         formattedData = {
-            thumbnail_image: generateImageUrl(existingPressRelease?.thumbnail_image),
+            thumbnailImage: generateImageUrl(existingPressRelease?.thumbnailImage),
             name: existingPressRelease?.name,
             mrp: existingPressRelease?.mrp,
             selling_price: existingPressRelease?.selling_price,
@@ -294,7 +292,7 @@ exports.getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, r
     }
 
 
-  
+
 
     res.status(200).json({
         success: true,
@@ -303,3 +301,12 @@ exports.getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, r
     })
 
 })
+
+module.exports = {
+    createpressReleaseList,
+    getAllPressReleaseList,
+    getSinglePressRelease,
+    updatePressReleaseList,
+    getAllPressReleaseListForUser,
+    getSinglePressReleaseForUserBasedOnSlug,
+}

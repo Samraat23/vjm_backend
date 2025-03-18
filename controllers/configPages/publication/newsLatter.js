@@ -1,6 +1,6 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const PublicationNewsLatterConfig = require("../../../models/configPages/publication/newsLatter");
-const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
+const { cleanLocalPath} = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createOrUpdatePublicationNewsLatterConfig = catchAsyncErrors(
@@ -15,15 +15,15 @@ exports.createOrUpdatePublicationNewsLatterConfig = catchAsyncErrors(
     }
 
     const cleanedWebImages = {
-      desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
-      mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
-      thumbnail_image: cleanPathURL(web?.web_images?.thumbnail_image),
-      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
+      desk_banner_image: cleanLocalPath(web?.web_images?.desk_banner_image),
+      mob_banner_image: cleanLocalPath(web?.web_images?.mob_banner_image),
+      thumbnail_image: cleanLocalPath(web?.web_images?.thumbnail_image),
+      advertisement_image: cleanLocalPath(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
-      app_banner_image: cleanPathURL(app?.app_images?.app_banner_image),
-      app_thumbnail_image: cleanPathURL(app?.app_images?.app_thumbnail_image),
+      app_banner_image: cleanLocalPath(app?.app_images?.app_banner_image),
+      app_thumbnail_image: cleanLocalPath(app?.app_images?.app_thumbnail_image),
     };
 
     const publicationNewsLatterConfig = await PublicationNewsLatterConfig.findOneAndUpdate(

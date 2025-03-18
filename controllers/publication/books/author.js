@@ -1,6 +1,6 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const Author = require("../../../models/publication/books/author");
-const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
+const { cleanLocalPath} = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createAuthorList = catchAsyncErrors(async (req, res, next) => {

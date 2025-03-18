@@ -26,7 +26,7 @@ const featuredStoriesSchema = new mongoose.Schema(
         readMore: {
             type: Boolean,
         },
-        thumbnail_image: {
+        thumbnailImage: {
             type: String,
         },
         active: {
@@ -55,5 +55,5 @@ const featuredStoriesSchema = new mongoose.Schema(
     }
 )
 
-const FeaturedStoriesModel = mongoose.models.featuredstories || mongoose.model("featuredstories", featuredStoriesSchema);
+const FeaturedStoriesModel = mongoose.models.featuredstories || mongoose.model("featuredstories", featuredStoriesSchema, "featured_stories");
 module.exports = FeaturedStoriesModel;

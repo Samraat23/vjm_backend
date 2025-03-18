@@ -1,6 +1,6 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const Banner = require("../../../models/pages/sections/banner");
-const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
+const { cleanLocalPath} = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createOrUpdateBanner = catchAsyncErrors(
@@ -12,12 +12,12 @@ exports.createOrUpdateBanner = catchAsyncErrors(
       }
   
       const cleanedWebImages = {
-        background_img: cleanPathURL(web?.web_images?.background_img),
-        meditation_img: cleanPathURL(web?.web_images?.meditation_img),
-        right_image: cleanPathURL(web?.web_images?.right_image),
-        single_image: cleanPathURL(web?.web_images?.single_image),
-        maharaj_ji_img: cleanPathURL(web?.web_images?.maharaj_ji_img),
-        laptop: cleanPathURL(web?.web_images?.laptop),
+        background_img: cleanLocalPath(web?.web_images?.background_img),
+        meditation_img: cleanLocalPath(web?.web_images?.meditation_img),
+        right_image: cleanLocalPath(web?.web_images?.right_image),
+        single_image: cleanLocalPath(web?.web_images?.single_image),
+        maharaj_ji_img: cleanLocalPath(web?.web_images?.maharaj_ji_img),
+        laptop: cleanLocalPath(web?.web_images?.laptop),
       };
   
       const banner = await Banner.findOneAndUpdate(

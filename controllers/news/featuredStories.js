@@ -2,8 +2,9 @@ const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const FeaturedStoriesModel = require("../../models/news/featuredStories");
 const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../utils/errorHandler");
+const { getFullS3Url } = require("../../utils/generateS3FullURL");
 
-exports.createfeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
+const createfeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     let {
         title,
         slug,
@@ -20,9 +21,9 @@ exports.createfeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     let thumbnailImgURL;
 
     if (req.files) {
-        const { thumbnail_image } = req.files
-        if (thumbnail_image) {
-            thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`
+        const { thumbnailImage } = req.files
+        if (thumbnailImage) {
+            thumbnailImgURL = thumbnailImage[0]?.key
         }
     }
 
@@ -37,7 +38,7 @@ exports.createfeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         readMore,
         metaKeyword,
         active,
-        thumbnail_image: thumbnailImgURL,
+        thumbnailImage: thumbnailImgURL,
     })
 
     res.status(200).json({
@@ -47,29 +48,26 @@ exports.createfeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     })
 })
 
-
-exports.getAllFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
-
-  
+const getAllFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
     const skip = (page - 1) * limit;
     let query = {};
-  
+
     if (req.query.field && req.query.text) {
-      
+
         const field = req.query.field;
         query[field] = { $regex: req.query.text, $options: "i" };
-        
+
     }
-  
+
     if (req.query.active) {
         query.active = req.query.active === "true";
     }
 
- 
+
 
     let featuredStoriesList;
     if (req.query.exportData === "true") {
@@ -88,8 +86,8 @@ exports.getAllFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     }
 
     for (let featuredStories of featuredStoriesList) {
-        if (featuredStories.thumbnail_image) {
-            featuredStories.thumbnail_image = `${url}public${featuredStories.thumbnail_image}`
+        if (featuredStories.thumbnailImage) {
+            featuredStories.thumbnailImage = await getFullS3Url(featuredStories.thumbnailImage)
         }
     }
 
@@ -105,7 +103,7 @@ exports.getAllFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     })
 })
 
-exports.getSingleFeaturedStories = catchAsyncErrors(async (req, res, next) => {
+const getSingleFeaturedStories = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const storyId = req.params.storyId;
 
@@ -116,9 +114,9 @@ exports.getSingleFeaturedStories = catchAsyncErrors(async (req, res, next) => {
     }
 
     if (existingFeaturedStories) {
-        existingFeaturedStories.thumbnail_image
-            ? (existingFeaturedStories.thumbnail_image = `${url}public${existingFeaturedStories?.thumbnail_image}`)
-            : existingFeaturedStories?.thumbnail_image;
+        existingFeaturedStories.thumbnailImage
+            ? existingFeaturedStories.thumbnailImage = await getFullS3Url(existingFeaturedStories?.thumbnailImage)
+            : existingFeaturedStories?.thumbnailImage;
     }
 
     res.status(200).json({
@@ -129,7 +127,7 @@ exports.getSingleFeaturedStories = catchAsyncErrors(async (req, res, next) => {
 
 })
 
-exports.updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
+const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     const storyId = req.params.storyId;
     let { web, app, title,
         slug,
@@ -159,9 +157,9 @@ exports.updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     if (app) existingFeaturedStories.app = JSON.parse(app);
 
     if (req.files) {
-        const { thumbnail_image } = req.files;
-        if (thumbnail_image) {
-            existingFeaturedStories.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
+        const { thumbnailImage } = req.files;
+        if (thumbnailImage) {
+            existingFeaturedStories.thumbnailImage = thumbnailImage[0]?.key;
         }
     }
 
@@ -175,7 +173,7 @@ exports.updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
-exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next) => {
+const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 4;
     const type = req.query.type || "web";
@@ -184,14 +182,14 @@ exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, nex
     let query = { active: true, [`${type}.active`]: true };
 
     const featuredStoriesList = await FeaturedStoriesModel.find(query).limit(limit)
-    .skip(skip).sort({ sequence: 1 });
+        .skip(skip).sort({ sequence: 1 });
 
     const totalCount = await FeaturedStoriesModel.countDocuments(query);
 
     // Format response data
-    const formattedStoriesList = featuredStoriesList.map((story) => {
+    const formattedStoriesList = featuredStoriesList.map(async (story) => {
         const formattedData = {
-            thumbnail_image: generateImageUrl(story?.thumbnail_image),
+            thumbnailImage: await getFullS3Url(story?.thumbnailImage),
         };
 
         if (type === "web") {
@@ -240,26 +238,23 @@ exports.getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, nex
     });
 });
 
-
-
-exports.getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
+const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const StorySlug = req.params.storyId;
     const selectedLanguage = req.query.selectedLanguage || "en";
     const type = req.query.type || "web";
 
-
     const existingFeaturedStories = await FeaturedStoriesModel.findOne({ slug: StorySlug });
 
     let formattedData = null;
 
-    if(!existingFeaturedStories){
+    if (!existingFeaturedStories) {
         return next(new ErrorHandler("News featured stories Doesn't Existing or Found", 404));
     }
 
     if (type === "web") {
         formattedData = {
-            thumbnail_image: generateImageUrl(existingFeaturedStories?.thumbnail_image),
+            thumbnailImage: await getFullS3Url(existingFeaturedStories?.thumbnailImage),
             metaTitle: existingFeaturedStories?.metaTitle,
             metaDescription: existingFeaturedStories?.metaDescription,
             createdAt: existingFeaturedStories?.createdAt,
@@ -270,7 +265,7 @@ exports.getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req
         };
     } else if (type === "app") {
         formattedData = {
-            thumbnail_image: generateImageUrl(existingFeaturedStories?.thumbnail_image),
+            thumbnailImage: await getFullS3Url(existingFeaturedStories?.thumbnailImage),
             name: existingFeaturedStories?.name,
             mrp: existingFeaturedStories?.mrp,
             selling_price: existingFeaturedStories?.selling_price,
@@ -282,9 +277,6 @@ exports.getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req
         };
     }
 
-
-   
-
     res.status(200).json({
         success: true,
         message: "News featured stories is Fetched Successfully",
@@ -292,3 +284,12 @@ exports.getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req
     })
 
 })
+
+module.exports = {
+    createfeaturedStoriesList,
+    getAllFeaturedStoriesList,
+    getSingleFeaturedStories,
+    updateFeaturedStoriesList,
+    getAllFeaturedStoriesListForUser,
+    getSingleFeaturedStoriesForUserBasedOnSlug,
+}

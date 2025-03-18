@@ -26,7 +26,7 @@ const pressReleaseSchema = new mongoose.Schema(
         readMore: {
             type: Boolean,
         },
-        thumbnail_image: {
+        thumbnailImage: {
             type: String,
         },
         active: {
@@ -54,10 +54,10 @@ const pressReleaseSchema = new mongoose.Schema(
             type: Date,
             default: Date.now
         }
-    },{
-        timestamps: true
-    }
+    }, {
+    timestamps: true
+}
 )
 
-const PressReleaseModel = mongoose.models.pressrelease || mongoose.model("pressrelease", pressReleaseSchema);
+const PressReleaseModel = mongoose.models.pressreleases || mongoose.model("pressreleases", pressReleaseSchema);
 module.exports = PressReleaseModel;

@@ -1,6 +1,6 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const WisdomPodcastPageConfig = require("../../../models/configPages/wisdom/wisdompodcastpage");
-const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
+const { cleanLocalPath} = require("../../../utils/configUtils/cleanPathURL");
 
 exports.createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
   async (req, res, next) => {
@@ -14,13 +14,13 @@ exports.createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
     }
 
     const cleanedWebImages = {
-      desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
-      mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
-      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
+      desk_banner_image: cleanLocalPath(web?.web_images?.desk_banner_image),
+      mob_banner_image: cleanLocalPath(web?.web_images?.mob_banner_image),
+      advertisement_image: cleanLocalPath(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
-      app_banner_image: cleanPathURL(app?.app_images?.app_banner_image),
+      app_banner_image: cleanLocalPath(app?.app_images?.app_banner_image),
     };
 
     const wisdomPodcastPageConfig =

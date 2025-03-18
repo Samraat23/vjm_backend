@@ -1,7 +1,8 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const FeaturedStoriesConfig = require("../../../models/configPages/news/featuredStories");
-const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
+const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 exports.createOrUpdateFeaturedStoriesConfig = catchAsyncErrors(
   async (req, res, next) => {
@@ -15,14 +16,14 @@ exports.createOrUpdateFeaturedStoriesConfig = catchAsyncErrors(
     }
 
     const cleanedWebImages = {
-      desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
-      mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
-      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
+      deskBannerImage: cleanS3Path(web?.webImages?.deskBannerImage),
+      mobBannerImage: cleanS3Path(web?.webImages?.mobBannerImage),
+      advertisementImage: cleanS3Path(web?.webImages?.advertisementImage),
     };
 
     const cleanedAppImage = {
-      app_banner_image: cleanPathURL(app?.app_images?.app_banner_image),
-      app_thumbnail_image: cleanPathURL(app?.app_images?.app_thumbnail_image),
+      appBannerImage: cleanS3Path(app?.appImages?.appBannerImage),
+      appThumbnailImage: cleanS3Path(app?.appImages?.appThumbnailImage),
     };
 
     const featuredStoriesConfig = await FeaturedStoriesConfig.findOneAndUpdate(
@@ -33,22 +34,22 @@ exports.createOrUpdateFeaturedStoriesConfig = catchAsyncErrors(
           metaDescription,
           metaKeyword,
           web: {
-            web_images: cleanedWebImages,
-            advertisement_link: web?.advertisement_link,
-            advertisement_status: web?.advertisement_status,
+            webImages: cleanedWebImages,
+            advertisementLink: web?.advertisementLink,
+            advertisementStatus: web?.advertisementStatus,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
-              fulldescription: web?.desk?.fulldescription,
+              fullDescription: web?.desk?.fullDescription,
             },
             mob: {
               title: web?.mob?.title,
               description: web?.mob?.description,
-              fulldescription: web?.mob?.fulldescription,
+              fullDescription: web?.mob?.fullDescription,
             },
           },
           app: {
-            app_images: cleanedAppImage,
+            appImages: cleanedAppImage,
             title: app?.title,
             description: app?.description,
           },
@@ -67,121 +68,121 @@ exports.createOrUpdateFeaturedStoriesConfig = catchAsyncErrors(
 
 exports.getFeaturedStoriesConfig = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
-
-
-  // language : 'en' or 'hi'
   const featuredStories = await FeaturedStoriesConfig.findOne({});
+
   if (!featuredStories) {
-    return next(
-      new ErrorHandler("NO News Featured Stories Config is Found or Fetched", 404)
-    );
+    return res.status(200).json({
+      success: true,
+      message: "No Featured Stories Config Found",
+      data: {},
+    });
+  }
+  if (featuredStories.web.webImages) {
+    if (featuredStories.web.webImages.deskBannerImage) {
+      featuredStories.web.webImages.deskBannerImage = await getFullS3Url(featuredStories.web.webImages.deskBannerImage);
+    }
+    if (featuredStories.web.webImages.mobBannerImage) {
+      featuredStories.web.webImages.mobBannerImage = await getFullS3Url(featuredStories.web.webImages.mobBannerImage);
+    }
+    if (featuredStories.web.webImages.advertisementImage) {
+      featuredStories.web.webImages.advertisementImage = await getFullS3Url(featuredStories.web.webImages.advertisementImage);
+    }
   }
 
-  if (featuredStories.web.web_images) {
-    if (featuredStories.web.web_images.desk_banner_image) {
-      featuredStories.web.web_images.desk_banner_image = `${url}public${featuredStories.web.web_images.desk_banner_image}`;
-    }
-    if (featuredStories.web.web_images.mob_banner_image) {
-      featuredStories.web.web_images.mob_banner_image = `${url}public${featuredStories.web.web_images.mob_banner_image}`;
-    }
-    if (featuredStories.web.web_images.advertisement_image) {
-      featuredStories.web.web_images.advertisement_image = `${url}public${featuredStories.web.web_images.advertisement_image}`;
-    }
+  if (featuredStories.app.appImages.appBannerImage) {
+    featuredStories.app.appImages.appBannerImage = await getFullS3Url(featuredStories.app.appImages.appBannerImage);
   }
-
-  if (featuredStories.app.app_images.app_banner_image) {
-    featuredStories.app.app_images.app_banner_image = `${url}public${featuredStories.app.app_images.app_banner_image}`;
-  }
-  if (featuredStories.app.app_images.app_thumbnail_image) {
-    featuredStories.app.app_images.app_thumbnail_image = `${url}public${featuredStories.app.app_images.app_thumbnail_image}`;
+  if (featuredStories.app.appImages.appThumbnailImage) {
+    featuredStories.app.appImages.appThumbnailImage = await getFullS3Url(featuredStories.app.appImages.appThumbnailImage);
   }
 
 
   res.status(200).json({
     success: true,
     message: "News Featured Stories Data is Fetched Successfully",
-    data: featuredStories,
+    data: featuredStories || {},
   });
 });
 
-
 // For User End
 exports.getFeaturedStoriesConfigForUser = catchAsyncErrors(async (req, res, next) => {
-    const url = process.env.SERVER_URL;
-    const language = req.query.selectedLanguage || "en";
-    const featuredStories = await FeaturedStoriesConfig.findOne({});
-    
-    if (!featuredStories) {
-      return next(
-        new ErrorHandler("NO News Featured Stories Config is Found or Fetched", 404)
-      );
-    }
-  
-    // Format image URLs
-    const deskBannerImage = featuredStories.web.web_images?.desk_banner_image
-      ? `${url}public${featuredStories.web.web_images.desk_banner_image}`
+  const url = process.env.SERVER_URL;
+  const language = req.query.selectedLanguage || "en";
+  const featuredStories = await FeaturedStoriesConfig.findOne({});
+
+  if (!featuredStories) {
+    return next(
+      new ErrorHandler("NO News Featured Stories Config is Found or Fetched", 404)
+    );
+  }
+
+  // Format image URLs
+  const [deskBannerImage, mobBannerImage, appBannerImage, appThumbnailImage] = await Promise.all(
+    [featuredStories.web.webImages?.deskBannerImage
+      ? getFullS3Url(featuredStories.web.webImages.deskBannerImage)
+      : null,
+    featuredStories.web.webImages?.mobBannerImage
+      ? getFullS3Url(featuredStories.web.webImages.mobBannerImage)
+      : null,
+    featuredStories.app.appImages?.appBannerImage
+      ? getFullS3Url(featuredStories.app.appImages.appBannerImage)
+      : null,
+    featuredStories.app.appImages?.appThumbnailImage
+      ? getFullS3Url(featuredStories.app.appImages.appThumbnailImage)
+      : null
+    ]
+  )
+
+
+  // Check advertisement status before setting advertisement link and image
+  let advertisementImage = "";
+  let advertisementLink = "";
+
+  if (featuredStories.web.advertisementStatus) {
+    advertisementImage = featuredStories.web.webImages?.advertisementImage
+      ? await getFullS3Url(featuredStories.web.webImages.advertisementImage)
       : null;
-    const mobBannerImage = featuredStories.web.web_images?.mob_banner_image
-      ? `${url}public${featuredStories.web.web_images.mob_banner_image}`
-      : null;
-  
-    // Check advertisement status before setting advertisement link and image
-    let advertisement_image = "";
-    let advertisement_link = "";
-    
-    if (featuredStories.web.advertisement_status) {
-      advertisement_image = featuredStories.web.web_images?.advertisement_image
-        ? `${url}public${featuredStories.web.web_images.advertisement_image}`
-        : null;
-      advertisement_link = featuredStories.web?.advertisement_link || "";
-    }
-  
-    const appBannerImage = featuredStories.app.app_images?.app_banner_image
-      ? `${url}public${featuredStories.app.app_images.app_banner_image}`
-      : null;
-    const appThumbnailImage = featuredStories.app.app_images?.app_thumbnail_image
-      ? `${url}public${featuredStories.app.app_images.app_thumbnail_image}`
-      : null;
-  
-    // Return simplified data structure with both desk and mob in web
-    const formattedData = {
-      meta: {
-        metatitle: featuredStories.metaTitle,
-        metadescription: featuredStories.metaDescription,
-        metakeyword: featuredStories.metaKeyword,
+    advertisementLink = featuredStories.web?.advertisementLink || "";
+  }
+
+  // Return simplified data structure with both desk and mob in web
+  const formattedData = {
+    meta: {
+      metatitle: featuredStories.metaTitle,
+      metadescription: featuredStories.metaDescription,
+      metakeyword: featuredStories.metaKeyword,
+    },
+    web: {
+      desk: {
+        title: featuredStories.web.desk.title[language],
+        description: featuredStories.web.desk.description[language],
+        fullDescription: featuredStories.web.desk.fullDescription[language],
       },
-      web: {
-        desk: {
-          title: featuredStories.web.desk.title[language],
-          description: featuredStories.web.desk.description[language],
-          fulldescription: featuredStories.web.desk.fulldescription[language],
-        },
-        mob: {
-          title: featuredStories.web.mob.title[language],
-          description: featuredStories.web.mob.description[language],
-          fulldescription: featuredStories.web.mob.fulldescription[language],
-        },
-        images: {
-          deskBannerImage,
-          mobBannerImage,
-          ...(advertisement_image && { advertisement_image }), // Set only if not null
-        },
-        ...(advertisement_link && { links: advertisement_link }),
+      mob: {
+        title: featuredStories.web.mob.title[language],
+        description: featuredStories.web.mob.description[language],
+        fullDescription: featuredStories.web.mob.fullDescription[language],
       },
-      app: {
-        title: featuredStories.app.title[language],
-        description: featuredStories.app.description[language],
-        images: {
-          appBannerImage,
-          appThumbnailImage,
-        },
+      images: {
+        deskBannerImage,
+        mobBannerImage,
+        ...(advertisementImage && { advertisementImage }),
       },
-    };
-  
-    res.status(200).json({
-      success: true,
-      message: "News Featured Stories Config is Fetched Successfully",
-      data: formattedData, // Simplified structure returned
-    });
+      ...(advertisementLink && { links: advertisementLink }),
+    },
+    app: {
+      title: featuredStories.app.title[language],
+      description: featuredStories.app.description[language],
+      images: {
+        appBannerImage,
+        appThumbnailImage,
+      },
+    },
+  };
+
+  res.status(200).json({
+    success: true,
+    message: "News Featured Stories Config is Fetched Successfully",
+    data: formattedData, // Simplified structure returned
   });
-  
+});

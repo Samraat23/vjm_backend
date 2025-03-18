@@ -1,6 +1,6 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const PressReleaseConfig = require("../../../models/configPages/news/pressRelease");
-const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
+const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createOrUpdatePressReleaseConfig = catchAsyncErrors(
@@ -15,14 +15,14 @@ exports.createOrUpdatePressReleaseConfig = catchAsyncErrors(
     }
 
     const cleanedWebImages = {
-      desk_banner_image: cleanPathURL(web?.web_images?.desk_banner_image),
-      mob_banner_image: cleanPathURL(web?.web_images?.mob_banner_image),
-      advertisement_image: cleanPathURL(web?.web_images?.advertisement_image),
+      deskBannerImage: cleanS3Path(web?.webImages?.deskBannerImage),
+      mobBannerImage: cleanS3Path(web?.webImages?.mobBannerImage),
+      advertisementImage: cleanS3Path(web?.webImages?.advertisementImage),
     };
 
     const cleanedAppImage = {
-      app_banner_image: cleanPathURL(app?.app_images?.app_banner_image),
-      app_thumbnail_image: cleanPathURL(app?.app_images?.app_thumbnail_image),
+      appBannerImage: cleanS3Path(app?.appImages?.appBannerImage),
+      appThumbnailImage: cleanS3Path(app?.appImages?.appThumbnailImage),
     };
 
     const pressReleaseConfig = await PressReleaseConfig.findOneAndUpdate(
@@ -33,22 +33,22 @@ exports.createOrUpdatePressReleaseConfig = catchAsyncErrors(
           metaDescription,
           metaKeyword,
           web: {
-            web_images: cleanedWebImages,
-            advertisement_link: web?.advertisement_link,
-            advertisement_status: web?.advertisement_status,
+            webImages: cleanedWebImages,
+            advertisementLink: web?.advertisementLink,
+            advertisementStatus: web?.advertisementStatus,
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
-              fulldescription: web?.desk?.fulldescription,
+              fullDescription: web?.desk?.fullDescription,
             },
             mob: {
               title: web?.mob?.title,
               description: web?.mob?.description,
-              fulldescription: web?.mob?.fulldescription,
+              fullDescription: web?.mob?.fullDescription,
             },
           },
           app: {
-            app_images: cleanedAppImage,
+            appImages: cleanedAppImage,
             title: app?.title,
             description: app?.description,
           },
@@ -67,35 +67,35 @@ exports.createOrUpdatePressReleaseConfig = catchAsyncErrors(
 
 exports.getPressReleaseConfig = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
-
-
   // language : 'en' or 'hi'
   const pressRelease = await PressReleaseConfig.findOne({});
   if (!pressRelease) {
-    return next(
-      new ErrorHandler("NO News Press Release Config is Found or Fetched", 404)
-    );
+    return res.status(200).json({
+      success: true,
+      message: "No Press Release Config Found",
+      data: {},
+    });
   }
 
-  if (pressRelease.web.web_images) {
-    if (pressRelease.web.web_images.desk_banner_image) {
-      pressRelease.web.web_images.desk_banner_image = `${url}public${pressRelease.web.web_images.desk_banner_image}`;
+
+  if (pressRelease.web.webImages) {
+    if (pressRelease.web.webImages.deskBannerImage) {
+      pressRelease.web.webImages.deskBannerImage = await getFullS3Url(pressRelease.web.webImages.deskBannerImage);
     }
-    if (pressRelease.web.web_images.mob_banner_image) {
-      pressRelease.web.web_images.mob_banner_image = `${url}public${pressRelease.web.web_images.mob_banner_image}`;
+    if (pressRelease.web.webImages.mobBannerImage) {
+      pressRelease.web.webImages.mobBannerImage = await getFullS3Url(pressRelease.web.webImages.mobBannerImage);
     }
-    if (pressRelease.web.web_images.advertisement_image) {
-      pressRelease.web.web_images.advertisement_image = `${url}public${pressRelease.web.web_images.advertisement_image}`;
+    if (pressRelease.web.webImages.advertisementImage) {
+      pressRelease.web.webImages.advertisementImage = await getFullS3Url(pressRelease.web.webImages.advertisementImage);
     }
   }
 
-  if (pressRelease.app.app_images.app_banner_image) {
-    pressRelease.app.app_images.app_banner_image = `${url}public${pressRelease.app.app_images.app_banner_image}`;
+  if (pressRelease.app.appImages.appBannerImage) {
+    pressRelease.app.appImages.appBannerImage = await getFullS3Url(pressRelease.app.appImages.appBannerImage);
   }
-  if (pressRelease.app.app_images.app_thumbnail_image) {
-    pressRelease.app.app_images.app_thumbnail_image = `${url}public${pressRelease.app.app_images.app_thumbnail_image}`;
+  if (pressRelease.app.appImages.appThumbnailImage) {
+    pressRelease.app.appImages.appThumbnailImage = await getFullS3Url(pressRelease.app.appImages.appThumbnailImage);
   }
-
 
   res.status(200).json({
     success: true,
@@ -107,81 +107,82 @@ exports.getPressReleaseConfig = catchAsyncErrors(async (req, res, next) => {
 
 // For User End
 exports.getPressReleaseConfigForUser = catchAsyncErrors(async (req, res, next) => {
-    const url = process.env.SERVER_URL;
-    const language = req.query.selectedLanguage || "en";
-    const pressRelease = await PressReleaseConfig.findOne({});
-    
-    if (!pressRelease) {
-      return next(
-        new ErrorHandler("NO News Press Release Config is Found or Fetched", 404)
-      );
-    }
-  
-    // Format image URLs
-    const deskBannerImage = pressRelease.web.web_images?.desk_banner_image
-      ? `${url}public${pressRelease.web.web_images.desk_banner_image}`
+  const url = process.env.SERVER_URL;
+  const language = req.query.selectedLanguage || "en";
+  const pressRelease = await PressReleaseConfig.findOne({});
+
+  if (!pressRelease) {
+    return next(
+      new ErrorHandler("NO News Press Release Config is Found or Fetched", 404)
+    );
+  }
+
+  // Format image URLs
+  const [deskBannerImage, mobBannerImage, appBannerImage, appThumbnailImage] = await Promise.all(
+    [pressRelease.web.webImages?.deskBannerImage
+      ? getFullS3Url(pressRelease.web.webImages.deskBannerImage)
+      : null,
+    pressRelease.web.webImages?.mobBannerImage
+      ? getFullS3Url(pressRelease.web.webImages.mobBannerImage)
+      : null,
+    pressRelease.app.appImages?.appBannerImage
+      ? getFullS3Url(pressRelease.app.appImages.appBannerImage)
+      : null,
+    pressRelease.app.appImages?.appThumbnailImage
+      ? getFullS3Url(pressRelease.app.appImages.appThumbnailImage)
+      : null
+    ]
+  )
+
+  // Check advertisement status before setting advertisement link and image
+  let advertisementImage = "";
+  let advertisementLink = "";
+
+  if (pressRelease.web.advertisementStatus) {
+    advertisementImage = pressRelease.web.webImages?.advertisementImage
+      ? await getFullS3Url(pressRelease.web.webImages.advertisementImage)
       : null;
-    const mobBannerImage = pressRelease.web.web_images?.mob_banner_image
-      ? `${url}public${pressRelease.web.web_images.mob_banner_image}`
-      : null;
-  
-    // Check advertisement status before setting advertisement link and image
-    let advertisement_image = "";
-    let advertisement_link = "";
-    
-    if (pressRelease.web.advertisement_status) {
-      advertisement_image = pressRelease.web.web_images?.advertisement_image
-        ? `${url}public${pressRelease.web.web_images.advertisement_image}`
-        : null;
-      advertisement_link = pressRelease.web?.advertisement_link || "";
-    }
-  
-    const appBannerImage = pressRelease.app.app_images?.app_banner_image
-      ? `${url}public${pressRelease.app.app_images.app_banner_image}`
-      : null;
-    const appThumbnailImage = pressRelease.app.app_images?.app_thumbnail_image
-      ? `${url}public${pressRelease.app.app_images.app_thumbnail_image}`
-      : null;
-  
-    // Return simplified data structure with both desk and mob in web
-    const formattedData = {
-      meta: {
-        metatitle: pressRelease.metaTitle,
-        metadescription: pressRelease.metaDescription,
-        metakeyword: pressRelease.metaKeyword,
+    advertisementLink = pressRelease.web?.advertisementLink || "";
+  }
+
+  // Return simplified data structure with both desk and mob in web
+  const formattedData = {
+    meta: {
+      metatitle: pressRelease.metaTitle,
+      metadescription: pressRelease.metaDescription,
+      metakeyword: pressRelease.metaKeyword,
+    },
+    web: {
+      desk: {
+        title: pressRelease.web.desk.title[language],
+        description: pressRelease.web.desk.description[language],
+        fullDescription: pressRelease.web.desk.fullDescription[language],
       },
-      web: {
-        desk: {
-          title: pressRelease.web.desk.title[language],
-          description: pressRelease.web.desk.description[language],
-          fulldescription: pressRelease.web.desk.fulldescription[language],
-        },
-        mob: {
-          title: pressRelease.web.mob.title[language],
-          description: pressRelease.web.mob.description[language],
-          fulldescription: pressRelease.web.mob.fulldescription[language],
-        },
-        images: {
-          deskBannerImage,
-          mobBannerImage,
-          ...(advertisement_image && { advertisement_image }), // Set only if not null
-        },
-        ...(advertisement_link && { links: advertisement_link }),
+      mob: {
+        title: pressRelease.web.mob.title[language],
+        description: pressRelease.web.mob.description[language],
+        fullDescription: pressRelease.web.mob.fullDescription[language],
       },
-      app: {
-        title: pressRelease.app.title[language],
-        description: pressRelease.app.description[language],
-        images: {
-          appBannerImage,
-          appThumbnailImage,
-        },
+      images: {
+        deskBannerImage,
+        mobBannerImage,
+        ...(advertisementImage && { advertisementImage }), // Set only if not null
       },
-    };
-  
-    res.status(200).json({
-      success: true,
-      message: "News Press Release Config is Fetched Successfully",
-      data: formattedData, // Simplified structure returned
-    });
+      ...(advertisementLink && { links: advertisementLink }),
+    },
+    app: {
+      title: pressRelease.app.title[language],
+      description: pressRelease.app.description[language],
+      images: {
+        appBannerImage,
+        appThumbnailImage,
+      },
+    },
+  };
+
+  res.status(200).json({
+    success: true,
+    message: "News Press Release Config is Fetched Successfully",
+    data: formattedData, // Simplified structure returned
   });
-  
+});

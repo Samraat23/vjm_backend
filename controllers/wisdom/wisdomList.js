@@ -2,7 +2,7 @@ const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const WisdomCategory = require("../../models/wisdom/wisdomCategory");
 const WisdomList = require("../../models/wisdom/wisdomList");
 const WisdomPodcastAlbumList = require("../../models/wisdom/wisdomPodcastAlbum");
-const { cleanPathURL } = require("../../utils/configUtils/cleanPathURL");
+const { cleanLocalPath} = require("../../utils/configUtils/cleanPathURL");
 const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../utils/errorHandler");
 const { wisdomReserveKeywords } = require("../../utils/reserveKeywords");
@@ -365,27 +365,27 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
   if (general_prayer_content) {
     general_prayer_content = JSON.parse(general_prayer_content);
     if (general_prayer_content?.article) {
-      general_prayer_content.article.banner_image = cleanPathURL(general_prayer_content?.article?.banner_image);
-      general_prayer_content.article.thumbnail_image = cleanPathURL(general_prayer_content?.article?.thumbnail_image);
+      general_prayer_content.article.banner_image = cleanLocalPath(general_prayer_content?.article?.banner_image);
+      general_prayer_content.article.thumbnail_image = cleanLocalPath(general_prayer_content?.article?.thumbnail_image);
     }
     if (general_prayer_content?.audio) {
-      general_prayer_content.audio.banner_image = cleanPathURL(general_prayer_content?.audio?.banner_image);
-      general_prayer_content.audio.thumbnail_image = cleanPathURL(general_prayer_content?.audio?.thumbnail_image);
-      general_prayer_content.audio.audiofile = cleanPathURL(general_prayer_content?.audio.audiofile);
+      general_prayer_content.audio.banner_image = cleanLocalPath(general_prayer_content?.audio?.banner_image);
+      general_prayer_content.audio.thumbnail_image = cleanLocalPath(general_prayer_content?.audio?.thumbnail_image);
+      general_prayer_content.audio.audiofile = cleanLocalPath(general_prayer_content?.audio.audiofile);
     }
     if (general_prayer_content?.video) {
-      general_prayer_content.video.banner_image = cleanPathURL(general_prayer_content?.video?.banner_image);
-      general_prayer_content.video.thumbnail_image = cleanPathURL(general_prayer_content?.video?.thumbnail_image);
+      general_prayer_content.video.banner_image = cleanLocalPath(general_prayer_content?.video?.banner_image);
+      general_prayer_content.video.thumbnail_image = cleanLocalPath(general_prayer_content?.video?.thumbnail_image);
     }
   }
 
   if (jaago_content) {
     jaago_content = JSON.parse(jaago_content);
     if (jaago_content?.banner_image) {
-      jaago_content.banner_image = cleanPathURL(jaago_content?.banner_image);
+      jaago_content.banner_image = cleanLocalPath(jaago_content?.banner_image);
     }
     if (jaago_content?.thumbnail_image) {
-      jaago_content.thumbnail_image = cleanPathURL(jaago_content?.thumbnail_image);
+      jaago_content.thumbnail_image = cleanLocalPath(jaago_content?.thumbnail_image);
     }
   }
 
@@ -398,12 +398,12 @@ exports.updateWisdomList = catchAsyncErrors(async (req, res, next) => {
 
   if (content_type === "quotes" && quotes_content === "image") {
     if (web.quotes) {
-      web.quotes.quote_image.en = cleanPathURL(web.quotes.quote_image.en);
-      web.quotes.quote_image.hi = cleanPathURL(web.quotes.quote_image.hi);
+      web.quotes.quote_image.en = cleanLocalPath(web.quotes.quote_image.en);
+      web.quotes.quote_image.hi = cleanLocalPath(web.quotes.quote_image.hi);
     }
     if (app.quotes) {
-      app.quotes.quote_image.en = cleanPathURL(app.quotes.quote_image.en);
-      app.quotes.quote_image.hi = cleanPathURL(app.quotes.quote_image.hi);
+      app.quotes.quote_image.en = cleanLocalPath(app.quotes.quote_image.en);
+      app.quotes.quote_image.hi = cleanLocalPath(app.quotes.quote_image.hi);
     }
   }
 

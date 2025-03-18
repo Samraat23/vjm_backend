@@ -1,6 +1,6 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const Setting = require("../../models/settingimg/settingModel");
-const { cleanPathURL } = require("../../utils/configUtils/cleanPathURL");
+const { cleanLocalPath} = require("../../utils/configUtils/cleanPathURL");
 
 
 exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
@@ -23,11 +23,11 @@ exports.createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
     if (contactUs) { contactUs = JSON.parse(contactUs);}
 
     const allImages = {
-        dark_logo: cleanPathURL(img?.dark_logo),
-        light_logo: cleanPathURL(img?.light_logo),
-        fav_icon: cleanPathURL(img?.fav_icon),
-        advertisement_image: cleanPathURL(img?.advertisement_image),
-        donation: cleanPathURL(img?.donation),
+        dark_logo: cleanLocalPath(img?.dark_logo),
+        light_logo: cleanLocalPath(img?.light_logo),
+        fav_icon: cleanLocalPath(img?.fav_icon),
+        advertisement_image: cleanLocalPath(img?.advertisement_image),
+        donation: cleanLocalPath(img?.donation),
     }
 
     

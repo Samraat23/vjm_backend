@@ -1,6 +1,6 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const BookList = require("../../../models/publication/books/bookList");
-const { cleanPathURL } = require("../../../utils/configUtils/cleanPathURL");
+const { cleanLocalPath} = require("../../../utils/configUtils/cleanPathURL");
 const { getMatchingTagIds } = require("../../../utils/configUtils/matchingTags");
 const ErrorHandler = require("../../../utils/errorHandler");
 
@@ -240,7 +240,7 @@ exports.updateBookList = catchAsyncErrors(async (req, res, next) => {
 
     const parseOtherImages = Array.isArray(other_images) ? other_images : JSON.parse(other_images || "[]");
 
-    const updatedCleanImagePaths = parseOtherImages.map((other_image) => cleanPathURL(other_image));
+    const updatedCleanImagePaths = parseOtherImages.map((other_image) => cleanLocalPath(other_image));
 
     // Fetch the existing Category
     const existingBookList = await BookList.findById(

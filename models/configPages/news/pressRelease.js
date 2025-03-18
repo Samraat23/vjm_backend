@@ -12,36 +12,38 @@ const pressReleaseConfigSchema = new mongoose.Schema({
     type: String,
   },
   web: {
-    advertisement_link: { type:String},
-    advertisement_status: { type: Boolean},
-    web_images: {
-      desk_banner_image: { type: String },
-      mob_banner_image: { type: String },
-      advertisement_image: { type: String},
+    advertisementLink: { type: String },
+    advertisementStatus: { type: Boolean },
+    webImages: {
+      deskBannerImage: { type: String },
+      mobBannerImage: { type: String },
+      advertisementImage: { type: String },
     },
     desk: {
       title: languageSchema,
       description: languageSchema,
-      fulldescription: languageSchema,
+      fullDescription: languageSchema,
     },
     mob: {
       title: languageSchema,
       description: languageSchema,
-      fulldescription: languageSchema,
+      fullDescription: languageSchema,
     },
   },
   app: {
-    app_images: {
-      app_banner_image: { type: String },
-      app_thumbnail_image: {type: String},
+    appImages: {
+      appBannerImage: { type: String },
+      appThumbnailImage: { type: String },
     },
     title: languageSchema,
     description: languageSchema,
     configCardDescription: languageSchema,
   },
+}, {
+  timestamps: true,
 });
 
 const PressReleaseConfig =
-  mongoose.models.pressReleaseConfigs ||
-  mongoose.model("pressReleaseConfigs", pressReleaseConfigSchema);
+  mongoose.models.PressReleaseConfigs ||
+  mongoose.model("PressReleaseConfigs", pressReleaseConfigSchema, "press_release_configs");
 module.exports = PressReleaseConfig;
