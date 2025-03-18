@@ -38,6 +38,4 @@ router.route("/all/user").get(getAllFeaturedStoriesListForUser);
 router.route("/user/:storyId").get(getSingleFeaturedStoriesForUserBasedOnSlug);
 
 
-
-
 module.exports = router;
