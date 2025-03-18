@@ -59,5 +59,5 @@ const pressReleaseSchema = new mongoose.Schema(
 }
 )
 
-const PressReleaseModel = mongoose.models.pressreleases || mongoose.model("pressreleases", pressReleaseSchema);
+const PressReleaseModel = mongoose.models.pressreleases || mongoose.model("pressreleases", pressReleaseSchema, "press_releases");
 module.exports = PressReleaseModel;

@@ -4,7 +4,7 @@ const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../utils/errorHandler");
 const { getFullS3Url } = require("../../utils/generateS3FullURL");
 
-const createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
+const createPressReleaseList = catchAsyncErrors(async (req, res, next) => {
     let {
         title,
         slug,
@@ -23,7 +23,7 @@ const createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
     if (req.files) {
         const { thumbnailImage } = req.files
         if (thumbnailImage) {
-            thumbnailImgURL = `/images/${thumbnailImage[0]?.filename}`
+            thumbnailImgURL = thumbnailImage[0]?.key
         }
     }
 
@@ -48,10 +48,7 @@ const createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
     })
 })
 
-
 const getAllPressReleaseList = catchAsyncErrors(async (req, res, next) => {
-
-
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
@@ -60,7 +57,6 @@ const getAllPressReleaseList = catchAsyncErrors(async (req, res, next) => {
     let query = {};
 
     if (req.query.field && req.query.text) {
-
         const field = req.query.field;
         query[field] = { $regex: req.query.text, $options: "i" };
 
@@ -90,7 +86,7 @@ const getAllPressReleaseList = catchAsyncErrors(async (req, res, next) => {
 
     for (let pressRelease of pressReleaseList) {
         if (pressRelease.thumbnailImage) {
-            pressRelease.thumbnailImage = `${url}public${pressRelease.thumbnailImage}`
+            pressRelease.thumbnailImage = await getFullS3Url(pressRelease.thumbnailImage)
         }
     }
 
@@ -118,7 +114,7 @@ const getSinglePressRelease = catchAsyncErrors(async (req, res, next) => {
 
     if (existingPressRelease) {
         existingPressRelease.thumbnailImage
-            ? (existingPressRelease.thumbnailImage = `${url}public${existingPressRelease?.thumbnailImage}`)
+            ? existingPressRelease.thumbnailImage = await getFullS3Url(existingPressRelease?.thumbnailImage)
             : existingPressRelease?.thumbnailImage;
     }
 
@@ -146,17 +142,6 @@ const updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
         return next(new ErrorHandler("News press stories is Not Found", 400));
     }
 
-    // if (active === "true") {
-    //     // Deactivate all other records except the one being updated
-    //     await PressReleaseModel.updateMany(
-    //         { _id: { $ne: storyId } },
-    //         { $set: { active: "false" } }
-    //     );
-    //     existingPressRelease.active = "true";
-    // } else if (active === "false") {
-    //     existingPressRelease.active = "false";
-    // }
-
     // Update other fields only when active is false or normal updates
     if (title) existingPressRelease.title = title;
     if (slug) existingPressRelease.slug = slug;
@@ -172,7 +157,7 @@ const updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
     if (req.files) {
         const { thumbnailImage } = req.files;
         if (thumbnailImage) {
-            existingPressRelease.thumbnailImage = `/images/${thumbnailImage[0]?.filename}`;
+            existingPressRelease.thumbnailImage = thumbnailImage[0]?.key;
         }
     }
 
@@ -305,7 +290,7 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, res
 })
 
 module.exports = {
-    createpressReleaseList,
+    createPressReleaseList,
     getAllPressReleaseList,
     getSinglePressRelease,
     updatePressReleaseList,
