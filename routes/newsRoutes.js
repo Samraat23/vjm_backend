@@ -2,7 +2,7 @@ const express = require("express");
 const upload = require("../middlewares/multerConfig");
 const { createfeaturedStoriesList, getAllFeaturedStoriesList, updateFeaturedStoriesList, getSingleFeaturedStories, getAllFeaturedStoriesListForUser, getSingleFeaturedStoriesForUserBasedOnSlug } = require("../controllers/news/featuredStories");
 const { createOrUpdateFeaturedStoriesConfig, getFeaturedStoriesConfig, getFeaturedStoriesConfigForUser } = require("../controllers/configPages/news/featuredStories");
-const { createpressReleaseList, getAllPressReleaseList, updatePressReleaseList, getSinglePressRelease, getAllPressReleaseListForUser, getSinglePressReleaseForUserBasedOnSlug } = require("../controllers/news/pressRelease");
+const { createPressReleaseList, getAllPressReleaseList, updatePressReleaseList, getSinglePressRelease, getAllPressReleaseListForUser, getSinglePressReleaseForUserBasedOnSlug } = require("../controllers/news/pressRelease");
 const { createOrUpdatePressReleaseConfig, getPressReleaseConfig, getPressReleaseConfigForUser } = require("../controllers/configPages/news/pressRelease");
 const router = express.Router();
 
@@ -64,7 +64,7 @@ router
 // // pressRelease
 router.route("/news/pressrelease/create").post(upload.fields([ 
     { name: "thumbnail_image", maxCount: 5 },
-]), createpressReleaseList);
+]), createPressReleaseList);
 router.route("/news/pressrelease/all").get(getAllPressReleaseList);
 router.route("/news/pressrelease/update/:storyId").put(
     upload.fields([

@@ -2,6 +2,7 @@ const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const PressReleaseConfig = require("../../../models/configPages/news/pressRelease");
 const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 exports.createOrUpdatePressReleaseConfig = catchAsyncErrors(
   async (req, res, next) => {

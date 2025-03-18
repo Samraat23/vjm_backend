@@ -1,6 +1,6 @@
 const express = require("express");
 const { createOrUpdatePressReleaseConfig, getPressReleaseConfig, getPressReleaseConfigForUser } = require("../../controllers/configPages/news/pressRelease");
-const { createpressReleaseList, getAllPressReleaseList, updatePressReleaseList, getSinglePressRelease, getAllPressReleaseListForUser, getSinglePressReleaseForUserBasedOnSlug } = require("../../controllers/news/pressRelease");
+const { createPressReleaseList, getAllPressReleaseList, updatePressReleaseList, getSinglePressRelease, getAllPressReleaseListForUser, getSinglePressReleaseForUserBasedOnSlug } = require("../../controllers/news/pressRelease");
 const router = express.Router();
 const uploadAWS = require("../../middlewares/s3Config");
 
@@ -21,7 +21,7 @@ router.route("/config/get").get(getPressReleaseConfig);
 //Press Release List Admin Route
 router.route("/create").post(uploadAWS.fields([
     { name: "thumbnailImage", maxCount: 5 },
-]), createpressReleaseList);
+]), createPressReleaseList);
 router.route("/all").get(getAllPressReleaseList);
 router.route("/update/:storyId").put(uploadAWS.fields([
     { name: "thumbnailImage" },]),
