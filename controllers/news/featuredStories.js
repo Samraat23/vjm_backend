@@ -174,6 +174,7 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
 });
 
 const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next) => {
+   
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 4;
     const type = req.query.type || "web";
@@ -185,12 +186,18 @@ const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next)
         .skip(skip).sort({ sequence: 1 });
 
     const totalCount = await FeaturedStoriesModel.countDocuments(query);
+   
 
     // Format response data
-    const formattedStoriesList = featuredStoriesList.map(async (story) => {
+    
+    const formattedStoriesList = await Promise.all(featuredStoriesList.map(async (story) => {
+      
         const formattedData = {
-            thumbnailImage: await getFullS3Url(story?.thumbnailImage),
+            thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story.thumbnailImage) : '',
         };
+
+        
+
 
         if (type === "web") {
             formattedData.title = story?.title;
@@ -219,8 +226,10 @@ const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next)
             }
         }
 
+       
+
         return formattedData;
-    });
+    }));
 
 
     const paginatedList = formattedStoriesList.slice(skip, skip + limit);
@@ -254,7 +263,7 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, 
 
     if (type === "web") {
         formattedData = {
-            thumbnailImage: await getFullS3Url(existingFeaturedStories?.thumbnailImage),
+            thumbnailImage: existingFeaturedStories?.thumbnailImage ? await getFullS3Url(existingFeaturedStories?.thumbnailImage) : '',
             metaTitle: existingFeaturedStories?.metaTitle,
             metaDescription: existingFeaturedStories?.metaDescription,
             createdAt: existingFeaturedStories?.createdAt,
