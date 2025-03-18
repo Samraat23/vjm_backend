@@ -2,6 +2,7 @@ const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const PressReleaseModel = require("../../models/news/pressRelease");
 const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../utils/errorHandler");
+const { getFullS3Url } = require("../../utils/generateS3FullURL");
 
 const createpressReleaseList = catchAsyncErrors(async (req, res, next) => {
     let {
@@ -198,12 +199,14 @@ const getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) =>
 
     const pressReleaseList = await PressReleaseModel.find(query).limit(limit).skip(skip).sort({ sequence: 1 });
 
+
     const totalCount = await PressReleaseModel.countDocuments(query);
 
     // Format response data
-    const formattedStoriesList = pressReleaseList.map((story) => {
+    const formattedStoriesList = await Promise.all(pressReleaseList.map(async (story) => {
+        console.log("Test 1", story)
         const formattedData = {
-            thumbnailImage: generateImageUrl(story?.thumbnailImage),
+            thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story?.thumbnailImage) : "",
         };
 
         if (type === "web") {
@@ -232,11 +235,12 @@ const getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) =>
                 };
             }
         }
+        console.log("Test 2", story?.thumbnailImage)
 
         return formattedData;
-    });
+    }));
 
-    const paginatedList = formattedStoriesList.slice(skip, skip + limit);
+    const paginatedList = formattedStoriesList?.slice(skip, skip + limit);
 
     res.status(200).json({
         success: true,
@@ -268,7 +272,7 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, res
 
     if (type === "web") {
         formattedData = {
-            thumbnailImage: generateImageUrl(existingPressRelease?.thumbnailImage),
+            thumbnailImage: existingPressRelease?.thumbnailImage ? await getFullS3Url(existingPressRelease?.thumbnailImage) : '',
             metaTitle: existingPressRelease?.metaTitle,
             metaDescription: existingPressRelease?.metaDescription,
             createdAt: existingPressRelease?.createdAt,
@@ -279,7 +283,7 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, res
         };
     } else if (type === "app") {
         formattedData = {
-            thumbnailImage: generateImageUrl(existingPressRelease?.thumbnailImage),
+            thumbnailImage: existingPressRelease?.thumbnailImage ? await getFullS3Url(existingPressRelease?.thumbnailImage) : '',
             name: existingPressRelease?.name,
             mrp: existingPressRelease?.mrp,
             selling_price: existingPressRelease?.selling_price,
@@ -290,8 +294,6 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, res
             },
         };
     }
-
-
 
 
     res.status(200).json({
