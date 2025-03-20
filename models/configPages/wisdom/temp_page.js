@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const {languageSchema} = require("../../../utils/schema");
+const { languageSchema } = require("../../../utils/schema");
 
 const wisdomPageConfigSchema = new mongoose.Schema({
   metaTitle: {
@@ -11,19 +11,19 @@ const wisdomPageConfigSchema = new mongoose.Schema({
   metaKeyword: {
     type: String,
   },
-  
+
   web: {
-    advertisement_link: { type: String},
-    advertisement_status: { type: Boolean},
+    advertisement_link: { type: String },
+    advertisement_status: { type: Boolean },
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
-      advertisement_image: { type: String},
+      advertisement_image: { type: String },
     },
     desk: {
       title: languageSchema,
       description: languageSchema,
-      
+
     },
     mob: {
       title: languageSchema,
@@ -45,5 +45,5 @@ const wisdomPageConfigSchema = new mongoose.Schema({
 
 const WisdomPageConfig =
   mongoose.models.WisdomPageConfig ||
-  mongoose.model("WisdomPageConfig", wisdomPageConfigSchema,"wisdom_page_configs");
+  mongoose.model("WisdomPageConfig", wisdomPageConfigSchema, "wisdom_page_configs");
 module.exports = WisdomPageConfig;

@@ -98,9 +98,6 @@ app.use("/api/V1/wisdom-detail",wisdomDetailRoutes);
 app.use("/api/V1/wisdom-category-page",wisdomCategoryPageRoutes);
 
 
-
-
-
 app.use("/api/V1/aws", awsRoutes)
 // Middle ware for Errors
 app.use(errorMiddleware);

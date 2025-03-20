@@ -1,13 +1,13 @@
 
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const WisdomCategoryConfig = require("../../../models/configPages/wisdom/wisdomcategory");
-const { cleanS3Path} = require("../../../utils/configUtils/cleanPathURL");
+const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
   async (req, res, next) => {
     let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
-
+    console.log("Create or Update API")
     if (web) {
       web = JSON.parse(web);
     }
@@ -99,11 +99,11 @@ exports.getWisdomCategoryConfig = catchAsyncErrors(async (req, res, next) => {
 
 
 exports.getWisdomCategoryConfigForUser = catchAsyncErrors(async (req, res, next) => {
-  
-  const type = req.query.type || "web"; 
+
+  const type = req.query.type || "web";
   const url = process.env.SERVER_URL;
   const selectedLanguage = req.query.selectedLanguage || "en";
-  
+
   const wisdomCategory = await WisdomCategoryConfig.findOne({});
   if (!wisdomCategory) {
     return next(new ErrorHandler("NO Wisdom Page Config is Found or Fetched", 404));
@@ -120,16 +120,16 @@ exports.getWisdomCategoryConfigForUser = catchAsyncErrors(async (req, res, next)
   let advertisement_image = "";
   let advertisement_link = "";
 
-  if (wisdomCategory.web.advertisement_status){
-    
+  if (wisdomCategory.web.advertisement_status) {
+
     advertisement_image = wisdomCategory.web.web_images?.advertisement_image
-    ? await getFullS3Url(wisdomCategory.web?.web_images?.advertisement_image)
-    : null;
+      ? await getFullS3Url(wisdomCategory.web?.web_images?.advertisement_image)
+      : null;
 
     advertisement_link = wisdomCategory.web?.advertisement_link || "";
   }
 
-  
+
 
   const appBannerImage = wisdomCategory.app.app_images?.app_banner_image
     ? await getFullS3Url(wisdomCategory.app.app_images.app_banner_image)
@@ -138,9 +138,9 @@ exports.getWisdomCategoryConfigForUser = catchAsyncErrors(async (req, res, next)
   // Format the response based on type
   let formattedData = {};
 
-  if (type === "web" ) {
+  if (type === "web") {
     formattedData = {
-      
+
       meta: {
         title: wisdomCategory.metaTitle,
         description: wisdomCategory.metaDescription,
@@ -151,7 +151,7 @@ exports.getWisdomCategoryConfigForUser = catchAsyncErrors(async (req, res, next)
         desk: {
           title: wisdomCategory.web.desk.title?.[selectedLanguage],
           description: wisdomCategory.web.desk.description?.[selectedLanguage],
-          
+
         },
         mob: {
           title: wisdomCategory.web.mob.title?.[selectedLanguage],
