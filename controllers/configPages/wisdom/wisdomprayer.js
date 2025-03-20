@@ -1,8 +1,9 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const WisdomPrayerConfig = require("../../../models/configPages/wisdom/wisdomprayer");
-const { cleanLocalPath} = require("../../../utils/configUtils/cleanPathURL");
+const WisdomPrayerConfig = require("../../../models/configPages/wisdom/wisdomPrayer");
+const {cleanS3Path} = require("../../../utils/configUtils/cleanPathURL");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
-exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
+const createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
   async (req, res, next) => {
     let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
 
@@ -14,13 +15,13 @@ exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
     }
 
     const cleanedWebImages = {
-      desk_banner_image: cleanLocalPath(web?.web_images?.desk_banner_image),
-      mob_banner_image: cleanLocalPath(web?.web_images?.mob_banner_image),
-      advertisement_image: cleanLocalPath(web?.web_images?.advertisement_image),
+      desk_banner_image: cleanS3Path(web?.web_images?.desk_banner_image),
+      mob_banner_image: cleanS3Path(web?.web_images?.mob_banner_image),
+      advertisement_image: cleanS3Path(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
-      app_banner_image: cleanLocalPath(app?.app_images?.app_banner_image),
+      app_banner_image: cleanS3Path(app?.app_images?.app_banner_image),
     };
 
     const wisdomPrayerConfig = await WisdomPrayerConfig.findOneAndUpdate(
@@ -63,7 +64,7 @@ exports.createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
   }
 );
 
-exports.getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
+const getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
 
   // selectedLanguage : 'en' or 'hi'
@@ -76,18 +77,18 @@ exports.getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
 
   if (wisdomPrayer.web.web_images) {
     if (wisdomPrayer.web.web_images.desk_banner_image) {
-      wisdomPrayer.web.web_images.desk_banner_image = `${url}public${wisdomPrayer.web.web_images.desk_banner_image}`;
+      wisdomPrayer.web.web_images.desk_banner_image = await getFullS3Url(wisdomPrayer.web.web_images.desk_banner_image);
     }
     if (wisdomPrayer.web.web_images.mob_banner_image) {
-      wisdomPrayer.web.web_images.mob_banner_image = `${url}public${wisdomPrayer.web.web_images.mob_banner_image}`;
+      wisdomPrayer.web.web_images.mob_banner_image = await getFullS3Url(wisdomPrayer.web.web_images.mob_banner_image);
     }
     if (wisdomPrayer.web.web_images.advertisement_image) {
-      wisdomPrayer.web.web_images.advertisement_image = `${url}public${wisdomPrayer.web.web_images.advertisement_image}`;
+      wisdomPrayer.web.web_images.advertisement_image = await getFullS3Url(wisdomPrayer.web.web_images.advertisement_image);
     }
   }
 
   if (wisdomPrayer.app.app_images.app_banner_image) {
-    wisdomPrayer.app.app_images.app_banner_image = `${url}public${wisdomPrayer.app.app_images.app_banner_image}`;
+    wisdomPrayer.app.app_images.app_banner_image = await getFullS3Url(wisdomPrayer.app.app_images.app_banner_image);
   }
 
 
@@ -100,7 +101,7 @@ exports.getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
 
 
 // For User End
-exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) => {
+const getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const selectedLanguage = req.query.selectedLanguage || "en"; 
   const wisdomPrayer = await WisdomPrayerConfig.findOne({});
@@ -112,10 +113,10 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
 
   // Format image URLs
   const deskBannerImage = wisdomPrayer.web.web_images?.desk_banner_image
-    ? `${url}public${wisdomPrayer.web.web_images.desk_banner_image}`
+    ? await getFullS3Url(wisdomPrayer.web.web_images.desk_banner_image)
     : null;
   const mobBannerImage = wisdomPrayer.web.web_images?.mob_banner_image
-    ? `${url}public${wisdomPrayer.web.web_images.mob_banner_image}`
+    ? await getFullS3Url(wisdomPrayer.web.web_images.mob_banner_image)
     : null;
 
     let advertisement_image = "";
@@ -124,14 +125,14 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
     if (wisdomPrayer.web.advertisement_status){
       
       advertisement_image = wisdomPrayer.web.web_images?.advertisement_image
-      ? `${url}public${wisdomPrayer.web?.web_images?.advertisement_image}`
+      ? await getFullS3Url(wisdomPrayer.web?.web_images?.advertisement_image)
       : null;
   
       advertisement_link = wisdomPrayer.web?.advertisement_link || "";
     }
 
   const appBannerImage = wisdomPrayer.app.app_images?.app_banner_image
-    ? `${url}public${wisdomPrayer.app.app_images.app_banner_image}`
+    ? await getFullS3Url(wisdomPrayer.app.app_images.app_banner_image)
     : null;
 
   // Return simplified data structure with both desk and mob in web
@@ -176,7 +177,11 @@ exports.getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) =
   });
 });
 
-
+module.exports={
+  createOrUpdateWisdomPrayerConfig,
+  getWisdomPrayerConfig,
+  getWisdomPrayerConfigForUser
+}
 
 
 

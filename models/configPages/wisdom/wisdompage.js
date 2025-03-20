@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const {languageSchema} = require("../../../utils/schema");
 
-const wisdomConfigPageSchema = new mongoose.Schema({
+const wisdomPageConfigSchema = new mongoose.Schema({
   metaTitle: {
     type: String,
   },
@@ -44,6 +44,6 @@ const wisdomConfigPageSchema = new mongoose.Schema({
 });
 
 const WisdomPageConfig =
-  mongoose.models.wisdomconfigpages ||
-  mongoose.model("wisdomconfigpages", wisdomConfigPageSchema);
+  mongoose.models.WisdomPageConfig ||
+  mongoose.model("WisdomPageConfig", wisdomPageConfigSchema,"wisdom_page_configs");
 module.exports = WisdomPageConfig;
