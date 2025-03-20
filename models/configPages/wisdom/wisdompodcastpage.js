@@ -41,6 +41,6 @@ const wisdomPodcastConfigPageSchema = new mongoose.Schema({
 
 
 const WisdomPodcastPageConfig =
-    mongoose.models.wisdompodcastconfigs ||
-    mongoose.model("wisdompodcastconfig", wisdomPodcastConfigPageSchema);
+    mongoose.models.WisdomPodcastPageConfig ||
+    mongoose.model("WisdomPodcastPageConfig", wisdomPodcastConfigPageSchema, "wisdom_podcast_page_configs" );
 module.exports = WisdomPodcastPageConfig;
