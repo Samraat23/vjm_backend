@@ -3,6 +3,7 @@ const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const WisdomCategoryConfig = require("../../../models/configPages/wisdom/wisdomCategory");
 const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
   async (req, res, next) => {
