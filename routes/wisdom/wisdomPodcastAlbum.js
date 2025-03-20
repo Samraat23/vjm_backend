@@ -26,7 +26,7 @@ router
 router.route("/get/:podcastAlbumId").get(getSingleWisdomPodcastAlbum);
 
 // Podcast Album List Routes for the User End
-router.route("/all/user").get(getWisdomPodcastAlbumListForUser);
+router.route("/user/all").get(getWisdomPodcastAlbumListForUser);
 router.route("/user/:podcastAlbumSlug").get(getSinglePodcastAlbumBasedOnSlug);
 router.route("/user/:parentSlug/:episodeSlug").get(getSingleAlbumEpisodeBasedOnSlug);
 
