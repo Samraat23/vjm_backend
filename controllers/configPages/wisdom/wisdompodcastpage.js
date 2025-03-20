@@ -1,8 +1,9 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const WisdomPodcastPageConfig = require("../../../models/configPages/wisdom/wisdompodcastpage");
-const { cleanLocalPath} = require("../../../utils/configUtils/cleanPathURL");
+const { cleanS3Path} = require("../../../utils/configUtils/cleanPathURL");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
-exports.createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
+const createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
   async (req, res, next) => {
     let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
 
@@ -14,13 +15,13 @@ exports.createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
     }
 
     const cleanedWebImages = {
-      desk_banner_image: cleanLocalPath(web?.web_images?.desk_banner_image),
-      mob_banner_image: cleanLocalPath(web?.web_images?.mob_banner_image),
-      advertisement_image: cleanLocalPath(web?.web_images?.advertisement_image),
+      desk_banner_image: cleanS3Path(web?.web_images?.desk_banner_image),
+      mob_banner_image: cleanS3Path(web?.web_images?.mob_banner_image),
+      advertisement_image: cleanS3Path(web?.web_images?.advertisement_image),
     };
 
     const cleanedAppImage = {
-      app_banner_image: cleanLocalPath(app?.app_images?.app_banner_image),
+      app_banner_image: cleanS3Path(app?.app_images?.app_banner_image),
     };
 
     const wisdomPodcastPageConfig =
@@ -64,7 +65,7 @@ exports.createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
   }
 );
 
-exports.getWisdomPodcastPageConfig = catchAsyncErrors(
+const getWisdomPodcastPageConfig = catchAsyncErrors(
   async (req, res, next) => {
     const url = process.env.SERVER_URL;
 
@@ -80,18 +81,18 @@ exports.getWisdomPodcastPageConfig = catchAsyncErrors(
 
     if (wisdomPodcastPage.web.web_images) {
       if (wisdomPodcastPage.web.web_images.desk_banner_image) {
-        wisdomPodcastPage.web.web_images.desk_banner_image = `${url}public${wisdomPodcastPage.web.web_images.desk_banner_image}`;
+        wisdomPodcastPage.web.web_images.desk_banner_image = await getFullS3Url(wisdomPodcastPage.web.web_images.desk_banner_image);
       }
       if (wisdomPodcastPage.web.web_images.mob_banner_image) {
-        wisdomPodcastPage.web.web_images.mob_banner_image = `${url}public${wisdomPodcastPage.web.web_images.mob_banner_image}`;
+        wisdomPodcastPage.web.web_images.mob_banner_image = await getFullS3Url(wisdomPodcastPage.web.web_images.mob_banner_image);
       }
       if (wisdomPodcastPage.web.web_images.advertisement_image) {
-        wisdomPodcastPage.web.web_images.advertisement_image = `${url}public${wisdomPodcastPage.web.web_images.advertisement_image}`;
+        wisdomPodcastPage.web.web_images.advertisement_image = await getFullS3Url(wisdomPodcastPage.web.web_images.advertisement_image);
       }
     }
 
     if (wisdomPodcastPage.app.app_images.app_banner_image) {
-      wisdomPodcastPage.app.app_images.app_banner_image = `${url}public${wisdomPodcastPage.app.app_images.app_banner_image}`;
+      wisdomPodcastPage.app.app_images.app_banner_image = await getFullS3Url(wisdomPodcastPage.app.app_images.app_banner_image);
     }
 
     res.status(200).json({
@@ -102,7 +103,7 @@ exports.getWisdomPodcastPageConfig = catchAsyncErrors(
   }
 );
 
-exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
+const getWisdomPodcastPageConfigForUser = catchAsyncErrors(
   async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const selectedLanguage = req.query.selectedLanguage || "en";
@@ -118,13 +119,13 @@ exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
 
     // Format image URLs
     const deskBannerImage = wisdomPodcastPage.web.web_images?.desk_banner_image
-      ? `${url}public${wisdomPodcastPage.web.web_images.desk_banner_image}`
+      ? await getFullS3Url(wisdomPodcastPage.web.web_images.desk_banner_image)
       : null;
     const mobBannerImage = wisdomPodcastPage.web.web_images?.mob_banner_image
-      ? `${url}public${wisdomPodcastPage.web.web_images.mob_banner_image}`
+      ? await getFullS3Url(wisdomPodcastPage.web.web_images.mob_banner_image)
       : null;
     const appBannerImage = wisdomPodcastPage.app.app_images?.app_banner_image
-      ? `${url}public${wisdomPodcastPage.app.app_images.app_banner_image}`
+      ? await getFullS3Url(wisdomPodcastPage.app.app_images.app_banner_image)
       : null;
     let advertisement_image = "";
     let advertisement_link = "";
@@ -132,7 +133,7 @@ exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
     if (wisdomPodcastPage.web.advertisement_status){
       
       advertisement_image = wisdomPodcastPage.web.web_images?.advertisement_image
-      ? `${url}public${wisdomPodcastPage.web?.web_images?.advertisement_image}`
+      ? await getFullS3Url(wisdomPodcastPage.web?.web_images?.advertisement_image)
       : null;
   
       advertisement_link = wisdomPodcastPage.web?.advertisement_link || "";
@@ -181,3 +182,8 @@ exports.getWisdomPodcastPageConfigForUser = catchAsyncErrors(
 );
 
 
+module.exports = {
+  createOrUpdateWisdomPodcastPageConfig, 
+  getWisdomPodcastPageConfig, 
+  getWisdomPodcastPageConfigForUser, 
+}
