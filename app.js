@@ -92,6 +92,9 @@ app.use("/api/V1/wisdom-page",wisdomPageRoutes);
 app.use("/api/V1/youtube-short", youtubeShortRoutes);
 app.use("/api/V1/podcast-album", podcastAlbumRoutes);
 app.use("/api/V1/podcast-episode",podcastEpisodeRoutes);
+app.use("/api/V1/wisdom-detail",wisdomPageRoutes);
+app.use("/api/V1/wisdom-category",wisdomPageRoutes);
+
 
 
 app.use("/api/V1/aws", awsRoutes)
