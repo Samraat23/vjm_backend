@@ -38,7 +38,7 @@ const wisdomCategoryConfigSchema = new mongoose.Schema({
 });
 
 const WisdomCategoryConfig =
-  mongoose.models.wisdomcategoryconfigs ||
-  mongoose.model("wisdomcategoryconfigs", wisdomCategoryConfigSchema);
+  mongoose.models.WisdomCategoryConfig ||
+  mongoose.model("WisdomCategoryConfig", wisdomCategoryConfigSchema,"wisdom_category_configs");
 
 module.exports = WisdomCategoryConfig;

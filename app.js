@@ -56,6 +56,10 @@ const wisdomCategoryRoutes = require("./routes/wisdom/wisdomCategory");
 const wisdomListRoutes = require("./routes/wisdom/wisdomList");
 const awsRoutes = require("./routes/awsRoutes");
 
+const wisdomPodcastPageRoutes = require("./routes/configPages/wisdom/wisdomPodcastPage");
+const wisdomPrayerRoutes=require("./routes/configPages/wisdom/wisdomPrayer");
+const wisdomPageRoutes=require("./routes/configPages/wisdom/wisdomPage");
+
 // User Routes
 const userRoutes = require("./routes/user/user");
 
@@ -80,7 +84,9 @@ app.use("/api/V1/featured-stories", featuredStoriesRoutes);
 app.use("/api/V1/press-release", pressReleaseRoutes);
 app.use("/api/V1/wisdom-category", wisdomCategoryRoutes);
 app.use("/api/V1/wisdom-list", wisdomListRoutes);
-
+app.use("/api/V1/wisdom-podcast-page",wisdomPodcastPageRoutes);
+app.use("/api/V1/wisdom-prayer",wisdomPrayerRoutes);
+app.use("/api/V1/wisdom-page",wisdomPageRoutes);
 
 app.use("/api/V1/aws", awsRoutes)
 // Middle ware for Errors

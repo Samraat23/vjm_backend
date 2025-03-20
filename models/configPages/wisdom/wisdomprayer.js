@@ -40,6 +40,6 @@ const wisdomPrayerConfigSchema = new mongoose.Schema({
 });
 
 const WisdomPrayerConfig =
-  mongoose.models.wisdomPrayerconfigs ||
-  mongoose.model("wisdomPrayerconfigs", wisdomPrayerConfigSchema);
+  mongoose.models.WisdomPrayerConfig ||
+  mongoose.model("WisdomPrayerConfig", wisdomPrayerConfigSchema,"wisdom_prayer_page_configs");
 module.exports = WisdomPrayerConfig;

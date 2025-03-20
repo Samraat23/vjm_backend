@@ -37,6 +37,6 @@ const wisdomDetailsConfigSchema = new mongoose.Schema({
 
 
 const WisdomDetailsConfig =
-    mongoose.models.wisdomdetailsconfigs ||
-    mongoose.model("wisdomdetailsconfigs", wisdomDetailsConfigSchema);
+    mongoose.models.WisdomDetailsConfig ||
+    mongoose.model("WisdomDetailsConfig", wisdomDetailsConfigSchema,"wisdom_details_configs");
 module.exports = WisdomDetailsConfig;
