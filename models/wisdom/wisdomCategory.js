@@ -5,14 +5,17 @@ const wisdomCategorySchema = new mongoose.Schema(
     name: {
       type: String,
       required: [true, "Please Provide a Valid Wisdom Category Name"],
+      index: true,
     },
     active: {
       type: Boolean,
       default: false,
+      index: true,
     },
     slug: {
       type: String,
       required: true,
+      index: true,
       unique: true,
     },
     tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
@@ -41,6 +44,7 @@ const wisdomCategorySchema = new mongoose.Schema(
       title: {
         en: {
           type: String,
+          index: true,
         },
         hi: {
           type: String,
@@ -71,6 +75,7 @@ const wisdomCategorySchema = new mongoose.Schema(
       title: {
         en: {
           type: String,
+          index: true,
         },
         hi: {
           type: String,
@@ -102,7 +107,14 @@ const wisdomCategorySchema = new mongoose.Schema(
   }
 );
 
+// Creating Indexes for Performance Optimization
+wisdomCategorySchema.index({ name: 1 });
+wisdomCategorySchema.index({ slug: 1 }, { unique: true });
+wisdomCategorySchema.index({ "web.title.en": 1 });
+wisdomCategorySchema.index({ "app.title.en": 1 });
+wisdomCategorySchema.index({ active: 1, name: 1 });
+
 const WisdomCategory =
-  mongoose.models.wisdomcategories ||
-  mongoose.model("wisdomcategories", wisdomCategorySchema);
+  mongoose.models.WisdomCategory ||
+  mongoose.model("WisdomCategory", wisdomCategorySchema, "wisdom_categories");
 module.exports = WisdomCategory;

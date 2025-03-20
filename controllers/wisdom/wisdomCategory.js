@@ -2,10 +2,11 @@ const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const WisdomCategory = require("../../models/wisdom/wisdomCategory");
 const WisdomList = require("../../models/wisdom/wisdomList");
 const ErrorHandler = require("../../utils/errorHandler");
+const { getFullS3Url } = require("../../utils/generateS3FullURL");
 const { wisdomReserveKeywords } = require("../../utils/reserveKeywords");
 
 // Wisdom Category API's
-exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
+const createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   let {
     name,
     slug,
@@ -37,23 +38,20 @@ exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     const { logo_image, banner_image, thumbnail_image } = req.files;
 
     if (logo_image) {
-      logoImgURL = `/images/${logo_image[0]?.filename}`;
+      logoImgURL = logo_image[0]?.key;
     }
     if (banner_image) {
-      bannerImgURL = `/images/${banner_image[0]?.filename}`;
+      bannerImgURL = banner_image[0]?.key;
     }
     if (thumbnail_image) {
-      thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`;
+      thumbnailImgURL = thumbnail_image[0]?.key;
     }
   }
 
   if (tags !== undefined) {
-
     if (tags) {
-
       tags = tags?.split(",").filter(Boolean);
     } else {
-
       tags = [];
     }
   }
@@ -94,11 +92,11 @@ exports.createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Controller To Get Wisdom Category
-exports.getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
+const getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
-  
+
   const skip = (page - 1) * limit;
 
   let query = {};
@@ -131,13 +129,13 @@ exports.getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 
   for (let wisdomCategory of wisdomCategoryList) {
     if (wisdomCategory.banner_image) {
-      wisdomCategory.banner_image = `${url}public${wisdomCategory.banner_image}`;
+      wisdomCategory.banner_image = await getFullS3Url(wisdomCategory.banner_image);
     }
     if (wisdomCategory.logo_image) {
-      wisdomCategory.logo_image = `${url}public${wisdomCategory.logo_image}`;
+      wisdomCategory.logo_image = await getFullS3Url(wisdomCategory.logo_image);
     }
     if (wisdomCategory.thumbnail_image) {
-      wisdomCategory.thumbnail_image = `${url}public${wisdomCategory.thumbnail_image}`;
+      wisdomCategory.thumbnail_image = await getFullS3Url(wisdomCategory.thumbnail_image);
     }
   }
 
@@ -154,7 +152,7 @@ exports.getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Controller To Get the SingleWisdom Category
-exports.getSingleWisdomCategory = catchAsyncErrors(async (req, res, next) => {
+const getSingleWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   const url = req.protocol + "://" + req.get("host");
   const categoryId = req.params.categoryId;
 
@@ -167,15 +165,11 @@ exports.getSingleWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   }
 
   if (existingCategory) {
-    existingCategory.logo_image
-      ? (existingCategory.logo_image = `${url}/public${existingCategory?.logo_image}`)
-      : existingCategory?.logo_image;
-    existingCategory.banner_image
-      ? (existingCategory.banner_image = `${url}/public${existingCategory?.banner_image}`)
-      : existingCategory?.banner_image;
-    existingCategory.thumbnail_image
-      ? (existingCategory.thumbnail_image = `${url}/public${existingCategory?.thumbnail_image}`)
-      : existingCategory?.thumbnail_image;
+    await Promise.all([
+      existingCategory.logo_image && getFullS3Url(existingCategory.logo_image).then(url => existingCategory.logo_image = url),
+      existingCategory.banner_image && getFullS3Url(existingCategory.banner_image).then(url => existingCategory.banner_image = url),
+      existingCategory.thumbnail_image && getFullS3Url(existingCategory.thumbnail_image).then(url => existingCategory.thumbnail_image = url),
+    ]);
   }
 
   res.status(200).json({
@@ -186,7 +180,7 @@ exports.getSingleWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 });
 
 //Controller To Update Wisdom Category
-exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
+const updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   const categoryId = req.params.categoryId;
   let {
     name,
@@ -242,13 +236,13 @@ exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   if (req.files) {
     const { thumbnail_image, banner_image, logo_image } = req.files;
     if (thumbnail_image) {
-      existingCategory.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
+      existingCategory.thumbnail_image = thumbnail_image[0]?.key;
     }
     if (banner_image) {
-      existingCategory.banner_image = `/images/${banner_image[0]?.filename}`;
+      existingCategory.banner_image = banner_image[0]?.key;
     }
     if (logo_image) {
-      existingCategory.logo_image = `/images/${logo_image[0]?.filename}`;
+      existingCategory.logo_image = logo_image[0]?.key;
     }
   }
 
@@ -262,7 +256,7 @@ exports.updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Controller To get Wisdom Category for the User End
-exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
+const getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
 
   const type = req.query.type || "web"; // Default to 'web'
@@ -312,4 +306,12 @@ exports.getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
     totalWisdomCategory: totalCount,
   });
 });
+
+module.exports = {
+  createWisdomCategory,
+  getWisdomCategory,
+  getSingleWisdomCategory,
+  updateWisdomCategory,
+  getWisdomCategoryForUser,
+}
 

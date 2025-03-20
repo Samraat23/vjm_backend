@@ -37,7 +37,6 @@ router.route("/list/create").post(
   ]),
   createWisdomList
 );
-
 router.route("/list/all").get(getWisdomList);
 router.route("/list/update/:listId").put(
   upload.fields([

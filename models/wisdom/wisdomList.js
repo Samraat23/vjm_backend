@@ -5,6 +5,7 @@ const wisdomListSchema = new mongoose.Schema(
     title: {
       type: String,
       required: [true, "Please Provide a Valid Wisdom List Title"],
+      index: true
     },
     shortDescription: {
       type: String,
@@ -18,6 +19,7 @@ const wisdomListSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
+      index: true,
     },
     tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
     categories: [{ type: mongoose.Schema.ObjectId, ref: "wisdomcategories" }],
@@ -266,7 +268,11 @@ const wisdomListSchema = new mongoose.Schema(
   }
 );
 
+// Creating Indexes for Performance Optimization
+wisdomListSchema.index({ title: 1 });
+wisdomListSchema.index({ slug: 1 }, { unique: true });
+
 const WisdomList =
-  mongoose.models.wisdomlists ||
-  mongoose.model("wisdomlists", wisdomListSchema);
+  mongoose.models.WisdomList ||
+  mongoose.model("WisdomList", wisdomListSchema, "wisdom_list");
 module.exports = WisdomList;

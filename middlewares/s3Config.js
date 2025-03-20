@@ -78,7 +78,7 @@ const uploadAWS = multer({
                 const fileExtension = path.extname(file.originalname);
                 const filename = `${baseFolder}/${subFolder}${file.fieldname}-${uniqueSuffix}${fileExtension}`;
 
-                console.log(`Uploading to: ${filename}`);
+                // console.log(`Uploading to: ${filename}`);
                 cb(null, filename);
             } catch (err) {
                 console.error("Error generating S3 filename:", err);
