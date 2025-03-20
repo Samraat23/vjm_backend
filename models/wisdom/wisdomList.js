@@ -22,7 +22,7 @@ const wisdomListSchema = new mongoose.Schema(
       index: true,
     },
     tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
-    categories: [{ type: mongoose.Schema.ObjectId, ref: "wisdomcategories" }],
+    categories: [{ type: mongoose.Schema.ObjectId, ref: "WisdomCategory" }],
     prefered_language: {
       type: String,
       enum: ["hi", "en"],

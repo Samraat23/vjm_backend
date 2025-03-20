@@ -4,10 +4,11 @@ const WisdomPodcastAlbumList = require("../../models/wisdom/wisdomPodcastAlbum")
 const WisdomPodcastEpisodeList = require("../../models/wisdom/wisdomPodcastAlbumEpisode");
 const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../utils/errorHandler");
+const { getFullS3Url } = require("../../utils/generateS3FullURL");
 
 
 // Wisdom Podcast Album API's
-exports.createWisdomPodcastAlbumList = catchAsyncErrors(
+const createWisdomPodcastAlbumList = catchAsyncErrors(
   async (req, res, next) => {
     let {
       title,
@@ -54,16 +55,16 @@ exports.createWisdomPodcastAlbumList = catchAsyncErrors(
       } = req.files;
 
       if (desk_banner_image) {
-        deskBannerImgURL = `/images/${desk_banner_image[0]?.filename}`;
+        deskBannerImgURL = desk_banner_image[0]?.key;
       }
       if (mob_banner_image) {
-        mobBannerImgURL = `/images/${mob_banner_image[0]?.filename}`;
+        mobBannerImgURL = mob_banner_image[0]?.key;
       }
       if (thumbnail_image) {
-        thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`;
+        thumbnailImgURL = thumbnail_image[0]?.key;
       }
       if (trailer_thumbnail_image) {
-        trailerThumbnailImgURL = `/images/${trailer_thumbnail_image[0]?.filename}`;
+        trailerThumbnailImgURL = trailer_thumbnail_image[0]?.key;
       }
     }
 
@@ -110,7 +111,7 @@ exports.createWisdomPodcastAlbumList = catchAsyncErrors(
 );
 
 // Controller To Get Wisdom Podcast Album List
-exports.getWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) => {
+const getWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
@@ -145,16 +146,16 @@ exports.getWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) => {
 
   for (let wisdomPodcastAlbum of wisdomPodcastAlbumList) {
     if (wisdomPodcastAlbum.desk_banner_image) {
-      wisdomPodcastAlbum.desk_banner_image = `${url}public${wisdomPodcastAlbum.desk_banner_image}`;
+      wisdomPodcastAlbum.desk_banner_image = await getFullS3Url(wisdomPodcastAlbum.desk_banner_image);
     }
     if (wisdomPodcastAlbum.mob_banner_image) {
-      wisdomPodcastAlbum.mob_banner_image = `${url}public${wisdomPodcastAlbum.mob_banner_image}`;
+      wisdomPodcastAlbum.mob_banner_image = await getFullS3Url(wisdomPodcastAlbum.mob_banner_image);
     }
     if (wisdomPodcastAlbum.thumbnail_image) {
-      wisdomPodcastAlbum.thumbnail_image = `${url}public${wisdomPodcastAlbum.thumbnail_image}`;
+      wisdomPodcastAlbum.thumbnail_image = await getFullS3Url(wisdomPodcastAlbum.thumbnail_image);
     }
     if (wisdomPodcastAlbum.trailer_thumbnail_image) {
-      wisdomPodcastAlbum.trailer_thumbnail_image = `${url}public${wisdomPodcastAlbum.trailer_thumbnail_image}`;
+      wisdomPodcastAlbum.trailer_thumbnail_image = await getFullS3Url(wisdomPodcastAlbum.trailer_thumbnail_image);
     }
   }
 
@@ -171,7 +172,7 @@ exports.getWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Controller To Get the SingleWisdom Album List
-exports.getSingleWisdomPodcastAlbum = catchAsyncErrors(
+const getSingleWisdomPodcastAlbum = catchAsyncErrors(
   async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
     const podcastAlbumId = req.params.podcastAlbumId;
@@ -193,16 +194,16 @@ exports.getSingleWisdomPodcastAlbum = catchAsyncErrors(
 
     if (existingWisdomPodcastAlbum) {
       existingWisdomPodcastAlbum.desk_banner_image
-        ? (existingWisdomPodcastAlbum.desk_banner_image = `${url}/public${existingWisdomPodcastAlbum?.desk_banner_image}`)
+        ? (existingWisdomPodcastAlbum.desk_banner_image = await getFullS3Url(existingWisdomPodcastAlbum?.desk_banner_image))
         : existingWisdomPodcastAlbum?.desk_banner_image;
       existingWisdomPodcastAlbum.mob_banner_image
-        ? (existingWisdomPodcastAlbum.mob_banner_image = `${url}/public${existingWisdomPodcastAlbum?.mob_banner_image}`)
+        ? (existingWisdomPodcastAlbum.mob_banner_image = await getFullS3Url(existingWisdomPodcastAlbum?.mob_banner_image))
         : existingWisdomPodcastAlbum?.mob_banner_image;
       existingWisdomPodcastAlbum.thumbnail_image
-        ? (existingWisdomPodcastAlbum.thumbnail_image = `${url}/public${existingWisdomPodcastAlbum?.thumbnail_image}`)
+        ? (existingWisdomPodcastAlbum.thumbnail_image = await getFullS3Url(existingWisdomPodcastAlbum?.thumbnail_image))
         : existingWisdomPodcastAlbum?.thumbnail_image;
       existingWisdomPodcastAlbum.trailer_thumbnail_image
-        ? (existingWisdomPodcastAlbum.trailer_thumbnail_image = `${url}/public${existingWisdomPodcastAlbum?.trailer_thumbnail_image}`)
+        ? (existingWisdomPodcastAlbum.trailer_thumbnail_image = await getFullS3Url(existingWisdomPodcastAlbum?.trailer_thumbnail_image))
         : existingWisdomPodcastAlbum?.trailer_thumbnail_image;
     }
 
@@ -215,7 +216,7 @@ exports.getSingleWisdomPodcastAlbum = catchAsyncErrors(
 );
 
 //Controller To Update Wisdom Podcast Album
-exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
+const updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
   const podcastAlbumId = req.params.podcastAlbumId;
   let {
     title,
@@ -285,16 +286,16 @@ exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
       trailer_thumbnail_image,
     } = req.files;
     if (thumbnail_image) {
-      existingWisdomPodcastAlbum.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
+      existingWisdomPodcastAlbum.thumbnail_image = thumbnail_image[0]?.key;
     }
     if (desk_banner_image) {
-      existingWisdomPodcastAlbum.desk_banner_image = `/images/${desk_banner_image[0]?.filename}`;
+      existingWisdomPodcastAlbum.desk_banner_image = desk_banner_image[0]?.key;
     }
     if (mob_banner_image) {
-      existingWisdomPodcastAlbum.mob_banner_image = `/images/${mob_banner_image[0]?.filename}`;
+      existingWisdomPodcastAlbum.mob_banner_image = mob_banner_image[0]?.key;
     }
     if (trailer_thumbnail_image) {
-      existingWisdomPodcastAlbum.trailer_thumbnail_image = `/images/${trailer_thumbnail_image[0]?.filename}`;
+      existingWisdomPodcastAlbum.trailer_thumbnail_image = trailer_thumbnail_image[0]?.key;
     }
   }
 
@@ -308,7 +309,7 @@ exports.updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Controller To Get Wisdom Podcast Album List for User
-exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, next) => {
+const getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 3;
@@ -401,13 +402,13 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
       const totalActiveEpisodes = await WisdomPodcastEpisodeList.countDocuments({ parentAlbum: podcastAlbumData._id, active: true, [`${type}.active`]: true });
 
       // Add Parent Album ID to Each Episode
-      const formattedEpisodes = episodes.map((episode) => ({
+      const formattedEpisodes = await Promise.all(episodes.map(async (episode) => ({
         _id: episode?._id,
         sequence: episode?.sequence,
         title: episode?.[type]?.title?.[selectedLanguage] || '',
-        thumbnail_image: `${url}public${episode?.thumbnail_image}` || null,
+        thumbnail_image: await getFullS3Url(episode?.thumbnail_image) || null,
         slug: episode?.slug
-      }));
+      })));
 
       // Add the `episodes` key to the album
       formattedData.episodeList = formattedEpisodes;
@@ -418,16 +419,16 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
 
   for (let wisdomPodcastAlbum of formattedPodcastAlbumList) {
     if (wisdomPodcastAlbum.desk_banner_image) {
-      wisdomPodcastAlbum.desk_banner_image = `${url}public${wisdomPodcastAlbum.desk_banner_image}`;
+      wisdomPodcastAlbum.desk_banner_image = await getFullS3Url(wisdomPodcastAlbum.desk_banner_image);
     }
     if (wisdomPodcastAlbum.mob_banner_image) {
-      wisdomPodcastAlbum.mob_banner_image = `${url}public${wisdomPodcastAlbum.mob_banner_image}`;
+      wisdomPodcastAlbum.mob_banner_image = await getFullS3Url(wisdomPodcastAlbum.mob_banner_image);
     }
     if (wisdomPodcastAlbum.thumbnail_image) {
-      wisdomPodcastAlbum.thumbnail_image = `${url}public${wisdomPodcastAlbum.thumbnail_image}`;
+      wisdomPodcastAlbum.thumbnail_image = await getFullS3Url(wisdomPodcastAlbum.thumbnail_image);
     }
     if (wisdomPodcastAlbum.trailer_thumbnail_image) {
-      wisdomPodcastAlbum.trailer_thumbnail_image = `${url}public${wisdomPodcastAlbum.trailer_thumbnail_image}`;
+      wisdomPodcastAlbum.trailer_thumbnail_image = await getFullS3Url(wisdomPodcastAlbum.trailer_thumbnail_image);
     }
   }
 
@@ -444,13 +445,12 @@ exports.getWisdomPodcastAlbumListForUser = catchAsyncErrors(async (req, res, nex
 });
 
 // Controller To Get the PodcastAlbum with Episode
-exports.getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
+const getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const type = req.query.type ?? "web";
   const slug = req.params.podcastAlbumSlug;
   const selectedLanguage = req.query.selectedLanguage ?? "en";
 
-  const generateImageUrl = (imagePath) => imagePath ? `${url}public${imagePath}` : null;
   let response = null;
   let morePodcastLikeList = [];
   let podcastAlbumList = await WisdomPodcastAlbumList.findOne({ slug: slug, active: true }).populate({ path: "tags" }).populate({ path: "categories" });
@@ -466,7 +466,7 @@ exports.getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, nex
     let podcastAlbumEpisodeList = await WisdomPodcastEpisodeList.find({ parentAlbum: existingPodcastAlbum._id, active: true }).sort({ sequence: 1 });
 
     if (podcastAlbumEpisodeList.length > 0) {
-      podcastAlbumEpisodeList = podcastAlbumEpisodeList.map((podcastEpisode) => {
+      podcastAlbumEpisodeList = await Promise.all(podcastAlbumEpisodeList.map(async (podcastEpisode) => {
 
         const formattedEpisode = { ...podcastEpisode._doc }
         if (type === "web") {
@@ -489,22 +489,22 @@ exports.getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, nex
         }
 
         // Update image URLs
-        formattedEpisode.thumbnail_image = generateImageUrl(formattedEpisode.thumbnail_image);
-        formattedEpisode.episodeLogo_image = generateImageUrl(formattedEpisode.episodeLogo_image);
-        formattedEpisode.banner_image = generateImageUrl(formattedEpisode.banner_image);
+        formattedEpisode.thumbnail_image = await getFullS3Url(formattedEpisode.thumbnail_image);
+        formattedEpisode.episodeLogo_image = await getFullS3Url(formattedEpisode.episodeLogo_image);
+        formattedEpisode.banner_image = await getFullS3Url(formattedEpisode.banner_image);
 
         if (formattedEpisode.episodeContent?.audio?.audiofile) {
-          formattedEpisode.episodeContent.audio.audiofile = generateImageUrl(formattedEpisode.episodeContent.audio.audiofile);
+          formattedEpisode.episodeContent.audio.audiofile = await getFullS3Url(formattedEpisode.episodeContent.audio.audiofile);
         }
 
         return formattedEpisode;
-      });
+      }));
     }
 
-    existingPodcastAlbum.desk_banner_image = generateImageUrl(existingPodcastAlbum.desk_banner_image);
-    existingPodcastAlbum.mob_banner_image = generateImageUrl(existingPodcastAlbum.mob_banner_image);
-    existingPodcastAlbum.thumbnail_image = generateImageUrl(existingPodcastAlbum.thumbnail_image);
-    existingPodcastAlbum.trailer_thumbnail_image = generateImageUrl(existingPodcastAlbum.trailer_thumbnail_image);
+    existingPodcastAlbum.desk_banner_image = await getFullS3Url(existingPodcastAlbum.desk_banner_image);
+    existingPodcastAlbum.mob_banner_image = await getFullS3Url(existingPodcastAlbum.mob_banner_image);
+    existingPodcastAlbum.thumbnail_image = await getFullS3Url(existingPodcastAlbum.thumbnail_image);
+    existingPodcastAlbum.trailer_thumbnail_image = await getFullS3Url(existingPodcastAlbum.trailer_thumbnail_image);
 
     const formattedData = { ...existingPodcastAlbum._doc, episodeLists: podcastAlbumEpisodeList }
     if (type === "web") {
@@ -590,7 +590,7 @@ exports.getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, nex
   };
   let existingPodcastLikeThis = await WisdomPodcastAlbumList.find(morePodcastQuery).select(`title slug active ${type} thumbnail_image`).limit(4);
   if (existingPodcastLikeThis) {
-    morePodcastLikeList = existingPodcastLikeThis.map((podcastAlbum) => {
+    morePodcastLikeList = await Promise.all(existingPodcastLikeThis.map(async (podcastAlbum) => {
       let formattedData = { ...podcastAlbum._doc };
 
       if (type === "web") {
@@ -607,10 +607,10 @@ exports.getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, nex
           formattedData.app.shortDescription = formattedData.app.shortDescription?.[selectedLanguage] || "";
         }
       }
-      formattedData.thumbnail_image = formattedData?.thumbnail_image ? generateImageUrl(formattedData?.thumbnail_image) : null;
+      formattedData.thumbnail_image = formattedData?.thumbnail_image ? await getFullS3Url(formattedData?.thumbnail_image) : null;
 
       return formattedData;
-    })
+    }))
   }
 
   res.status(200).json({
@@ -623,7 +623,7 @@ exports.getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(async (req, res, nex
 
 
 // Controller To Get the SingleWisdom Podcast Episode Based on Slug
-exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
+const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
   async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const type = req.query.type ?? "web";
@@ -678,19 +678,19 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
         }
       }
       formattedData.banner_image
-        ? (formattedData.banner_image = `${url}public${formattedData?.banner_image}`)
+        ? (formattedData.banner_image = await getFullS3Url(formattedData?.banner_image))
         : formattedData?.banner_image;
       formattedData.episodeLogo_image
-        ? (formattedData.episodeLogo_image = `${url}public${formattedData?.episodeLogo_image}`)
+        ? (formattedData.episodeLogo_image = await getFullS3Url(formattedData?.episodeLogo_image))
         : formattedData?.episodeLogo_image;
       formattedData.thumbnail_image
-        ? (formattedData.thumbnail_image = `${url}public${formattedData?.thumbnail_image}`)
+        ? (formattedData.thumbnail_image = await getFullS3Url(formattedData?.thumbnail_image))
         : formattedData?.thumbnail_image;
 
 
       // Generated the URL for the Episode Content Audio File
       if (formattedData?.episodeContent) {
-        formattedData.episodeContent.audio.audiofile = formattedData?.episodeContent?.audio?.audiofile ? `${url}public${formattedData?.episodeContent?.audio?.audiofile}` : null;
+        formattedData.episodeContent.audio.audiofile = formattedData?.episodeContent?.audio?.audiofile ? await getFullS3Url(formattedData?.episodeContent?.audio?.audiofile) : null;
       }
 
       //Updated the tags based on the SelectedLanguage
@@ -700,7 +700,7 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
           title: tag.title?.[selectedLanguage] || ""
         }));
       }
-      if(formattedData?.parentAlbum){
+      if (formattedData?.parentAlbum) {
         formattedData.parentAlbum = formattedData?.parentAlbum?.[type]?.title[selectedLanguage]
       }
       response = formattedData;
@@ -720,7 +720,7 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
     };
     let existingPodcastLikeThis = await WisdomPodcastAlbumList.find(morePodcastQuery).select(`title slug active ${type} thumbnail_image`).limit(4);
     if (existingPodcastLikeThis) {
-      morePodcastLikeList = existingPodcastLikeThis.map((podcastAlbum) => {
+      morePodcastLikeList = await Promise.all(existingPodcastLikeThis.map(async (podcastAlbum) => {
         let formattedData = { ...podcastAlbum._doc };
 
         if (type === "web") {
@@ -737,10 +737,10 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
             formattedData.app.shortDescription = formattedData.app.shortDescription?.[selectedLanguage] || "";
           }
         }
-        formattedData.thumbnail_image = formattedData?.thumbnail_image ? generateImageUrl(formattedData?.thumbnail_image) : null;
+        formattedData.thumbnail_image = formattedData?.thumbnail_image ? await getFullS3Url(formattedData?.thumbnail_image) : null;
 
         return formattedData;
-      })
+      }))
     }
 
 
@@ -755,7 +755,7 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
     let existingMoreEpisodeList = await WisdomPodcastEpisodeList.find(moreEpisodeQuery).select(`title slug ${type} thumbnail_image episodeLogo_image thumbnail_image duration`).sort({ sequence: 1 });
 
     if (existingMoreEpisodeList) {
-      moreEpisodeList = existingMoreEpisodeList.map((episodeData) => {
+      moreEpisodeList = await Promise.all(existingMoreEpisodeList.map(async (episodeData) => {
         const formattedData = { ...episodeData._doc, parentAlbum: parentSlug };
         if (type === "web") {
           if (formattedData.web) {
@@ -772,11 +772,11 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
           }
         }
         formattedData.duration = formattedData?.duration[selectedLanguage || 'en']
-        formattedData.thumbnail_image = formattedData?.thumbnail_image ? generateImageUrl(formattedData?.thumbnail_image) : null;
-        formattedData.episodeLogo_image = formattedData?.episodeLogo_image ? generateImageUrl(formattedData?.episodeLogo_image) : null;
+        formattedData.thumbnail_image = formattedData?.thumbnail_image ? await getFullS3Url(formattedData?.thumbnail_image) : null;
+        formattedData.episodeLogo_image = formattedData?.episodeLogo_image ? await getFullS3Url(formattedData?.episodeLogo_image) : null;
 
         return formattedData;
-      })
+      }))
     }
 
     res.status(200).json({
@@ -789,4 +789,12 @@ exports.getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
   }
 );
 
-
+module.exports = {
+  createWisdomPodcastAlbumList,
+  getWisdomPodcastAlbumList,
+  getSingleWisdomPodcastAlbum,
+  updateWisdomPodcastAlbum,
+  getWisdomPodcastAlbumListForUser,
+  getSinglePodcastAlbumBasedOnSlug,
+  getSingleAlbumEpisodeBasedOnSlug,
+}

@@ -14,6 +14,6 @@ const youtubeShortsSchema = new mongoose.Schema(
 );
 
 const YoutubeShorts = 
-    mongoose.models.youtubeShorts ||
-    mongoose.model("youtubeShorts", youtubeShortsSchema);
+    mongoose.models.YoutubeShorts ||
+    mongoose.model("YoutubeShorts", youtubeShortsSchema, "youtube_shorts");
 module.exports = YoutubeShorts;

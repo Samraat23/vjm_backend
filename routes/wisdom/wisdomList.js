@@ -20,7 +20,7 @@ router.route("/update/:listId").put(uploadFields,
 router.route("/get/:listId").get(getSingleWisdomList);
 
 // Wisom List Routes for the User End
-router.route("/all").get(getAllWisdomPodcastAlbumList);
-router.route("/single/:wisdomListSlug").get(getSingleWisdomListBasedOnSlug);
+router.route("/user/all").get(getAllWisdomPodcastAlbumList);
+router.route("/user/:wisdomListSlug").get(getSingleWisdomListBasedOnSlug);
 
 module.exports = router;

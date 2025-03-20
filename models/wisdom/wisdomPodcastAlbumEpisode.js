@@ -24,10 +24,10 @@ const wisdomPodcastEpisodeListSchema = new mongoose.Schema(
     },
     parentAlbum: {
       type: mongoose.Schema.ObjectId,
-      ref: "wisdompodcastalbumlists",
+      ref: "WisdomPodcastAlbumList",
     },
     tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
-    categories: [{ type: mongoose.Schema.ObjectId, ref: "wisdomcategories" }],
+    categories: [{ type: mongoose.Schema.ObjectId, ref: "WisdomCategory" }],
     prefered_language: {
       type: String,
       enum: ["hi", "en"],
@@ -145,6 +145,6 @@ const wisdomPodcastEpisodeListSchema = new mongoose.Schema(
 );
 
 const WisdomPodcastEpisodeList =
-  mongoose.models.wisdompodcastepisodelits ||
-  mongoose.model("wisdompodcastepisodelits", wisdomPodcastEpisodeListSchema);
+  mongoose.models.WisdomPodcastEpisodeList ||
+  mongoose.model("WisdomPodcastEpisodeList", wisdomPodcastEpisodeListSchema, "wisdom_podcast_episode_lists");
 module.exports = WisdomPodcastEpisodeList;

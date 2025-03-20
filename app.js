@@ -54,6 +54,9 @@ const featuredStoriesRoutes = require("./routes/news/featuredStories");
 const pressReleaseRoutes = require("./routes/news/pressRelease");
 const wisdomCategoryRoutes = require("./routes/wisdom/wisdomCategory");
 const wisdomListRoutes = require("./routes/wisdom/wisdomList");
+const youtubeShortRoutes = require("./routes/wisdom/youtubeShorts");
+const podcastAlbumRoutes = require("./routes/wisdom/wisdomPodcastAlbum");
+const podcastEpisodeRoutes = require("./routes/wisdom/wisdomPodcastAlbumEpisode");
 const awsRoutes = require("./routes/awsRoutes");
 
 // User Routes
@@ -80,6 +83,9 @@ app.use("/api/V1/featured-stories", featuredStoriesRoutes);
 app.use("/api/V1/press-release", pressReleaseRoutes);
 app.use("/api/V1/wisdom-category", wisdomCategoryRoutes);
 app.use("/api/V1/wisdom-list", wisdomListRoutes);
+app.use("/api/V1/youtube-short", youtubeShortRoutes);
+app.use("/api/V1/podcast-album", podcastAlbumRoutes);
+app.use("/api/V1/podcast-episode",podcastEpisodeRoutes);
 
 
 app.use("/api/V1/aws", awsRoutes)

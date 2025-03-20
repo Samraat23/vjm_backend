@@ -1,13 +1,13 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const YoutubeShorts = require("../../models/wisdom/youtubeShorts");
 const ErrorHandler = require("../../utils/errorHandler");
+const { getFullS3Url } = require("../../utils/generateS3FullURL");
 
-exports.createYoutubeShortsList = catchAsyncErrors(async (req, res, next) => {
-    let {  
+const createYoutubeShortsList = catchAsyncErrors(async (req, res, next) => {
+    let {
         title,
         youtube_link,
-        active, 
-        thumbnail_image, 
+        active,
         sequence,
     } = req.body;
 
@@ -15,9 +15,9 @@ exports.createYoutubeShortsList = catchAsyncErrors(async (req, res, next) => {
 
     if (req.files) {
 
-        const {thumbnail_image} = req.files;
+        const { thumbnail_image } = req.files;
         if (thumbnail_image) {
-            thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`;
+            thumbnailImgURL = thumbnail_image[0]?.key;
         }
 
     }
@@ -40,8 +40,7 @@ exports.createYoutubeShortsList = catchAsyncErrors(async (req, res, next) => {
 
 });
 
-
-exports.getYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
+const getYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
@@ -76,7 +75,7 @@ exports.getYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
 
     for (let youtubeShorts of youtubeShortsList) {
         if (youtubeShorts.thumbnail_image) {
-            youtubeShorts.thumbnail_image = `${url}public${youtubeShorts.thumbnail_image}`;
+            youtubeShorts.thumbnail_image = await getFullS3Url(youtubeShorts.thumbnail_image);
         }
     }
 
@@ -92,9 +91,7 @@ exports.getYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
-
-exports.getSingleYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
-    
+const getSingleYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const youtubeShortsId = req.params.youtubeShortsId;
 
@@ -105,10 +102,9 @@ exports.getSingleYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
     }
     // Construct full image URLs
     if (existingYoutubeShorts.thumbnail_image) {
-        existingYoutubeShorts.thumbnail_image = `${url}public${existingYoutubeShorts.thumbnail_image}`;
+        existingYoutubeShorts.thumbnail_image = await getFullS3Url(existingYoutubeShorts.thumbnail_image);
     }
 
-   
 
     res.status(200).json({
         success: true,
@@ -117,52 +113,47 @@ exports.getSingleYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
-
-exports.updateYoutubeShorts = catchAsyncErrors(async (req, res,next) => {
+const updateYoutubeShorts = catchAsyncErrors(async (req, res, next) => {
     const youtubeShortsId = req.params.youtubeShortsId;
     let {
-    title,
-    youtube_link, 
-    active,
-    thumbnail_image, 
-    sequence,
-   } = req.body;
+        title,
+        youtube_link,
+        active,
+        sequence,
+    } = req.body;
 
-   const existingYoutubeShorts = await YoutubeShorts.findById(youtubeShortsId);
+    const existingYoutubeShorts = await YoutubeShorts.findById(youtubeShortsId);
     if (!existingYoutubeShorts) {
         return next(new ErrorHandler("Category Not Found", 400));
     }
 
     // Update Category details
-  if (youtube_link) existingYoutubeShorts.youtube_link = youtube_link;
-  if (sequence) existingYoutubeShorts.sequence = sequence;
-  if (title) existingYoutubeShorts.title = JSON.parse(title);
-  if (active) existingYoutubeShorts.active = active;
+    if (youtube_link) existingYoutubeShorts.youtube_link = youtube_link;
+    if (sequence) existingYoutubeShorts.sequence = sequence;
+    if (title) existingYoutubeShorts.title = JSON.parse(title);
+    if (active) existingYoutubeShorts.active = active;
 
-  if (req.files){
+    if (req.files) {
 
-    const { thumbnail_image} = req.files;
-    if (thumbnail_image) {
-        existingYoutubeShorts.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
+        const { thumbnail_image } = req.files;
+        if (thumbnail_image) {
+            existingYoutubeShorts.thumbnail_image = thumbnail_image[0]?.key;
+        }
     }
-  }
 
-  await existingYoutubeShorts.save();
+    await existingYoutubeShorts.save();
 
-  res.status(200).json({
-    success: true,
-    message: "YoutubeShorts is Update Successfully",
-    existingYoutubeShorts,
-  })
+    res.status(200).json({
+        success: true,
+        message: "YoutubeShorts is Update Successfully",
+        existingYoutubeShorts,
+    })
 })
 
-
-exports.getAllYoutubeShortsListForUser = catchAsyncErrors(async (req, res, next) => {
+const getAllYoutubeShortsListForUser = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const type = req.query.type || "web";
     const selectedLanguage = req.query.selectedLanguage || "en";
-
-    const generateImageUrl = (imgPath) => (imgPath ? `${url}public${imgPath}` : null);
 
     // Query to fetch active featured stories based on type
     const query = { active: true };
@@ -175,16 +166,16 @@ exports.getAllYoutubeShortsListForUser = catchAsyncErrors(async (req, res, next)
     }
 
     // Format response data
-    const formattedStoriesList = youtubeShortsList.map((story) => {
-     
+    const formattedStoriesList = await Promise.all(youtubeShortsList.map(async (story) => {
+
         let formattedData = {
-            thumbnail_image: generateImageUrl(story?.thumbnail_image),
+            thumbnail_image: await getFullS3Url(story?.thumbnail_image),
             title: story.title?.[selectedLanguage] || "",
             youtube_link: story.youtube_link || "",
         };
-     
+
         return formattedData;
-    });
+    }));
 
     res.status(200).json({
         success: true,
@@ -192,3 +183,11 @@ exports.getAllYoutubeShortsListForUser = catchAsyncErrors(async (req, res, next)
         data: formattedStoriesList,
     });
 });
+
+module.exports = {
+    createYoutubeShortsList,
+    getYoutubeShorts,
+    getSingleYoutubeShorts,
+    updateYoutubeShorts,
+    getAllYoutubeShortsListForUser,
+}

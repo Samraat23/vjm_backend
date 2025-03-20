@@ -1,9 +1,10 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const WisdomPodcastEpisodeList = require("../../models/wisdom/wisdomPodcastAlbumEpisode");
 const ErrorHandler = require("../../utils/errorHandler");
+const { getFullS3Url } = require("../../utils/generateS3FullURL");
 
 // Wisdom Podcast Episode List API's
-exports.createWisdomPodcastEpisodeList = catchAsyncErrors(
+const createWisdomPodcastEpisodeList = catchAsyncErrors(
   async (req, res, next) => {
     let {
       title,
@@ -47,14 +48,13 @@ exports.createWisdomPodcastEpisodeList = catchAsyncErrors(
       const { episodeLogo_image, banner_image, thumbnail_image } = req.files;
 
       if (episodeLogo_image) {
-        episodeLogoImgURL = `/images/${episodeLogo_image[0]?.filename}`;
+        episodeLogoImgURL = episodeLogo_image[0]?.key;
       }
-
       if (banner_image) {
-        bannerImgURL = `/images/${banner_image[0]?.filename}`;
+        bannerImgURL = banner_image[0]?.key;
       }
       if (thumbnail_image) {
-        thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`;
+        thumbnailImgURL = thumbnail_image[0]?.key;
       }
     }
 
@@ -103,7 +103,7 @@ exports.createWisdomPodcastEpisodeList = catchAsyncErrors(
 );
 
 // Controller To Get Wisdom Podcast Episode List
-exports.getWisdomPodcastEpisodeList = catchAsyncErrors(
+const getWisdomPodcastEpisodeList = catchAsyncErrors(
   async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
     const page = parseInt(req.query.page) || 1;
@@ -152,7 +152,7 @@ exports.getWisdomPodcastEpisodeList = catchAsyncErrors(
 );
 
 // Controller To Get the SingleWisdom Podcast Episode
-exports.getSingleWisdomPodcastEpisode = catchAsyncErrors(
+const getSingleWisdomPodcastEpisode = catchAsyncErrors(
   async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const episodeId = req.params.episodeId;
@@ -177,18 +177,18 @@ exports.getSingleWisdomPodcastEpisode = catchAsyncErrors(
 
     // Episode Content Full URL Generate
     if (existingWisdomPodcastEpisode?.episodeContent?.audio?.audiofile) {
-      existingWisdomPodcastEpisode.episodeContent.audio.audiofile  = `${url}public${existingWisdomPodcastEpisode?.episodeContent?.audio?.audiofile}`
+      existingWisdomPodcastEpisode.episodeContent.audio.audiofile = await getFullS3Url(existingWisdomPodcastEpisode?.episodeContent?.audio?.audiofile)
     }
 
     if (existingWisdomPodcastEpisode) {
       existingWisdomPodcastEpisode.banner_image
-        ? (existingWisdomPodcastEpisode.banner_image = `${url}public${existingWisdomPodcastEpisode?.banner_image}`)
+        ? (existingWisdomPodcastEpisode.banner_image = await getFullS3Url(existingWisdomPodcastEpisode?.banner_image))
         : existingWisdomPodcastEpisode?.banner_image;
       existingWisdomPodcastEpisode.episodeLogo_image
-        ? (existingWisdomPodcastEpisode.episodeLogo_image = `${url}public${existingWisdomPodcastEpisode?.episodeLogo_image}`)
+        ? (existingWisdomPodcastEpisode.episodeLogo_image = await getFullS3Url(existingWisdomPodcastEpisode?.episodeLogo_image))
         : existingWisdomPodcastEpisode?.episodeLogo_image;
       existingWisdomPodcastEpisode.thumbnail_image
-        ? (existingWisdomPodcastEpisode.thumbnail_image = `${url}public${existingWisdomPodcastEpisode?.thumbnail_image}`)
+        ? (existingWisdomPodcastEpisode.thumbnail_image = await getFullS3Url(existingWisdomPodcastEpisode?.thumbnail_image))
         : existingWisdomPodcastEpisode?.thumbnail_image;
     }
 
@@ -201,7 +201,7 @@ exports.getSingleWisdomPodcastEpisode = catchAsyncErrors(
 );
 
 //Controller To Update Wisdom Podcast Episdoe List
-exports.updateWisdomPodcastEpisode = catchAsyncErrors(
+const updateWisdomPodcastEpisode = catchAsyncErrors(
   async (req, res, next) => {
     const episodeId = req.params.episodeId;
     let {
@@ -275,13 +275,13 @@ exports.updateWisdomPodcastEpisode = catchAsyncErrors(
     if (req.files) {
       const { thumbnail_image, banner_image, episodeLogo_image } = req.files;
       if (thumbnail_image) {
-        existingWisdomPodcastEpisode.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
+        existingWisdomPodcastEpisode.thumbnail_image = thumbnail_image[0]?.key;
       }
       if (banner_image) {
-        existingWisdomPodcastEpisode.banner_image = `/images/${banner_image[0]?.filename}`;
+        existingWisdomPodcastEpisode.banner_image = banner_image[0]?.key;
       }
       if (episodeLogo_image) {
-        existingWisdomPodcastEpisode.episodeLogo_image = `/images/${episodeLogo_image[0]?.filename}`;
+        existingWisdomPodcastEpisode.episodeLogo_image = episodeLogo_image[0]?.key;
       }
     }
 
@@ -294,3 +294,10 @@ exports.updateWisdomPodcastEpisode = catchAsyncErrors(
     });
   }
 );
+
+module.exports = {
+  createWisdomPodcastEpisodeList,
+  getWisdomPodcastEpisodeList,
+  getSingleWisdomPodcastEpisode,
+  updateWisdomPodcastEpisode,
+}

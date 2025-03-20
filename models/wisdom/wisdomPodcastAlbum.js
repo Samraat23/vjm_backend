@@ -56,7 +56,7 @@ const wisdomPodcastAlbumList = new mongoose.Schema(
       type: Number,
     },
     tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
-    categories: [{ type: mongoose.Schema.ObjectId, ref: "wisdomcategories" }],
+    categories: [{ type: mongoose.Schema.ObjectId, ref: "WisdomCategory" }],
     desk_banner_image: {
       type: String,
     },
@@ -135,7 +135,7 @@ const wisdomPodcastAlbumList = new mongoose.Schema(
 );
 
 const WisdomPodcastAlbumList =
-  mongoose.models.wisdompodcastalbumlists ||
-  mongoose.model("wisdompodcastalbumlists", wisdomPodcastAlbumList);
+  mongoose.models.WisdomPodcastAlbumList ||
+  mongoose.model("WisdomPodcastAlbumList", wisdomPodcastAlbumList, "wisdom_podcast_album_lists");
 
 module.exports = WisdomPodcastAlbumList;
