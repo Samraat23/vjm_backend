@@ -709,6 +709,8 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next) =
   const contentType = req.query.contentType ?? "general";
   const selectedLanguage = req.query.selectedLanguage ?? "en";
 
+  console.log("The slug value is:", slug);
+
   let response = null;
   let pageType = null;
   let formattedArticleList = [];
@@ -717,9 +719,9 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next) =
 
   if (existingCategory) {
     pageType = "category";
-    existingCategory.banner_image = await getFullS3Url(existingCategory.banner_image);
-    existingCategory.thumbnail_image = await getFullS3Url(existingCategory.thumbnail_image);
-    existingCategory.logo_image = await getFullS3Url(existingCategory.logo_image);
+    existingCategory.banner_image = await getFullS3Url(existingCategory?.banner_image);
+    existingCategory.thumbnail_image = await getFullS3Url(existingCategory?.thumbnail_image);
+    existingCategory.logo_image = await getFullS3Url(existingCategory?.logo_image);
 
     const formattedData = { ...existingCategory._doc }
     if (type === "web") {

@@ -1,6 +1,7 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const WisdomPrayerConfig = require("../../../models/configPages/wisdom/wisdomPrayer");
 const {cleanS3Path} = require("../../../utils/configUtils/cleanPathURL");
+const ErrorHandler = require("../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 const createOrUpdateWisdomPrayerConfig = catchAsyncErrors(

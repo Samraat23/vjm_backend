@@ -274,5 +274,5 @@ wisdomListSchema.index({ slug: 1 }, { unique: true });
 
 const WisdomList =
   mongoose.models.WisdomList ||
-  mongoose.model("WisdomList", wisdomListSchema, "wisdom_list");
+  mongoose.model("WisdomList", wisdomListSchema, "wisdom_lists");
 module.exports = WisdomList;
