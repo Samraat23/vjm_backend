@@ -1,10 +1,10 @@
 const express = require("express");
 const upload = require("../middlewares/multerConfig");
-const { createOrUpdateWisdomPageConfig, getWisdomPageConfig, getWisdomPageConfigForUser } = require("../controllers/configPages/wisdom/wisdompage");
-const { createOrUpdateWisdomPrayerConfig, getWisdomPrayerConfig, getWisdomPrayerConfigForUser } = require("../controllers/configPages/wisdom/wisdomprayer");
-const { createOrUpdateWisdomDetailsConfig, getWisdomDetailsConfig } = require("../controllers/configPages/wisdom/wisdomdetail");
-const { createOrUpdateWisdomCategoryConfig, getWisdomCategoryConfig, getWisdomCategoryConfigForUser } = require("../controllers/configPages/wisdom/wisdomcategory");
-const { createOrUpdateWisdomPodcastPageConfig, getWisdomPodcastPageConfig, getWisdomPodcastPageConfigForUser } = require("../controllers/configPages/wisdom/wisdompodcastpage");
+const { createOrUpdateWisdomPageConfig, getWisdomPageConfig, getWisdomPageConfigForUser } = require("../controllers/configPages/wisdom/wisdomPage");
+const { createOrUpdateWisdomPrayerConfig, getWisdomPrayerConfig, getWisdomPrayerConfigForUser } = require("../controllers/configPages/wisdom/wisdomPrayer");
+const { createOrUpdateWisdomDetailsConfig, getWisdomDetailsConfig } = require("../controllers/configPages/wisdom/wisdomDetail");
+const { createOrUpdateWisdomCategoryConfig, getWisdomCategoryConfig, getWisdomCategoryConfigForUser } = require("../controllers/configPages/wisdom/wisdomCategory");
+const { createOrUpdateWisdomPodcastPageConfig, getWisdomPodcastPageConfig, getWisdomPodcastPageConfigForUser } = require("../controllers/configPages/wisdom/wisdomPodcastPage");
 const { createOrUpdateMainPageConfig, getMainPageConfig, getMainPageConfigForUser, createOrUpdateListPageConfig, getListPageConfig, getListPageConfigForUser } = require("../controllers/configPages/yugrishi/config");
 
 const router = express.Router();
