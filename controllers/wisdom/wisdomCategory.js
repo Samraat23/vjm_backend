@@ -271,7 +271,7 @@ const getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("No Wisdom Categories Found to Fetch", 400));
   }
 
-  const formattedWisdomCategoryList = wisdomCategoryList.map((wisdomCategory) => {
+  const formattedWisdomCategoryList = await Promise.all(wisdomCategoryList.map(async (wisdomCategory) => {
     // Dynamically get data based on 'type'
     const localizedData = wisdomCategory[type]
       ? {
@@ -288,16 +288,16 @@ const getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
       ...rest,
       [type]: localizedData,
       banner_image: wisdomCategory.banner_image
-        ? `${url}public${wisdomCategory.banner_image}`
+        ? await getFullS3Url(wisdomCategory.banner_image)
         : "",
       logo_image: wisdomCategory.logo_image
-        ? `${url}public${wisdomCategory.logo_image}`
+        ? await getFullS3Url(wisdomCategory.logo_image)
         : "",
       thumbnail_image: wisdomCategory.thumbnail_image
-        ? `${url}public${wisdomCategory.thumbnail_image}`
+        ? await getFullS3Url(wisdomCategory.thumbnail_image)
         : "",
     };
-  });
+  }));
 
   res.status(200).json({
     success: true,
