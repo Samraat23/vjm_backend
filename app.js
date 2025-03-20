@@ -61,6 +61,8 @@ const awsRoutes = require("./routes/awsRoutes");
 const wisdomPodcastPageRoutes = require("./routes/configPages/wisdom/wisdomPodcastPage");
 const wisdomPrayerRoutes=require("./routes/configPages/wisdom/wisdomPrayer");
 const wisdomPageRoutes=require("./routes/configPages/wisdom/wisdomPage");
+const wisdomDetailRoutes=require("./routes/configPages/wisdom/wisdomDetail");
+const wisdomCategoryPageRoutes=require("./routes/configPages/wisdom/wisdomCategory");
 
 // User Routes
 const userRoutes = require("./routes/user/user");
@@ -92,8 +94,10 @@ app.use("/api/V1/wisdom-page",wisdomPageRoutes);
 app.use("/api/V1/youtube-short", youtubeShortRoutes);
 app.use("/api/V1/podcast-album", podcastAlbumRoutes);
 app.use("/api/V1/podcast-episode",podcastEpisodeRoutes);
-app.use("/api/V1/wisdom-detail",wisdomPageRoutes);
-app.use("/api/V1/wisdom-category",wisdomPageRoutes);
+app.use("/api/V1/wisdom-detail",wisdomDetailRoutes);
+app.use("/api/V1/wisdom-category-page",wisdomCategoryPageRoutes);
+
+
 
 
 
