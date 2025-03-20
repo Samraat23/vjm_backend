@@ -1,5 +1,5 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const WisdomDetailsConfig = require("../../../models/configPages/wisdom/wisdomdetail");
+const WisdomDetailsConfig = require("../../../models/configPages/wisdom/wisdomDetail");
 const { cleanS3Path} = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 

@@ -1,5 +1,5 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const WisdomPodcastPageConfig = require("../../../models/configPages/wisdom/wisdompodcastpage");
+const WisdomPodcastPageConfig = require("../../../models/configPages/wisdom/wisdomPodcastPage");
 const { cleanS3Path} = require("../../../utils/configUtils/cleanPathURL");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
