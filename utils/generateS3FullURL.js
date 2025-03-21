@@ -14,6 +14,10 @@ const s3 = new S3Client({
 
 // Function to get full S3 object URL (public or signed)
 const getFullS3Url = async (filePath) => {
+    if (!filePath || typeof filePath !== "string") {
+        return null; // Return null for invalid file paths
+    }
+
     const bucketName = process.env.S3_BUCKET_NAME;
     const region = process.env.AWS_REGION;
     const baseUrl = `https://${bucketName}.s3.${region}.amazonaws.com/`;
