@@ -49,5 +49,5 @@ const bookListFAQSchema = new mongoose.Schema(
     }
 )
 
-const BookListFAQ = mongoose.models.booklistfaqs || mongoose.model("booklistfaqs", bookListFAQSchema);
+const BookListFAQ = mongoose.models.BookListFAQ || mongoose.model("BookListFAQ", bookListFAQSchema, "book_list_faqs");
 module.exports = BookListFAQ;

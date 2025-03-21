@@ -1,16 +1,21 @@
-
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const Publishers = require("../../../models/publication/books/publisher");
 const ErrorHandler = require("../../../utils/errorHandler");
 
-exports.createPublisher = catchAsyncErrors(async (req, res, next) => {
+const createPublisher = catchAsyncErrors(async (req, res, next) => {
   const { name, slug, title } = req.body;
 
-  const existingPublisher = await Publishers.findOne({ name: name, slug: slug });
-  
+  const existingPublisher = await Publishers.findOne({
+    name: name,
+    slug: slug,
+  });
+
   if (existingPublisher) {
     return next(
-      new ErrorHandler("Publisher is Already Exists or Found Provided Details", 400)
+      new ErrorHandler(
+        "Publisher is Already Exists or Found Provided Details",
+        400
+      )
     );
   }
   const publisher = await Publishers.create({
@@ -25,7 +30,7 @@ exports.createPublisher = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-exports.getPublishers = catchAsyncErrors(async (req, res, next) => {
+const getPublishers = catchAsyncErrors(async (req, res, next) => {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
   const skip = (page - 1) * limit;
@@ -42,7 +47,10 @@ exports.getPublishers = catchAsyncErrors(async (req, res, next) => {
   if (req.query.exportData === "true") {
     PublishersData = await Publishers.find(query);
   } else {
-    PublishersData = await Publishers.find(query).skip(skip).limit(limit).sort({ _id: -1 });
+    PublishersData = await Publishers.find(query)
+      .skip(skip)
+      .limit(limit)
+      .sort({ _id: -1 });
   }
 
   if (!PublishersData) {
@@ -63,7 +71,7 @@ exports.getPublishers = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-exports.getSinglePublisher = catchAsyncErrors(async (req, res, next) => {
+const getSinglePublisher = catchAsyncErrors(async (req, res, next) => {
   const publisherId = req.params.id;
   const publisherdata = await Publishers.findById(publisherId);
 
@@ -78,7 +86,7 @@ exports.getSinglePublisher = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-exports.updatePublisher = catchAsyncErrors(async (req, res, next) => {
+const updatePublisher = catchAsyncErrors(async (req, res, next) => {
   const { name, slug, active, title } = req.body;
   let existingPublisher = await Publishers.findById(req.params.id);
 
@@ -87,8 +95,9 @@ exports.updatePublisher = catchAsyncErrors(async (req, res, next) => {
   }
   if (name) existingPublisher.name = name;
   if (slug) existingPublisher.slug = slug;
-  if (active !== null && active !== undefined) existingPublisher.active = active;
-  if (title) existingPublisher.title = JSON.parse(title)
+  if (active !== null && active !== undefined)
+    existingPublisher.active = active;
+  if (title) existingPublisher.title = JSON.parse(title);
 
   await existingPublisher.save();
   res.status(201).json({
@@ -98,7 +107,7 @@ exports.updatePublisher = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-exports.deletePublisher = catchAsyncErrors(async (req, res, next) => {
+const deletePublisher = catchAsyncErrors(async (req, res, next) => {
   let publisher = await Publishers.findById(req.params.id);
   if (!publisher) {
     return next(new ErrorHandler("Publisher not found", 404));
@@ -109,3 +118,11 @@ exports.deletePublisher = catchAsyncErrors(async (req, res, next) => {
     success: true,
   });
 });
+
+module.exports = {
+  createPublisher,
+  getPublishers,
+  getSinglePublisher,
+  updatePublisher,
+  deletePublisher,
+};

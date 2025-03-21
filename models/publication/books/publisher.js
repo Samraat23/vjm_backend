@@ -16,7 +16,7 @@ const publisherSchema = new mongoose.Schema(
       },
       hi: {
         type: String,
-      }
+      },
     },
     active: {
       type: Boolean,
@@ -26,5 +26,7 @@ const publisherSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const Publishers = mongoose.models.publishers || mongoose.model("publishers", publisherSchema);
+const Publishers =
+  mongoose.models.Publishers ||
+  mongoose.model("Publishers", publisherSchema, "publishers");
 module.exports = Publishers;

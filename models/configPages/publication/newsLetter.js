@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const { languageSchema } = require("../../../utils/schema");
 
-const publicationNewsLatterConfigSchema = new mongoose.Schema({
+const publicationNewsLetterConfigSchema = new mongoose.Schema({
   metaTitle: {
     type: String,
   },
@@ -44,7 +44,7 @@ const publicationNewsLatterConfigSchema = new mongoose.Schema({
   },
 });
 
-const PublicationNewsLatterConfig =
-  mongoose.models.publicationNewsLatterconfigs ||
-  mongoose.model("publicationNewsLatterconfigs", publicationNewsLatterConfigSchema);
-module.exports = PublicationNewsLatterConfig;
+const PublicationNewsLetterConfig =
+  mongoose.models.PublicationNewsLetterConfig ||
+  mongoose.model("PublicationNewsLetterConfig", publicationNewsLetterConfigSchema, "publication_news_letter_configs");
+module.exports = PublicationNewsLetterConfig;

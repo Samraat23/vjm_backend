@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const {languageSchema} = require("../../../utils/schema");
+const { languageSchema } = require("../../../utils/schema");
 
 const publicationConfigPageSchema = new mongoose.Schema({
   metaTitle: {
@@ -15,14 +15,14 @@ const publicationConfigPageSchema = new mongoose.Schema({
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
-      card1_image: {type: String},
-      card2_image: {type: String},
-      card3_image: {type: String},
-      maharaj_ji_image: { type: String},
-      advertisement_image: { type: String},
+      card1_image: { type: String },
+      card2_image: { type: String },
+      card3_image: { type: String },
+      maharaj_ji_image: { type: String },
+      advertisement_image: { type: String },
     },
-    advertisement_link: { type: String},
-    advertisement_status: { type: Boolean},
+    advertisement_link: { type: String },
+    advertisement_status: { type: Boolean },
     desk: {
       title: languageSchema,
       description: languageSchema,
@@ -43,9 +43,9 @@ const publicationConfigPageSchema = new mongoose.Schema({
       card3: {
         title: languageSchema,
         shortDescription: languageSchema,
-      }
+      },
     },
-    section2:{
+    section2: {
       title: languageSchema,
       shortDescription: languageSchema,
       ourBookDescription: languageSchema,
@@ -53,7 +53,7 @@ const publicationConfigPageSchema = new mongoose.Schema({
     section3: {
       title: languageSchema,
       shortDescription: languageSchema,
-    }
+    },
   },
   app: {
     app_images: {
@@ -65,6 +65,10 @@ const publicationConfigPageSchema = new mongoose.Schema({
 });
 
 const PublicationPageConfig =
-  mongoose.models.publicationconfigpages ||
-  mongoose.model("publicationconfigpages", publicationConfigPageSchema);
+  mongoose.models.PublicationPageConfig ||
+  mongoose.model(
+    "PublicationPageConfig",
+    publicationConfigPageSchema,
+    "publication_page_configs"
+  );
 module.exports = PublicationPageConfig;

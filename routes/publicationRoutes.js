@@ -3,15 +3,15 @@ const upload = require("../middlewares/multerConfig");
 const { createPublicationCategory, getPublicationCategory, getSinglePublicationCategory, updatePublicationCategory, getPublicationCategoryForUser } = require("../controllers/publication/books/publicationCategory");
 const { getAuthor, createAuthorList, updateAuthor, getSingleAuthor } = require("../controllers/publication/books/author");
 const { createOrUpdatePublicationEbookConfig, getPublicationEbookConfig, getPublicationEbookConfigForUser } = require("../controllers/configPages/publication/ebook");
-const { createOrUpdatePublicationPageConfig, getPublicationPageConfig, getPublicationPageConfigForUser } = require("../controllers/configPages/publication/publicatonPage");
 const { createPublisher, updatePublisher, deletePublisher, getSinglePublisher, getPublishers } = require("../controllers/publication/books/publisher");
 const { createBookList, getAllBookList, updateBookList, getSingleBookList, getPublicationBookListForUser, getSingleBookForUserBasedOnSlug } = require("../controllers/publication/books/bookList");
 const { createOrUpdatePublicationSpiritualConfig, getPublicationSpiritualConfig, getPublicationSpiritualConfigForUser } = require("../controllers/configPages/publication/spiritual");
 const { createOrUpdatePublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfig, getPublicationJeevanSanchetnaConfigForUser } = require("../controllers/configPages/publication/jeevanSanchetna");
-const { createOrUpdatePublicationNewsLatterConfig, getPublicationNewsLatterConfig, getPublicationNewsLatterConfigForUser } = require("../controllers/configPages/publication/newsLatter");
 const { createBookListFaq, getAllBookListFaq, updateBookListFaq, getSingleBookListFaq, getBookListFAQForUser } = require("../controllers/publication/books/bookListFaq");
-const { createEnewsList, getAllEnewsList, updateEnewsList, getSingleEnewsList, getAllEnewsListForUser } = require("../controllers/publication/enews/enewList");
-const { createJeevanSanchetnaList, getAllJeevanSanchetnaList, updateJeevanSanchetnaList, getSingleJeevanSanchetna, getSingleJeevanSanchetnaForUser } = require("../controllers/publication/jeevansanchetna/jeevanSanchetna");
+const { createOrUpdatePublicationNewsLetterConfig, getPublicationNewsLetterConfig, getPublicationNewsLetterConfigForUser } = require("../controllers/configPages/publication/newsLetter");
+const { createOrUpdatePublicationPageConfig, getPublicationPageConfig, getPublicationPageConfigForUser } = require("../controllers/configPages/publication/publication");
+const { getSingleJeevanSanchetnaForUser, getSingleJeevanSanchetna, updateJeevanSanchetnaList, getAllJeevanSanchetnaList, createJeevanSanchetnaList } = require("../controllers/publication/jeevansanchetna/jeevanSanchetna");
+const { createEnewsList, getAllEnewsList, updateEnewsList, getSingleEnewsList, getAllEnewsListForUser } = require("../controllers/publication/enews/enewsList");
 const router = express.Router();
 
 router.route("/category/create").post(
@@ -133,10 +133,10 @@ router.route("/newslatter/createorupdatepublictionnewslatter").post(
         { name: "app_thumbnail_image", maxCount: 5 },
         { name: "app_banner_image", maxCount: 5 },
     ]),
-    createOrUpdatePublicationNewsLatterConfig
+    createOrUpdatePublicationNewsLetterConfig
 );
-router.route("/newslatter/getpublictionnewslatterconfig").get(getPublicationNewsLatterConfig);
-router.route("/newslatter/getpublictionnewslatterconfigforuser").get(getPublicationNewsLatterConfigForUser);
+router.route("/newslatter/getpublictionnewslatterconfig").get(getPublicationNewsLetterConfig);
+router.route("/newslatter/getpublictionnewslatterconfigforuser").get(getPublicationNewsLetterConfigForUser);
 
 
 // Publisher

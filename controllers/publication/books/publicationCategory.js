@@ -1,8 +1,9 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors")
-const PublicationCategory = require("../../../models/publication/books/publicationCategoryModel");
+const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
+const PublicationCategory = require("../../../models/publication/books/publicationCategory");
 const ErrorHandler = require("../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
-exports.createPublicationCategory = catchAsyncErrors(async (req, res, next) => {
+const createPublicationCategory = catchAsyncErrors(async (req, res, next) => {
   let {
     name,
     slug,
@@ -33,23 +34,20 @@ exports.createPublicationCategory = catchAsyncErrors(async (req, res, next) => {
     const { logo_image, banner_image, thumbnail_image } = req.files;
 
     if (logo_image) {
-      logoImgURL = `/images/${logo_image[0]?.filename}`;
+      logoImgURL = logo_image[0]?.key;
     }
     if (banner_image) {
-      bannerImgURL = `/images/${banner_image[0]?.filename}`;
+      bannerImgURL = banner_image[0]?.key;
     }
     if (thumbnail_image) {
-      thumbnailImgURL = `/images/${thumbnail_image[0]?.filename}`;
+      thumbnailImgURL = thumbnail_image[0]?.key;
     }
   }
 
   if (tags !== undefined) {
-
     if (tags) {
-
       tags = tags?.split(",").filter(Boolean);
     } else {
-
       tags = [];
     }
   }
@@ -88,7 +86,7 @@ exports.createPublicationCategory = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-exports.getPublicationCategory = catchAsyncErrors(async (req, res, next) => {
+const getPublicationCategory = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
@@ -109,7 +107,8 @@ exports.getPublicationCategory = catchAsyncErrors(async (req, res, next) => {
     publicationCategoryList = await PublicationCategory.find(query);
   } else {
     publicationCategoryList = await PublicationCategory.find(query)
-      .limit(limit).populate({
+      .limit(limit)
+      .populate({
         path: "tags",
       })
       .skip(skip);
@@ -124,13 +123,19 @@ exports.getPublicationCategory = catchAsyncErrors(async (req, res, next) => {
 
   for (let publicationCategory of publicationCategoryList) {
     if (publicationCategory.banner_image) {
-      publicationCategory.banner_image = `${url}public${publicationCategory.banner_image}`;
+      publicationCategory.banner_image = await getFullS3Url(
+        publicationCategory.banner_image
+      );
     }
     if (publicationCategory.logo_image) {
-      publicationCategory.logo_image = `${url}public${publicationCategory.logo_image}`;
+      publicationCategory.logo_image = await getFullS3Url(
+        publicationCategory.logo_image
+      );
     }
     if (publicationCategory.thumbnail_image) {
-      publicationCategory.thumbnail_image = `${url}public${publicationCategory.thumbnail_image}`;
+      publicationCategory.thumbnail_image = await getFullS3Url(
+        publicationCategory.thumbnail_image
+      );
     }
   }
 
@@ -146,38 +151,51 @@ exports.getPublicationCategory = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-exports.getSinglePublicationCategory = catchAsyncErrors(async (req, res, next) => {
-  const url = req.protocol + "://" + req.get("host");
-  const categoryId = req.params.categoryId;
+const getSinglePublicationCategory = catchAsyncErrors(
+  async (req, res, next) => {
+    const url = req.protocol + "://" + req.get("host");
+    const categoryId = req.params.categoryId;
 
-  const existingCategory = await PublicationCategory.findById(categoryId).lean().populate({
-    path: "tags"
-  });
+    const existingCategory = await PublicationCategory.findById(categoryId)
+      .lean()
+      .populate({
+        path: "tags",
+      });
 
-  if (!existingCategory) {
-    return new ErrorHandler("Publication Category Doesn't Existing or Found", 404);
+    if (!existingCategory) {
+      return new ErrorHandler(
+        "Publication Category Doesn't Existing or Found",
+        404
+      );
+    }
+
+    if (existingCategory) {
+      existingCategory.logo_image
+        ? (existingCategory.logo_image = await getFullS3Url(
+            existingCategory?.logo_image
+          ))
+        : existingCategory?.logo_image;
+      existingCategory.banner_image
+        ? (existingCategory.banner_image = await getFullS3Url(
+            existingCategory?.banner_image
+          ))
+        : existingCategory?.banner_image;
+      existingCategory.thumbnail_image
+        ? (existingCategory.thumbnail_image = await getFullS3Url(
+            existingCategory?.thumbnail_image
+          ))
+        : existingCategory?.thumbnail_image;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Publication Category is Fetched Successfully",
+      categoryData: existingCategory,
+    });
   }
+);
 
-  if (existingCategory) {
-    existingCategory.logo_image
-      ? (existingCategory.logo_image = `${url}/public${existingCategory?.logo_image}`)
-      : existingCategory?.logo_image;
-    existingCategory.banner_image
-      ? (existingCategory.banner_image = `${url}/public${existingCategory?.banner_image}`)
-      : existingCategory?.banner_image;
-    existingCategory.thumbnail_image
-      ? (existingCategory.thumbnail_image = `${url}/public${existingCategory?.thumbnail_image}`)
-      : existingCategory?.thumbnail_image;
-  }
-
-  res.status(200).json({
-    success: true,
-    message: "Publication Category is Fetched Successfully",
-    categoryData: existingCategory,
-  });
-});
-
-exports.updatePublicationCategory = catchAsyncErrors(async (req, res, next) => {
+const updatePublicationCategory = catchAsyncErrors(async (req, res, next) => {
   const categoryId = req.params.categoryId;
   let {
     name,
@@ -192,23 +210,11 @@ exports.updatePublicationCategory = catchAsyncErrors(async (req, res, next) => {
     active,
   } = req.body;
 
-
   // Fetch the existing Category
   const existingCategory = await PublicationCategory.findById(categoryId);
   if (!existingCategory) {
     return next(new ErrorHandler("Category Not Found", 400));
   }
-
-  // Check if the Slug is a Reserved Keyword
-  // if (publicationReserveKeywords.includes(slug.toLowerCase())) {
-  //     return next(new ErrorHandler("This slug is reserved and cannot be used.", 400));
-  // }
-
-  // Check if the Slug is Already Exists in the publicationList
-  // const existingSlugs = await WisdomList.findOne({ slug });
-  // if (existingSlugs) {
-  //   return next(new ErrorHandler("This slug already exists in WisdomList. Please choose another.", 400));
-  // }
 
   if (tags !== undefined) {
     if (tags) {
@@ -233,13 +239,13 @@ exports.updatePublicationCategory = catchAsyncErrors(async (req, res, next) => {
   if (req.files) {
     const { thumbnail_image, banner_image, logo_image } = req.files;
     if (thumbnail_image) {
-      existingCategory.thumbnail_image = `/images/${thumbnail_image[0]?.filename}`;
+      existingCategory.thumbnail_image = thumbnail_image[0]?.key;
     }
     if (banner_image) {
-      existingCategory.banner_image = `/images/${banner_image[0]?.filename}`;
+      existingCategory.banner_image = banner_image[0]?.key;
     }
     if (logo_image) {
-      existingCategory.logo_image = `/images/${logo_image[0]?.filename}`;
+      existingCategory.logo_image = logo_image[0]?.key;
     }
   }
 
@@ -252,51 +258,75 @@ exports.updatePublicationCategory = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 // Get All Publication Category For User
-exports.getPublicationCategoryForUser = catchAsyncErrors(async (req, res, next) => {
-  const url = process.env.SERVER_URL;
-  const type = req.query.type ?? 'web';
-  const selectedLanguage = req.query.selectedLanguage ?? 'en';
+const getPublicationCategoryForUser = catchAsyncErrors(
+  async (req, res, next) => {
+    const url = process.env.SERVER_URL;
+    const type = req.query.type ?? "web";
+    const selectedLanguage = req.query.selectedLanguage ?? "en";
 
-  let query = { active: true, [`${type}.active`]: true };
+    let query = { active: true, [`${type}.active`]: true };
 
+    const publicationCategoryList = await PublicationCategory.find(query).sort({
+      sequence: -1,
+    });
 
-  const publicationCategoryList = await PublicationCategory.find(query).sort({ sequence: -1 });
-
-  if (!publicationCategoryList || publicationCategoryList.length === 0) {
-    return next(new ErrorHandler("No Wisdom Publication CategoryList is Found to Fetch", 400));
-  }
-
-  const formattedPublicationCategoryList = publicationCategoryList?.map((publicationCategory) => {
-    const localizedData = publicationCategory[type] ? {
-      title: publicationCategory[type]?.title?.[selectedLanguage] || '',
-      description: publicationCategory[type]?.description?.[selectedLanguage] || '',
-      shortDescription: publicationCategory[type]?.shortDescription?.[selectedLanguage] || '',
-      active: publicationCategory[type]?.active
-    } : {};
-
-    const { app, web, ...rest } = publicationCategory._doc;
-
-    return {
-      ...rest,
-      [type]: localizedData,
-      banner_image: publicationCategory.banner_image
-        ? `${url}public${publicationCategory.banner_image}`
-        : "",
-      logo_image: publicationCategory.logo_image
-        ? `${url}public${publicationCategory.logo_image}`
-        : "",
-      thumbnail_image: publicationCategory.thumbnail_image
-        ? `${url}public${publicationCategory.thumbnail_image}`
-        : "",
+    if (!publicationCategoryList || publicationCategoryList.length === 0) {
+      return next(
+        new ErrorHandler(
+          "No Wisdom Publication CategoryList is Found to Fetch",
+          400
+        )
+      );
     }
-  })
+
+    const formattedPublicationCategoryList = await Promise.all(
+      publicationCategoryList?.map(async (publicationCategory) => {
+        const localizedData = publicationCategory[type]
+          ? {
+              title: publicationCategory[type]?.title?.[selectedLanguage] || "",
+              description:
+                publicationCategory[type]?.description?.[selectedLanguage] ||
+                "",
+              shortDescription:
+                publicationCategory[type]?.shortDescription?.[
+                  selectedLanguage
+                ] || "",
+              active: publicationCategory[type]?.active,
+            }
+          : {};
+
+        const { app, web, ...rest } = publicationCategory._doc;
+
+        return {
+          ...rest,
+          [type]: localizedData,
+          banner_image: publicationCategory.banner_image
+            ? await getFullS3Url(publicationCategory.banner_image)
+            : "",
+          logo_image: publicationCategory.logo_image
+            ? await getFullS3Url(publicationCategory.logo_image)
+            : "",
+          thumbnail_image: publicationCategory.thumbnail_image
+            ? await getFullS3Url(publicationCategory.thumbnail_image)
+            : "",
+        };
+      })
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Publication Category is Fetched Successfully",
+      publicationCategoryData: formattedPublicationCategoryList,
+    });
+  }
+);
 
 
-  res.status(200).json({
-    success: true,
-    message: "Publication Category is Fetched Successfully",
-    publicationCategoryData: formattedPublicationCategoryList
-  })
-})
+module.exports = {
+  createPublicationCategory,
+  getPublicationCategory,
+  getSinglePublicationCategory,
+  updatePublicationCategory,
+  getPublicationCategoryForUser,
+}

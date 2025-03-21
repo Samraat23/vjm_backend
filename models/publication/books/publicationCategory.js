@@ -5,15 +5,18 @@ const publicationCategorySchema = new mongoose.Schema(
     name: {
       type: String,
       required: [true, "Please Provide a Valid publication Category Name"],
+      index: true,
     },
     active: {
       type: Boolean,
       default: false,
+      index: true,
     },
     slug: {
       type: String,
       required: true,
       unique: true,
+      index: true,
     },
     tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
     metaTitle: {
@@ -102,7 +105,12 @@ const publicationCategorySchema = new mongoose.Schema(
   }
 );
 
+// Creating Indexes for Performance Optimization
+publicationCategorySchema.index({ title: 1 });
+publicationCategorySchema.index({ active: 1 });
+publicationCategorySchema.index({ slug: 1 }, { unique: true });
+
 const PublicationCategory =
-  mongoose.models.publicationcategories ||
-  mongoose.model("publicationcategories", publicationCategorySchema);
+  mongoose.models.PublicationCategory ||
+  mongoose.model("PublicationCategory", publicationCategorySchema, "publication_categories");
 module.exports = PublicationCategory;

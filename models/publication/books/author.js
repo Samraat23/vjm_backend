@@ -22,6 +22,5 @@ const authorSchema = new mongoose.Schema(
 );
 
 const Author =
-  mongoose.models.authors ||
-  mongoose.model("authors", authorSchema);
+  mongoose.models.Author || mongoose.model("Author", authorSchema, "authors");
 module.exports = Author;
