@@ -169,7 +169,7 @@ const getAllYoutubeShortsListForUser = catchAsyncErrors(async (req, res, next) =
     const formattedStoriesList = await Promise.all(youtubeShortsList.map(async (story) => {
 
         let formattedData = {
-            thumbnail_image: await getFullS3Url(story?.thumbnail_image),
+            thumbnail_image: story?.thumbnail_image ? await getFullS3Url(story?.thumbnail_image) : "",
             title: story.title?.[selectedLanguage] || "",
             youtube_link: story.youtube_link || "",
         };

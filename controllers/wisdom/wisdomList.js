@@ -719,9 +719,18 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next) =
 
   if (existingCategory) {
     pageType = "category";
-    existingCategory.banner_image = await getFullS3Url(existingCategory?.banner_image);
-    existingCategory.thumbnail_image = await getFullS3Url(existingCategory?.thumbnail_image);
-    existingCategory.logo_image = await getFullS3Url(existingCategory?.logo_image);
+    // Only call getFullS3Url if the image exists
+    existingCategory.banner_image = existingCategory.banner_image
+      ? await getFullS3Url(existingCategory.banner_image)
+      : null;
+
+    existingCategory.thumbnail_image = existingCategory.thumbnail_image
+      ? await getFullS3Url(existingCategory.thumbnail_image)
+      : null;
+
+    existingCategory.logo_image = existingCategory.logo_image
+      ? await getFullS3Url(existingCategory.logo_image)
+      : null;
 
     const formattedData = { ...existingCategory._doc }
     if (type === "web") {
@@ -765,21 +774,50 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next) =
       .map(([key]) => key);
 
     pageType = "wisdomPage";
-    existingWisdomList.banner_image = await getFullS3Url(existingWisdomList.banner_image);
-    existingWisdomList.thumbnail_image = await getFullS3Url(existingWisdomList.thumbnail_image);
+    // Only call getFullS3Url if the value exists
+    existingWisdomList.banner_image = existingWisdomList.banner_image
+      ? await getFullS3Url(existingWisdomList.banner_image)
+      : null;
+
+    existingWisdomList.thumbnail_image = existingWisdomList.thumbnail_image
+      ? await getFullS3Url(existingWisdomList.thumbnail_image)
+      : null;
+
     if (existingWisdomList.general_prayer_content) {
-      if (existingWisdomList.general_prayer_content.article) {
-        existingWisdomList.general_prayer_content.article.banner_image = await getFullS3Url(existingWisdomList.general_prayer_content.article.banner_image);
-        existingWisdomList.general_prayer_content.article.thumbnail_image = await getFullS3Url(existingWisdomList.general_prayer_content.article.thumbnail_image);
+      const { article, video, audio } = existingWisdomList.general_prayer_content;
+
+      if (article) {
+        article.banner_image = article.banner_image
+          ? await getFullS3Url(article.banner_image)
+          : null;
+
+        article.thumbnail_image = article.thumbnail_image
+          ? await getFullS3Url(article.thumbnail_image)
+          : null;
       }
-      if (existingWisdomList.general_prayer_content.video) {
-        existingWisdomList.general_prayer_content.video.banner_image = await getFullS3Url(existingWisdomList.general_prayer_content.video.banner_image);
-        existingWisdomList.general_prayer_content.video.thumbnail_image = await getFullS3Url(existingWisdomList.general_prayer_content.video.thumbnail_image);
+
+      if (video) {
+        video.banner_image = video.banner_image
+          ? await getFullS3Url(video.banner_image)
+          : null;
+
+        video.thumbnail_image = video.thumbnail_image
+          ? await getFullS3Url(video.thumbnail_image)
+          : null;
       }
-      if (existingWisdomList.general_prayer_content.audio) {
-        existingWisdomList.general_prayer_content.audio.banner_image = await getFullS3Url(existingWisdomList.general_prayer_content.audio.banner_image);
-        existingWisdomList.general_prayer_content.audio.thumbnail_image = await getFullS3Url(existingWisdomList.general_prayer_content.audio.thumbnail_image);
-        existingWisdomList.general_prayer_content.audio.audiofile = await getFullS3Url(existingWisdomList.general_prayer_content.audio.audiofile);
+
+      if (audio) {
+        audio.banner_image = audio.banner_image
+          ? await getFullS3Url(audio.banner_image)
+          : null;
+
+        audio.thumbnail_image = audio.thumbnail_image
+          ? await getFullS3Url(audio.thumbnail_image)
+          : null;
+
+        audio.audiofile = audio.audiofile
+          ? await getFullS3Url(audio.audiofile)
+          : null;
       }
     }
     let formattedData = { ...existingWisdomList };
@@ -838,38 +876,53 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next) =
     });
 
     if (filteredLatestArticleList.length > 0) {
-      formattedArticleList = await Promise.all(filteredLatestArticleList.map(async (latestArticle) => {
-        let formattedArticle = { ...latestArticle._doc }
-        formattedArticle.thumbnail_image = await getFullS3Url(formattedArticle.thumbnail_image);
-        if (formattedArticle.general_prayer_content) {
-          if (formattedArticle.general_prayer_content.article) {
-            formattedArticle.general_prayer_content.article.banner_image = await getFullS3Url(formattedArticle.general_prayer_content.article.banner_image);
-            formattedArticle.general_prayer_content.article.thumbnail_image = await getFullS3Url(formattedArticle.general_prayer_content.article.thumbnail_image);
+      formattedArticleList = await Promise.all(
+        filteredLatestArticleList.map(async (latestArticle) => {
+          let formattedArticle = { ...latestArticle._doc };
+
+          // Process thumbnail image if it exists
+          formattedArticle.thumbnail_image = formattedArticle.thumbnail_image
+            ? await getFullS3Url(formattedArticle.thumbnail_image)
+            : null;
+
+          if (formattedArticle.general_prayer_content?.article) {
+            let articleContent = formattedArticle.general_prayer_content.article;
+            articleContent.banner_image = articleContent.banner_image
+              ? await getFullS3Url(articleContent.banner_image)
+              : null;
+
+            articleContent.thumbnail_image = articleContent.thumbnail_image
+              ? await getFullS3Url(articleContent.thumbnail_image)
+              : null;
           }
-        }
-        if (type === "web") {
-          delete formattedArticle.app;
-          if (formattedArticle.web) {
-            if (formattedArticle.web.general_prayer) {
-              formattedArticle.web.general_prayer.title = formattedArticle.web.general_prayer.title?.[selectedLanguage] || "";
-              formattedArticle.web.general_prayer.description = formattedArticle.web.general_prayer.description?.[selectedLanguage] || "";
-              formattedArticle.web.general_prayer.shortDescription = formattedArticle.web.general_prayer.shortDescription?.[selectedLanguage] || "";
+
+          // Handle web-specific properties
+          if (type === "web") {
+            delete formattedArticle.app;
+            if (formattedArticle.web?.general_prayer) {
+              let webGeneralPrayer = formattedArticle.web.general_prayer;
+              webGeneralPrayer.title = webGeneralPrayer.title?.[selectedLanguage] || "";
+              webGeneralPrayer.description = webGeneralPrayer.description?.[selectedLanguage] || "";
+              webGeneralPrayer.shortDescription = webGeneralPrayer.shortDescription?.[selectedLanguage] || "";
             }
           }
-        }
-        if (type === "app") {
-          delete formattedArticle.web;
-          if (formattedArticle.app) {
-            if (formattedArticle.app.general_prayer) {
-              formattedArticle.app.general_prayer.title = formattedArticle.app.general_prayer.title?.[selectedLanguage] || "";
-              formattedArticle.app.general_prayer.description = formattedArticle.app.general_prayer.description?.[selectedLanguage] || "";
-              formattedArticle.app.general_prayer.shortDescription = formattedArticle.app.general_prayer.shortDescription?.[selectedLanguage] || "";
+
+          // Handle app-specific properties
+          if (type === "app") {
+            delete formattedArticle.web;
+            if (formattedArticle.app?.general_prayer) {
+              let appGeneralPrayer = formattedArticle.app.general_prayer;
+              appGeneralPrayer.title = appGeneralPrayer.title?.[selectedLanguage] || "";
+              appGeneralPrayer.description = appGeneralPrayer.description?.[selectedLanguage] || "";
+              appGeneralPrayer.shortDescription = appGeneralPrayer.shortDescription?.[selectedLanguage] || "";
             }
           }
-        }
-        return formattedArticle;
-      }));
+
+          return formattedArticle;
+        })
+      );
     }
+
 
 
     // Prepare query for related wisdom lists (EXCLUDE existingWisdomList)
@@ -894,66 +947,58 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next) =
     });
 
     if (formattedRelatedDataList.length > 0) {
-      formattedRelatedList = await Promise.all(formattedRelatedDataList.map(async (relatedData) => {
-        let formattedRelatedData = { ...relatedData._doc };
+      formattedRelatedList = await Promise.all(
+        formattedRelatedDataList.map(async (relatedData) => {
+          let formattedRelatedData = { ...relatedData._doc };
 
-        // Validate and fetch S3 URL for thumbnail_image
-        if (formattedRelatedData.thumbnail_image) {
-          formattedRelatedData.thumbnail_image = await getFullS3Url(formattedRelatedData.thumbnail_image);
-        }
+          // Validate and fetch S3 URL for thumbnail_image
+          formattedRelatedData.thumbnail_image = formattedRelatedData.thumbnail_image
+            ? await getFullS3Url(formattedRelatedData.thumbnail_image)
+            : null;
 
-        if (formattedRelatedData.general_prayer_content) {
-          const { article, audio, video } = formattedRelatedData.general_prayer_content;
+          if (formattedRelatedData.general_prayer_content) {
+            const { article, audio, video } = formattedRelatedData.general_prayer_content;
 
-          if (article) {
-            if (article.banner_image) {
-              article.banner_image = await getFullS3Url(article.banner_image);
-            }
-            if (article.thumbnail_image) {
-              article.thumbnail_image = await getFullS3Url(article.thumbnail_image);
-            }
-          }
-
-          if (audio) {
-            if (audio.banner_image) {
-              audio.banner_image = await getFullS3Url(audio.banner_image);
-            }
-            if (audio.thumbnail_image) {
-              audio.thumbnail_image = await getFullS3Url(audio.thumbnail_image);
+            // Fetch S3 URLs for media content
+            for (let content of [article, audio, video]) {
+              if (content) {
+                content.banner_image = content.banner_image
+                  ? await getFullS3Url(content.banner_image)
+                  : null;
+                content.thumbnail_image = content.thumbnail_image
+                  ? await getFullS3Url(content.thumbnail_image)
+                  : null;
+              }
             }
           }
 
-          if (video) {
-            if (video.banner_image) {
-              video.banner_image = await getFullS3Url(video.banner_image);
+          // Handle web-specific properties
+          if (type === "web") {
+            delete formattedRelatedData.app;
+            if (formattedRelatedData.web?.general_prayer) {
+              let webGeneralPrayer = formattedRelatedData.web.general_prayer;
+              webGeneralPrayer.title = webGeneralPrayer.title?.[selectedLanguage] || "";
+              webGeneralPrayer.description = webGeneralPrayer.description?.[selectedLanguage] || "";
+              webGeneralPrayer.shortDescription = webGeneralPrayer.shortDescription?.[selectedLanguage] || "";
             }
-            if (video.thumbnail_image) {
-              video.thumbnail_image = await getFullS3Url(video.thumbnail_image);
+          }
+
+          // Handle app-specific properties
+          if (type === "app") {
+            delete formattedRelatedData.web;
+            if (formattedRelatedData.app?.general_prayer) {
+              let appGeneralPrayer = formattedRelatedData.app.general_prayer;
+              appGeneralPrayer.title = appGeneralPrayer.title?.[selectedLanguage] || "";
+              appGeneralPrayer.description = appGeneralPrayer.description?.[selectedLanguage] || "";
+              appGeneralPrayer.shortDescription = appGeneralPrayer.shortDescription?.[selectedLanguage] || "";
             }
           }
-        }
 
-        if (type === "web") {
-          delete formattedRelatedData.app;
-          if (formattedRelatedData.web && formattedRelatedData.web.general_prayer) {
-            formattedRelatedData.web.general_prayer.title = formattedRelatedData.web.general_prayer.title?.[selectedLanguage] || "";
-            formattedRelatedData.web.general_prayer.description = formattedRelatedData.web.general_prayer.description?.[selectedLanguage] || "";
-            formattedRelatedData.web.general_prayer.shortDescription = formattedRelatedData.web.general_prayer.shortDescription?.[selectedLanguage] || "";
-          }
-        }
-
-        if (type === "app") {
-          delete formattedRelatedData.web;
-          if (formattedRelatedData.app && formattedRelatedData.app.general_prayer) {
-            formattedRelatedData.app.general_prayer.title = formattedRelatedData.app.general_prayer.title?.[selectedLanguage] || "";
-            formattedRelatedData.app.general_prayer.description = formattedRelatedData.app.general_prayer.description?.[selectedLanguage] || "";
-            formattedRelatedData.app.general_prayer.shortDescription = formattedRelatedData.app.general_prayer.shortDescription?.[selectedLanguage] || "";
-          }
-        }
-
-        return formattedRelatedData;
-      }));
+          return formattedRelatedData;
+        })
+      );
     }
+
 
     response = formattedData;
   }
