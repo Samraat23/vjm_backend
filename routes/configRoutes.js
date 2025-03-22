@@ -5,7 +5,7 @@ const { createOrUpdateWisdomPrayerConfig, getWisdomPrayerConfig, getWisdomPrayer
 const { createOrUpdateWisdomDetailsConfig, getWisdomDetailsConfig } = require("../controllers/configPages/wisdom/wisdomDetail");
 const { createOrUpdateWisdomCategoryConfig, getWisdomCategoryConfig, getWisdomCategoryConfigForUser } = require("../controllers/configPages/wisdom/wisdomCategory");
 const { createOrUpdateWisdomPodcastPageConfig, getWisdomPodcastPageConfig, getWisdomPodcastPageConfigForUser } = require("../controllers/configPages/wisdom/wisdomPodcastPage");
-const { createOrUpdateMainPageConfig, getMainPageConfig, getMainPageConfigForUser, createOrUpdateListPageConfig, getListPageConfig, getListPageConfigForUser } = require("../controllers/configPages/yugrishi/config");
+const { createOrUpdateMainPageConfig, getMainPageConfig, getMainPageConfigForUser, createOrUpdateListPageConfig, getListPageConfig, getListPageConfigForUser } = require("../controllers/configPages/yugrishiPoojaCenter/config");
 
 const router = express.Router();
 

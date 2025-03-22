@@ -1,9 +1,9 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const { PoojaMainItemsModel, PoojaSubItemsModel } = require("../../models/yugrishi_pooja_center/items");
+const { PoojaMainItemsModel, PoojaSubItemsModel } = require("../../models/yugrishiPoojaCenter/items");
 const ErrorHandler = require("../../utils/errorHandler");
 
 // Yugrishi Pooja Main Items Controller Section
-exports.createPoojaMainItems = catchAsyncErrors(async (req, res, next) => {
+const createPoojaMainItems = catchAsyncErrors(async (req, res, next) => {
     const { name, subType, price, content } = req.body;
 
     const existingPoojaMainItems = await PoojaMainItemsModel.findOne({ name: name });
@@ -26,7 +26,7 @@ exports.createPoojaMainItems = catchAsyncErrors(async (req, res, next) => {
 })
 
 // Controller To Get Yugrishi Pooja Main Items List
-exports.getPoojaMainItemsList = catchAsyncErrors(async (req, res, next) => {
+const getPoojaMainItemsList = catchAsyncErrors(async (req, res, next) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
 
@@ -72,7 +72,7 @@ exports.getPoojaMainItemsList = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Controller To Get the Single Yugrishi Pooja Main Item
-exports.getSinglePoojaMainItem = catchAsyncErrors(async (req, res, next) => {
+const getSinglePoojaMainItem = catchAsyncErrors(async (req, res, next) => {
     const mainItemId = req.params.mainItemId;
     const existingPoojaMainItem = await PoojaMainItemsModel.findById(mainItemId).lean();
 
@@ -88,7 +88,7 @@ exports.getSinglePoojaMainItem = catchAsyncErrors(async (req, res, next) => {
 });
 
 //Controller To Update Yugrishi Pooja Main Item
-exports.updatePoojaMainItem = catchAsyncErrors(async (req, res, next) => {
+const updatePoojaMainItem = catchAsyncErrors(async (req, res, next) => {
     const mainItemId = req.params.mainItemId;
     let {
         name,
@@ -122,7 +122,7 @@ exports.updatePoojaMainItem = catchAsyncErrors(async (req, res, next) => {
 
 
 // Yugrishi Pooja Sub Items Controller Section
-exports.createPoojaSubItems = catchAsyncErrors(async (req, res, next) => {
+const createPoojaSubItems = catchAsyncErrors(async (req, res, next) => {
     let { name, mainItems, price, content } = req.body;
 
     // if (mainItems != undefined) {
@@ -153,7 +153,7 @@ exports.createPoojaSubItems = catchAsyncErrors(async (req, res, next) => {
 })
 
 // Controller To Get Yugrishi Pooja Main Items List
-exports.getPoojaSubItemsList = catchAsyncErrors(async (req, res, next) => {
+const getPoojaSubItemsList = catchAsyncErrors(async (req, res, next) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
 
@@ -197,7 +197,7 @@ exports.getPoojaSubItemsList = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Controller To Get the Single Yugrishi Pooja Sub Item
-exports.getSinglePoojaSubItem = catchAsyncErrors(async (req, res, next) => {
+const getSinglePoojaSubItem = catchAsyncErrors(async (req, res, next) => {
     const subItemId = req.params.subItemId;
     const existingPoojaSubItem = await PoojaSubItemsModel.findById(subItemId).lean().populate({ path: "mainItems" });
 
@@ -213,7 +213,7 @@ exports.getSinglePoojaSubItem = catchAsyncErrors(async (req, res, next) => {
 });
 
 //Controller To Update Yugrishi Pooja Sub Item
-exports.updatePoojaSubItem = catchAsyncErrors(async (req, res, next) => {
+const updatePoojaSubItem = catchAsyncErrors(async (req, res, next) => {
     const subItemId = req.params.subItemId;
     let {
         name,
@@ -256,9 +256,8 @@ exports.updatePoojaSubItem = catchAsyncErrors(async (req, res, next) => {
 });
 
 
-
 // Get Sub Items Based on the Selected Main Item for Creation of Pooja List
-exports.getSubItemsBasedOnMainItems = catchAsyncErrors(async (req, res, next) => {
+const getSubItemsBasedOnMainItems = catchAsyncErrors(async (req, res, next) => {
     const { mainItems } = req.body;
 
     if (!mainItems || !Array.isArray(mainItems) || mainItems.length === 0) {
@@ -300,3 +299,15 @@ exports.getSubItemsBasedOnMainItems = catchAsyncErrors(async (req, res, next) =>
         poojaSubItemsList: formattedResponse,
     })
 })
+
+module.exports = {
+    createPoojaMainItems,
+    getPoojaMainItemsList,
+    getSinglePoojaMainItem,
+    updatePoojaMainItem,
+    createPoojaSubItems,
+    getPoojaSubItemsList,
+    getSinglePoojaSubItem,
+    updatePoojaSubItem,
+    getSubItemsBasedOnMainItems,
+}

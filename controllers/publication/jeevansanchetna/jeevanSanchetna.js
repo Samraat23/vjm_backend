@@ -1,5 +1,5 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const JeevanSanchetnaModel = require("../../../models/publication/jeeveanSanchetnaList/jeevenSanchetna");
+const JeevanSanchetnaModel = require("../../../models/publication/jeeveanSanchetna/jeevenSanchetna");
 const ErrorHandler = require("../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 

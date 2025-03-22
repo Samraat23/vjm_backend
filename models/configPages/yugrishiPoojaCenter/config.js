@@ -92,6 +92,6 @@ const listPageConfigSchema = new mongoose.Schema({
 
 
 module.exports = {
-    MainPageConfigModel : mongoose.models.mainpageconfigs || mongoose.model("mainpageconfigs", mainPageConfigSchema),
-    ListPageConfigModel :  mongoose.models.listpageconfigs || mongoose.model("listpageconfigs", listPageConfigSchema)
+    MainPageConfigModel : mongoose.models.MainPageConfigModel || mongoose.model("MainPageConfigModel", mainPageConfigSchema, "pooja_main_page_configs"),
+    ListPageConfigModel :  mongoose.models.ListPageConfigModel || mongoose.model("ListPageConfigModel", listPageConfigSchema, "pooja_list_page_configs")
 }

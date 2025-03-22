@@ -73,8 +73,18 @@ const publicationSpiritualPageRotues = require("./routes/configPages/publication
 const publicationJeevanPageRotues = require("./routes/configPages/publication/jeevanSanchetna");
 const publicationNewsLetterPageRotues = require("./routes/configPages/publication/newsLetter");
 const publicationMainPageRoutes = require("./routes/configPages/publication/publication");
-const jeevanSanchetnaListRoutes = require("./routes/publication/jeevanSanchetnaList/jeevanSanchetna");
+const jeevanSanchetnaListRoutes = require("./routes/publication/jeevanSanchetna/jeevanSanchetna");
 const publicationEnewsListRoutes = require("./routes/publication/enews/enewsList");
+
+//Yugrishi Pooja Center Routes
+const poojaCategoryRoutes = require("./routes/yugrishiPoojaCenter/category");
+const poojaItemRoutes = require("./routes/yugrishiPoojaCenter/items");
+const poojaListRoutes = require("./routes/yugrishiPoojaCenter/list");
+const poojaEventRoutes = require("./routes/yugrishiPoojaCenter/event");
+const poojaPurnimaRoutes = require("./routes/yugrishiPoojaCenter/purnima");
+const poojaFAQRoutes = require("./routes/yugrishiPoojaCenter/faq");
+const poojaPageSliderRoutes = require("./routes/yugrishiPoojaCenter/slider");
+const poojaConfigPageRoutes = require("./routes/configPages/yugrishiPoojaCenter/config");
 
 // User Routes
 const userRoutes = require("./routes/user/user");
@@ -120,6 +130,14 @@ app.use("/api/V1/news-letter", publicationNewsLetterPageRotues);
 app.use("/api/V1/publication-main", publicationMainPageRoutes);
 app.use("/api/V1/jeevan-sanchetna-list", jeevanSanchetnaListRoutes);
 app.use("/api/V1/enews-list", publicationEnewsListRoutes);
+app.use("/api/V1/pooja-category", poojaCategoryRoutes);
+app.use("/api/V1/pooja-items", poojaItemRoutes);
+app.use("/api/V1/pooja-list", poojaListRoutes);
+app.use("/api/V1/pooja-event", poojaEventRoutes);
+app.use("/api/V1/pooja-purnima", poojaPurnimaRoutes);
+app.use("/api/V1/pooja-faq", poojaFAQRoutes);
+app.use("/api/V1/pooja-slider", poojaPageSliderRoutes);
+app.use("/api/V1/pooja-config", poojaConfigPageRoutes);
 
 app.use("/api/V1/aws", awsRoutes);
 // Middle ware for Errors
