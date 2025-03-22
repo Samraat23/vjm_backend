@@ -766,51 +766,53 @@ const getSingleBookForUserBasedOnSlug = catchAsyncErrors(
       });
 
       if (formattedRelatedDataList.length > 0) {
-        formattedRelatedList = formattedRelatedDataList.map((relatedData) => {
-          let formattedRelatedData = { ...relatedData._doc };
-          formattedRelatedData.thumbnail_image = generateImageUrl(
-            formattedRelatedData.thumbnail_image
-          );
-          formattedRelatedData.desk_banner_image = generateImageUrl(
-            formattedRelatedData.desk_banner_image
-          );
-          formattedRelatedData.featured_image = generateImageUrl(
-            formattedRelatedData.featured_image
-          );
-          if (type === "web") {
-            delete formattedRelatedData.app;
-            if (formattedRelatedData.web) {
+        formattedRelatedList = await Promise.all(
+          formattedRelatedDataList.map(async (relatedData) => {
+            let formattedRelatedData = { ...relatedData._doc };
+            formattedRelatedData.thumbnail_image = await getFullS3Url(
+              formattedRelatedData.thumbnail_image
+            );
+            formattedRelatedData.desk_banner_image = await getFullS3Url(
+              formattedRelatedData.desk_banner_image
+            );
+            formattedRelatedData.featured_image = await getFullS3Url(
+              formattedRelatedData.featured_image
+            );
+            if (type === "web") {
+              delete formattedRelatedData.app;
               if (formattedRelatedData.web) {
-                formattedRelatedData.web.title =
-                  formattedRelatedData.web.title?.[selectedLanguage] || "";
-                formattedRelatedData.web.description =
-                  formattedRelatedData.web.description?.[selectedLanguage] ||
-                  "";
-                formattedRelatedData.web.shortDescription =
-                  formattedRelatedData.web.shortDescription?.[
-                    selectedLanguage
-                  ] || "";
+                if (formattedRelatedData.web) {
+                  formattedRelatedData.web.title =
+                    formattedRelatedData.web.title?.[selectedLanguage] || "";
+                  formattedRelatedData.web.description =
+                    formattedRelatedData.web.description?.[selectedLanguage] ||
+                    "";
+                  formattedRelatedData.web.shortDescription =
+                    formattedRelatedData.web.shortDescription?.[
+                      selectedLanguage
+                    ] || "";
+                }
               }
             }
-          }
-          if (type === "app") {
-            delete formattedRelatedData.web;
-            if (formattedRelatedData.app) {
+            if (type === "app") {
+              delete formattedRelatedData.web;
               if (formattedRelatedData.app) {
-                formattedRelatedData.app.title =
-                  formattedRelatedData.app.title?.[selectedLanguage] || "";
-                formattedRelatedData.app.description =
-                  formattedRelatedData.app.description?.[selectedLanguage] ||
-                  "";
-                formattedRelatedData.app.shortDescription =
-                  formattedRelatedData.app.shortDescription?.[
-                    selectedLanguage
-                  ] || "";
+                if (formattedRelatedData.app) {
+                  formattedRelatedData.app.title =
+                    formattedRelatedData.app.title?.[selectedLanguage] || "";
+                  formattedRelatedData.app.description =
+                    formattedRelatedData.app.description?.[selectedLanguage] ||
+                    "";
+                  formattedRelatedData.app.shortDescription =
+                    formattedRelatedData.app.shortDescription?.[
+                      selectedLanguage
+                    ] || "";
+                }
               }
             }
-          }
-          return formattedRelatedData;
-        });
+            return formattedRelatedData;
+          })
+        );
       }
 
       response = formattedData;
