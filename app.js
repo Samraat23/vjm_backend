@@ -73,7 +73,7 @@ const publicationSpiritualPageRotues = require("./routes/configPages/publication
 const publicationJeevanPageRotues = require("./routes/configPages/publication/jeevanSanchetna");
 const publicationNewsLetterPageRotues = require("./routes/configPages/publication/newsLetter");
 const publicationMainPageRoutes = require("./routes/configPages/publication/publication");
-const jeevanSanchetnaListRoutes = require("./routes/publication/jeevanSanchetna/jeevanSanchetna");
+const jeevanSanchetnaListRoutes = require("./routes/publication/jeevanSanchetnaList/jeevanSanchetna");
 const publicationEnewsListRoutes = require("./routes/publication/enews/enewsList");
 
 //Yugrishi Pooja Center Routes
