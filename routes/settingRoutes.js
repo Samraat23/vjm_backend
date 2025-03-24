@@ -1,18 +1,17 @@
-const express = require("express");
+// const express = require("express");
+// const {
+//   createOrUpdateSetting,
+//   getSetting,
+//   getSettingForUser,
+// } = require("../controllers/setting/setting");
+// const uploadAWS = require("../middlewares/s3Config");
+// const router = express.Router();
 
-const upload = require("../middlewares/multerConfig");
-const { createOrUpdateSetting, getSetting, getSettingForUser } = require("../controllers/settinglogo/settingController");
-const router = express.Router();
+// const uploadFields = uploadAWS.fields([]);
 
+// router.route("/create-or-update").post(uploadFields, createOrUpdateSetting);
 
-router.route("/setting/createOrUpdateSetting").post(upload.fields([ 
-    { name: "dark_logo", maxCount: 1 }, 
-    { name: "light_logo", maxCount: 1 },
-    { name: "fav_icon", maxCount: 1 },
-    { name: "advertisement_image", maxCount: 1 },
-]),createOrUpdateSetting);
+// router.route("/get").get(getSetting);
+// router.route("/get/user").get(getSettingForUser);
 
-router.route("/setting/getSetting").get(getSetting)
-router.route("/setting/getSettingforuser").get(getSettingForUser)
-
-module.exports = router;
+// module.exports = router;

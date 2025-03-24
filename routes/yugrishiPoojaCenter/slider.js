@@ -1,6 +1,22 @@
 const express = require("express");
 const uploadAWS = require("../../middlewares/s3Config");
-const { createSliderActivity, getAllSliderActivityList, updateSliderActivity, getSingleSliderActivity, getAllSliderActivityListForUser, getAllSliderIconList, createSliderIcon, updateSliderIcon, getSingleSliderIcon, getAllSliderIconListForUser, createHeroSlider, getAllHeroSlider, getSingleHeroSlider, getAllHeroSliderListForUser, updateHeroSlider } = require("../../controllers/yugrishiPoojaCenter/slider");
+const {
+  createSliderActivity,
+  getAllSliderActivityList,
+  updateSliderActivity,
+  getSingleSliderActivity,
+  getAllSliderActivityListForUser,
+  getAllSliderIconList,
+  createSliderIcon,
+  updateSliderIcon,
+  getSingleSliderIcon,
+  getAllSliderIconListForUser,
+  createHeroSlider,
+  getAllHeroSlider,
+  getSingleHeroSlider,
+  getAllHeroSliderListForUser,
+  updateHeroSlider,
+} = require("../../controllers/yugrishiPoojaCenter/slider");
 const router = express.Router();
 
 // Yugrishi Pooja Slider Activity
@@ -52,6 +68,6 @@ router
     updateHeroSlider
   );
 router.route("/hero/get/:id").get(getSingleHeroSlider);
-router.route("/hero/foruser/get").get(getAllHeroSliderListForUser);
+router.route("/hero/user").get(getAllHeroSliderListForUser);
 
 module.exports = router;

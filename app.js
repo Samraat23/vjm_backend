@@ -43,13 +43,13 @@ const wallpaperRoutes = require("./routes/wallpaperRoutes");
 // const wisdomRoutes = require("./routes/wisdomRoutes");
 const tagsRoutes = require("./routes/tagsRoutes");
 const uploadFileRoutes = require("./routes/uploadFileRoutes");
-const configRoutes = require("./routes/configRoutes");
-const settingRoutes = require("./routes/settingRoutes");
+// const configRoutes = require("./routes/configRoutes");
+// const settingRoutes = require("./routes/settingRoutes");
 // const publicationRoutes = require("./routes/publicationRoutes");
 const pagesRoutes = require("./routes/pagesRoutes");
-const newsRoutes = require("./routes/newsRoutes");
+// const newsRoutes = require("./routes/newsRoutes");
 const cartRoutes = require("./routes/cartRoutes");
-const yugrishiPoojaRoutes = require("./routes/yugrishiPoojaRoutes");
+// const yugrishiPoojaRoutes = require("./routes/yugrishiPoojaRoutes");
 const featuredStoriesRoutes = require("./routes/news/featuredStories");
 const pressReleaseRoutes = require("./routes/news/pressRelease");
 const wisdomCategoryRoutes = require("./routes/wisdom/wisdomCategory");
@@ -73,7 +73,7 @@ const publicationSpiritualPageRotues = require("./routes/configPages/publication
 const publicationJeevanPageRotues = require("./routes/configPages/publication/jeevanSanchetna");
 const publicationNewsLetterPageRotues = require("./routes/configPages/publication/newsLetter");
 const publicationMainPageRoutes = require("./routes/configPages/publication/publication");
-const jeevanSanchetnaListRoutes = require("./routes/publication/jeevanSanchetna/jeevanSanchetna");
+const jeevanSanchetnaListRoutes = require("./routes/publication/jeevanSanchetnaList/jeevanSanchetna");
 const publicationEnewsListRoutes = require("./routes/publication/enews/enewsList");
 
 //Yugrishi Pooja Center Routes
@@ -85,6 +85,9 @@ const poojaPurnimaRoutes = require("./routes/yugrishiPoojaCenter/purnima");
 const poojaFAQRoutes = require("./routes/yugrishiPoojaCenter/faq");
 const poojaPageSliderRoutes = require("./routes/yugrishiPoojaCenter/slider");
 const poojaConfigPageRoutes = require("./routes/configPages/yugrishiPoojaCenter/config");
+
+//Setting Routes
+const settingRoutes = require("./routes/setting/setting");
 
 // User Routes
 const userRoutes = require("./routes/user/user");
@@ -98,13 +101,13 @@ app.use("/api/V1", wallpaperRoutes);
 // app.use("/api/V1/wisdom", wisdomRoutes);
 app.use("/api/V1/tags", tagsRoutes);
 app.use("/api/V1", uploadFileRoutes);
-app.use("/api/V1/config", configRoutes);
-app.use("/api/V1", settingRoutes);
+// app.use("/api/V1/config", configRoutes);
+// app.use("/api/V1", settingRoutes);
 app.use("/api/V1", pagesRoutes);
 // app.use("/api/V1/publication", publicationRoutes);
-app.use("/api/V1", newsRoutes);
+// app.use("/api/V1", newsRoutes);
 app.use("/api/V1/cart", cartRoutes);
-app.use("/api/V1/pooja", yugrishiPoojaRoutes);
+// app.use("/api/V1/pooja", yugrishiPoojaRoutes);
 app.use("/api/V1/user", userRoutes);
 app.use("/api/V1/featured-stories", featuredStoriesRoutes);
 app.use("/api/V1/press-release", pressReleaseRoutes);
@@ -138,6 +141,8 @@ app.use("/api/V1/pooja-purnima", poojaPurnimaRoutes);
 app.use("/api/V1/pooja-faq", poojaFAQRoutes);
 app.use("/api/V1/pooja-slider", poojaPageSliderRoutes);
 app.use("/api/V1/pooja-config", poojaConfigPageRoutes);
+
+app.use("/api/V1/setting", settingRoutes);
 
 app.use("/api/V1/aws", awsRoutes);
 // Middle ware for Errors
