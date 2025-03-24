@@ -220,7 +220,7 @@ const getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) =>
                 };
             }
         }
-        console.log("Test 2", story?.thumbnailImage)
+        
 
         return formattedData;
     }));
@@ -280,14 +280,55 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, res
         };
     }
 
-
-    res.status(200).json({
-        success: true,
-        message: "News press Release is Fetched Successfully",
-        pressReleaseData: formattedData || {},
+    //VJM Links
+        let latestVJMLinks = await PressReleaseModel.find({ active: true, [`${type}.active`]: true }).sort({ createdAt: -1 }).limit(3);
+       
+        if (latestVJMLinks.length > 0) {
+           
+            formatedVJMLinks = await Promise.all(
+                latestVJMLinks.map(async (latestLinks) => {
+                let formattedVJMLinks = { ...latestLinks._doc };
+    
+                
+                
+                formattedVJMLinks.thumbnailImage = formattedVJMLinks.thumbnailImage
+                ? await getFullS3Url(formattedVJMLinks.thumbnailImage)
+                : null;
+                
+    
+                if (type === "web") {
+                    delete formattedVJMLinks.app;
+                    
+                    formattedVJMLinks.title = formattedVJMLinks.web?.title?.[selectedLanguage] || "";
+                    
+                  }
+        
+                  // Handle app-specific properties
+                  if (type === "app") {
+                    delete formattedArticle.web;
+                    
+                    formattedVJMLinks.title = formattedVJMLinks.title?.[selectedLanguage] || "";
+                  }
+    
+    
+                return formattedVJMLinks;
+                })
+            )
+        }
+    
+    
+        console.log("formatedVJMLinks", formatedVJMLinks)
+            
+    
+        res.status(200).json({
+            success: true,
+            message: "News press Release is Fetched Successfully",
+            pressReleaseData: formattedData || {},
+            vjmLinks: formatedVJMLinks || []
+        })
+    
     })
 
-})
 
 module.exports = {
     createPressReleaseList,
