@@ -220,12 +220,50 @@ const getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) =>
                 };
             }
         }
-        
+
 
         return formattedData;
     }));
 
     const paginatedList = formattedStoriesList?.slice(skip, skip + limit);
+
+    //VJM Links
+    let latestVJMLinks = await PressReleaseModel.find({ active: true, [`${type}.active`]: true }).sort({ createdAt: -1 }).limit(3);
+
+    if (latestVJMLinks.length > 0) {
+
+        formatedVJMLinks = await Promise.all(
+            latestVJMLinks.map(async (latestLinks) => {
+                let formattedVJMLinks = { ...latestLinks._doc };
+
+
+
+                formattedVJMLinks.thumbnailImage = formattedVJMLinks.thumbnailImage
+                    ? await getFullS3Url(formattedVJMLinks.thumbnailImage)
+                    : null;
+
+
+                if (type === "web") {
+                    delete formattedVJMLinks.app;
+
+                    formattedVJMLinks.title = formattedVJMLinks.web?.title?.[selectedLanguage] || "";
+
+                }
+
+                // Handle app-specific properties
+                if (type === "app") {
+                    delete formattedArticle.web;
+
+                    formattedVJMLinks.title = formattedVJMLinks.title?.[selectedLanguage] || "";
+                }
+
+
+                return formattedVJMLinks;
+            })
+        )
+    }
+
+    console.log("formatedVJMLinks", formatedVJMLinks)
 
     res.status(200).json({
         success: true,
@@ -237,6 +275,7 @@ const getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) =>
         totalPage: Math.ceil(totalCount / limit),
         totalRelease: totalCount,
         recentRelease: formattedStoriesList || [],
+        vjmLinks: formatedVJMLinks || []
     });
 });
 
@@ -281,53 +320,53 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, res
     }
 
     //VJM Links
-        let latestVJMLinks = await PressReleaseModel.find({ active: true, [`${type}.active`]: true }).sort({ createdAt: -1 }).limit(3);
-       
-        if (latestVJMLinks.length > 0) {
-           
-            formatedVJMLinks = await Promise.all(
-                latestVJMLinks.map(async (latestLinks) => {
+    let latestVJMLinks = await PressReleaseModel.find({ active: true, [`${type}.active`]: true }).sort({ createdAt: -1 }).limit(3);
+
+    if (latestVJMLinks.length > 0) {
+
+        formatedVJMLinks = await Promise.all(
+            latestVJMLinks.map(async (latestLinks) => {
                 let formattedVJMLinks = { ...latestLinks._doc };
-    
-                
-                
+
+
+
                 formattedVJMLinks.thumbnailImage = formattedVJMLinks.thumbnailImage
-                ? await getFullS3Url(formattedVJMLinks.thumbnailImage)
-                : null;
-                
-    
+                    ? await getFullS3Url(formattedVJMLinks.thumbnailImage)
+                    : null;
+
+
                 if (type === "web") {
                     delete formattedVJMLinks.app;
-                    
+
                     formattedVJMLinks.title = formattedVJMLinks.web?.title?.[selectedLanguage] || "";
-                    
-                  }
-        
-                  // Handle app-specific properties
-                  if (type === "app") {
+
+                }
+
+                // Handle app-specific properties
+                if (type === "app") {
                     delete formattedArticle.web;
-                    
+
                     formattedVJMLinks.title = formattedVJMLinks.title?.[selectedLanguage] || "";
-                  }
-    
-    
+                }
+
+
                 return formattedVJMLinks;
-                })
-            )
-        }
-    
-    
-        console.log("formatedVJMLinks", formatedVJMLinks)
-            
-    
-        res.status(200).json({
-            success: true,
-            message: "News press Release is Fetched Successfully",
-            pressReleaseData: formattedData || {},
-            vjmLinks: formatedVJMLinks || []
-        })
-    
+            })
+        )
+    }
+
+
+    console.log("formatedVJMLinks", formatedVJMLinks)
+
+
+    res.status(200).json({
+        success: true,
+        message: "News press Release is Fetched Successfully",
+        pressReleaseData: formattedData || {},
+        vjmLinks: formatedVJMLinks || []
     })
+
+})
 
 
 module.exports = {
