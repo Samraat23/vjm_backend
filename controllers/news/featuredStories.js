@@ -252,6 +252,7 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, 
     const StorySlug = req.params.storyId;
     const selectedLanguage = req.query.selectedLanguage || "en";
     const type = req.query.type || "web";
+    let formatedVJMLinks = []
 
     const existingFeaturedStories = await FeaturedStoriesModel.findOne({ slug: StorySlug });
 
@@ -286,10 +287,50 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, 
         };
     }
 
+
+   
+    let latestVJMLinks = await FeaturedStoriesModel.find({ active: true, [`${type}.active`]: true }).sort({ createdAt: -1 }).limit(3);
+   
+    if (latestVJMLinks.length > 0) {
+       
+        formatedVJMLinks = await Promise.all(
+            latestVJMLinks.map(async (latestLinks) => {
+            let formattedVJMLinks = { ...latestLinks._doc };
+
+            
+            
+            formattedVJMLinks.thumbnailImage = formattedVJMLinks.thumbnailImage
+            ? await getFullS3Url(formattedVJMLinks.thumbnailImage)
+            : null;
+            
+
+            if (type === "web") {
+                delete formattedVJMLinks.app;
+                
+                formattedVJMLinks.title = formattedVJMLinks.web?.title?.[selectedLanguage] || "";
+                
+              }
+    
+              // Handle app-specific properties
+              if (type === "app") {
+                delete formattedArticle.web;
+                
+                formattedVJMLinks.title = formattedVJMLinks.title?.[selectedLanguage] || "";
+              }
+
+
+            return formattedVJMLinks;
+            })
+        )
+    }
+
+        
+
     res.status(200).json({
         success: true,
         message: "News featured stories is Fetched Successfully",
         featuredStoriesData: formattedData || {},
+        vjmLinks: formatedVJMLinks || []
     })
 
 })
