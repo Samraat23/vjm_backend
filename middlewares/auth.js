@@ -1,5 +1,5 @@
 const Employee = require("../models/employeeModel");
-const UserModel = require("../models/user/user");
+const User = require("../models/user/user");
 const ErrorHandler = require("../utils/errorHandler");
 const catchAsyncErrors = require("./catchAsyncErrors");
 const jwt = require("jsonwebtoken");
@@ -88,7 +88,7 @@ const isAuthenticatedUser = (active = true) =>
 
     let decodedData = await jwt.verify(token, process.env.USER_JWT_SECRET);
     // console.log("The decodedData value is:", decodedData);
-    req.user = await UserModel.findById(decodedData.id);
+    req.user = await User.findById(decodedData.id);
     next();
   });
 

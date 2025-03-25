@@ -1,11 +1,20 @@
 const express = require("express");
-const { registerUser, getUserDetails, verifyUserOTP, loginUser } = require("../../controllers/user/user");
+const {
+  registerUser,
+  getUserDetails,
+  verifyUserOTP,
+  loginUser,
+  sendForgotPasswordOTP,
+  resetPassword,
+} = require("../../controllers/user/user");
 const { isAuthenticatedUser } = require("../../middlewares/auth");
 const router = express.Router();
 
-router.route('/register').post(registerUser);
-router.route('/verify-otp').post(verifyUserOTP);
-router.route('/me').get(isAuthenticatedUser(), getUserDetails);
+router.route("/register").post(registerUser);
+router.route("/verify-otp").post(verifyUserOTP);
+router.route("/me").get(isAuthenticatedUser(), getUserDetails);
 router.route("/login").post(loginUser);
+router.route("/forgot-password/otp").post(sendForgotPasswordOTP);
+router.route("/update-password/:token").post(resetPassword);
 
 module.exports = router;

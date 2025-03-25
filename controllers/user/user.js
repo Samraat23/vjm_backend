@@ -1,184 +1,300 @@
-
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const UserModel = require("../../models/user/user");
+const User = require("../../models/user/user");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-const ErrorHandler = require("../../utils/errorHandler")
+const ErrorHandler = require("../../utils/errorHandler");
 const { sendUserToken } = require("../../utils/jwtToken");
+const {
+  SelectObjectContentEventStreamFilterSensitiveLog,
+} = require("@aws-sdk/client-s3");
 
 // Register a New User
 const registerUser = catchAsyncErrors(async (req, res, next) => {
-    const { name, phone, email, password, confirmPassword } = req.body;
-    let existingUser = await UserModel.findOne({ phone });
+  const { name, phone, email, password, confirmPassword } = req.body;
+  let existingUser = await User.findOne({ phone });
 
-    if (existingUser && existingUser.isVerfied) {
-        return next(new ErrorHandler("A verified user already exists with this mobile number", 400));
-    }
-    const isIndianUser = phone.startsWith("+91");
-    const otp = "1234";
-    const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
+  if (existingUser && existingUser.isVerfied) {
+    return next(
+      new ErrorHandler(
+        "A verified user already exists with this mobile number",
+        400
+      )
+    );
+  }
+  const isIndianUser = phone.startsWith("+91");
+  const otp = "1234";
+  const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
 
-    if (isIndianUser) {
-        if (existingUser) {
-            existingUser.otp = otp;
-            existingUser.otpExpires = otpExpires;
-            await existingUser.save();
-        } else {
-            existingUser = await UserModel.create({
-                name,
-                phone,
-                email,
-                otp,
-                otpExpires,
-                isVerfied: false,
-            });
-        }
+  if (isIndianUser) {
+    if (existingUser) {
+      existingUser.otp = otp;
+      existingUser.otpExpires = otpExpires;
+      await existingUser.save();
     } else {
-        if (!password || password !== confirmPassword) {
-            return next(new ErrorHandler("Password and Confirm Password must match", 400));
-        }
-
-        if (existingUser) {
-            return next(new ErrorHandler("A user already exists with this mobile number", 400));
-        }
-
-        existingUser = await UserModel.create({
-            name,
-            phone,
-            email,
-            password,
-            otp,
-            otpExpires,
-            isVerfied: false,
-        });
+      existingUser = await User.create({
+        name,
+        phone,
+        email,
+        otp,
+        otpExpires,
+        isVerfied: false,
+      });
+    }
+  } else {
+    if (!password || password !== confirmPassword) {
+      return next(
+        new ErrorHandler("Password and Confirm Password must match", 400)
+      );
     }
 
-    res.status(201).json({
-        success: true,
-        message: "OTP sent successfully",
-        user: existingUser,
+    if (existingUser) {
+      return next(
+        new ErrorHandler("A user already exists with this mobile number", 400)
+      );
+    }
+
+    existingUser = await User.create({
+      name,
+      phone,
+      email,
+      password,
+      otp,
+      otpExpires,
+      isVerfied: false,
     });
+  }
+
+  res.status(201).json({
+    success: true,
+    message: "OTP sent successfully",
+    user: existingUser,
+  });
 });
 
 // Controller to Get the User Detail
 const getUserDetails = catchAsyncErrors(async (req, res, next) => {
-    const user = req.user;
+  const user = req.user;
 
-    if (!user) {
-        return next(new ErrorHandler("Token is Not Valid or No User is Found"), 401);
-    };
+  if (!user) {
+    return next(
+      new ErrorHandler("Token is Not Valid or No User is Found"),
+      401
+    );
+  }
 
-    res.status(200).json({
-        success: true,
-        message: "User is Fetched SuccessFully",
-        user,
-    })
-})
+  res.status(200).json({
+    success: true,
+    message: "User is Fetched SuccessFully",
+    user,
+  });
+});
 
 // Controller for User Login
 const loginUser = catchAsyncErrors(async (req, res, next) => {
-    const { phone, email, password } = req.body;
+  const { phone, email, password } = req.body;
 
-    console.log("The phone value is:", phone, password);
+  console.log("The phone value is:", phone, password);
 
-    let existingUser = await UserModel.findOne({ phone }).select('+password');
-    console.log("The existingUser value is:", existingUser);
+  let existingUser = await User.findOne({ phone }).select("+password");
+  console.log("The existingUser value is:", existingUser);
 
-    if (!existingUser) {
-        return next(new ErrorHandler("User not Found. Please Register or Sign up First", 400));
+  if (!existingUser) {
+    return next(
+      new ErrorHandler("User not Found. Please Register or Sign up First", 400)
+    );
+  }
+  const isIndianUser = phone.startsWith("+91");
+  if (isIndianUser) {
+    //For Indian User there is no Password
+    const otp = "1234";
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
+
+    existingUser.otp = otp;
+    existingUser.otpExpires = otpExpires;
+    await existingUser.save();
+
+    res.status(200).json({
+      success: true,
+      message: "OTP is Send Successfully",
+      user: existingUser,
+    });
+  } else {
+    if (!password) {
+      return next(
+        new ErrorHandler("Password is Required for Internation User", 400)
+      );
     }
-    const isIndianUser = phone.startsWith("+91");
-    if (isIndianUser) {
-        //For Indian User there is no Password
-        const otp = '1234';
-        const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
 
-        existingUser.otp = otp;
-        existingUser.otpExpires = otpExpires;
-        await existingUser.save();
-
-        res.status(200).json({
-            success: true,
-            message: "OTP is Send Successfully",
-            user: existingUser
-        })
-    } else {
-        if (!password) {
-            return next(new ErrorHandler("Password is Required for Internation User", 400));
-        }
-
-        const isPasswordMatched = await existingUser.comparePassword(password);
-        if (!isPasswordMatched) {
-            return next(new ErrorHandler("Password is Incorrect", 400));
-        }
-
-        const otp = "1234";
-        const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
-
-        existingUser.otp = otp;
-        existingUser.otpExpires = otpExpires;
-        await existingUser.save();
-
-        res.status(200).json({
-            success: true,
-            message: "OTP is Send Successfully",
-            user: existingUser
-        })
+    const isPasswordMatched = await existingUser.comparePassword(password);
+    if (!isPasswordMatched) {
+      return next(new ErrorHandler("Password is Incorrect", 400));
     }
-})
 
+    const otp = "1234";
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000);
 
-// Controller for the Verfication User OTP
+    existingUser.otp = otp;
+    existingUser.otpExpires = otpExpires;
+    await existingUser.save();
+
+    res.status(200).json({
+      success: true,
+      message: "OTP is Send Successfully",
+      user: existingUser,
+    });
+  }
+});
+
+// Controller for the Verfication User OTP (For Login and Register)
 const verifyUserOTP = catchAsyncErrors(async (req, res, next) => {
-    const { phone, otp } = req.body;
+  const { phone, otp, otpType, email } = req.body;
 
+  if (otpType === "forgot-password") {
+    if (!email || !otp || !otpType) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and OTP are required",
+      });
+    }
+  } else {
     if (!phone || !otp) {
-        return res.status(400).json({
-            success: false,
-            message: "Phone and OTP are required",
-        });
+      return res.status(400).json({
+        success: false,
+        message: "Phone and OTP are required",
+      });
     }
+  }
 
-    const existingUser = await UserModel.findOne({ phone });
+  let existingUser = null;
 
-    if (!existingUser) {
-        return res.status(404).json({
-            success: false,
-            message: "User not found",
-        });
-    }
+  if (otpType === "forgot-password") {
+    existingUser = await User.findOne({ email });
+  } else {
+    existingUser = await User.findOne({ phone });
+  }
 
-    // Check if OTP matches and is not expired
-    if (existingUser.otp !== otp) {
-        return res.status(400).json({
-            success: false,
-            message: "Incorrect OTP",
-        });
-    }
+  if (!existingUser) {
+    return res.status(404).json({
+      success: false,
+      message: "User not found",
+    });
+  }
 
-    if (existingUser.otpExpires < Date.now()) {
-        return res.status(400).json({
-            success: false,
-            message: "OTP has expired",
-        });
-    }
+  // Check if OTP matches and is not expired
+  if (existingUser.otp !== otp) {
+    return res.status(400).json({
+      success: false,
+      message: "Incorrect OTP",
+    });
+  }
 
-    // Update user as verified and clear OTP fields
-    await UserModel.updateOne(
-        { phone },
-        {
-            $set: { isVerified: true },
-            $unset: { otp: "", otpExpires: "" }, // Removes OTP fields after verification
-        }
+  if (existingUser.otpExpires < Date.now()) {
+    return res.status(400).json({
+      success: false,
+      message: "OTP has expired",
+    });
+  }
+
+  if (otpType === "forgot-password") {
+    // Generate Forgot Password Token
+    const forgotPasswordToken = existingUser.getForgetPasswordToken();
+    await existingUser.save({ validateBeforeSave: false });
+
+    res.status(200).json({
+      success: true,
+      message: "OTP Verified. Use the token to reset your password.",
+      forgotPasswordToken,
+    });
+  } else {
+    // Update User as verified and clear OTP fields
+    await User.updateOne(
+      { phone },
+      {
+        $set: { isVerified: true },
+        $unset: { otp: "", otpExpires: "" }, // Removes OTP fields after verification
+      }
     );
 
     sendUserToken(existingUser, 200, res, "OTP is Verified Successfully");
-})
+  }
+});
 
+//Controller to Send the Forgot Password OTP and Verification of the req.body Email
+const sendForgotPasswordOTP = catchAsyncErrors(async (req, res, next) => {
+  const { email } = req.body;
 
+  if (!email) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Email is Required!" });
+  }
+
+  const user = await User.findOne({ email: email });
+  if (!user) {
+    return res.status(404).json({ success: false, message: "User not Found" });
+  }
+
+  user.otp = "1234";
+  user.otpExpires = Date.now() + 10 * 60 * 1000;
+  await user.save({ validateBeforeSave: false });
+
+  res.status(200).json({
+    success: true,
+    user,
+    message: "OTP sent successfully",
+  });
+});
+
+// Controller to Reset or Update Password
+const resetPassword = catchAsyncErrors(async (req, res, next) => {
+  const { token } = req.params;
+  const { password, confirmPassword } = req.body;
+
+  if (!password || !confirmPassword) {
+    return res
+      .status(400)
+      .json({ success: false, message: "New password is required" });
+  }
+
+  if (password !== confirmPassword) {
+    return res.status(400).json({
+      success: false,
+      message: "Both Password Should Matched",
+    });
+  }
+
+  // Hash the provided token to compare with stored hashed token
+  const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+
+  // Find user by hashed token and check expiry time
+  const user = await UserModel.findOne({
+    forgotPasswordToken: hashedToken,
+    forgotPasswordTokenExpiry: { $gt: Date.now() },
+  });
+
+  if (!user) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid or expired reset token" });
+  }
+
+  // Hash & Save New Password
+  user.password = password;
+  user.forgotPasswordToken = undefined;
+  user.forgotPasswordTokenExpiry = undefined;
+  await user.save();
+
+  res
+    .status(200)
+    .json({ success: true, message: "Password reset successfully" });
+});
 
 module.exports = {
-    registerUser,
-    getUserDetails,
-    loginUser,
-    verifyUserOTP
-}
+  registerUser,
+  getUserDetails,
+  loginUser,
+  verifyUserOTP,
+  sendForgotPasswordOTP,
+  resetPassword,
+};
