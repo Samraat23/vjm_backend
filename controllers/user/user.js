@@ -14,10 +14,11 @@ const registerUser = catchAsyncErrors(async (req, res, next) => {
   const { name, phone, email, password, confirmPassword } = req.body;
   let existingUser = await User.findOne({ phone });
 
-  if (existingUser && existingUser.isVerfied) {
+  console.log("The existingUser value is:", existingUser);
+  if (existingUser && existingUser.isVerified) {
     return next(
       new ErrorHandler(
-        "A verified user already exists with this mobile number",
+        "A Verified User already exists with this Mobile Number",
         400
       )
     );
@@ -68,7 +69,7 @@ const registerUser = catchAsyncErrors(async (req, res, next) => {
   res.status(201).json({
     success: true,
     message: "OTP sent successfully",
-    user: existingUser,
+    // user: existingUser,
   });
 });
 
@@ -141,7 +142,7 @@ const loginUser = catchAsyncErrors(async (req, res, next) => {
     res.status(200).json({
       success: true,
       message: "OTP is Send Successfully",
-      user: existingUser,
+      // user: existingUser,
     });
   }
 });
@@ -241,7 +242,7 @@ const sendForgotPasswordOTP = catchAsyncErrors(async (req, res, next) => {
 
   res.status(200).json({
     success: true,
-    user,
+    // user,
     message: "OTP sent successfully",
   });
 });
@@ -250,6 +251,8 @@ const sendForgotPasswordOTP = catchAsyncErrors(async (req, res, next) => {
 const resetPassword = catchAsyncErrors(async (req, res, next) => {
   const { token } = req.params;
   const { password, confirmPassword } = req.body;
+
+  console.log("The reqbody value is:", token, password, confirmPassword);
 
   if (!password || !confirmPassword) {
     return res
@@ -264,12 +267,14 @@ const resetPassword = catchAsyncErrors(async (req, res, next) => {
     });
   }
 
-  // Hash the provided token to compare with stored hashed token
-  const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+  // // Hash the provided token to compare with stored hashed token
+  // const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+
+  // console.log("The hashedToken value is:", hashedToken);
 
   // Find user by hashed token and check expiry time
-  const user = await UserModel.findOne({
-    forgotPasswordToken: hashedToken,
+  const user = await User.findOne({
+    forgotPasswordToken: token,
     forgotPasswordTokenExpiry: { $gt: Date.now() },
   });
 

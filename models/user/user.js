@@ -20,9 +20,10 @@ const userSchema = new mongoose.Schema(
     },
     email: {
       type: String,
-      required: [true, "Please Enter Your Email ID"],
+      required: [false, "Please Enter Your Email ID"],
       unique: true,
       index: true,
+      default: undefined,
       validate: [validator.isEmail, "Please Enter a Vaild Email"],
     },
     image: {
