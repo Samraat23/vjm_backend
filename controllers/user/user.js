@@ -1,13 +1,10 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const User = require("../../models/user/user");
-const bcrypt = require("bcryptjs");
-const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const ErrorHandler = require("../../utils/errorHandler");
 const { sendUserToken } = require("../../utils/jwtToken");
-const {
-  SelectObjectContentEventStreamFilterSensitiveLog,
-} = require("@aws-sdk/client-s3");
+const { OAuth2Client } = require("google-auth-library");
+const client = new OAuth2Client(process.env.GOOGLE_ID);
 
 // Register a New User
 const registerUser = catchAsyncErrors(async (req, res, next) => {
@@ -267,14 +264,14 @@ const resetPassword = catchAsyncErrors(async (req, res, next) => {
     });
   }
 
-  // // Hash the provided token to compare with stored hashed token
-  // const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+  // Hash the provided token to compare with stored hashed token
+  const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
-  // console.log("The hashedToken value is:", hashedToken);
+  console.log("The hashedToken value is:", hashedToken);
 
   // Find user by hashed token and check expiry time
   const user = await User.findOne({
-    forgotPasswordToken: token,
+    forgotPasswordToken: hashedToken,
     forgotPasswordTokenExpiry: { $gt: Date.now() },
   });
 
@@ -295,6 +292,55 @@ const resetPassword = catchAsyncErrors(async (req, res, next) => {
     .json({ success: true, message: "Password reset successfully" });
 });
 
+//Controller to Google Login
+const googleLogin = catchAsyncErrors(async (req, res, next) => {
+  const { token } = req.body;
+  console.log("The googleLogin Token value is:", token);
+  if (!token) {
+    return next(new ErrorHandler("Google token is required", 400));
+  }
+
+  let payload;
+  console.log("The Process.env.GoogleId value is:", process.env.GOOGLE_ID);
+  try {
+    // Verify Google token
+    const ticket = await client.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_ID,
+    });
+    payload = ticket.getPayload();
+  } catch (error) {
+    return next(new ErrorHandler("Invalid Google token", 401));
+  }
+
+  console.log("The payload Value is:", payload);
+
+  const { email, given_name, family_name, email_verified, sub } = payload;
+
+  // Check if user exists
+  let user = await User.findOne({ email });
+
+  if (!user) {
+    // Create a new user without requiring a phone
+    user = await User.create({
+      name: given_name,
+      last_name: family_name || "",
+      email,
+      image: picture,
+      googleId: sub,
+      isVerified: email_verified,
+    });
+  }
+
+  // Ensure user is verified
+  if (!user.isVerified) {
+    return next(new ErrorHandler("User is not verified", 401));
+  }
+
+  // Send token response
+  sendUserToken(user, 200, res);
+});
+
 module.exports = {
   registerUser,
   getUserDetails,
@@ -302,4 +348,5 @@ module.exports = {
   verifyUserOTP,
   sendForgotPasswordOTP,
   resetPassword,
+  googleLogin,
 };

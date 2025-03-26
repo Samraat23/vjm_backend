@@ -15,8 +15,16 @@ const userSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
-      required: [true, "Please Enter a Valid Mobile Number"],
       unique: true,
+      sparse: true,
+      required: function () {
+        return !this.googleId;
+      },
+    },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
     },
     email: {
       type: String,
