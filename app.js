@@ -101,6 +101,9 @@ const termsConditionRoutes=require("./routes/pages/termConditions");
 //privacy policy
 const privacyPolicyRoutes=require("./routes/pages/privacyPolicy");
 
+//authentication
+const loginRoutes=require("./routes/authentication/login");
+
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
 app.use("/api/V1", moduleRoutes);
@@ -153,6 +156,7 @@ app.use("/api/V1/pooja-purnima", poojaPurnimaRoutes);
 app.use("/api/V1/pooja-faq", poojaFAQRoutes);
 app.use("/api/V1/pooja-slider", poojaPageSliderRoutes);
 app.use("/api/V1/pooja-config", poojaConfigPageRoutes);
+app.use("/api/V1/login",loginRoutes);
 
 app.use("/api/V1/setting", settingRoutes);
 
