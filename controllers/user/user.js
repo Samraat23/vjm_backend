@@ -315,7 +315,7 @@ const googleLogin = catchAsyncErrors(async (req, res, next) => {
 
   console.log("The payload Value is:", payload);
 
-  const { email, given_name, family_name, email_verified, sub } = payload;
+  const { email, given_name, family_name, picture, email_verified, sub } = payload;
 
   // Check if user exists
   let user = await User.findOne({ email });
