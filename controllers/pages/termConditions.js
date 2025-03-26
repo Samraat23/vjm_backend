@@ -2,65 +2,61 @@ const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const TermConditions = require("../../models/pages/termConditions");
 const ErrorHandler = require("../../utils/errorHandler");
 
-exports.createOrUpdateTermConditions = catchAsyncErrors(
-    async (req, res, next) => {
-        let { web, app } = req.body;
-  
+const createOrUpdateTermConditions = catchAsyncErrors(
+  async (req, res, next) => {
+    let { web, app } = req.body;
 
-      
-      if (web) {
-        web = JSON.parse(web);
-      }
-      if (app) {
-        app = JSON.parse(app);
-      }
-  
-      const termConditions = await TermConditions.findOneAndUpdate(
-        {},
-        {
-          $set: {
-            web: {
-              title: web?.title,
-              description: web?.description,
-            },
-            app: {
-              title: app?.title,
-              description: app?.description,
-            },
-          },
+    console.log("req.body", req.body)
+
+    if (web) {
+      web = JSON.parse(web);
+    }
+    if (app) {
+      app = JSON.parse(app);
+    }
+
+    const termConditions = await TermConditions.findOneAndUpdate(
+      {},
+      {
+        $set: {
+          web,
+          app,
         },
-        { new: true, upsert: true, setDefaultsOnInsert: true }
-      );
-  
-      res.status(200).json({
-        success: true,
-        message: "TermConditions Updated Successfully",
-        data: termConditions,
-      });
-    }
-);
+      },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
 
-exports.getTermConditions = catchAsyncErrors(async (req, res, next) => {
-    const url = process.env.SERVER_URL;
-
-    const termConditions = await TermConditions.findOne({});
-    if (!termConditions) {
-      return next(
-        new ErrorHandler("NO termConditions is Found or Fetched", 404)
-      );
-    }
-  
-  
     res.status(200).json({
       success: true,
-      message: "   Data is Fetched Successfully",
+      message: "Term Conditions Updated Successfully",
       data: termConditions,
     });
+  }
+);
+
+const getTermConditions = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
+
+  const termConditions = await TermConditions.findOne({});
+
+  console.log("The value is:", termConditions);
+  if (!termConditions) {
+    return next(
+      new ErrorHandler("NO termConditions is Found or Fetched", 404)
+    );
+  }
+
+
+  res.status(200).json({
+    success: true,
+    message: "Data is Fetched Successfully",
+    data: termConditions,
+  });
 });
 
-exports.getTermConditionsForUser = catchAsyncErrors(async (req, res, next) => {
+const getTermConditionsForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
-  const language = req.query.selectedLanguage || "en"; 
+  const language = req.query.selectedLanguage || "en";
   const termConditions = await TermConditions.findOne({});
   if (!termConditions) {
     return next(
@@ -72,8 +68,8 @@ exports.getTermConditionsForUser = catchAsyncErrors(async (req, res, next) => {
 
   // Return simplified data structure with both desk and mob in web
   const formattedData = {
-      title: termConditions.web.title[language],
-      description: termConditions.web.description[language],
+    title: termConditions.web.title[language],
+    description: termConditions.web.description[language],
   };
 
   res.status(200).json({
@@ -82,3 +78,9 @@ exports.getTermConditionsForUser = catchAsyncErrors(async (req, res, next) => {
     data: formattedData, // Simplified structure returned
   });
 });
+
+module.exports = {
+  createOrUpdateTermConditions,
+  getTermConditions,
+  getTermConditionsForUser
+}

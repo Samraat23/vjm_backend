@@ -92,6 +92,15 @@ const settingRoutes = require("./routes/setting/setting");
 // User Routes
 const userRoutes = require("./routes/user/user");
 
+//Banner Routes
+const bannerRoutes=require("./routes/pages/sections/banner");
+
+//Terms and Conditions
+const termsConditionRoutes=require("./routes/pages/termConditions");
+
+//privacy policy
+const privacyPolicyRoutes=require("./routes/pages/privacyPolicy");
+
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
 app.use("/api/V1", moduleRoutes);
@@ -108,6 +117,9 @@ app.use("/api/V1", pagesRoutes);
 // app.use("/api/V1", newsRoutes);
 app.use("/api/V1/cart", cartRoutes);
 // app.use("/api/V1/pooja", yugrishiPoojaRoutes);
+app.use("/api/V1/banner",bannerRoutes);
+app.use("/api/V1/terms-conditions",termsConditionRoutes);
+app.use("/api/V1/privacy-policy",privacyPolicyRoutes);
 app.use("/api/V1/user", userRoutes);
 app.use("/api/V1/featured-stories", featuredStoriesRoutes);
 app.use("/api/V1/press-release", pressReleaseRoutes);
