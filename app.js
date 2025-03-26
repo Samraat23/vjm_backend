@@ -93,13 +93,16 @@ const settingRoutes = require("./routes/setting/setting");
 const userRoutes = require("./routes/user/user");
 
 //Banner Routes
-const bannerRoutes=require("./routes/pages/sections/banner");
+const bannerRoutes = require("./routes/pages/sections/banner");
 
 //Terms and Conditions
-const termsConditionRoutes=require("./routes/pages/termConditions");
+const termsConditionRoutes = require("./routes/pages/termConditions");
 
 //privacy policy
-const privacyPolicyRoutes=require("./routes/pages/privacyPolicy");
+const privacyPolicyRoutes = require("./routes/pages/privacyPolicy");
+
+// Order Routes
+const orderRoutes = require("./routes/order/order");
 
 //authentication
 const loginRoutes=require("./routes/authentication/login");
@@ -120,9 +123,9 @@ app.use("/api/V1", pagesRoutes);
 // app.use("/api/V1", newsRoutes);
 app.use("/api/V1/cart", cartRoutes);
 // app.use("/api/V1/pooja", yugrishiPoojaRoutes);
-app.use("/api/V1/banner",bannerRoutes);
-app.use("/api/V1/terms-conditions",termsConditionRoutes);
-app.use("/api/V1/privacy-policy",privacyPolicyRoutes);
+app.use("/api/V1/banner", bannerRoutes);
+app.use("/api/V1/terms-conditions", termsConditionRoutes);
+app.use("/api/V1/privacy-policy", privacyPolicyRoutes);
 app.use("/api/V1/user", userRoutes);
 app.use("/api/V1/featured-stories", featuredStoriesRoutes);
 app.use("/api/V1/press-release", pressReleaseRoutes);
@@ -161,6 +164,7 @@ app.use("/api/V1/login",loginRoutes);
 app.use("/api/V1/setting", settingRoutes);
 
 app.use("/api/V1/aws", awsRoutes);
+app.use("/api/V1/order", orderRoutes);
 // Middle ware for Errors
 app.use(errorMiddleware);
 

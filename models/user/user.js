@@ -16,10 +16,8 @@ const userSchema = new mongoose.Schema(
     phone: {
       type: String,
       unique: true,
-      sparse: true,
-      required: function () {
-        return !this.googleId;
-      },
+      sparse: true, // Ensures uniqueness only for non-null values
+      default: null, // Prevents empty string issues
     },
     googleId: {
       type: String,

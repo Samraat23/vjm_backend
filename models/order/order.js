@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+const mongoose = require("mongoose");
 
 // Define schema for each item in the cart
 const OrderItemSchema = new mongoose.Schema({
@@ -54,7 +54,7 @@ const OrderSchema = new mongoose.Schema(
       required: true,
     },
     isPaid: { type: Boolean, default: false },
-    paidAt: { type: Date.now() },
+    paidAt: { type: Date },
   },
   {
     timestamps: true,
@@ -62,5 +62,6 @@ const OrderSchema = new mongoose.Schema(
 );
 
 // Create and export the Order model
-const Order = mongoose.model("Order", OrderSchema, "order_lists");
-export default Order;
+const Order =
+  mongoose.models.Order || mongoose.model("Order", OrderSchema, "order_lists");
+module.exports = { Order };

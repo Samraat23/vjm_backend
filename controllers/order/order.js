@@ -1,7 +1,7 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors.js");
+const { Order } = require("../../models/order/order.js");
 const BookList = require("../../models/publication/books/bookList.js");
 const { PoojaListModel } = require("../../models/yugrishiPoojaCenter/list.js");
-const Order = require("../models/Order.js");
 
 // Create Order Controller
 const createOrder = catchAsyncErrors(async (req, res, next) => {
