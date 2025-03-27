@@ -26,5 +26,5 @@ const loginSchema = new mongoose.Schema({
     timestamps: true,
 });
 
-const LoginModel = mongoose.models.LoginModel || mongoose.model("LoginModel", loginSchema);
+const LoginModel = mongoose.models.LoginModel || mongoose.model("LoginModel", loginSchema, "login_configs");
 module.exports = LoginModel;
