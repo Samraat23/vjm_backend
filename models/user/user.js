@@ -126,7 +126,6 @@ userSchema.methods.getForgetPasswordToken = function () {
 
 //Creating Index for Better Performance Optimization
 userSchema.index({ email: true }, { unique: true });
-userSchema.index({ phone: true }, { unique: true });
 
 const User =
   mongoose.models.User || mongoose.model("User", userSchema, "users");
