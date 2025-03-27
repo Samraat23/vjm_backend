@@ -15,44 +15,40 @@ function generateOrderId() {
   return orderId.substr(0, 12);
 }
 
-const initiatePayment = async (req, res) => {
+const initiatePayment = async ({ order, user }) => {
+  console.log("The user value is:", user);
   try {
     let orderOptions = {
-      order_amount: 1.0,
+      order_amount: order?.order_amount,
       order_currency: "INR",
-      order_id: await generateOrderId(),
+      order_id: order?.order_id,
       customer_details: {
-        customer_id: "webcodder01",
-        customer_phone: "9999999999",
-        customer_name: "Web Codder",
-        customer_email: "webcodder@example.com",
+        customer_id: user?._id ?? "",
+        customer_phone:
+          user?.phone && user?.phone !== "" ? user.phone : "0000000000",
+        customer_name: user?.name ?? "",
+        customer_email: user?.email ?? "",
       },
     };
 
-    Cashfree.PGCreateOrder("2023-08-01", orderOptions)
-      .then((response) => {
-        console.log(response.data);
-        return res.status(200).json(response.data);
-      })
-      .catch((error) => {
-        console.error(error.response.data.message);
-      });
+    console.log("The orderOptions value is:", orderOptions);
+
+    // Ensure that the function returns a promise and awaits response
+    const response = await Cashfree.PGCreateOrder("2023-08-01", orderOptions);
+    return response.data;
   } catch (error) {
     console.log("Intiate Payment Gateway Error:", error);
+    throw new Error(
+      error.response?.data?.message || "Payment initiation failed"
+    );
   }
 };
 
-const verifyPayment = async (req, res) => {
-  const orderId = req.query.orderId;
-
-  Cashfree.PGOrderFetchPayments("2023-08-01", orderId)
-    .then((response) => {
-      console.log("The response value is:", response?.data);
-      return res.status(200).json(response.data);
-    })
-    .catch((error) => {
-      console.error(error.response.data.message);
-    });
+const verifyPayment = async ({ orderId }) => {
+  console.log("The orderId value is:", orderId);
+  const response = await Cashfree.PGOrderFetchPayments("2023-08-01", orderId);
+  console.log("The response value is:", response?.data[0]);
+  return response.data[0];
 };
 
 module.exports = { initiatePayment, verifyPayment };

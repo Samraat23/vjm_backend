@@ -1,6 +1,6 @@
 // const express = require("express");
 // const upload = require("../middlewares/multerConfig");
-// const { createfeaturedStoriesList, getAllFeaturedStoriesList, updateFeaturedStoriesList, getSingleFeaturedStories, getAllFeaturedStoriesListForUser, getSingleFeaturedStoriesForUserBasedOnSlug } = require("../controllers/news/featuredStories");
+// const { createFeaturedStoriesList, getAllFeaturedStoriesList, updateFeaturedStoriesList, getSingleFeaturedStories, getAllFeaturedStoriesListForUser, getSingleFeaturedStoriesForUserBasedOnSlug } = require("../controllers/news/featuredStories");
 // const { createOrUpdateFeaturedStoriesConfig, getFeaturedStoriesConfig, getFeaturedStoriesConfigForUser } = require("../controllers/configPages/news/featuredStories");
 // const { createPressReleaseList, getAllPressReleaseList, updatePressReleaseList, getSinglePressRelease, getAllPressReleaseListForUser, getSinglePressReleaseForUserBasedOnSlug } = require("../controllers/news/pressRelease");
 // const { createOrUpdatePressReleaseConfig, getPressReleaseConfig, getPressReleaseConfigForUser } = require("../controllers/configPages/news/pressRelease");
@@ -42,7 +42,7 @@
 // // featuredstories
 // router.route("/news/featuredstories/create").post(upload.fields([ 
 //     { name: "thumbnail_image", maxCount: 5 },
-// ]), createfeaturedStoriesList);
+// ]), createFeaturedStoriesList);
 // router.route("/news/featuredstories/all").get(getAllFeaturedStoriesList);
 // router.route("/news/featuredstories/update/:storyId").put(
 //     upload.fields([
