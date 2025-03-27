@@ -11,6 +11,8 @@ exports.createWellpaper = catchAsyncErrors(async (req, res, next) => {
         category
     } = req.body
 
+    console.log("Test");
+
     let thumbnailImageURL;
     const filesArray = [];
 

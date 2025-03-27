@@ -4,6 +4,8 @@ const { cleanS3Path } = require("../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../utils/errorHandler");
 const { getFullS3Url } = require("../../utils/generateS3FullURL");
 
+
+//create and update the login page 
 const createOrUpdateLoginPage = catchAsyncErrors(
   async (req, res, next) => {
     let { metaTitle, metaDescription, metaKeyword, web, app , logoImage} = req.body;
@@ -56,6 +58,8 @@ const createOrUpdateLoginPage = catchAsyncErrors(
     });
   }
 );
+
+//get login page data
 const getLoginPage = catchAsyncErrors(async (req, res, next) => {
 
   const loginPage = await LoginModel.findOne({});
@@ -79,7 +83,7 @@ const getLoginPage = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// For User End
+// For User End (frontend) login page
 const getLoginPageForUser = catchAsyncErrors(async (req, res, next) => {
   const language = req.query.selectedLanguage || "en";
   const loginPage = await LoginModel.findOne({});
@@ -121,6 +125,8 @@ const getLoginPageForUser = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+
+//export the controllers for login page
 module.exports = {
   createOrUpdateLoginPage,
   getLoginPage,
