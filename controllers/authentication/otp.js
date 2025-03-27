@@ -1,5 +1,5 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const OTPModel = require("../../models/authentication/OTP");
+const OTPModel = require("../../models/authentication/otpConfigModel");
 const { cleanS3Path } = require("../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../utils/errorHandler");
 const { getFullS3Url } = require("../../utils/generateS3FullURL");
