@@ -1,6 +1,6 @@
 const express = require("express");
 const { createOrUpdateFeaturedStoriesConfig, getFeaturedStoriesConfig, getFeaturedStoriesConfigForUser } = require("../../controllers/configPages/news/featuredStories");
-const { createfeaturedStoriesList, getAllFeaturedStoriesList, updateFeaturedStoriesList, getSingleFeaturedStories, getAllFeaturedStoriesListForUser, getSingleFeaturedStoriesForUserBasedOnSlug } = require("../../controllers/news/featuredStories");
+const { createFeaturedStoriesList, getAllFeaturedStoriesList, updateFeaturedStoriesList, getSingleFeaturedStories, getAllFeaturedStoriesListForUser, getSingleFeaturedStoriesForUserBasedOnSlug } = require("../../controllers/news/featuredStories");
 const uploadAWS = require("../../middlewares/s3Config");
 const router = express.Router();
 
@@ -21,7 +21,7 @@ router.route("/config/get").get(getFeaturedStoriesConfig);
 //Feature Stories List Admin Routes
 router.route("/create").post(uploadAWS.fields([
     { name: "thumbnailImage", maxCount: 5 },
-]), createfeaturedStoriesList);
+]), createFeaturedStoriesList);
 router.route("/all").get(getAllFeaturedStoriesList);
 router.route("/update/:storyId").put(
     uploadAWS.fields([

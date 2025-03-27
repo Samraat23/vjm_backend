@@ -324,8 +324,7 @@ const googleLogin = catchAsyncErrors(async (req, res, next) => {
   if (!user) {
     // Create a new user without requiring a phone
     user = await User.create({
-      name: given_name,
-      last_name: family_name || "",
+      name: `${given_name} ${family_name || ""}`,
       email,
       image: picture,
       googleId: sub,

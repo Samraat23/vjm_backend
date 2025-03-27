@@ -12,8 +12,8 @@ const sendEmployeeToken = (employee, statusCode, res) => {
 
   employee = {
     ...employee?.toObject(),
-    token
-  }
+    token,
+  };
 
   res.status(statusCode).cookie("token", token, options).json({
     success: true,
@@ -24,6 +24,7 @@ const sendEmployeeToken = (employee, statusCode, res) => {
 const sendUserToken = (user, statusCode, res, message = "Success") => {
   const token = user.getJWTToken();
 
+  console.log("Token value jwtTOken is:", token);
   // Options for Cookies
   const options = {
     httpOnly: true,
@@ -34,13 +35,14 @@ const sendUserToken = (user, statusCode, res, message = "Success") => {
 
   user = {
     ...user?.toObject(),
-    token
-  }
+    accessToken: token,
+  };
 
-  res.status(statusCode).cookie("token", token, options).json({
+  console.log("The user Value is in the jwtToken ", user);
+  res.status(statusCode).cookie("accessToken", token, options).json({
     success: true,
     user,
-    message: message
+    message: message,
   });
 };
 

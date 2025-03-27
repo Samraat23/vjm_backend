@@ -4,7 +4,7 @@ const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../utils/errorHandler");
 const { getFullS3Url } = require("../../utils/generateS3FullURL");
 
-const createfeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
+const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     let {
         title,
         slug,
@@ -336,7 +336,7 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, 
 })
 
 module.exports = {
-    createfeaturedStoriesList,
+    createFeaturedStoriesList,
     getAllFeaturedStoriesList,
     getSingleFeaturedStories,
     updateFeaturedStoriesList,
