@@ -56,7 +56,7 @@ const authorizeRoles = (...roles) => {
 };
 
 // Authentication Middleware for the User
-const isAuthenticatedUser = (active = true) =>
+const isAuthenticatedUser = (guestAllowed = false) =>
   catchAsyncErrors(async (req, res, next) => {
     let { token } = req.cookies;
 
@@ -80,11 +80,14 @@ const isAuthenticatedUser = (active = true) =>
       token == " " ||
       token == "" ||
       token == null
-    ) {
-      return next(
-        new ErrorHandler("Please Login to Access this Resources", 401)
-      );
-    }
+    )
+      if (guestAllowed) {
+        return next();
+      } else {
+        return next(
+          new ErrorHandler("Please Login to Access this Resources", 401)
+        );
+      }
 
     let decodedData = await jwt.verify(token, process.env.USER_JWT_SECRET);
     // console.log("The decodedData value is:", decodedData);
@@ -96,4 +99,4 @@ module.exports = {
   isAuthenticatedEmployee,
   authorizeRoles,
   isAuthenticatedUser,
-}
+};

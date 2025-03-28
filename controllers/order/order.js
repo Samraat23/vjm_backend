@@ -1,6 +1,7 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors.js");
 const { Order } = require("../../models/order/order.js");
 const BookList = require("../../models/publication/books/bookList.js");
+const User = require("../../models/user/user.js");
 const { PoojaListModel } = require("../../models/yugrishiPoojaCenter/list.js");
 const {
   initiatePayment,
@@ -10,15 +11,14 @@ const {
 // Create Order Controller
 const createOrder = catchAsyncErrors(async (req, res, next) => {
   try {
-    const { user } = req;
+    let { user } = req;
     const { order } = req.body;
 
     console.log("The user and order value is:", user, order);
 
-    if (!order || !user) {
+    if (!order) {
       return res.status(400).json({ message: "Invalid request data" });
     }
-
     const {
       products = [],
       totalCartItems,
@@ -29,9 +29,46 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
       details = {},
     } = order;
 
-    console.log("User placing order:", user?.name);
+    let guestUser = null;
+    let userId = user?._id;
 
-    const userId = user._id;
+    // 🔹 Check if order contains "poojaService"
+    const poojaProduct = products.find(
+      (product) => product?.productType === "poojaService"
+    );
+
+    if (!user && poojaProduct) {
+      const { customerDetails } = poojaProduct.poojaItemList;
+      if (!customerDetails?.email || !customerDetails?.contactNumber) {
+        return res.status(400).json({
+          message:
+            "Email and contact number are required for Pooja Service orders.",
+        });
+      }
+
+      // 🔹 Find existing user by email & phone
+      guestUser = await User.findOne({
+        email: customerDetails.email,
+        phone: customerDetails.contactNumber,
+      });
+
+      if (guestUser) {
+        userId = guestUser._id;
+      } else {
+        // 🔹 Create new guest user
+        guestUser = new User({
+          name: customerDetails.name || "Guest User",
+          email: customerDetails.email,
+          phone: customerDetails.contactNumber,
+          password: "defaultpassword",
+        });
+        await guestUser.save();
+        userId = guestUser._id;
+      }
+    }
+
+    console.log("User placing order:", guestUser?.name || user?.name);
+
     let cartAmount = 0;
 
     console.log("Received Products:", products);
@@ -67,12 +104,11 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
 
     // 🔹 Fetch last order to generate order ID
     const lastOrder = await Order.findOne().sort({ createdAt: -1 });
-    let orderId = "VJM-CART-1014";
+    let orderId = "1015";
 
     if (lastOrder && lastOrder.orderId) {
-      const lastOrderIdNum =
-        parseInt(lastOrder.orderId.split("-").pop()) || 1000;
-      orderId = `VJM-CART-${lastOrderIdNum + 1}`;
+      const lastOrderIdNum = parseInt(lastOrder.orderId) || 1000;
+      orderId = `${lastOrderIdNum + 1}`;
     }
 
     // 🔹 Calculate final price
@@ -116,7 +152,12 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
         };
         const paymentResponse = await initiatePayment({
           order: orderData,
-          user,
+          user: {
+            _id: user?._id || guestUser?._id,
+            phone: user?.phone || guestUser?.phone,
+            name: user?.name || guestUser?.name,
+            email: user?.email || guestUser?.email,
+          },
         });
 
         console.log("The payment Response value is:", paymentResponse);
