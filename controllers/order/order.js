@@ -1,5 +1,4 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors.js");
-const { CartOrder } = require("../../models/order/cartOrder.js");
 const { Order } = require("../../models/order/order.js");
 const BookList = require("../../models/publication/books/bookList.js");
 const { PoojaListModel } = require("../../models/yugrishiPoojaCenter/list.js");
@@ -10,180 +9,150 @@ const {
 
 // Create Order Controller
 const createOrder = catchAsyncErrors(async (req, res, next) => {
-  const { order } = req.body;
-  const { items, promoCode, tax, shippingFee, paymentMethod, address } = order;
+  try {
+    const { user } = req;
+    const { order } = req.body;
 
-  const user = req.user;
-  console.log("The user name is:", user?.name);
-  const userId = user._id;
-  // Validate product prices for extra security
-  let cartAmount = 0;
-  for (const item of items) {
-    console.log("The item value is:", item);
-    item.total = item.price * item.quantity;
-    cartAmount += item.total;
-  }
+    console.log("The user and order value is:", user, order);
 
-  console.log("The cartAmount Value is:", cartAmount);
-  // Fetch last order to generate order ID
-  const lastOrder = await Order.findOne().sort({ createdAt: -1 });
-  let orderId = "VJM-TEST-1006"; // Default for first order
-
-  if (lastOrder) {
-    const lastOrderIdNum = parseInt(lastOrder?.orderId?.split("-").pop()); // Extract numeric part
-    orderId = `VJM-TEST-${lastOrderIdNum + 1}`;
-  }
-
-  const subtotal = cartAmount;
-  const discountedPrice = promoCode ? applyDiscount(promoCode, subtotal) : 0;
-  const totalPrice = subtotal - discountedPrice + tax + shippingFee;
-
-  // Create the order
-  const newOrder = new Order({
-    userId,
-    orderId,
-    items,
-    cartAmount,
-    promoCode,
-    discountedPrice,
-    subtotal,
-    tax,
-    shippingFee,
-    totalPrice,
-    address,
-    paymentMethod,
-    status: "pending",
-    isPaid: false,
-  });
-
-  if (cartAmount > 0) {
-    try {
-      const order = {
-        order_amount: cartAmount,
-        order_currency: "INR",
-        order_id: orderId,
-      };
-      const paymentResponse = await initiatePayment({ order, user });
-      await newOrder.save();
-      return res.status(201).json({
-        success: true,
-        message: "Order created successfully",
-        order: newOrder,
-        payment: paymentResponse,
-      });
-    } catch (error) {
-      return res.status(500).json({ message: error.message });
+    if (!order || !user) {
+      return res.status(400).json({ message: "Invalid request data" });
     }
+
+    const {
+      products = [],
+      totalCartItems,
+      amountDetails = {},
+      addressDetails = {},
+      paymentDetails = {},
+      gatewayDetials = {},
+      details = {},
+    } = order;
+
+    console.log("User placing order:", user?.name);
+
+    const userId = user._id;
+    let cartAmount = 0;
+
+    console.log("Received Products:", products);
+
+    // 🔹 Calculate cart total amount
+    for (const product of products) {
+      if (product.productType === "eBook") {
+        product.eBookItemList?.forEach((item) => {
+          item.total = item.price * item.quantity;
+          cartAmount += item.total;
+        });
+      } else if (product.productType === "spiritualBook") {
+        product.spiritualBookItemList?.forEach((item) => {
+          item.total = item.price * item.quantity;
+          cartAmount += item.total;
+        });
+      } else if (
+        product.productType === "poojaService" &&
+        product.poojaItemList
+      ) {
+        product.poojaItemList.mainItems?.forEach((mainItem) => {
+          mainItem.total = mainItem.price * mainItem.quantity;
+          cartAmount += mainItem.total;
+        });
+        product.poojaItemList.subItems?.forEach((subItem) => {
+          subItem.total = subItem.price * subItem.quantity;
+          cartAmount += subItem.total;
+        });
+      }
+    }
+
+    console.log("Calculated Cart Amount:", cartAmount);
+
+    // 🔹 Fetch last order to generate order ID
+    const lastOrder = await Order.findOne().sort({ createdAt: -1 });
+    let orderId = "VJM-CART-1014";
+
+    if (lastOrder && lastOrder.orderId) {
+      const lastOrderIdNum =
+        parseInt(lastOrder.orderId.split("-").pop()) || 1000;
+      orderId = `VJM-CART-${lastOrderIdNum + 1}`;
+    }
+
+    // 🔹 Calculate final price
+    const {
+      subtotal = 0,
+      tax = 0,
+      shippingFee = 0,
+      promoCode = null,
+    } = amountDetails;
+    const discountedPrice = promoCode ? applyDiscount(promoCode, subtotal) : 0;
+    const totalPrice = subtotal - discountedPrice + tax + shippingFee;
+
+    // 🔹 Create the order object
+    const newOrder = new Order({
+      userId,
+      orderId,
+      products,
+      totalCartItems,
+      addressDetails,
+      paymentDetails,
+      amountDetails: {
+        ...amountDetails,
+        discountedPrice,
+        totalPrice,
+      },
+      status: "pending",
+      gatewayDetails: {
+        intitatePaymentRespone: gatewayDetials?.intitatePaymentRespone || {},
+        verifyPaymentResponse: gatewayDetials?.verifyPaymentResponse || {},
+      },
+      details: details || {},
+    });
+
+    // 🔹 Initiate payment only if the cart amount is greater than 0
+    if (cartAmount > 0) {
+      try {
+        const orderData = {
+          order_amount: cartAmount,
+          order_currency: "INR",
+          order_id: orderId,
+        };
+        const paymentResponse = await initiatePayment({
+          order: orderData,
+          user,
+        });
+
+        console.log("The payment Response value is:", paymentResponse);
+
+        // Save payment initiation response in `gatewayDetails`
+        newOrder.gatewayDetails.intitatePaymentRespone = paymentResponse;
+
+        await newOrder.save();
+        return res.status(201).json({
+          success: true,
+          message: "Order created successfully",
+          order: newOrder,
+          payment: paymentResponse,
+        });
+      } catch (error) {
+        console.error("Payment initiation failed:", error);
+        return res
+          .status(500)
+          .json({ message: "Payment initiation failed", error: error.message });
+      }
+    }
+
+    // 🔹 Save order if no payment is required
+    await newOrder.save();
+    return res.status(201).json({
+      success: true,
+      message: "Order created successfully",
+      order: newOrder,
+    });
+  } catch (error) {
+    console.error("Error creating order:", error);
+    return res
+      .status(500)
+      .json({ message: "Internal server error", error: error.message });
   }
-
-  await newOrder.save();
-  return res
-    .status(201)
-    .json({ message: "Order created successfully", order: newOrder });
 });
-
-// const createOrder = catchAsyncErrors(async (req, res, next) => {
-//   const { order } = req.body;
-//   const { products, addressDetails, paymentDetails, amountDetails } = order;
-
-//   const user = req.user;
-//   console.log("The user name is:", user?.name);
-//   const userId = user._id;
-
-//   let cartAmount = 0;
-//   let formattedProducts = [];
-
-//   for (const item of products) {
-//     item.total = item.price * item.quantity;
-//     cartAmount += item.total;
-
-//     if (item.productType === "poojaService") {
-//       formattedProducts.push({
-//         productType: item.productType,
-//         poojaId: item.poojaId,
-//         name: item.name,
-//         price: item.price,
-//         quantity: item.quantity,
-//         mainItems: item.mainItems || [],
-//         subItems: item.subItems || [],
-//         customerDetails: item.customerDetails || {},
-//         poojaDate: item.poojaDate,
-//         poojaTime: item.poojaTime,
-//       });
-//     } else if (["eBook", "spiritualBook"].includes(item.productType)) {
-//       formattedProducts.push({
-//         productType: item.productType,
-//         productId: item.productId,
-//         name: item.name,
-//         price: item.price,
-//         quantity: item.quantity,
-//         total: item.total,
-//       });
-//     }
-//   }
-
-//   console.log("Formatted Products:", formattedProducts);
-//   console.log("The cartAmount Value is:", cartAmount);
-
-//   const lastOrder = await CartOrder.findOne().sort({ createdAt: -1 });
-//   let orderId = "VJM-TEST-1006";
-
-//   if (lastOrder) {
-//     const lastOrderIdNum = parseInt(lastOrder?.orderId?.split("-").pop());
-//     orderId = `VJM-TEST-${lastOrderIdNum + 1}`;
-//   }
-
-//   const { promoCode, subtotal, tax, shippingFee } = amountDetails;
-//   const discountedPrice = promoCode ? applyDiscount(promoCode, subtotal) : 0;
-//   const totalPrice = subtotal - discountedPrice + tax + shippingFee;
-
-//   const newOrder = new Order({
-//     userId,
-//     orderId,
-//     products: formattedProducts,
-//     cartAmount,
-//     promoCode,
-//     discountedPrice,
-//     subtotal,
-//     tax,
-//     shippingFee,
-//     totalPrice,
-//     addressDetails,
-//     paymentDetails,
-//     status: "pending",
-//     isPaid: false,
-//   });
-
-//   if (cartAmount > 0) {
-//     try {
-//       const paymentOrder = {
-//         order_amount: cartAmount,
-//         order_currency: "INR",
-//         order_id: orderId,
-//       };
-//       const paymentResponse = await initiatePayment({
-//         order: paymentOrder,
-//         user,
-//       });
-//       await newOrder.save();
-//       return res.status(201).json({
-//         success: true,
-//         message: "Order created successfully",
-//         order: newOrder,
-//         payment: paymentResponse,
-//       });
-//     } catch (error) {
-//       return res.status(500).json({ message: error.message });
-//     }
-//   }
-
-//   await newOrder.save();
-//   return res.status(201).json({
-//     success: true,
-//     message: "Order created successfully",
-//     order: newOrder,
-//   });
-// });
 
 // Update Order Status Controller
 const updateOrderStatus = catchAsyncErrors(async (req, res, next) => {
@@ -206,32 +175,47 @@ const updateOrderStatus = catchAsyncErrors(async (req, res, next) => {
   // }
 
   // Verify the payment status with Cashfree
-  let paymentDetails = null;
+  let verifyPaymentResponse = null;
   try {
-    paymentDetails = await verifyPayment({ orderId });
-    console.log("The paymentDetails value is:", paymentDetails?.payment_status);
+    verifyPaymentResponse = await verifyPayment({ orderId });
 
-    if (paymentDetails?.payment_status !== "SUCCESS") {
+    console.log(
+      "The paymentDetails value is:",
+      verifyPaymentResponse?.payment_status
+    );
+
+    if (verifyPaymentResponse?.payment_status !== "SUCCESS") {
       return res
         .status(400)
         .json({ success: false, message: "Payment not completed yet" });
     }
+
+    console.log("The order value is:", order);
 
     // ✅ Ensure `paymentDetails` is initialized
     if (!order.paymentDetails) {
       order.paymentDetails = {};
     }
 
+    if (!order.gatewayDetails) {
+      order.gatewayDetails = {};
+    }
+
+    order.gatewayDetails.verifyPaymentResponse = verifyPaymentResponse;
+
     // ✅ Now safely update `paymentDetails`
     order.paymentDetails.isPaid = true;
     order.paymentDetails.status = "success"; // Mark as delivered upon successful payment
+    order.paymentDetails.transactionId = verifyPaymentResponse?.bank_reference;
     order.paymentDetails.paidAt = new Date();
 
     await order.save();
 
-    return res
-      .status(200)
-      .json({ message: "Order Status Updated", order, paymentDetails });
+    return res.status(200).json({
+      message: "Order Status Updated",
+      order,
+      gatewayResponse: verifyPaymentResponse,
+    });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }

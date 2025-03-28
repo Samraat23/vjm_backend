@@ -1,88 +1,159 @@
 const mongoose = require("mongoose");
 
-// Define schema for each item in the cart
-const OrderItemSchema = new mongoose.Schema({
-  productId: {
-    type: mongoose.Schema.Types.ObjectId,
-    required: true, // Reference to product ID from any collection
+const productSchema = new mongoose.Schema(
+  {
+    productType: {
+      type: String,
+      enum: ["eBook", "spiritualBook", "poojaService"],
+      required: true,
+    },
+    price: { type: Number, required: true },
+    totalItems: { type: Number, default: 0 },
+    poojaId: { type: mongoose.Schema.Types.ObjectId, ref: "PoojaListModel" },
+    status: {
+      type: String,
+      enum: [
+        "pending",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "success",
+        "failed",
+        "scheduled",
+        "in_progress",
+        "completed",
+      ],
+      default: "pending",
+    },
+    eBookItemList: [
+      {
+        productId: {
+          type: mongoose.Schema.Types.ObjectId,
+          required: true,
+        },
+        productType: {
+          type: String,
+          enum: ["ebook"],
+          required: true,
+        },
+        name: { type: String, required: true },
+        price: { type: Number, required: true },
+        quantity: { type: Number, required: true },
+        total: { type: Number, required: true },
+      },
+    ],
+    spiritualBookItemList: [
+      {
+        productId: {
+          type: mongoose.Schema.Types.ObjectId,
+          required: true,
+        },
+        productType: {
+          type: String,
+          enum: ["spiritualBook"],
+          required: true,
+        },
+        name: { type: String, required: true },
+        price: { type: Number, required: true },
+        quantity: { type: Number, required: true },
+        total: { type: Number, required: true },
+      },
+    ],
+    poojaItemList: {
+      mainItems: [
+        {
+          productId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "PoojaMainItemsModel",
+          },
+          name: { type: String, required: true },
+          price: { type: Number, required: true },
+          quantity: { type: Number, required: true },
+          total: { type: Number, required: true },
+        },
+      ],
+      subItems: [
+        {
+          productId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "PoojaSubItemsModel",
+          },
+          name: { type: String, required: true },
+          price: { type: Number, required: true },
+          quantity: { type: Number, required: true },
+          total: { type: Number, required: true },
+        },
+      ],
+      customerDetails: {
+        name: { type: String },
+        email: { type: String },
+        contactNumber: { type: String },
+        alternateContactNumber: { type: String },
+        specialInstructions: { type: String },
+      },
+      poojaDate: { type: Date },
+      // poojaTime: { type: String },
+    },
   },
-  productType: {
-    type: String,
-    enum: ["book_lists", "pooja_lists"], // Different product types
-    required: true,
-  },
-  status: {
-    type: String,
-    enum: ["pending", "processing", "shipped", "delivered", "cancelled"],
-    default: "pending",
-  },
-  name: { type: String, required: true }, // Product name
-  price: { type: Number, required: true }, // Price per unit
-  quantity: { type: Number, required: true }, // Number of units ordered
-  total: { type: Number, required: true }, // price * quantity
-});
+  { _id: false }
+);
 
-// Define the address schema
-const AddressSchema = new mongoose.Schema({
-  street: { type: String, required: false },
-  city: { type: String, required: false },
-  state: { type: String, required: false },
-  postalCode: { type: String, required: false },
-  country: { type: String, required: false },
-});
-
-// Define the payment details schema
-const PaymentDetailsSchema = new mongoose.Schema({
-  method: {
-    type: String,
-    enum: ["COD", "Credit Card", "PayPal", "UPI"],
-    required: false,
-  },
-  isPaid: { type: Boolean, default: false },
-  paidAt: { type: Date },
-  transactionId: { type: String, default: null }, // Transaction ID from payment gateway
-  status: {
-    type: String,
-    enum: ["pending", "success", "failed"],
-    default: "pending",
-  },
-});
-
-// Define the amount schema
-const AmountSchema = new mongoose.Schema({
-  cartAmount: { type: Number, required: true }, // Total cart amount before discounts
-  promoCode: { type: String, default: null }, // Applied promo code (if any)
-  discountedPrice: { type: Number, default: 0 }, // Discounted amount after promo
-  subtotal: { type: Number, required: true }, // Total before tax/shipping
-  tax: { type: Number, default: 0 }, // Tax amount
-  shippingFee: { type: Number, default: 0 }, // Shipping cost
-  totalPrice: { type: Number, required: true }, // Final total after tax & shipping
-});
-
-// Define the main Order schema
-const OrderSchema = new mongoose.Schema(
+const orderSchema = new mongoose.Schema(
   {
     userId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User", // Reference to User model
       required: true,
     },
     orderId: {
       type: String,
       required: true,
     },
-    items: [OrderItemSchema], // Array of ordered items
-    address: AddressSchema, // Embedded address object
-    paymentDetails: PaymentDetailsSchema, // Embedded payment details object
-    amount: AmountSchema, // Embedded amount object
-    status: {
-      type: String,
-      enum: ["pending", "processing", "shipped", "delivered", "cancelled"],
-      default: "pending",
+    products: [productSchema],
+    totalCartItems: Number,
+    addressDetails: {
+      firstName: String,
+      lastName: String,
+      street: String,
+      landMark: String,
+      city: String,
+      state: String,
+      country: String,
+      postalCode: Number,
+      default: {},
     },
-    // Additional details stored inside an object
+    paymentDetails: {
+      isPaid: { type: Boolean, default: false },
+      paidAt: { type: Date },
+      transactionId: { type: String, default: null }, // Transaction ID from payment gateway
+      status: {
+        type: String,
+        enum: ["pending", "success", "failed"],
+        default: "pending",
+      },
+      default: {},
+    },
+    amountDetails: {
+      cartAmount: { type: Number, required: true },
+      promoCode: { type: String, default: null },
+      discountedPrice: { type: Number, default: 0 },
+      subtotal: { type: Number, required: true },
+      tax: { type: Number, default: 0 },
+      shippingFee: { type: Number, default: 0 },
+      totalPrice: { type: Number, required: true },
+    },
+    gatewayDetails: {
+      intitatePaymentRespone: {
+        type: mongoose.Schema.Types.Mixed,
+        default: {},
+      },
+      verifyPaymentResponse: {
+        type: mongoose.Schema.Types.Mixed,
+        default: {},
+      },
+    },
     details: {
-      type: mongoose.Schema.Types.Mixed, // Flexible structure based on productType
+      type: mongoose.Schema.Types.Mixed,
       default: {},
     },
   },
@@ -91,8 +162,7 @@ const OrderSchema = new mongoose.Schema(
   }
 );
 
-// Create and export the Order model
 const Order =
-  mongoose.models.Order || mongoose.model("Order", OrderSchema, "order_lists");
+  mongoose.models.Order || mongoose.model("Order", orderSchema, "order_lists");
 
 module.exports = { Order };
