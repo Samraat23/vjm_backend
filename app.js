@@ -86,6 +86,9 @@ const poojaFAQRoutes = require("./routes/yugrishiPoojaCenter/faq");
 const poojaPageSliderRoutes = require("./routes/yugrishiPoojaCenter/slider");
 const poojaConfigPageRoutes = require("./routes/configPages/yugrishiPoojaCenter/config");
 
+//Event Routes
+const monthlyEventRoutes = require("./routes/events/monthly/list");
+
 //Setting Routes
 const settingRoutes = require("./routes/setting/setting");
 
@@ -105,11 +108,11 @@ const privacyPolicyRoutes = require("./routes/pages/privacyPolicy");
 const orderRoutes = require("./routes/order/order");
 
 //authentication
-const loginRoutes=require("./routes/authentication/login");
-const registerRoutes=require("./routes/authentication/register");
-const otpRoutes=require("./routes/authentication/otp");
-const forgotRoutes =require("./routes/authentication/forgot");
-const resetRoutes=require("./routes/authentication/reset");
+const loginRoutes = require("./routes/authentication/login");
+const registerRoutes = require("./routes/authentication/register");
+const otpRoutes = require("./routes/authentication/otp");
+const forgotRoutes = require("./routes/authentication/forgot");
+const resetRoutes = require("./routes/authentication/reset");
 
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
@@ -164,19 +167,21 @@ app.use("/api/V1/pooja-faq", poojaFAQRoutes);
 app.use("/api/V1/pooja-slider", poojaPageSliderRoutes);
 app.use("/api/V1/pooja-config", poojaConfigPageRoutes);
 
-
 //authentication
-app.use("/api/V1/login",loginRoutes);
-app.use("/api/V1/register",registerRoutes);
-app.use("/api/V1/otp",otpRoutes);
-app.use("/api/V1/forgot-password",forgotRoutes);
-app.use("/api/V1/reset-password",resetRoutes);
-
+app.use("/api/V1/login", loginRoutes);
+app.use("/api/V1/register", registerRoutes);
+app.use("/api/V1/otp", otpRoutes);
+app.use("/api/V1/forgot-password", forgotRoutes);
+app.use("/api/V1/reset-password", resetRoutes);
 
 app.use("/api/V1/setting", settingRoutes);
 
 app.use("/api/V1/aws", awsRoutes);
 app.use("/api/V1/order", orderRoutes);
+
+// Event Routes
+app.use("/api/V1/monthly-events", monthlyEventRoutes);
+
 // Middle ware for Errors
 app.use(errorMiddleware);
 
