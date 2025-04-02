@@ -78,6 +78,8 @@ const getMonthlyEventList = catchAsyncErrors(async (req, res, next) => {
   }
   const totalCount = await MonthlyEvent.find(query).countDocuments();
 
+
+  
   if (!monthlyEventList) {
     return next(
       new ErrorHandler("No Monthly Event List are Found or Fetched", 400)
