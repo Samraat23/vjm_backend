@@ -11,10 +11,6 @@ const commonSubEventSchema = new mongoose.Schema({
     thumbnailImage: {
         type: String,
     },
-    sequence: {
-        type: Number,
-        default: 0
-    },
     content: {
         title: languageSchema,
         shortDescrption: languageSchema,

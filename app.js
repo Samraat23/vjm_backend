@@ -94,6 +94,8 @@ const calenderRoutes=require("./routes/events/utils/calender");
 const commonSubEventRoutes=require("./routes/events/utils/commonSubEvent");
 const faqEventRoutes=require("./routes/events/utils/faqEvent");
 const testimonialEventRoutes=require("./routes/events/utils/testimonialEvent");
+const socialImpactRoutes=require("./routes/events/utils/socialImpact");
+const galleyEventRoutes=require("./routes/events/utils/gallery");
 
 //Setting Routes
 const settingRoutes = require("./routes/setting/setting");
@@ -193,9 +195,10 @@ app.use("/api/V1/upcoming-program-events",upcomingProgramRoutes);
 app.use("/api/V1/calender-events",calenderRoutes);
 app.use("/api/V1/common-sub-events",commonSubEventRoutes);
 app.use("/api/V1/faq-events",faqEventRoutes);
-app.use("/api/V1/testimonial-events",testimonialEventRoutes)
+app.use("/api/V1/testimonial-events",testimonialEventRoutes);
+app.use("/api/V1/social-impact-events",socialImpactRoutes);
+app.use("/api/V1/gallery-events",galleyEventRoutes)
 
-console.log("i am App ", app.use)
 
 // Middle ware for Errors
 app.use(errorMiddleware);

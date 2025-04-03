@@ -7,7 +7,6 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 const createCalender = catchAsyncErrors(async (req, res, next) => {
     let {
         name,
-        sequence,
         startDateTime,
         endDateTime,
         content,
@@ -30,7 +29,6 @@ const createCalender = catchAsyncErrors(async (req, res, next) => {
         name: name,
         startDateTime: startDateTime,
         endDateTime: endDateTime,
-        sequence: sequence,
         content: content && JSON.parse(content),
         eventId: eventId,
         active: active,
@@ -117,7 +115,6 @@ const updateCalender = catchAsyncErrors(async (req, res, next) => {
     const calenderId = req.params.eventId;
     let {
         name,
-        sequence,
         startDateTime,
         endDateTime,
         content,
@@ -133,7 +130,6 @@ const updateCalender = catchAsyncErrors(async (req, res, next) => {
     if (name) existingCalender.name = name;
     if (startDateTime) existingCalender.startDateTime = startDateTime;
     if (endDateTime) existingCalender.endDateTime = endDateTime;
-    if (sequence) existingCalender.sequence = sequence;
     if (linkedEventId) existingCalender.eventId = linkedEventId;
     if (active !== null && active !== undefined)
         existingCalender.active = active;

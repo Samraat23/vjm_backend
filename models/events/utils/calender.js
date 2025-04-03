@@ -8,10 +8,6 @@ const calenderSchema = new mongoose.Schema({
         require:[true,"Name field is required"]
         
     },
-    sequence: {
-        type: Number,
-        default:0
-    },
     startDateTime:{
         type:Date,
         required:true,

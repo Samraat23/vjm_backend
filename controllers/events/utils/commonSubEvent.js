@@ -1,13 +1,14 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const { commonSubEventModel } = require("../../../models/events/utils/commonSubEvent");
-const ErrorHandler = require("../../../utils/errorHandler"); // Added missing import
+const ErrorHandler = require("../../../utils/errorHandler"); 
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+
 
 //Controller to Create the Common Sub Event
 const createCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
    
     let {
         name,
-        sequence,
         eventId,
         active,
         content
@@ -37,7 +38,6 @@ const createCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
     const commonSubEvent = await commonSubEventModel.create({
         name: name,
         thumbnailImage: thumbnailImageURL,
-        sequence: sequence,
         eventId: eventId,
         active: active,
         content: content && JSON.parse(content),
@@ -108,9 +108,9 @@ const getCommonSubEventList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Single Common Sub Event
 const getSingleCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
-    const eventId = req.params.eventId;
+    const commonId = req.params.eventId;
   
-    let existingCommonSubEvent = await commonSubEventModel.findById(eventId).lean();
+    let existingCommonSubEvent = await commonSubEventModel.findById(commonId).lean();
   
     if (!existingCommonSubEvent) {
       return next(new ErrorHandler(
@@ -129,16 +129,15 @@ const getSingleCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
 
 //Controller To Update Common Sub Event
 const updateCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
-    const eventId = req.params.eventId;
+    const commonId = req.params.eventId;
     let {
       name,
-      sequence,
       eventId: linkedEventId,
       active,
       content
     } = req.body;
   
-    const existingCommonSubEvent = await commonSubEventModel.findById(eventId);
+    const existingCommonSubEvent = await commonSubEventModel.findById(commonId);
     if (!existingCommonSubEvent) {
       return next(new ErrorHandler("Existing Common Sub Event is Not Found", 400));
     }
@@ -154,7 +153,6 @@ const updateCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
 
     // Update Common Sub Event Details
     if (name) existingCommonSubEvent.name = name;
-    if (sequence) existingCommonSubEvent.sequence = sequence;
     if (linkedEventId) existingCommonSubEvent.eventId = linkedEventId;
     if (active !== null && active !== undefined)
       existingCommonSubEvent.active = active;
