@@ -197,7 +197,7 @@ app.use("/api/V1/common-sub-events",commonSubEventRoutes);
 app.use("/api/V1/faq-events",faqEventRoutes);
 app.use("/api/V1/testimonial-events",testimonialEventRoutes);
 app.use("/api/V1/social-impact-events",socialImpactRoutes);
-app.use("/api/V1/gallery-events",galleyEventRoutes)
+app.use("/api/V1/gallery-events",galleyEventRoutes);
 
 
 // Middle ware for Errors

@@ -1,7 +1,8 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { SliderEvent } = require("../../../models/events/utils/slider");
+const { SliderEventModel } = require("../../../models/events/utils/slider");
 const ErrorHandler = require("../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+
 
 
 //Controller to Create the Slider Event List
@@ -27,7 +28,7 @@ const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
         }
     }
 
-    const existingSliderEvent = await SliderEvent.findOne({
+    const existingSliderEvent = await SliderEventModel.findOne({
         name: name,
     });
     if (existingSliderEvent) {
@@ -38,7 +39,7 @@ const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
         );
     }
 
-    const sliderEvent = await SliderEvent.create({
+    const sliderEvent = await SliderEventModel.create({
         name: name,
         sliderImage: sliderImageURL,
         sequence: sequence,
@@ -56,7 +57,7 @@ const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
 
 // Controller To Get Slider Event List
-const getSLiderEventList = catchAsyncErrors(async (req, res, next) => {
+const getSliderEventList = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
@@ -75,14 +76,14 @@ const getSLiderEventList = catchAsyncErrors(async (req, res, next) => {
 
     let sliderEventList;
     if (req.query.exportData === "true") {
-        sliderEventList = await SliderEvent.find(query).sort({ createdAt: -1 });
+        sliderEventList = await SliderEventModel.find(query).sort({ createdAt: -1 });
     } else {
-        sliderEventList = await SliderEvent.find(query)
+        sliderEventList = await SliderEventModel.find(query)
             .limit(limit)
             .skip(skip)
             .sort({ createdAt: -1 });
     }
-    const totalCount = await SliderEvent.find(query).countDocuments();
+    const totalCount = await SliderEventModel.find(query).countDocuments();
 
     if (!sliderEventList) {
         return next(
@@ -115,7 +116,7 @@ const getSingleSliderEvent = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
     const sliderId = req.params.sliderId;
 
-    let existingSliderEvent = await SliderEvent.findById(sliderId).lean();
+    let existingSliderEvent = await SliderEventModel.findById(sliderId).lean();
 
     if (!existingSliderEvent) {
         return next(new ErrorHandler(
@@ -149,7 +150,7 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
     } = req.body;
 
 
-    const existingSliderEvent = await SliderEvent.findById(sliderId);
+    const existingSliderEvent = await SliderEventModel.findById(sliderId);
     if (!existingSliderEvent) {
         return next(new ErrorHandler("Existing Slider Event is Not Found", 400));
     }
@@ -179,7 +180,7 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
 module.exports = {
     createSliderEvent,
-    getSLiderEventList,
+    getSliderEventList,
     getSingleSliderEvent,
     updateSliderEvent,
 };

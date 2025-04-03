@@ -1,5 +1,5 @@
 const express = require("express");
-const { createSliderEvent, getSLiderEventList, getSingleSliderEvent, updateSliderEvent } = require("../../../controllers/events/utils/slider");
+const { createSliderEvent, getSingleSliderEvent, updateSliderEvent, getSliderEventList } = require("../../../controllers/events/utils/slider");
 const uploadAWS = require("../../../middlewares/s3Config");
 
 
@@ -12,8 +12,8 @@ const uploadFields = uploadAWS.fields([
 
 // Slider Event List routes
 router.route("/create").post(uploadFields, createSliderEvent);
-router.route("/all").get(getSLiderEventList);
-router.route("/update/:eventId").put(uploadFields, updateSliderEvent);
-router.route("/get/:eventId").get(getSingleSliderEvent);
+router.route("/all").get(getSliderEventList);
+router.route("/update/:sliderId").put(uploadFields, updateSliderEvent);
+router.route("/get/:sliderId").get(getSingleSliderEvent);
 
 module.exports = router;
