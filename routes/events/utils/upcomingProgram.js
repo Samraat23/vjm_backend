@@ -10,7 +10,7 @@ const uploadFields = uploadAWS.fields([]);
 
 
 
-// Slider Event List routes
+// upcoming program Event List routes
 router.route("/create").post(uploadFields,createUpcomingProgram);
 router.route("/all").get(getUpcomingProgramList);
 router.route("/update/:eventId").put(uploadFields,updateUpcomingProgram);

@@ -9,7 +9,7 @@ const uploadFields = uploadAWS.fields([
 ]);
 
 
-// Common Sub Event List routes
+// social impact Event List routes
 router.route("/create").post(uploadFields, createSocialImpact);
 router.route("/all").get(getSocialImpactList);
 router.route("/update/:eventId").put(uploadFields, updateSocialImpact);

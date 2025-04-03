@@ -10,7 +10,7 @@ const uploadFields = uploadAWS.fields([]);
 
 
 
-// Slider Event List routes
+// testimonial Event List routes
 router.route("/create").post(uploadFields,createTestimonialEvent);
 router.route("/all").get(getTestimonialEventList);
 router.route("/update/:eventId").put(uploadFields,updateTestimonialEvent);
