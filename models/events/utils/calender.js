@@ -18,7 +18,7 @@ const calenderSchema = new mongoose.Schema({
     },
     content:{
         title:languageSchema,
-        shortDescrption:languageSchema,
+        shortDescription:languageSchema,
     },
    
      eventId: {

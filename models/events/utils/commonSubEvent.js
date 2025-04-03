@@ -13,7 +13,7 @@ const commonSubEventSchema = new mongoose.Schema({
     },
     content: {
         title: languageSchema,
-        shortDescrption: languageSchema,
+        shortDescription: languageSchema,
     },
     eventId: {
         type: mongoose.Schema.Types.ObjectId,
