@@ -26,7 +26,6 @@ const userSchema = new mongoose.Schema(
     },
     email: {
       type: String,
-      required: [false, "Please Enter Your Email ID"],
       unique: true,
       index: true,
       default: undefined,

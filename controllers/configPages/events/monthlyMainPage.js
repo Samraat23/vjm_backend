@@ -1,0 +1,163 @@
+const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
+const {
+  MonthlyEventConfigModel,
+} = require("../../../models/configPages/event/monthlyMainPage");
+const FeaturedStoriesConfig = require("../../../models/configPages/news/featuredStories");
+const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
+const ErrorHandler = require("../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+
+const createOrUpdateMonthlyEventPageConfig = catchAsyncErrors(
+  async (req, res, next) => {
+    const eventId = req.params.eventId;
+    let {
+      timerCountdownSection,
+      aboutEventMultipleVideoSection,
+      upcomingProgramSection,
+      overviewSection,
+      commonDetailSection,
+      mainVideoSection,
+      eventCalendarSection,
+      upcomingEventSection,
+      faqSection,
+      testimonialSection,
+      articleNewsBlogSection,
+      socialImpactSection,
+      gallerySection,
+    } = req.body;
+
+    // Parse JSON strings into objects if they exist
+    const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
+
+    timerCountdownSection = parseJSON(timerCountdownSection);
+    aboutEventMultipleVideoSection = parseJSON(aboutEventMultipleVideoSection);
+    upcomingProgramSection = parseJSON(upcomingProgramSection);
+    overviewSection = parseJSON(overviewSection);
+    commonDetailSection = parseJSON(commonDetailSection);
+    mainVideoSection = parseJSON(mainVideoSection);
+    eventCalendarSection = parseJSON(eventCalendarSection);
+    upcomingEventSection = parseJSON(upcomingEventSection);
+    faqSection = parseJSON(faqSection);
+    testimonialSection = parseJSON(testimonialSection);
+    articleNewsBlogSection = parseJSON(articleNewsBlogSection);
+    socialImpactSection = parseJSON(socialImpactSection);
+    gallerySection = parseJSON(gallerySection);
+
+    if (overviewSection?.backgroundImage) {
+      overviewSection.backgroundImage = cleanS3Path(
+        overviewSection?.backgroundImage
+      );
+    }
+
+    if (faqSection?.bottomImage) {
+      faqSection.bottomImage = cleanS3Path(faqSection?.bottomImage);
+    }
+
+    if (articleNewsBlogSection?.logoImage) {
+      articleNewsBlogSection.logoImage = cleanS3Path(
+        articleNewsBlogSection?.logoImage
+      );
+    }
+    if (socialImpactSection?.logoImage) {
+      socialImpactSection.logoImage = cleanS3Path(
+        socialImpactSection?.logoImage
+      );
+    }
+    if (gallerySection?.logoImage) {
+      gallerySection.logoImage = cleanS3Path(gallerySection?.logoImage);
+    }
+
+    const monthlyEventPageDetail =
+      await MonthlyEventConfigModel.findOneAndUpdate(
+        { eventId: eventId },
+        {
+          $set: {
+            eventId,
+            timerCountdownSection,
+            aboutEventMultipleVideoSection,
+            upcomingProgramSection,
+            overviewSection,
+            commonDetailSection,
+            mainVideoSection,
+            eventCalendarSection,
+            upcomingEventSection,
+            faqSection,
+            testimonialSection,
+            articleNewsBlogSection,
+            socialImpactSection,
+            gallerySection,
+          },
+        },
+        { new: true, upsert: true, setDefaultsOnInsert: true }
+      );
+
+    res.status(200).json({
+      success: true,
+      message: "Monthly Event Page Details Updated Successfully",
+      data: monthlyEventPageDetail,
+    });
+  }
+);
+
+const getMonthlyEventPageConfig = catchAsyncErrors(async (req, res, next) => {
+  const eventId = req.params.eventId;
+  const monthlyEventConfig = await MonthlyEventConfigModel.findOne({
+    eventId: eventId,
+  });
+
+  if (!monthlyEventConfig) {
+    return res.status(200).json({
+      success: true,
+      message: "No Monthly Event Config Found",
+      data: {},
+    });
+  }
+
+  if (monthlyEventConfig?.overviewSection) {
+    if (monthlyEventConfig.overviewSection?.backgroundImage) {
+      monthlyEventConfig.overviewSection.backgroundImage = await getFullS3Url(
+        monthlyEventConfig.overviewSection?.backgroundImage
+      );
+    }
+  }
+
+  if (monthlyEventConfig?.faqSection) {
+    if (monthlyEventConfig.faqSection?.bottomImage) {
+      monthlyEventConfig.faqSection.bottomImage = await getFullS3Url(
+        monthlyEventConfig.faqSection?.bottomImage
+      );
+    }
+  }
+
+  if (monthlyEventConfig?.articleNewsBlogSection) {
+    if (monthlyEventConfig?.articleNewsBlogSection?.logoImage) {
+      monthlyEventConfig.articleNewsBlogSection.logoImage = await getFullS3Url(
+        monthlyEventConfig?.articleNewsBlogSection?.logoImage
+      );
+    }
+  }
+
+  if (monthlyEventConfig?.socialImpactSection) {
+    if (monthlyEventConfig?.socialImpactSection?.logoImage) {
+      monthlyEventConfig.socialImpactSection.logoImage = await getFullS3Url(
+        monthlyEventConfig?.socialImpactSection?.logoImage
+      );
+    }
+  }
+  if (monthlyEventConfig?.gallerySection) {
+    if (monthlyEventConfig?.gallerySection?.logoImage) {
+      monthlyEventConfig.gallerySection.logoImage = await getFullS3Url(monthlyEventConfig?.gallerySection?.logoImage);
+    }
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Monthly Event Config is Fetched Successfully",
+    data: monthlyEventConfig || {},
+  });
+});
+
+module.exports = {
+  createOrUpdateMonthlyEventPageConfig,
+  getMonthlyEventPageConfig,
+};

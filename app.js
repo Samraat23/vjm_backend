@@ -88,14 +88,15 @@ const poojaConfigPageRoutes = require("./routes/configPages/yugrishiPoojaCenter/
 
 //Event Routes
 const monthlyEventRoutes = require("./routes/events/monthly/list");
-const upcomingProgramRoutes=require("./routes/events/utils/upcomingProgram");
-const sliderEventRoutes=require("./routes/events/utils/slider");
-const calenderRoutes=require("./routes/events/utils/calender");
-const commonSubEventRoutes=require("./routes/events/utils/commonSubEvent");
-const faqEventRoutes=require("./routes/events/utils/faqEvent");
-const testimonialEventRoutes=require("./routes/events/utils/testimonialEvent");
-const socialImpactRoutes=require("./routes/events/utils/socialImpact");
-const galleyEventRoutes=require("./routes/events/utils/gallery");
+const upcomingProgramRoutes = require("./routes/events/utils/upcomingProgram");
+const sliderEventRoutes = require("./routes/events/utils/slider");
+const calenderRoutes = require("./routes/events/utils/calender");
+const commonSubEventRoutes = require("./routes/events/utils/commonSubEvent");
+const faqEventRoutes = require("./routes/events/utils/faqEvent");
+const testimonialEventRoutes = require("./routes/events/utils/testimonialEvent");
+const socialImpactRoutes = require("./routes/events/utils/socialImpact");
+const galleyEventRoutes = require("./routes/events/utils/gallery");
+const monthlyEventConfigRoutes = require("./routes/configPages/events/monthlyMainPage");
 
 //Setting Routes
 const settingRoutes = require("./routes/setting/setting");
@@ -121,7 +122,6 @@ const registerRoutes = require("./routes/authentication/register");
 const otpRoutes = require("./routes/authentication/otp");
 const forgotRoutes = require("./routes/authentication/forgot");
 const resetRoutes = require("./routes/authentication/reset");
-
 
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
@@ -190,15 +190,15 @@ app.use("/api/V1/order", orderRoutes);
 
 // Event Routes
 app.use("/api/V1/monthly-events", monthlyEventRoutes);
-app.use("/api/V1/slider-events",sliderEventRoutes);
-app.use("/api/V1/upcoming-program-events",upcomingProgramRoutes);
-app.use("/api/V1/calender-events",calenderRoutes);
-app.use("/api/V1/common-sub-events",commonSubEventRoutes);
-app.use("/api/V1/faq-events",faqEventRoutes);
-app.use("/api/V1/testimonial-events",testimonialEventRoutes);
-app.use("/api/V1/social-impact-events",socialImpactRoutes);
-app.use("/api/V1/gallery-events",galleyEventRoutes)
-
+app.use("/api/V1/slider-events", sliderEventRoutes);
+app.use("/api/V1/upcoming-program-events", upcomingProgramRoutes);
+app.use("/api/V1/calender-events", calenderRoutes);
+app.use("/api/V1/common-sub-events", commonSubEventRoutes);
+app.use("/api/V1/faq-events", faqEventRoutes);
+app.use("/api/V1/testimonial-events", testimonialEventRoutes);
+app.use("/api/V1/social-impact-events", socialImpactRoutes);
+app.use("/api/V1/gallery-events", galleyEventRoutes);
+app.use("/api/V1/monthly-event-config", monthlyEventConfigRoutes);
 
 // Middle ware for Errors
 app.use(errorMiddleware);
