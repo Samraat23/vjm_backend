@@ -7,7 +7,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 // Controller to Create the Social Impact 
 const createSocialImpact = catchAsyncErrors(async (req, res, next) => {
-   
+
     let {
         name,
         sequence,
@@ -19,7 +19,7 @@ const createSocialImpact = catchAsyncErrors(async (req, res, next) => {
     let thumbnailImageURL;
 
     if (req.files) {
-        const {thumbnailImage} = req.files;
+        const { thumbnailImage } = req.files;
 
         if (thumbnailImage) {
             thumbnailImageURL = thumbnailImage[0]?.key;
@@ -94,7 +94,7 @@ const getSocialImpactList = catchAsyncErrors(async (req, res, next) => {
             socialImpactData.thumbnailImage = await getFullS3Url(socialImpactData.thumbnailImage);
         }
     }
-    
+
     res.status(200).json({
         success: true,
         message: "All Social Impact List is Fetched Successfully",
@@ -111,45 +111,51 @@ const getSocialImpactList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Single Social Impact
 const getSingleSocialImpact = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
-    const impactId = req.params.eventId;
-  
+    const impactId = req.params.impactId;
+
     let existingSocialImpact = await socialImpactModel.findById(impactId).lean();
-  
+
     if (!existingSocialImpact) {
-      return next(new ErrorHandler(
-        "Social Impact Doesn't Exist or Found",
-        404
-      ));
+        return next(new ErrorHandler(
+            "Social Impact Doesn't Exist or Found",
+            404
+        ));
     }
-  
+
+
+    if (existingSocialImpact?.thumbnailImage) {
+        existingSocialImpact.thumbnailImage = await getFullS3Url(existingSocialImpact.thumbnailImage);
+    }
+
+
     res.status(200).json({
-      success: true,
-      message: "Social Impact is Fetched Successfully",
-      socialImpactData: existingSocialImpact,
+        success: true,
+        message: "Social Impact is Fetched Successfully",
+        socialImpactData: existingSocialImpact,
     });
 });
-  
+
 
 // Controller To Update Social Impact
 const updateSocialImpact = catchAsyncErrors(async (req, res, next) => {
-    const impactId = req.params.eventId;
+    const impactId = req.params.impactId;
     let {
-      name,
-      sequence,
-      eventId: linkedEventId,
-      active,
-      content
+        name,
+        sequence,
+        eventId,
+        active,
+        content
     } = req.body;
-  
+
     const existingSocialImpact = await socialImpactModel.findById(impactId);
     if (!existingSocialImpact) {
-      return next(new ErrorHandler("Existing Social Impact is Not Found", 400));
+        return next(new ErrorHandler("Existing Social Impact is Not Found", 400));
     }
-  
+
     // Handle file upload if exists
     let thumbnailImageURL = existingSocialImpact.thumbnailImage;
     if (req.files) {
-        const {thumbnailImage} = req.files;
+        const { thumbnailImage } = req.files;
         if (thumbnailImage) {
             thumbnailImageURL = thumbnailImage[0]?.key;
         }
@@ -158,21 +164,21 @@ const updateSocialImpact = catchAsyncErrors(async (req, res, next) => {
     // Update Social Impact Details
     if (name) existingSocialImpact.name = name;
     if (sequence) existingSocialImpact.sequence = sequence;
-    if (linkedEventId) existingSocialImpact.eventId = linkedEventId;
+    if (eventId) existingSocialImpact.eventId = eventId;
     if (active !== null && active !== undefined)
-      existingSocialImpact.active = active;
+        existingSocialImpact.active = active;
     if (thumbnailImageURL) existingSocialImpact.thumbnailImage = thumbnailImageURL;
     if (content) existingSocialImpact.content = JSON.parse(content);
-  
+
     await existingSocialImpact.save();
-  
+
     res.status(200).json({
-      success: true,
-      message: "Social Impact is Updated Successfully",
-      socialImpact: existingSocialImpact,
+        success: true,
+        message: "Social Impact is Updated Successfully",
+        socialImpact: existingSocialImpact,
     });
 });
-  
+
 module.exports = {
     createSocialImpact,
     getSocialImpactList,

@@ -89,7 +89,7 @@ const getFAQEventList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Single FAQ Entry
 const getSingleFAQEvent = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
-    const faqId = req.params.eventId;
+    const faqId = req.params.faqId;
 
     let existingFAQEvent = await FAQEventModel.findById(faqId).lean();
 
@@ -109,12 +109,12 @@ const getSingleFAQEvent = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Update FAQ Entry
 const updateFAQEvent = catchAsyncErrors(async (req, res, next) => {
-    const faqId = req.params.eventId;
+    const faqId = req.params.faqId;
     let {
         name,
         sequence,
         content,
-        eventId: linkedEventId,
+        eventId,
         active,
     } = req.body;
 
@@ -128,7 +128,7 @@ const updateFAQEvent = catchAsyncErrors(async (req, res, next) => {
     if (active !== null && active !== undefined)
         existingFAQEvent.active = active;
     if (content) existingFAQEvent.content = JSON.parse(content);
-    if (linkedEventId) existingFAQEvent.eventId = linkedEventId;
+    if (eventId) existingFAQEvent.eventId = eventId;
 
     await existingFAQEvent.save();
 

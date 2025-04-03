@@ -110,7 +110,7 @@ const getGalleryList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Single Gallery
 const getSingleGallery = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
-    const galleryId = req.params.eventId;
+    const galleryId = req.params.galleryId;
   
     let existingGallery = await galleryModel.findById(galleryId).lean();
   
@@ -119,6 +119,10 @@ const getSingleGallery = catchAsyncErrors(async (req, res, next) => {
         "Gallery Doesn't Exist or Found",
         404
       ));
+    }
+
+    if (existingGallery?.galleryImage) {
+        existingGallery.galleryImage = await getFullS3Url(existingGallery.galleryImage);
     }
   
     res.status(200).json({
@@ -131,11 +135,11 @@ const getSingleGallery = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Update Gallery
 const updateGallery = catchAsyncErrors(async (req, res, next) => {
-    const galleryId = req.params.eventId;
+    const galleryId = req.params.galleryId;
     let {
       name,
       sequence,
-      eventId: linkedEventId,
+      eventId,
       active,
     } = req.body;
   
@@ -156,7 +160,7 @@ const updateGallery = catchAsyncErrors(async (req, res, next) => {
     // Update Gallery Details
     if (name) existingGallery.name = name;
     if (sequence) existingGallery.sequence = sequence;
-    if (linkedEventId) existingGallery.eventId = linkedEventId;
+    if (eventId) existingGallery.eventId = eventId;
     if (active !== null && active !== undefined)
       existingGallery.active = active;
     if (galleryImageURL) existingGallery.galleryImage = galleryImageURL;

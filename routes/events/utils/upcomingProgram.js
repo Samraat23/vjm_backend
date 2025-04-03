@@ -13,8 +13,8 @@ const uploadFields = uploadAWS.fields([]);
 // upcoming program Event List routes
 router.route("/create").post(uploadFields,createUpcomingProgram);
 router.route("/all").get(getUpcomingProgramList);
-router.route("/update/:eventId").put(uploadFields,updateUpcomingProgram);
-router.route("/get/:eventId").get(getSingleUpcomingProgram);
+router.route("/update/:programId").put(uploadFields,updateUpcomingProgram);
+router.route("/get/:programId").get(getSingleUpcomingProgram);
 
 module.exports = router;
 

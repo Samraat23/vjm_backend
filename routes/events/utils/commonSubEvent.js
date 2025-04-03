@@ -14,7 +14,7 @@ const uploadFields = uploadAWS.fields([
 // Common Sub Event List routes
 router.route("/create").post(uploadFields, createCommonSubEvent);
 router.route("/all").get(getCommonSubEventList);
-router.route("/update/:eventId").put(uploadFields, updateCommonSubEvent);
-router.route("/get/:eventId").get(getSingleCommonSubEvent);
+router.route("/update/:commonId").put(uploadFields, updateCommonSubEvent);
+router.route("/get/:commonId").get(getSingleCommonSubEvent);
 
 module.exports = router;

@@ -6,7 +6,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 //Controller to Create the Slider Event List
 const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
-   
+
     let {
         name,
         sequence,
@@ -15,12 +15,12 @@ const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
         title
     } = req.body;
 
-   
+
 
     let sliderImageURL;
 
     if (req.files) {
-        const {sliderImage} = req.files;
+        const { sliderImage } = req.files;
 
         if (sliderImage) {
             sliderImageURL = sliderImage[0]?.key;
@@ -44,7 +44,7 @@ const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
         sequence: sequence,
         eventId: eventId,
         active: active,
-        title:title && JSON.parse(title)
+        title: title && JSON.parse(title)
     });
 
     res.status(200).json({
@@ -93,10 +93,10 @@ const getSLiderEventList = catchAsyncErrors(async (req, res, next) => {
     for (let SliderData of sliderEventList) {
         if (SliderData?.sliderImage) {
             SliderData.sliderImage = await getFullS3Url(SliderData.sliderImage);
-          }
+        }
     }
-    
-    
+
+
     res.status(200).json({
         success: true,
         message: "All Slider Event List is Fetched Successfully",
@@ -113,64 +113,70 @@ const getSLiderEventList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Single Slider Event
 const getSingleSliderEvent = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
-    const eventId = req.params.eventId;
-  
-    let existingSliderEvent = await SliderEvent.findById(eventId).lean();
-  
+    const sliderId = req.params.sliderId;
+
+    let existingSliderEvent = await SliderEvent.findById(sliderId).lean();
+
     if (!existingSliderEvent) {
-      return next(new ErrorHandler(
-        "Slider Event Doesn't Exist or Found",
-        404
-      ));
+        return next(new ErrorHandler(
+            "Slider Event Doesn't Exist or Found",
+            404
+        ));
     }
-  
+
+
+    if (existingSliderEvent?.sliderImage) {
+        existingSliderEvent.sliderImage = await getFullS3Url(existingSliderEvent.sliderImage);
+    }
+
+
     res.status(200).json({
-      success: true,
-      message: "Slider Event is Fetched Successfully",
-      sliderEventData: existingSliderEvent,
+        success: true,
+        message: "Slider Event is Fetched Successfully",
+        sliderEventData: existingSliderEvent,
     });
 });
-  
+
 
 //Controller To Update Slider Event
 const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
-    const eventId = req.params.eventId;
+    const sliderId = req.params.sliderId;
     let {
-      name,
-      sequence,
-      eventId: linkedEventId,
-      active,
+        name,
+        sequence,
+        eventId,
+        active,
     } = req.body;
-  
-    
-    const existingSliderEvent = await SliderEvent.findById(eventId);
+
+
+    const existingSliderEvent = await SliderEvent.findById(sliderId);
     if (!existingSliderEvent) {
-      return next(new ErrorHandler("Existing Slider Event is Not Found", 400));
+        return next(new ErrorHandler("Existing Slider Event is Not Found", 400));
     }
-  
+
     // Handle file upload if exists
     let sliderImageURL = existingSliderEvent.sliderImage;
     if (req.files && req.files.length > 0) {
-      sliderImageURL = req.files[0]?.key;
+        sliderImageURL = req.files[0]?.key;
     }
 
     // Update Slider Event Details
     if (name) existingSliderEvent.name = name;
     if (sequence) existingSliderEvent.sequence = sequence;
-    if (linkedEventId) existingSliderEvent.eventId = linkedEventId;
+    if (eventId) existingSliderEvent.eventId = eventId;
     if (active !== null && active !== undefined)
-      existingSliderEvent.active = active;
+        existingSliderEvent.active = active;
     if (sliderImageURL) existingSliderEvent.sliderImage = sliderImageURL;
-  
+
     await existingSliderEvent.save();
-  
+
     res.status(200).json({
-      success: true,
-      message: "Slider Event is Updated Successfully",
-      sliderEvent: existingSliderEvent,
+        success: true,
+        message: "Slider Event is Updated Successfully",
+        sliderEvent: existingSliderEvent,
     });
 });
-  
+
 module.exports = {
     createSliderEvent,
     getSLiderEventList,
