@@ -96,7 +96,7 @@ const getTestimonialEventList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Single Testimonial Event
 const getSingleTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
-    const testimonialId = req.params.eventId;
+    const testimonialId = req.params.testimonialId;
 
     let existingTestimonialEvent = await TestimonialEventModel.findById(testimonialId).lean();
 
@@ -116,13 +116,13 @@ const getSingleTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Update Testimonial Event
 const updateTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
-    const testimonialId = req.params.eventId;
+    const testimonialId = req.params.testimonialId;
     let {
         name,
         link,
         sequence,
         content,
-        eventId: linkedEventId,
+        eventId,
         active,
     } = req.body;
 
@@ -134,7 +134,7 @@ const updateTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
     if (name) existingTestimonialEvent.name = name;
     if (link) existingTestimonialEvent.link = link;
     if (sequence) existingTestimonialEvent.sequence = sequence;
-    if (linkedEventId) existingTestimonialEvent.eventId = linkedEventId;
+    if (eventId) existingTestimonialEvent.eventId = eventId;
     if (active !== null && active !== undefined)
         existingTestimonialEvent.active = active;
     if (content) existingTestimonialEvent.content = JSON.parse(content);

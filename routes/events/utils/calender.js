@@ -14,8 +14,8 @@ const uploadFields = uploadAWS.fields([]);
 // Calender Event List routes
 router.route("/create").post(uploadFields,createCalender);
 router.route("/all").get(getCalenderList);
-router.route("/update/:eventId").put(uploadFields,updateCalender);
-router.route("/get/:eventId").get(getSingleCalender);
+router.route("/update/:calenderId").put(uploadFields,updateCalender);
+router.route("/get/:calenderId").get(getSingleCalender);
 
 module.exports = router;
 

@@ -12,8 +12,8 @@ console.log("api called")
 // FAQ Event List routes
 router.route("/create").post(uploadFields,createFAQEvent);
 router.route("/all").get(getFAQEventList);
-router.route("/update/:eventId").put(uploadFields,updateFAQEvent);
-router.route("/get/:eventId").get(getSingleFAQEvent);
+router.route("/update/:faqId").put(uploadFields,updateFAQEvent);
+router.route("/get/:faqId").get(getSingleFAQEvent);
 
 module.exports = router;
 

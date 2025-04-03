@@ -1,12 +1,12 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const { commonSubEventModel } = require("../../../models/events/utils/commonSubEvent");
-const ErrorHandler = require("../../../utils/errorHandler"); 
+const ErrorHandler = require("../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 
 //Controller to Create the Common Sub Event
 const createCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
-   
+
     let {
         name,
         eventId,
@@ -17,7 +17,7 @@ const createCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
     let thumbnailImageURL;
 
     if (req.files) {
-        const {thumbnailImage} = req.files;
+        const { thumbnailImage } = req.files;
 
         if (thumbnailImage) {
             thumbnailImageURL = thumbnailImage[0]?.key;
@@ -91,7 +91,7 @@ const getCommonSubEventList = catchAsyncErrors(async (req, res, next) => {
             commonSubEventData.thumbnailImage = await getFullS3Url(commonSubEventData.thumbnailImage);
         }
     }
-    
+
     res.status(200).json({
         success: true,
         message: "All Common Sub Event List is Fetched Successfully",
@@ -108,44 +108,48 @@ const getCommonSubEventList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Single Common Sub Event
 const getSingleCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
-    const commonId = req.params.eventId;
-  
+    const commonId = req.params.commonId;
+
     let existingCommonSubEvent = await commonSubEventModel.findById(commonId).lean();
-  
+
     if (!existingCommonSubEvent) {
-      return next(new ErrorHandler(
-        "Common Sub Event Doesn't Exist or Found",
-        404
-      ));
+        return next(new ErrorHandler(
+            "Common Sub Event Doesn't Exist or Found",
+            404
+        ));
     }
-  
+
+    if (existingCommonSubEvent?.thumbnailImage) {
+        existingCommonSubEvent.thumbnailImage = await getFullS3Url(existingCommonSubEvent.thumbnailImage);
+    }
+
     res.status(200).json({
-      success: true,
-      message: "Common Sub Event is Fetched Successfully",
-      commonSubEventData: existingCommonSubEvent,
+        success: true,
+        message: "Common Sub Event is Fetched Successfully",
+        commonSubEventData: existingCommonSubEvent,
     });
 });
-  
+
 
 //Controller To Update Common Sub Event
 const updateCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
-    const commonId = req.params.eventId;
+    const commonId = req.params.commonId;
     let {
-      name,
-      eventId: linkedEventId,
-      active,
-      content
+        name,
+        eventId,
+        active,
+        content
     } = req.body;
-  
+
     const existingCommonSubEvent = await commonSubEventModel.findById(commonId);
     if (!existingCommonSubEvent) {
-      return next(new ErrorHandler("Existing Common Sub Event is Not Found", 400));
+        return next(new ErrorHandler("Existing Common Sub Event is Not Found", 400));
     }
-  
+
     // Handle file upload if exists
     let thumbnailImageURL = existingCommonSubEvent.thumbnailImage;
     if (req.files) {
-        const {thumbnailImage} = req.files;
+        const { thumbnailImage } = req.files;
         if (thumbnailImage) {
             thumbnailImageURL = thumbnailImage[0]?.key;
         }
@@ -153,21 +157,21 @@ const updateCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
 
     // Update Common Sub Event Details
     if (name) existingCommonSubEvent.name = name;
-    if (linkedEventId) existingCommonSubEvent.eventId = linkedEventId;
+    if (eventId) existingCommonSubEvent.eventId = eventId;
     if (active !== null && active !== undefined)
-      existingCommonSubEvent.active = active;
+        existingCommonSubEvent.active = active;
     if (thumbnailImageURL) existingCommonSubEvent.thumbnailImage = thumbnailImageURL;
     if (content) existingCommonSubEvent.content = JSON.parse(content);
-  
+
     await existingCommonSubEvent.save();
-  
+
     res.status(200).json({
-      success: true,
-      message: "Common Sub Event is Updated Successfully",
-      commonSubEvent: existingCommonSubEvent,
+        success: true,
+        message: "Common Sub Event is Updated Successfully",
+        commonSubEvent: existingCommonSubEvent,
     });
 });
-  
+
 module.exports = {
     createCommonSubEvent,
     getCommonSubEventList,

@@ -92,7 +92,7 @@ const getCalenderList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Single Calendar Entry
 const getSingleCalender = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
-    const calenderId = req.params.eventId;
+    const calenderId = req.params.calenderId;
 
     let existingCalender = await CalenderModel.findById(calenderId).lean();
 
@@ -112,13 +112,13 @@ const getSingleCalender = catchAsyncErrors(async (req, res, next) => {
 
 //Controller To Update Calendar Entry
 const updateCalender = catchAsyncErrors(async (req, res, next) => {
-    const calenderId = req.params.eventId;
+    const calenderId = req.params.calenderId;
     let {
         name,
         startDateTime,
         endDateTime,
         content,
-        eventId: linkedEventId,
+        eventId,
         active,
     } = req.body;
 
@@ -130,7 +130,7 @@ const updateCalender = catchAsyncErrors(async (req, res, next) => {
     if (name) existingCalender.name = name;
     if (startDateTime) existingCalender.startDateTime = startDateTime;
     if (endDateTime) existingCalender.endDateTime = endDateTime;
-    if (linkedEventId) existingCalender.eventId = linkedEventId;
+    if (eventId) existingCalender.eventId = eventId;
     if (active !== null && active !== undefined)
         existingCalender.active = active;
     if (content) existingCalender.content = JSON.parse(content);

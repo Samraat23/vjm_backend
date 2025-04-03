@@ -101,7 +101,7 @@ const getUpcomingProgramList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Single Upcoming Program
 const getSingleUpcomingProgram = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
-    const programId = req.params.eventId;
+    const programId = req.params.programId;
 
     let existingUpcomingProgram = await UpcomingProgram.findById(programId).lean();
 
@@ -121,14 +121,14 @@ const getSingleUpcomingProgram = catchAsyncErrors(async (req, res, next) => {
 
 //Controller To Update Upcoming Program
 const updateUpcomingProgram = catchAsyncErrors(async (req, res, next) => {
-    const programId = req.params.eventId;
+    const programId = req.params.programId;
     let {
         name,
         link,
         sequence,
         dateTime,
         program,
-        eventId: linkedEventId,
+        eventId,
         active,
     } = req.body;
 
@@ -144,7 +144,7 @@ const updateUpcomingProgram = catchAsyncErrors(async (req, res, next) => {
     if (link) existingUpcomingProgram.link = link;
     if (dateTime) existingUpcomingProgram.dateTime = dateTime;
     if (sequence) existingUpcomingProgram.sequence = sequence;
-    if (linkedEventId) existingUpcomingProgram.eventId = linkedEventId;
+    if (eventId) existingUpcomingProgram.eventId = eventId;
     if (active !== null && active !== undefined)
         existingUpcomingProgram.active = active;
     if (program) existingUpcomingProgram.program = JSON.parse(program);

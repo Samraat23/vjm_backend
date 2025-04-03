@@ -28,9 +28,9 @@ const sliderEventSchema = new mongoose.Schema({
     timestamps: true
 })
 
-const SliderEvent =
-  mongoose.models.SliderEvent ||
-  mongoose.model("SliderEvent", sliderEventSchema, "slider_events_lists");
+const SliderEventModel =
+  mongoose.models.SliderEventModel ||
+  mongoose.model("SliderEventModel", sliderEventSchema, "slider_events_lists");
 
-module.exports = { SliderEvent };
+module.exports = { SliderEventModel };
 

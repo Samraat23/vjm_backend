@@ -12,7 +12,7 @@ const uploadFields = uploadAWS.fields([
 // social impact Event List routes
 router.route("/create").post(uploadFields, createSocialImpact);
 router.route("/all").get(getSocialImpactList);
-router.route("/update/:eventId").put(uploadFields, updateSocialImpact);
-router.route("/get/:eventId").get(getSingleSocialImpact);
+router.route("/update/:impactId").put(uploadFields, updateSocialImpact);
+router.route("/get/:impactId").get(getSingleSocialImpact);
 
 module.exports = router;
