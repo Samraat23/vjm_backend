@@ -1,6 +1,11 @@
-const languageSchema = {
-  en: { type: String, required: false },
-  hi: { type: String, required: false },
-};
+const mongoose = require("mongoose");
+
+const languageSchema = new mongoose.Schema(
+  {
+    en: String,
+    hi: String,
+  },
+  { _id: false }
+);
 
 module.exports = { languageSchema };
