@@ -174,9 +174,44 @@ const updateMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+
+//For User End
+const getMonthlyEventListForUser = catchAsyncErrors(
+  async (req, res, next) => {
+    const url = process.env.SERVER_URL;
+    const language = req.query.selectedLanguage || "en";
+
+    const query = { active: true };
+
+    const monthlyEventList = await MonthlyEvent.find(query).sort({sequence: 1});
+
+    if (!monthlyEventList) {
+      return next(
+        new ErrorHandler("NO Monthly Events is Found or Fetched", 404)
+      );
+    }
+
+    const formattedData = monthlyEventList.map((event) => {
+      return {
+        ...event._doc,
+        title: event.title[language],
+        eventLocation: event.eventLocation[language],
+      };
+    });
+   
+
+    res.status(200).json({
+      success: true,
+      message: "All Monthly Event List is Fetched Successfully",
+      data: formattedData,
+    });
+  }
+);
+
 module.exports = {
   createMonthlyEvent,
   getMonthlyEventList,
   getSingleMonthlyEventList,
   updateMonthlyEvent,
+  getMonthlyEventListForUser,
 };

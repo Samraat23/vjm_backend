@@ -5,6 +5,7 @@ const {
   getMonthlyEventList,
   updateMonthlyEvent,
   getSingleMonthlyEventList,
+  getMonthlyEventListForUser,
 } = require("../../../controllers/events/monthly/list");
 const router = express.Router();
 
@@ -15,5 +16,6 @@ router.route("/create").post(uploadFields, createMonthlyEvent);
 router.route("/all").get(getMonthlyEventList);
 router.route("/update/:eventId").put(uploadFields, updateMonthlyEvent);
 router.route("/get/:eventId").get(getSingleMonthlyEventList);
+router.route("/user/get").get(getMonthlyEventListForUser);
 
 module.exports = router;
