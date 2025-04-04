@@ -1,6 +1,35 @@
 const mongoose = require("mongoose");
 const { languageSchema } = require("../../../utils/schema");
 
+// Schema for contentItems array
+const contentItemSchema = new mongoose.Schema(
+  {
+    type: {
+      type: String,
+      enum: ["video", "image"],
+      required: true,
+    },
+    value: {
+      type: String,
+      required: true,
+    },
+  },
+  { _id: false }
+);
+
+// Schema for the content object
+const aboutEventContentSchema = new mongoose.Schema(
+  {
+    description: { type: languageSchema, default: {} },
+    startDate: { type: languageSchema, default: {} },
+    endDate: { type: languageSchema, default: {} },
+    eventLocation: { type: languageSchema, default: {} },
+    buttonLink: { type: String, default: "" },
+    buttonLabel: { type: languageSchema, default: {} },
+  },
+  { _id: false }
+);
+
 const monthlyEventConfigSchema = new mongoose.Schema(
   {
     eventId: {
@@ -10,15 +39,20 @@ const monthlyEventConfigSchema = new mongoose.Schema(
     },
 
     timerCountdownSection: {
+      buttonActive: { type: Boolean, default: false },
       active: { type: Boolean, default: false },
       title: { type: languageSchema, default: {} },
       shortDescription: { type: languageSchema, default: {} },
+      button: {
+        buttonLink: { type: String, default: "" },
+        buttonLabel: { type: languageSchema, default: {} },
+      },
     },
 
     aboutEventMultipleVideoSection: {
       active: { type: Boolean, default: false },
-      videoLink: { type: [String], default: [] },
-      content: { type: languageSchema, default: {} },
+      contentItems: { type: [contentItemSchema], default: [] },
+      content: { type: aboutEventContentSchema, default: {} },
     },
 
     upcomingProgramSection: {

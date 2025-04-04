@@ -144,6 +144,7 @@ const getMonthlyEventPageConfig = catchAsyncErrors(async (req, res, next) => {
       );
     }
   }
+  
   if (monthlyEventConfig?.gallerySection) {
     if (monthlyEventConfig?.gallerySection?.logoImage) {
       monthlyEventConfig.gallerySection.logoImage = await getFullS3Url(monthlyEventConfig?.gallerySection?.logoImage);
