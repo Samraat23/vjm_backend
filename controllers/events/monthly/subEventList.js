@@ -1,0 +1,176 @@
+const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
+const {
+  MonthlySubEventListModel,
+} = require("../../../models/events/monthly/subEventList");
+const ErrorHandler = require("../../../utils/errorHandler");
+
+//Controller to Create the Monthly Sub Event List
+const createMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
+  let {
+    slug,
+    name,
+    shortDescription,
+    sequence,
+    startDateTime,
+    endDateTime,
+    metaTitle,
+    contact,
+    link,
+    metaDescription,
+    metaKeywords,
+    content,
+  } = req.body;
+
+  const existingMonthlySubEvent = await MonthlySubEventListModel.findOne({
+    name: name,
+    slug: slug,
+  });
+  if (existingMonthlySubEvent) {
+    return next(
+      new ErrorHandler(
+        "Montly Sub Event is Already Exists with Provided Name or Slug"
+      )
+    );
+  }
+
+  const monthlySubEvent = await MonthlySubEventListModel.create({
+    slug: slug,
+    name: name,
+    shortDescription: shortDescription,
+    metaTitle: metaTitle,
+    metaDescription: metaDescription,
+    metaKeywords: metaKeywords,
+    startDateTime: startDateTime,
+    endDateTime: endDateTime,
+    link: link,
+    contact: contact,
+    sequence: sequence,
+    content: content && JSON.parse(content),
+  });
+
+  res.status(200).json({
+    success: true,
+    monthlySubEvent,
+    message: "Monthly Sub Event List is Created Successfully",
+  });
+});
+
+// Controller To Get Monthy Sub Event List
+const getMonthlySubEventList = catchAsyncErrors(async (req, res, next) => {
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 5;
+
+  let monthlySubEventList = await MonthlySubEventListModel.find(query)
+    .limit(limit)
+    .skip(skip)
+    .sort({ createdAt: -1 });
+
+  const totalCount = await MonthlySubEventListModel.find(
+    query
+  ).countDocuments();
+
+  if (!monthlySubEventList) {
+    return next(
+      new ErrorHandler("No Monthly Sub Event List are Found or Fetched", 400)
+    );
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "All Monthly Sub Event List is Fetched Successfully",
+    monthlySubEventList,
+    currentPage: page,
+    limit: limit,
+    skip: skip,
+    totalPage: Math.ceil(totalCount / limit),
+    totalMonthlyEvents: totalCount,
+  });
+});
+
+// Controller To Get Single Montly Pooja Event List
+const getSingleMonthlySubEventList = catchAsyncErrors(
+  async (req, res, next) => {
+    const url = req.protocol + "://" + req.get("host");
+    const subEventId = req.params.subEventId;
+
+    let existingMonthlySubEvent = await MonthlySubEventListModel.findById(
+      subEventId
+    ).lean();
+
+    if (!existingMonthlySubEvent) {
+      return new ErrorHandler(
+        "Monthly Sub Event List Doesn't Existing or Found",
+        404
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Monthly Sub Event List is Fetched Successfully",
+      monthlyEventData: existingMonthlySubEvent,
+    });
+  }
+);
+
+//Controller To Update Monthly Sub Events
+const updateMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
+  const subEventId = req.params.subEventId;
+  let {
+    slug,
+    name,
+    shortDescription,
+    sequence,
+    startDateTime,
+    endDateTime,
+    metaTitle,
+    contact,
+    link,
+    metaDescription,
+    metaKeywords,
+    content,
+    active,
+  } = req.body;
+
+  // Fetch the existing Pooja List
+  const existingMonthlySubEvent = await MonthlySubEventListModel.findById(
+    subEventId
+  );
+  if (!existingMonthlySubEvent) {
+    return next(
+      new ErrorHandler("Existing Monthly Sub Event is Not Found", 400)
+    );
+  }
+
+  // Update Pooja List Details
+  if (name) existingMonthlySubEvent.name = name;
+  if (content) existingMonthlySubEvent.title = JSON.parse(content);
+  if (shortDescription)
+    existingMonthlySubEvent.shortDescription = shortDescription;
+  if (active !== null && active !== undefined)
+    existingMonthlySubEvent.active = active;
+  if (slug) existingMonthlySubEvent.slug = slug;
+  if (link) existingMonthlySubEvent.link = link;
+  if (contact) existingMonthlySubEvent.contact = link;
+  if (metaTitle) existingMonthlySubEvent.metaTitle = metaTitle;
+  if (metaDescription)
+    existingMonthlySubEvent.metaDescription = metaDescription;
+  if (metaKeywords) existingMonthlySubEvent.metaKeywords = metaKeywords;
+  if (sequence) existingMonthlySubEvent.sequence = sequence;
+  if (startDateTime) existingMonthlySubEvent.startDateTime = startDateTime;
+  if (endDateTime) existingMonthlySubEvent.endDateTime = endDateTime;
+
+  await existingMonthlySubEvent.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Monthly Pooja Sub Event is Updated Successfully",
+    existingMonthlySubEvent,
+  });
+});
+
+module.exports = {
+  createMonthlySubEvent,
+  getMonthlySubEventList,
+  getSingleMonthlySubEventList,
+  updateMonthlySubEvent,
+};
