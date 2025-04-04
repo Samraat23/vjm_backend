@@ -2,13 +2,17 @@ const mongoose = require("mongoose");
 const { languageSchema } = require("../../../utils/schema");
 
 const monthlyEventSchema = new mongoose.Schema({
-  title: {
+  name: {
     type: String,
     required: [true, "Please Provide a Valid Monthly Event Title "],
   },
   slug: {
     type: String,
     required: [true, "Please Provide a Valid Slug"],
+  },
+  title: {
+    en: String,
+    hi: String,
   },
   shortDescription: {
     type: String,
