@@ -147,6 +147,7 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
         sequence,
         eventId,
         active,
+        title
     } = req.body;
 
 
@@ -168,6 +169,7 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
     if (active !== null && active !== undefined)
         existingSliderEvent.active = active;
     if (sliderImageURL) existingSliderEvent.sliderImage = sliderImageURL;
+    if (title) existingSliderEvent.title=JSON.parse(title);
 
     await existingSliderEvent.save();
 
@@ -177,6 +179,15 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
         sliderEvent: existingSliderEvent,
     });
 });
+
+
+// const SliderEventUser = catchAsyncErrors(async (req, res, next) =>{
+//     const url = process.env.SERVER_URL;
+//     const language = req.query.selectedLanguage || "en";
+//     const slider = await SliderEventModel.findOne({});
+// });
+
+
 
 module.exports = {
     createSliderEvent,

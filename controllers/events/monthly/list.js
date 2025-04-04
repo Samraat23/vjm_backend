@@ -7,6 +7,7 @@ const createMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
   let {
     title,
     slug,
+    name,
     shortDescription,
     sequence,
     startDateTime,
@@ -17,21 +18,25 @@ const createMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
     eventLocation,
   } = req.body;
 
+
+  
+
   const existingMonthlyEvent = await MonthlyEvent.findOne({
-    title: title,
+    name: name,
     slug: slug,
   });
   if (existingMonthlyEvent) {
     return next(
       new ErrorHandler(
-        "Montly Event is Already Exists with Provided Title or Slug"
+        "Montly Event is Already Exists with Provided Name or Slug"
       )
     );
   }
-
+  
   const monthlyEvent = await MonthlyEvent.create({
-    title: title,
+    title: title && JSON.parse(title),
     slug: slug,
+    name: name,
     shortDescription: shortDescription,
     metaTitle: metaTitle,
     metaDescription: metaDescription,
@@ -125,6 +130,7 @@ const updateMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
   let {
     title,
     slug,
+    name,
     shortDescription,
     sequence,
     startDateTime,
@@ -143,7 +149,8 @@ const updateMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
   }
 
   // Update Pooja List Details
-  if (title) existingMonthlyEvent.title = title;
+  if (name) existingMonthlyEvent.name = name;
+  if (title) existingMonthlyEvent.title = JSON.parse(title);
   if (shortDescription)
     existingMonthlyEvent.shortDescription = shortDescription;
   if (active !== null && active !== undefined)
