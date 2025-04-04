@@ -181,6 +181,13 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
 });
 
 
+// const SliderEventUser = catchAsyncErrors(async (req, res, next) =>{
+//     const url = process.env.SERVER_URL;
+//     const language = req.query.selectedLanguage || "en";
+//     const slider = await SliderEventModel.findOne({});
+// });
+
+
 
 module.exports = {
     createSliderEvent,
