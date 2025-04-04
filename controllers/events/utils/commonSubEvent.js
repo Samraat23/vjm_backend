@@ -9,6 +9,7 @@ const createCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
 
     let {
         name,
+        sequence,
         eventId,
         active,
         content
@@ -37,6 +38,7 @@ const createCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
 
     const commonSubEvent = await commonSubEventModel.create({
         name: name,
+        sequence: sequence,
         thumbnailImage: thumbnailImageURL,
         eventId: eventId,
         active: active,
@@ -53,6 +55,7 @@ const createCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Get Common Sub Event List
 const getCommonSubEventList = catchAsyncErrors(async (req, res, next) => {
+    console.log("I am Comming")
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
@@ -136,6 +139,7 @@ const updateCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
     const commonId = req.params.commonId;
     let {
         name,
+        sequence,
         eventId,
         active,
         content
@@ -157,6 +161,7 @@ const updateCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
 
     // Update Common Sub Event Details
     if (name) existingCommonSubEvent.name = name;
+    if (sequence) existingCommonSubEvent.sequence = sequence;
     if (eventId) existingCommonSubEvent.eventId = eventId;
     if (active !== null && active !== undefined)
         existingCommonSubEvent.active = active;

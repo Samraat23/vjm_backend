@@ -8,6 +8,10 @@ const commonSubEventSchema = new mongoose.Schema({
         require: [true, "Name field is required"]
 
     },
+    sequence: {
+        type: Number,
+        default:0
+    },
     thumbnailImage: {
         type: String,
     },
