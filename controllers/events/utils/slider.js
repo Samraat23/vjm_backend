@@ -169,7 +169,7 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
     if (active !== null && active !== undefined)
         existingSliderEvent.active = active;
     if (sliderImageURL) existingSliderEvent.sliderImage = sliderImageURL;
-    if (title) existingSliderEvent.title=JSON.parse(title);
+    if (title) existingSliderEvent.title = JSON.parse(title);
 
     await existingSliderEvent.save();
 
@@ -181,11 +181,46 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
 });
 
 
-// const SliderEventUser = catchAsyncErrors(async (req, res, next) =>{
-//     const url = process.env.SERVER_URL;
-//     const language = req.query.selectedLanguage || "en";
-//     const slider = await SliderEventModel.findOne({});
-// });
+const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
+
+    const url = req.protocol + "://" + req.get("host");
+    const eventId = req.params.eventId;
+    const selectedLanguage = req.query.selectedLanguage || "en";
+    // const evendId = "67ecc794d5397fca82dad310"
+
+    const query = {
+        eventId: eventId,
+        active: true,
+    }
+    
+    const sliders = await SliderEventModel.find(query).lean();
+
+    console.log("sliders are:", sliders);
+
+    if (!sliders) {
+        return next(
+            new ErrorHandler("NO Slider is Found or Fetched", 404)
+        );
+    }
+
+    const formattedSlider = await Promise.all((sliders?.map(async (slider) => {
+        console.log("The slider value is:", slider)
+        const formattedData = {
+            ...slider,
+            sliderImage: slider?.sliderImage ? await getFullS3Url(slider?.sliderImage) : undefined,
+            title: slider?.title[selectedLanguage] || ""
+        }
+        return formattedData;
+    })))
+
+    res.status(200).json({
+        success: true,
+        message: "Sliders fetched for User Succesfully",
+        Sliders: formattedSlider
+    })
+});
+
+
 
 
 
@@ -194,4 +229,5 @@ module.exports = {
     getSliderEventList,
     getSingleSliderEvent,
     updateSliderEvent,
+    getUserSliderEvent
 };
