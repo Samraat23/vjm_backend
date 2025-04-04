@@ -192,7 +192,7 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
         eventId: eventId,
         active: true,
     }
-    
+
     const sliders = await SliderEventModel.find(query).lean();
 
     console.log("sliders are:", sliders);
@@ -219,9 +219,6 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
         Sliders: formattedSlider
     })
 });
-
-
-
 
 
 module.exports = {
