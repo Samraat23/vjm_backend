@@ -177,9 +177,54 @@ const updateCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
+//controller for the User of COmmon SUb Event
+const getUserCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
+
+    const url = req.protocol + "://" + req.get("host");
+    const eventId = req.params.eventId;
+    const selectedLanguage = req.query.selectedLanguage || "en";
+   
+
+    const query = {
+        eventId: eventId,
+        active: true,
+    }
+
+    const subEvents = await commonSubEventModel.find(query).lean();
+
+    console.log("common subs are:", subEvents);
+
+    if (!subEvents) {
+        return next(
+            new ErrorHandler("NO sub Events is Found or Fetched", 404)
+        );
+    }
+
+    const formattedSubEvent = await Promise.all(subEvents?.map(async (SubEvent) => {
+        console.log("The SubEvent value is:", SubEvent)
+        const formattedData = {
+            ...SubEvent,
+            thumbnailImage: SubEvent?.thumbnailImage ? await getFullS3Url(SubEvent?.thumbnailImage) : undefined,
+            content: {
+                title: SubEvent?.content?.title[selectedLanguage] || "",
+                shortDescription: SubEvent?.content?.title[selectedLanguage] || ""
+            }
+        }
+        return formattedData;
+    }));
+
+    res.status(200).json({
+        success: true,
+        message: "Common Sub Events fetched for User Succesfully",
+        CommonSubEvent: formattedSubEvent
+    })
+});
+
+
 module.exports = {
     createCommonSubEvent,
     getCommonSubEventList,
     getSingleCommonSubEvent,
     updateCommonSubEvent,
+    getUserCommonSubEvent
 };

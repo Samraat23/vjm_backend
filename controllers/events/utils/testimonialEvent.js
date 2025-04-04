@@ -148,9 +148,52 @@ const updateTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
+//Controller For User of Testimonial Events
+const getUserTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
+
+    const url = req.protocol + "://" + req.get("host");
+    const eventId = req.params.eventId;
+    const selectedLanguage = req.query.selectedLanguage || "en";
+   
+
+    const query = {
+        eventId: eventId,
+        active: true,
+    }
+
+    const Testimonials = await TestimonialEventModel.find(query).lean();
+
+
+    if (!Testimonials) {
+        return next(
+            new ErrorHandler("NO Testimonials Events is Found or Fetched", 404)
+        );
+    }
+
+    const formattedTestimonialEvent = await Promise.all(Testimonials?.map(async (Testimonial) => {
+        console.log("The Testimonial value is:", Testimonial)
+        const formattedData = {
+            ...Testimonial,
+            thumbnailImage: Testimonial?.thumbnailImage ? await getFullS3Url(Testimonial?.thumbnailImage) : undefined,
+            link:Testimonial?.link,
+            content: {
+                testifier: Testimonial?.content?.testifier[selectedLanguage] || "",
+            }
+        }
+        return formattedData;
+    }));
+
+    res.status(200).json({
+        success: true,
+        message: "Testimonial Events fetched for User Succesfully",
+        TestimonialEventUserData: formattedTestimonialEvent
+    })
+});
+
 module.exports = {
     createTestimonialEvent,
     getTestimonialEventList,
     getSingleTestimonialEvent,
     updateTestimonialEvent,
+    getUserTestimonialEvent
 };
