@@ -147,6 +147,7 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
         sequence,
         eventId,
         active,
+        title
     } = req.body;
 
 
@@ -168,6 +169,7 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
     if (active !== null && active !== undefined)
         existingSliderEvent.active = active;
     if (sliderImageURL) existingSliderEvent.sliderImage = sliderImageURL;
+    if (title) existingSliderEvent.title=JSON.parse(title);
 
     await existingSliderEvent.save();
 
@@ -177,6 +179,8 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
         sliderEvent: existingSliderEvent,
     });
 });
+
+
 
 module.exports = {
     createSliderEvent,
