@@ -9,6 +9,7 @@ const createMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
   let {
     slug,
     name,
+    eventId,
     shortDescription,
     sequence,
     startDateTime,
@@ -36,6 +37,7 @@ const createMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
   const monthlySubEvent = await MonthlySubEventListModel.create({
     slug: slug,
     name: name,
+    eventId: eventId,
     shortDescription: shortDescription,
     metaTitle: metaTitle,
     metaDescription: metaDescription,
@@ -60,6 +62,13 @@ const getMonthlySubEventList = catchAsyncErrors(async (req, res, next) => {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
 
+  const skip = (page - 1) * limit;
+
+  const eventId = req.params.eventId;
+  const query = {
+    eventId: eventId,
+  }
+
   let monthlySubEventList = await MonthlySubEventListModel.find(query)
     .limit(limit)
     .skip(skip)
@@ -83,7 +92,7 @@ const getMonthlySubEventList = catchAsyncErrors(async (req, res, next) => {
     limit: limit,
     skip: skip,
     totalPage: Math.ceil(totalCount / limit),
-    totalMonthlyEvents: totalCount,
+    totalMonthlySubEvents: totalCount,
   });
 });
 
@@ -91,11 +100,12 @@ const getMonthlySubEventList = catchAsyncErrors(async (req, res, next) => {
 const getSingleMonthlySubEventList = catchAsyncErrors(
   async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
-    const subEventId = req.params.subEventId;
+    const eventId = req.params.subEventId;
 
     let existingMonthlySubEvent = await MonthlySubEventListModel.findById(
-      subEventId
+      eventId
     ).lean();
+
 
     if (!existingMonthlySubEvent) {
       return new ErrorHandler(
@@ -107,14 +117,14 @@ const getSingleMonthlySubEventList = catchAsyncErrors(
     res.status(200).json({
       success: true,
       message: "Monthly Sub Event List is Fetched Successfully",
-      monthlyEventData: existingMonthlySubEvent,
+      monthlySubEventData: existingMonthlySubEvent,
     });
   }
 );
 
 //Controller To Update Monthly Sub Events
 const updateMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
-  const subEventId = req.params.subEventId;
+  const eventId = req.params.eventId;
   let {
     slug,
     name,
@@ -133,7 +143,7 @@ const updateMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
 
   // Fetch the existing Pooja List
   const existingMonthlySubEvent = await MonthlySubEventListModel.findById(
-    subEventId
+    eventId
   );
   if (!existingMonthlySubEvent) {
     return next(
