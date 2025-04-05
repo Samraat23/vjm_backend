@@ -18,6 +18,10 @@ const sliderSubEventSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "MonthlySubEventListModel",
     },
+    eventId:{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "MonthlyEvent",
+    },
     active: {
       type: Boolean,
       default: false,

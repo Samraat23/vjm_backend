@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../utils/schema");
+const { languageSchema } = require("../../utils/schema");
 
 
 const calenderSchema = new mongoose.Schema({
@@ -21,10 +21,6 @@ const calenderSchema = new mongoose.Schema({
         shortDescription:languageSchema,
     },
    
-     eventId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "MonthlyEvent"
-    },
     active: {
         type: Boolean,
         default: false,

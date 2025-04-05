@@ -7,7 +7,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 //Controller to Create the Slider Sub Event List
 const createSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
-  let { name, sequence, subEventId, active } = req.body;
+  let { name, sequence, eventId, subEventId } = req.body;
 
   let sliderImageURL;
 
@@ -28,17 +28,17 @@ const createSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-  const sliderEvent = await SliderSubEventModel.create({
+  const sliderSubEvent = await SliderSubEventModel.create({
     name: name,
     sliderImage: sliderImageURL,
     sequence: sequence,
+    eventId: eventId,
     subEventId: subEventId,
-    active: active,
   });
 
   res.status(200).json({
     success: true,
-    sliderEvent,
+    sliderSubEvent,
     message: "Slider Sub Event List is Created Successfully",
   });
 });
@@ -47,8 +47,12 @@ const createSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
 const getSliderSubEventList = catchAsyncErrors(async (req, res, next) => {
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
-
   const skip = (page - 1) * limit;
+
+  const subEventId = req.params.subEventId;
+  const query = {
+    subEventId: subEventId,
+  }
 
   let sliderSubEventList = await SliderSubEventModel.find(query)
     .limit(limit)
@@ -109,7 +113,7 @@ const getSingleSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
 //Controller To Update Slider Sub Event
 const updateSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
   const sliderId = req.params.sliderId;
-  let { name, sequence, subEventId, active } = req.body;
+  let { name, sequence, subEventId, active, eventId } = req.body;
 
   const existingSliderSubEvent = await SliderSubEventModel.findById(sliderId);
   if (!existingSliderSubEvent) {
@@ -126,6 +130,7 @@ const updateSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
   if (name) existingSliderSubEvent.name = name;
   if (sequence) existingSliderSubEvent.sequence = sequence;
   if (subEventId) existingSliderSubEvent.subEventId = subEventId;
+  if (eventId) existingSliderSubEvent.eventId = eventId;
   if (active !== null && active !== undefined)
     existingSliderSubEvent.active = active;
   if (sliderImageURL) existingSliderSubEvent.sliderImage = sliderImageURL;
