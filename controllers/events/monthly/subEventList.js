@@ -178,8 +178,52 @@ const updateMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+
+const getUserMonthlySubEventList = catchAsyncErrors(async (req, res, next) => {
+
+  const subEventId = req.params.subEventId;
+  const url = process.env.SERVER_URL;
+  const language = req.query.selectedLanguage || "en";
+  const query = {
+    subEventId: subEventId,
+    active: true,
+  }
+
+  let monthlySubEventList = await MonthlySubEventListModel.find(query)
+    .sort({ sequence: -1 });
+
+  if (!monthlySubEventList) {
+    return next(
+      new ErrorHandler("No Monthly Sub Event List are Found or Fetched", 400)
+    );
+  }
+
+
+  const formattedData = monthlySubEventList.map((event) => {
+    const formattedEvent = {
+      ...event._doc,
+      title: event.content.title[language],
+      location: event.content.location[language],
+      date: event.content.date[language],
+      time: event.content.time[language],
+    };
+    
+    delete formattedEvent.content;
+  
+    return formattedEvent;
+  });
+  
+
+  res.status(200).json({
+    success: true,
+    message: "All Monthly Sub Event List is Fetched Successfully",
+    data: formattedData,
+  });
+});
+
 module.exports = {
   createMonthlySubEvent,
+  getUserMonthlySubEventList,
   getMonthlySubEventList,
   getSingleMonthlySubEventList,
   updateMonthlySubEvent,
