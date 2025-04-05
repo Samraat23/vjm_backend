@@ -179,9 +179,53 @@ const updateSocialImpact = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
+//Controller For User of Social Impact Events
+const getUserSocialImpact = catchAsyncErrors(async (req, res, next) => {
+
+    const url = req.protocol + "://" + req.get("host");
+    const eventId = req.params.eventId;
+    const selectedLanguage = req.query.selectedLanguage || "en";
+   
+
+    const query = {
+        eventId: eventId,
+        active: true,
+    }
+
+    const impacts = await socialImpactModel.find(query).lean();
+
+
+    if (!impacts) {
+        return next(
+            new ErrorHandler("NO Social Impact Events is Found or Fetched", 404)
+        );
+    }
+
+    const formattedSocialImpactEvent = await Promise.all(impacts?.map(async (Impact) => {
+      
+        const formattedData = {
+            ...Impact,
+            name:Impact?.name,
+            thumbnailImage: Impact?.thumbnailImage ? await getFullS3Url(Impact?.thumbnailImage) : undefined,
+            content: {
+                title: Impact?.content?.title[selectedLanguage] || "",
+            }
+        }
+        return formattedData;
+    }));
+
+    res.status(200).json({
+        success: true,
+        message: "Social Impact Events fetched for User Succesfully",
+        SocialImpactEventUserData: formattedSocialImpactEvent
+    })
+});
+
+
 module.exports = {
     createSocialImpact,
     getSocialImpactList,
     getSingleSocialImpact,
     updateSocialImpact,
+    getUserSocialImpact
 };

@@ -1,13 +1,36 @@
 const mongoose = require("mongoose");
 
-const subMonthlyEventScheduleSchema = new mongoose.Schema(
+const subEventScheduleSchema = new mongoose.Schema(
   {
-    
+    name: { type: String },
+    sequence: {
+      type: Number,
+    },
+    active: { type: boolean },
+    logoImage: { type: String },
+    eventId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "MonthlyEvent",
+    },
+    subEventId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "MonthlySubEventListModel",
+    },
+    content: {
+      title: languageSchema,
+      location: languageSchema,
+      dateTime: languageSchema,
+    },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
+const SubEventScheduleModel =
+  mongoose.models.SubEventScheduleModel ||
+  mongoose.model(
+    "SubEventScheduleModel",
+    subEventScheduleSchema,
+    "sub_events_schedule_lists"
+  );
 
-const SubMonthlyEventScheduleModel  =  mongoose.models.SubMonthlyEventScheduleModel
+module.exports = SubEventScheduleModel;
