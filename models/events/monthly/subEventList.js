@@ -20,6 +20,11 @@ const monthlySubEventListSchema = new mongoose.Schema(
     startDateTime: {
       type: Date,
     },
+    eventId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "MonthlyEvent",
+      required: [true, "Please Provide a Valid Event ID"],
+    },
     endDateTime: {
       type: Date,
     },
@@ -34,6 +39,10 @@ const monthlySubEventListSchema = new mongoose.Schema(
     },
     metaKeywords: {
       type: String,
+    },
+    active: {
+      type: Boolean,
+      default: false,
     },
     contact: {
       type: String,

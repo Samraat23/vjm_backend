@@ -12,8 +12,8 @@ const uploadFields = uploadAWS.fields([]);
 
 // Monthly Sub Event List
 router.route("/create").post(uploadFields, createMonthlySubEvent);
-router.route("/all").get(getMonthlySubEventList);
-router.route("/update/:subEventId").put(uploadFields, updateMonthlySubEvent);
+router.route("/all/:eventId").get(getMonthlySubEventList);
+router.route("/update/:eventId").put(uploadFields, updateMonthlySubEvent);
 router.route("/get/:subEventId").get(getSingleMonthlySubEventList);
 
 module.exports = router;

@@ -13,7 +13,7 @@ const uploadFields = uploadAWS.fields([{ name: "sliderImage", maxCount: 5 }]);
 
 // Slider Sub Event List routes
 router.route("/create").post(uploadFields, createSliderSubEvent);
-router.route("/all").get(getSliderSubEventList);
+router.route("/all/:subEventId").get(getSliderSubEventList);
 router.route("/update/:sliderId").put(uploadFields, updateSliderSubEvent);
 router.route("/get/:sliderId").get(getSingleSliderSubEvent);
 
