@@ -1,7 +1,7 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { CalenderModel } = require("../../../models/events/utils/calender");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
+const { CalenderModel } = require("../../models/calendar/calendar");
+const ErrorHandler = require("../../utils/errorHandler");
+
 
 //Controller to Create the Calendar
 const createCalender = catchAsyncErrors(async (req, res, next) => {
@@ -10,7 +10,6 @@ const createCalender = catchAsyncErrors(async (req, res, next) => {
         startDateTime,
         endDateTime,
         content,
-        eventId,
         active,
     } = req.body;
 
@@ -30,7 +29,6 @@ const createCalender = catchAsyncErrors(async (req, res, next) => {
         startDateTime: startDateTime,
         endDateTime: endDateTime,
         content: content && JSON.parse(content),
-        eventId: eventId,
         active: active,
     });
 
@@ -118,7 +116,6 @@ const updateCalender = catchAsyncErrors(async (req, res, next) => {
         startDateTime,
         endDateTime,
         content,
-        eventId,
         active,
     } = req.body;
 
@@ -130,7 +127,6 @@ const updateCalender = catchAsyncErrors(async (req, res, next) => {
     if (name) existingCalender.name = name;
     if (startDateTime) existingCalender.startDateTime = startDateTime;
     if (endDateTime) existingCalender.endDateTime = endDateTime;
-    if (eventId) existingCalender.eventId = eventId;
     if (active !== null && active !== undefined)
         existingCalender.active = active;
     if (content) existingCalender.content = JSON.parse(content);

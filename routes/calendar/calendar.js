@@ -1,6 +1,6 @@
 const express = require("express");
-const uploadAWS = require("../../../middlewares/s3Config");
-const { createCalender, getCalenderList, updateCalender, getSingleCalender } = require("../../../controllers/events/utils/calender");
+const uploadAWS = require("../../middlewares/s3Config");
+const {createCalender, updateCalender, getCalenderList, getSingleCalender} =require("../../controllers/calendar/calendar")
 
 
 
