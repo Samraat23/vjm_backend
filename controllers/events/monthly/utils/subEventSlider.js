@@ -1,9 +1,9 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const {
   SliderSubEventModel,
-} = require("../../../models/events/utils/subEventSlider");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+} = require("../../../../models/events/monthly/utils/subEventSlider");
+const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const ErrorHandler = require("../../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 //Controller to Create the Slider Sub Event List
 const createSliderSubEvent = catchAsyncErrors(async (req, res, next) => {

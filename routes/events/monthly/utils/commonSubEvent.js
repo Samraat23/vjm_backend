@@ -1,6 +1,7 @@
 const express = require("express");
-const { createCommonSubEvent, getCommonSubEventList, updateCommonSubEvent, getSingleCommonSubEvent, getUserCommonSubEvent } = require("../../../controllers/events/utils/commonSubEvent");
-const uploadAWS = require("../../../middlewares/s3Config");
+const { createCommonSubEvent, getCommonSubEventList, updateCommonSubEvent, getSingleCommonSubEvent, getUserCommonSubEvent } = require("../../../../controllers/events/monthly/utils/commonSubEvent");
+const uploadAWS = require("../../../../middlewares/s3Config");
+
 
 
 
@@ -16,6 +17,6 @@ router.route("/create").post(uploadFields, createCommonSubEvent);
 router.route("/all").get(getCommonSubEventList);
 router.route("/update/:commonId").put(uploadFields, updateCommonSubEvent);
 router.route("/get/:commonId").get(getSingleCommonSubEvent);
-router.route("/user/get/:eventId").get(getUserCommonSubEvent);
+router.route("/user/get/:slug").get(getUserCommonSubEvent);
 
 module.exports = router;

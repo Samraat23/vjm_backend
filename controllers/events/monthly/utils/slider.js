@@ -1,8 +1,8 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { MonthlyEvent } = require("../../../models/events/monthly/list");
-const { SliderEventModel } = require("../../../models/events/utils/slider");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const { MonthlyEvent } = require("../../../../models/events/monthly/list")
+const { SliderEventModel } = require("../../../../models/events/monthly/utils/slider");
+const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const ErrorHandler = require("../../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 
 

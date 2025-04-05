@@ -91,16 +91,14 @@ const calendarRoutes = require("./routes/calendar/calendar");
 
 //Event Routes
 const monthlyEventRoutes = require("./routes/events/monthly/list");
-const monthlySubEventRoutes = require("./routes/events/monthly/monthlySubEvent");
-const subEventSliderRoutes = require("./routes/events/utils/subEventSlider");
 const annuallyEventRoutes = require("./routes/events/annually/list");
-const upcomingProgramRoutes = require("./routes/events/utils/upcomingProgram");
-const sliderEventRoutes = require("./routes/events/utils/slider");
-const commonSubEventRoutes = require("./routes/events/utils/commonSubEvent");
-const faqEventRoutes = require("./routes/events/utils/faqEvent");
-const testimonialEventRoutes = require("./routes/events/utils/testimonialEvent");
-const socialImpactRoutes = require("./routes/events/utils/socialImpact");
-const galleyEventRoutes = require("./routes/events/utils/gallery");
+const upcomingProgramRoutes = require("./routes/events/monthly/utils/upcomingProgram");
+const sliderEventRoutes = require("./routes/events/monthly/utils/slider");
+const commonSubEventRoutes = require("./routes/events/monthly/utils/commonSubEvent");
+const faqEventRoutes = require("./routes/events/monthly/utils/faqEvent");
+const testimonialEventRoutes = require("./routes/events/monthly/utils/testimonialEvent");
+const socialImpactRoutes = require("./routes/events/monthly/utils/socialImpact");
+const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
 const monthlyEventConfigRoutes = require("./routes/configPages/events/monthlyMainPage");
 
 //Setting Routes
@@ -198,8 +196,6 @@ app.use("/api/V1/calendar-events", calendarRoutes);
 
 // Event Routes
 app.use("/api/V1/monthly-events", monthlyEventRoutes);
-app.use("/api/V1/monthly-sub-events", monthlySubEventRoutes);
-app.use("/api/V1/sub-event-slider", subEventSliderRoutes);
 app.use("/api/V1/annually-events", annuallyEventRoutes);
 app.use("/api/V1/slider-events", sliderEventRoutes);
 app.use("/api/V1/upcoming-program-events", upcomingProgramRoutes);

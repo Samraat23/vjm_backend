@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../utils/schema");
+const { languageSchema } = require("../../../../utils/schema");
+
 
 
 const upcomingProgramSchema = new mongoose.Schema({

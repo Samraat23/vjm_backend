@@ -1,7 +1,8 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { UpcomingProgram } = require("../../../models/events/utils/upcomingProgram");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const ErrorHandler = require("../../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+const { UpcomingProgram } = require("../../../../models/events/monthly/utils/upcomingProgram");
+const { MonthlyEvent } = require("../../../../models/events/monthly/list");
 
 //Controller to Create the Upcoming Program
 const createUpcomingProgram = catchAsyncErrors(async (req, res, next) => {
@@ -158,9 +159,60 @@ const updateUpcomingProgram = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
+//Controller For User of Upcoming Programs
+const getUserUpcomingProgram = catchAsyncErrors(async (req, res, next) => {
+    const slug = req.params.slug;
+
+    const existingMonthlyEvent = await MonthlyEvent.findOne({slug: slug});
+    console.log("The existingMonth Event Value is:", existingMonthlyEvent);
+
+    if(!existingMonthlyEvent){
+        return next(new ErrorHandler("No Monthly Event is Found with the Provided slug"), 404);
+    }
+
+    const selectedLanguage = req.query.selectedLanguage || "en";
+
+    const query = {
+        eventId: existingMonthlyEvent?._id,
+        active: true,
+    }
+
+    const upcomingPrograms = await UpcomingProgram.find(query).lean();
+
+    if (!upcomingPrograms) {
+        return next(
+            new ErrorHandler("NO Upcoming Programs Found or Fetched", 404)
+        );
+    }
+
+    const formattedUpcomingPrograms = await Promise.all(upcomingPrograms?.map(async (program) => {
+        console.log("The Upcoming Program value is:", program)
+        const formattedData = {
+            ...program,
+            link: program?.link,
+            dateTime: program?.dateTime,
+            sequence: program?.sequence,
+            program: {
+                title: program?.program?.title[selectedLanguage] || "",
+                location: program?.program?.location[selectedLanguage] || "",
+                date: program?.program?.date[selectedLanguage] || "",
+                time: program?.program?.time[selectedLanguage] || "",
+            }
+        }
+        return formattedData;
+    }));
+
+    res.status(200).json({
+        success: true,
+        message: "Upcoming Programs fetched for User Successfully",
+        UpcomingProgramsUserData: formattedUpcomingPrograms
+    })
+});
+
 module.exports = {
     createUpcomingProgram,
     getUpcomingProgramList,
     getSingleUpcomingProgram,
     updateUpcomingProgram,
+    getUserUpcomingProgram
 };

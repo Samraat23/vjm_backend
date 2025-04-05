@@ -1,19 +1,23 @@
 const mongoose = require("mongoose");
+const { languageSchema } = require("../../../../utils/schema");
 
 
 
-const gallerySchema = new mongoose.Schema({
+const socialImpactSchema = new mongoose.Schema({
     name: {
         type: String,
         require: [true, "Name field is required"]
 
     },
-    galleryImage: {
+    thumbnailImage: {
         type: String,
     },
     sequence: {
         type: Number,
         default: 0
+    },
+    content: {
+        title: languageSchema,
     },
     eventId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -27,9 +31,9 @@ const gallerySchema = new mongoose.Schema({
     timestamps: true
 })
 
-const galleryModel =
-    mongoose.models.galleryModel ||
-    mongoose.model("galleryModel", gallerySchema, "gallery_event_list");
+const socialImpactModel =
+    mongoose.models.socialImpactModel ||
+    mongoose.model("socialImpactModel", socialImpactSchema, "social_impact_event_list");
 
-module.exports = { galleryModel };
+module.exports = { socialImpactModel };
 

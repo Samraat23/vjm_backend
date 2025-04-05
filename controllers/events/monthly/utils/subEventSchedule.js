@@ -1,6 +1,8 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const SubEventScheduleModel = require("../../../models/events/utils/subEventSchedule");
-const ErrorHandler = require("../../../utils/errorHandler");
+
+const SubEventScheduleModel = require("../../../../models/events/monthly/utils/subEventSchedule");
+const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const ErrorHandler = require("../../../../utils/errorHandler");
+
 
 //Controller to Create the Monthly Sub Event List
 const createSubEventSchedule = catchAsyncErrors(async (req, res, next) => {

@@ -1,6 +1,8 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { TestimonialEventModel } = require("../../../models/events/utils/testimonialEvent");
-const ErrorHandler = require("../../../utils/errorHandler");
+const { TestimonialEventModel } = require("../../../../models/events/monthly/utils/testimonialEvent");
+const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const ErrorHandler = require("../../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+const { MonthlyEvent } = require("../../../../models/events/monthly/list");
 
 // Controller to Create the Testimonial Event
 const createTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
@@ -151,13 +153,20 @@ const updateTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
 //Controller For User of Testimonial Events
 const getUserTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
 
-    const url = req.protocol + "://" + req.get("host");
-    const eventId = req.params.eventId;
+    const slug = req.params.slug;
+
+    const existingMonthlyEvent = await MonthlyEvent.findOne({slug: slug});
+    console.log("The existingMonth Event Value is:", existingMonthlyEvent);
+
+    if(!existingMonthlyEvent){
+        return next(new ErrorHandler("No Monthly Event is Found with the Provided slug"), 404);
+    }
+
     const selectedLanguage = req.query.selectedLanguage || "en";
-   
+    // const evendId = "67ecc794d5397fca82dad310"
 
     const query = {
-        eventId: eventId,
+        eventId: existingMonthlyEvent?._id,
         active: true,
     }
 

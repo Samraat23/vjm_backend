@@ -1,22 +1,23 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../utils/schema");
+const { languageSchema } = require("../../../../utils/schema");
 
 
-const sliderEventSchema = new mongoose.Schema({
+const faqEventSchema = new mongoose.Schema({
     name: {
         type: String,
         require:[true,"Name field is required"]
         
     },
-    sliderImage:{
-        type:String,
-    },
     sequence: {
         type: Number,
         default:0
     },
-    title: languageSchema,
-    eventId: {
+    content:{
+        question:languageSchema,
+        answer:languageSchema,
+    },
+   
+     eventId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "MonthlyEvent"
     },
@@ -28,9 +29,11 @@ const sliderEventSchema = new mongoose.Schema({
     timestamps: true
 })
 
-const SliderEventModel =
-  mongoose.models.SliderEventModel ||
-  mongoose.model("SliderEventModel", sliderEventSchema, "slider_events_lists");
+const FAQEventModel =
+  mongoose.models.FAQEventModel ||
+  mongoose.model("FAQEventModel", faqEventSchema, "faq_event_lists");
 
-module.exports = { SliderEventModel };
+module.exports = { FAQEventModel };
+
+
 
