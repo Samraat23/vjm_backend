@@ -139,9 +139,54 @@ const updateFAQEvent = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
+//Controller For User of FAQ Events
+const getUserFAQEvent = catchAsyncErrors(async (req, res, next) => {
+
+    const url = req.protocol + "://" + req.get("host");
+    const eventId = req.params.eventId;
+    const selectedLanguage = req.query.selectedLanguage || "en";
+
+
+    const query = {
+        eventId: eventId,
+        active: true,
+    }
+
+    const faqs = await FAQEventModel.find(query).lean();
+
+
+    if (!faqs) {
+        return next(
+            new ErrorHandler("NO Faqs Events is Found or Fetched", 404)
+        );
+    }
+
+    const formattedFAQEvent = await Promise.all(faqs?.map(async (faq) => {
+        console.log("The faq value is:", faq)
+        const formattedData = {
+            ...faq,
+            name: faq?.name,
+            content: {
+                question: faq?.content?.question[selectedLanguage] || "",
+                answer: faq?.content?.answer[selectedLanguage] || ""
+            }
+        }
+        
+        return formattedData;
+    }));
+
+    res.status(200).json({
+        success: true,
+        message: "FAQ Events fetched for User Succesfully",
+        FAQEventUserData: formattedFAQEvent
+    })
+});
+
+
 module.exports = {
     createFAQEvent,
     getFAQEventList,
     getSingleFAQEvent,
     updateFAQEvent,
+    getUserFAQEvent
 };

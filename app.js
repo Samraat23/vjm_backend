@@ -88,6 +88,7 @@ const poojaConfigPageRoutes = require("./routes/configPages/yugrishiPoojaCenter/
 
 //Event Routes
 const monthlyEventRoutes = require("./routes/events/monthly/list");
+const annuallyEventRoutes = require("./routes/events/annually/list");
 const upcomingProgramRoutes = require("./routes/events/utils/upcomingProgram");
 const sliderEventRoutes = require("./routes/events/utils/slider");
 const calenderRoutes = require("./routes/events/utils/calender");
@@ -190,6 +191,7 @@ app.use("/api/V1/order", orderRoutes);
 
 // Event Routes
 app.use("/api/V1/monthly-events", monthlyEventRoutes);
+app.use("/api/V1/annually-events", annuallyEventRoutes);
 app.use("/api/V1/slider-events", sliderEventRoutes);
 app.use("/api/V1/upcoming-program-events", upcomingProgramRoutes);
 app.use("/api/V1/calender-events", calenderRoutes);
@@ -197,7 +199,7 @@ app.use("/api/V1/common-sub-events", commonSubEventRoutes);
 app.use("/api/V1/faq-events", faqEventRoutes);
 app.use("/api/V1/testimonial-events", testimonialEventRoutes);
 app.use("/api/V1/social-impact-events", socialImpactRoutes);
-app.use("/api/V1/gallery-events", galleyEventRoutes);;
+app.use("/api/V1/gallery-events", galleyEventRoutes);
 app.use("/api/V1/monthly-event-config", monthlyEventConfigRoutes);
 
 // Middle ware for Errors
