@@ -174,10 +174,51 @@ const updateGallery = catchAsyncErrors(async (req, res, next) => {
       gallery: existingGallery,
     });
 });
+
+//Controller For User of Gallery Events
+const getUserGallery = catchAsyncErrors(async (req, res, next) => {
+
+
+    const url = req.protocol + "://" + req.get("host");
+    const eventId = req.params.eventId;
+    const selectedLanguage = req.query.selectedLanguage || "en";
+   
+
+    const query = {
+        eventId: eventId,
+        active: true,
+    }
+
+    const galleries = await galleryModel.find(query).lean();
+
+
+    if (!galleries) {
+        return next(
+            new ErrorHandler("NO Galleries Events is Found or Fetched", 404)
+        );
+    }
+
+    const formattedGalleryEvent = await Promise.all(galleries?.map(async (Gallery) => {
+       
+        const formattedData = {
+            ...Gallery,
+            name:Gallery?.name,
+            galleryImage: Gallery?.galleryImage ? await getFullS3Url(Gallery?.galleryImage) : undefined,
+        }
+        return formattedData;
+    }));
+
+    res.status(200).json({
+        success: true,
+        message: "Gallery Events fetched for User Succesfully",
+        GalleryEventUserData: formattedGalleryEvent
+    })
+});
   
 module.exports = {
     createGallery,
     getGalleryList,
     getSingleGallery,
     updateGallery,
+    getUserGallery
 };

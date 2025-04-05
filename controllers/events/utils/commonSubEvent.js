@@ -55,7 +55,7 @@ const createCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Get Common Sub Event List
 const getCommonSubEventList = catchAsyncErrors(async (req, res, next) => {
-    console.log("I am Comming")
+
     const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
