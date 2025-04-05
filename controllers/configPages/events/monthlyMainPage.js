@@ -3,6 +3,7 @@ const {
   MonthlyEventConfigModel,
 } = require("../../../models/configPages/event/monthlyMainPage");
 const FeaturedStoriesConfig = require("../../../models/configPages/news/featuredStories");
+const { MonthlyEvent } = require("../../../models/events/monthly/list");
 const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
@@ -144,10 +145,12 @@ const getMonthlyEventPageConfig = catchAsyncErrors(async (req, res, next) => {
       );
     }
   }
-  
+
   if (monthlyEventConfig?.gallerySection) {
     if (monthlyEventConfig?.gallerySection?.logoImage) {
-      monthlyEventConfig.gallerySection.logoImage = await getFullS3Url(monthlyEventConfig?.gallerySection?.logoImage);
+      monthlyEventConfig.gallerySection.logoImage = await getFullS3Url(
+        monthlyEventConfig?.gallerySection?.logoImage
+      );
     }
   }
 
@@ -158,7 +161,55 @@ const getMonthlyEventPageConfig = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+// Get Monthly Page Config For the User
+
+const getMonthlyEventConfigBasedOnSlugForUser = catchAsyncErrors(
+  async (req, res, next) => {
+    const eventSlug = req.params.eventSlug;
+
+    const existingEvent = await MonthlyEvent.findOne({
+      slug: eventSlug,
+      active: true,
+    });
+
+    console.log("The existingEvent value is:", existingEvent);
+
+    if (!existingEvent) {
+      return new ErrorHandler("No Event is Found with Provided Slug");
+    }
+
+    // Found the mainPage Monthly Event Config
+
+    const monthlyEventConfigData = await MonthlyEventConfigModel.find({
+      eventId: existingEvent?._id,
+    });
+
+    // Transform the config data
+    const transformedData = monthlyEventConfigData.map((configItem) => {
+      return Object.entries(configItem.toObject()).reduce(
+        (acc, [key, value]) => {
+          if (value?.active === false) {
+            acc[key] = { active: false };
+          } else if (value?.active === true) {
+            acc[key] = value;
+          }
+          return acc;
+        },
+        {}
+      );
+    });
+
+    // Send response
+    return res.status(200).json({
+      success: true,
+      message: "Event Config Page Details are Fetched Successfully",
+      data: transformedData,
+    });
+  }
+);
+
 module.exports = {
   createOrUpdateMonthlyEventPageConfig,
   getMonthlyEventPageConfig,
+  getMonthlyEventConfigBasedOnSlugForUser,
 };
