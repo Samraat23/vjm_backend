@@ -6,7 +6,7 @@ const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 //Controller to Create the About Event List
 const createAboutEvent = catchAsyncErrors(async (req, res, next) => {
-  let { name, sequence, active, title, subTitle, description, quotes, eventId } = req.body;
+  let { name, sequence, active, title, subTitle, description, quotes, imageAlignment, isCenterAligned, positon, eventId } = req.body;
 
   let sideImageURL;
 
@@ -65,6 +65,9 @@ const createAboutEvent = catchAsyncErrors(async (req, res, next) => {
     description,
     subTitle,
     quotes,
+    imageAlignment,
+    isCenterAligned,
+    positon
   });
 
   res.status(200).json({
@@ -157,7 +160,20 @@ const getSingleAboutEvent = catchAsyncErrors(async (req, res, next) => {
 //Controller To Update About Event
 const updateAboutEvent = catchAsyncErrors(async (req, res, next) => {
   const aboutId = req.params.aboutId;
-  let { name, sequence, eventId, active, title, description, subTitle, quotes} = req.body;
+  let {
+    name,
+    sequence,
+    eventId,
+    active,
+    title,
+    description,
+    subTitle,
+    quotes,
+    imageAlignment,
+    isCenterAligned,
+    position
+  } = req.body;
+  
 
   const existingAboutEvent = await AboutEventModel.findById(aboutId);
   if (!existingAboutEvent) {
@@ -193,6 +209,15 @@ const updateAboutEvent = catchAsyncErrors(async (req, res, next) => {
   if (quotes) {
     existingAboutEvent.date =
       typeof quotes === "string" ? JSON.parse(quotes) : quotes;
+  }
+  if(imageAlignment){
+    existingAboutEvent.imageAlignment = imageAlignment;
+  }
+  if(isCenterAligned){
+    existingAboutEvent.isCenterAligned = isCenterAligned;
+  }
+  if(position){
+    existingAboutEvent.position = position;
   }
 
   await existingAboutEvent.save();
@@ -239,12 +264,11 @@ const getUserAboutEvent = catchAsyncErrors(async (req, res, next) => {
       console.log("The about value is:", about);
       const formattedData = {
         ...about,
-        aboutImage: about?.sideImage
+        sideImage: about?.sideImage
           ? await getFullS3Url(about?.aboutImage)
           : undefined,
         title: about?.title[selectedLanguage] || "",
         description: about?.description[selectedLanguage] || "",
-        date: about?.date[selectedLanguage] || "",
         
       };
       return formattedData;

@@ -22,6 +22,19 @@ const aboutEventSchema = new mongoose.Schema(
     sideImage: {
       type: String,
     },
+    imageAlignment: {
+      type: String,
+      enum: ['left', 'right', 'center'],
+      default: 'right',
+    },
+    isCenterAligned: {
+      type: Boolean,
+    },
+    position: {
+      type: String,
+      enum: ['top', 'bottom'],
+      default: 'bottom',
+    },    
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "SpecialEvent",
