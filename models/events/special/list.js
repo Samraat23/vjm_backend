@@ -1,0 +1,52 @@
+const mongoose = require("mongoose");
+const { languageSchema } = require("../../../utils/schema");
+
+const specialEventSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: [true, "Please Provide a Valid special Event Title "],
+  },
+  slug: {
+    type: String,
+    required: [true, "Please Provide a Valid Slug"],
+  },
+  title: {
+    en: String,
+    hi: String,
+  },
+  shortDescription: {
+    type: String,
+  },
+  sequence: {
+    type: Number,
+  },
+  startDateTime: {
+    type: Date,
+  },
+  endDateTime: {
+    type: Date,
+  },
+  metaTitle: {
+    type: String,
+  },
+  metaDescription: {
+    type: String,
+  },
+  metaKeywords: {
+    type: String,
+  },
+  eventLocation: languageSchema,
+  active: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+specialEventSchema.index({ title: true });
+specialEventSchema.index({ slug: true }, { unique: true });
+
+const specialEvent =
+  mongoose.models.specialEvent ||
+  mongoose.model("SpecialEvent", specialEventSchema, "special_events_lists");
+
+module.exports = { specialEvent };
