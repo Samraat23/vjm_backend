@@ -1,7 +1,5 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const {
-  SliderSubEventModel,
-} = require("../../../models/events/utils/subEventSlider");
+const { SliderSubEventModel } = require("../../../models/events/utils/subEventSlider");
 const ErrorHandler = require("../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
