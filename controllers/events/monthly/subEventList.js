@@ -2,10 +2,12 @@ const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const {
   MonthlySubEventListModel,
 } = require("../../../models/events/monthly/subEventList");
+const EventSpeakingModel = require("../../../models/events/monthly/utils/eventSpeaking");
 const SubEventScheduleModel = require("../../../models/events/monthly/utils/subEventSchedule");
 const {
   SliderSubEventModel,
 } = require("../../../models/events/monthly/utils/subEventSlider");
+const { SubGalleryModel } = require("../../../models/events/monthly/utils/subGalleryEvent");
 const ErrorHandler = require("../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
@@ -241,7 +243,8 @@ const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
 
     let sliderData = [];
     let scheduleData = [];
-    let speakerListData = [];
+    let speakerData = [];
+    let galleryData = [];
 
     const existingMonthlySubEvent = await MonthlySubEventListModel.findOne({
       slug: slug,
@@ -329,14 +332,37 @@ const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
                 ? schedule.content.dateTime[selectedLanguage]
                 : "",
           },
-          logoImage: schedule?.logoImage && await getFullS3Url(schedule?.logoImage) 
+          logoImage:
+            schedule?.logoImage && (await getFullS3Url(schedule?.logoImage)),
         }))
       );
     }
 
-
     // Who Speaking Section
-    const existingSpeakerList = await EventSpeakingModel.find({});
+    const existingSpeakerList = await EventSpeakingModel.find({
+      subEventId: existingMonthlySubEvent?._id,
+      active: true,
+    }).lean();
+
+    speakerData = await Promise.all(
+      existingSpeakerList?.map(async (speaker) => ({
+        ...speaker,
+        content: {
+          title:
+            speaker?.content?.title && speaker?.content?.title[selectedLanguage]
+              ? speaker?.content?.title[selectedLanguage]
+              : "",
+        },
+        logoImage:
+          speaker?.logoImage && (await getFullS3Url(speaker?.logoImage)),
+      }))
+    );
+
+    // Gallery Section Data
+    const existingGalleryList = await SubGalleryModel.find({
+      subEventId: existingMonthlySubEvent?._id,
+      active: true,
+    }).lean();
 
     return res.status(200).json({
       success: true,
@@ -344,6 +370,8 @@ const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
       data: existingMonthlySubEventData,
       sliderData: sliderData,
       scheduleData: scheduleData,
+      speakerData: speakerData,
+      galleryData: existingGalleryList,
     });
   }
 );
