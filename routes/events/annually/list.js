@@ -9,6 +9,7 @@ const {
 } = require("../../../controllers/events/annually/list");
 
 const {createHeaderEvent, getAllHeaderList, getSingleHeaderList, UpdateHeader } = require("../../../controllers/events/annually/utils/header");
+const { createOverviewEvent, getAllOverviewList, getSingleOverviewList, UpdateOverview } = require("../../../controllers/events/annually/utils/Overview");
 
 const router = express.Router();
 
@@ -27,5 +28,11 @@ router.route("/header/create").post(createHeaderEvent);
 router.route("/header/all").get(getAllHeaderList);
 router.route("/header/get/:eventId").get(getSingleHeaderList);
 router.route("/header/update/:eventId").put(UpdateHeader);
+
+// Overview List
+router.route("/overview/create").post(uploadFields,createOverviewEvent);
+router.route("/overview/all").get(getAllOverviewList);
+router.route("/overview/get/:eventId").get(getSingleOverviewList);
+router.route("/overview/update/:eventId").put(uploadFields, UpdateOverview);
 
 module.exports = router;
