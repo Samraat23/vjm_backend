@@ -24,6 +24,7 @@ const aboutEventContentSchema = new mongoose.Schema(
     startDate: { type: languageSchema, default: {} },
     endDate: { type: languageSchema, default: {} },
     eventLocation: { type: languageSchema, default: {} },
+    eventTime: { type: languageSchema, default: {} },
     buttonLink: { type: String, default: "" },
     buttonLabel: { type: languageSchema, default: {} },
   },
