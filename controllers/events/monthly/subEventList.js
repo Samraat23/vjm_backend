@@ -71,7 +71,7 @@ const getMonthlySubEventList = catchAsyncErrors(async (req, res, next) => {
   const eventId = req.params.eventId;
   const query = {
     eventId: eventId,
-  }
+  };
 
   let monthlySubEventList = await MonthlySubEventListModel.find(query)
     .limit(limit)
@@ -109,7 +109,6 @@ const getSingleMonthlySubEventList = catchAsyncErrors(
     let existingMonthlySubEvent = await MonthlySubEventListModel.findById(
       eventId
     ).lean();
-
 
     if (!existingMonthlySubEvent) {
       return new ErrorHandler(
@@ -186,53 +185,78 @@ const updateMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+// Controller to get the Sub Event List based on the Event Id
+const getMonthlySubEventListBasedOnEventId = catchAsyncErrors(
+  async (req, res, next) => {
+    const eventId = req.params.eventId;
+    const selectedLanguage = req.query.selectedLanguage || "en";
 
-const getUserMonthlySubEventList = catchAsyncErrors(async (req, res, next) => {
-
-  const subEventId = req.params.subEventId;
-  const url = process.env.SERVER_URL;
-  const language = req.query.selectedLanguage || "en";
-  const query = {
-    subEventId: subEventId,
-    active: true,
-  }
-
-  let monthlySubEventList = await MonthlySubEventListModel.find(query)
-    .sort({ sequence: -1 });
-
-  if (!monthlySubEventList) {
-    return next(
-      new ErrorHandler("No Monthly Sub Event List are Found or Fetched", 400)
-    );
-  }
-
-
-  const formattedData = monthlySubEventList.map((event) => {
-    const formattedEvent = {
-      ...event._doc,
-      title: event.content.title[language],
-      location: event.content.location[language],
-      date: event.content.date[language],
-      time: event.content.time[language],
+    const query = {
+      eventId: eventId,
+      active: true,
     };
-    
-    delete formattedEvent.content;
-  
-    return formattedEvent;
-  });
-  
 
-  res.status(200).json({
-    success: true,
-    message: "All Monthly Sub Event List is Fetched Successfully",
-    data: formattedData,
-  });
-});
+    let monthlySubEventList = await MonthlySubEventListModel.find(query).sort({
+      sequence: -1,
+    });
+
+    if (!monthlySubEventList) {
+      return next(
+        new ErrorHandler("No Monthly Sub Event List are Found or Fetched", 400)
+      );
+    }
+
+    const formattedData = monthlySubEventList.map((event) => {
+      const formattedEvent = {
+        ...event._doc,
+        content: {
+          title: event.content.title[selectedLanguage],
+          location: event.content.location[selectedLanguage],
+          date: event.content.date[selectedLanguage],
+          time: event.content.time[selectedLanguage],
+        },
+      };
+
+      return formattedEvent;
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "All Monthly Sub Event List is Fetched Successfully",
+      data: formattedData,
+    });
+  }
+);
+
+// Controller to get the single sub monthly event
+const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
+  async (req, res, next) => {
+    const slug = req.params.subEventSlug;
+
+    const existingMonthlySubEvent = await MonthlySubEventListModel.findOne({
+      slug: slug,
+    });
+
+    if (!existingMonthlySubEvent) {
+      return new ErrorHandler(
+        "No Monthly Sub Event List or Data is Found ",
+        404
+      );
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Single Sub Event is Fetched Successfully",
+      data: existingMonthlySubEvent,
+    });
+  }
+);
 
 module.exports = {
   createMonthlySubEvent,
-  getUserMonthlySubEventList,
   getMonthlySubEventList,
   getSingleMonthlySubEventList,
   updateMonthlySubEvent,
+  getMonthlySubEventListBasedOnEventId,
+  getSingleSubEventCompleteDataForUser,
 };
