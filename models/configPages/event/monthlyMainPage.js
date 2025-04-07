@@ -40,6 +40,7 @@ const monthlyEventConfigSchema = new mongoose.Schema(
     },
 
     timerCountdownSection: {
+      dateTime: {type:String},
       buttonActive: { type: Boolean, default: false },
       active: { type: Boolean, default: false },
       title: { type: languageSchema, default: {} },
