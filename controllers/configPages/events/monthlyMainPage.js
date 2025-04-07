@@ -162,9 +162,9 @@ const getMonthlyEventPageConfig = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Get Monthly Page Config For the User
-
 const getMonthlyEventConfigBasedOnSlugForUser = catchAsyncErrors(
   async (req, res, next) => {
+    const selectedLanguage = req.query.selectedLanguage ?? "en";
     const eventSlug = req.params.eventSlug;
 
     const existingEvent = await MonthlyEvent.findOne({
@@ -180,33 +180,86 @@ const getMonthlyEventConfigBasedOnSlugForUser = catchAsyncErrors(
 
     // Found the mainPage Monthly Event Config
 
-    const monthlyEventConfigData = await MonthlyEventConfigModel.find({
+    const monthlyEventConfigData = await MonthlyEventConfigModel.findOne({
       eventId: existingEvent?._id,
     });
 
-    // Transform the config data
-    const transformedData = monthlyEventConfigData.map((configItem) => {
-      return Object.entries(configItem.toObject()).reduce(
-        (acc, [key, value]) => {
-          if (value?.active === false) {
-            acc[key] = { active: false };
-          } else if (value?.active === true) {
-            acc[key] = value;
-          }
-          return acc;
-        },
-        {}
-      );
-    });
+    const isLanguageSchema = (field) =>
+      field &&
+      typeof field === "object" &&
+      Object.keys(field).some((key) => ["en", "hi"].includes(key));
 
-    // Send response
+    const filterLanguageFields = (obj) => {
+      if (Array.isArray(obj)) {
+        return obj.map(filterLanguageFields);
+      }
+
+      if (typeof obj === "object" && obj !== null) {
+        const newObj = {};
+        for (const [key, value] of Object.entries(obj)) {
+          if (isLanguageSchema(value)) {
+            newObj[key] = value[selectedLanguage] || "";
+          } else if (typeof value === "object") {
+            newObj[key] = filterLanguageFields(value);
+          } else {
+            newObj[key] = value;
+          }
+        }
+        return newObj;
+      }
+
+      return obj;
+    };
+
+    const transformedData = Object.entries(
+      monthlyEventConfigData.toObject()
+    ).reduce((acc, [key, value]) => {
+      if (value?.active === false) {
+        acc[key] = { active: false };
+      } else if (value?.active === true) {
+        acc[key] = filterLanguageFields(value);
+      }
+      return acc;
+    }, {});
+
+    // ✅ Replace image paths with full URLs
+    const finalData = await replaceImagePathsWithFullUrl(transformedData);
+
     return res.status(200).json({
       success: true,
       message: "Event Config Page Details are Fetched Successfully",
-      data: transformedData,
+      data: finalData,
     });
   }
 );
+
+// Add a recursive function to update all image paths
+const replaceImagePathsWithFullUrl = async (obj) => {
+  if (Array.isArray(obj)) {
+    return Promise.all(obj.map(replaceImagePathsWithFullUrl));
+  }
+
+  if (typeof obj === "object" && obj !== null) {
+    const updatedObj = {};
+    for (const [key, value] of Object.entries(obj)) {
+      if (
+        typeof value === "string" &&
+        value.startsWith("public/") &&
+        (key.toLowerCase().includes("image") || value.match(/\.(jpg|jpeg|png|gif|webp)$/i))
+      ) {
+        console.log("✅ Image path matched:", value);
+        updatedObj[key] = await getFullS3Url(value);
+      } else if (typeof value === "object") {
+        updatedObj[key] = await replaceImagePathsWithFullUrl(value);
+      } else {
+        updatedObj[key] = value;
+      }
+    }
+    return updatedObj;
+  }
+
+  return obj;
+};
 
 module.exports = {
   createOrUpdateMonthlyEventPageConfig,
