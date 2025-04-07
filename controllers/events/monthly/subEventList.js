@@ -2,7 +2,12 @@ const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const {
   MonthlySubEventListModel,
 } = require("../../../models/events/monthly/subEventList");
+const SubEventScheduleModel = require("../../../models/events/monthly/utils/subEventSchedule");
+const {
+  SliderSubEventModel,
+} = require("../../../models/events/monthly/utils/subEventSlider");
 const ErrorHandler = require("../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 //Controller to Create the Monthly Sub Event List
 const createMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
@@ -158,7 +163,7 @@ const updateMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
 
   // Update Pooja List Details
   if (name) existingMonthlySubEvent.name = name;
-  if (content) existingMonthlySubEvent.title = JSON.parse(content);
+  if (content) existingMonthlySubEvent.content = JSON.parse(content);
   if (shortDescription)
     existingMonthlySubEvent.shortDescription = shortDescription;
   if (active !== null && active !== undefined)
@@ -231,11 +236,47 @@ const getMonthlySubEventListBasedOnEventId = catchAsyncErrors(
 // Controller to get the single sub monthly event
 const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
   async (req, res, next) => {
+    const selectedLanguage = req.query.selectedLanguage ?? "en";
     const slug = req.params.subEventSlug;
+
+    let sliderData = [];
+    let scheduleData = [];
+    let speakerListData = [];
 
     const existingMonthlySubEvent = await MonthlySubEventListModel.findOne({
       slug: slug,
-    });
+    }).lean();
+
+    const existingMonthlySubEventData = {
+      ...existingMonthlySubEvent,
+      content: {
+        title:
+          existingMonthlySubEvent?.content?.title &&
+          existingMonthlySubEvent.content.title[selectedLanguage]
+            ? existingMonthlySubEvent.content.title[selectedLanguage]
+            : "",
+        location:
+          existingMonthlySubEvent?.content?.location &&
+          existingMonthlySubEvent.content.location[selectedLanguage]
+            ? existingMonthlySubEvent.content.location[selectedLanguage]
+            : "",
+        date:
+          existingMonthlySubEvent?.content?.date &&
+          existingMonthlySubEvent.content.date[selectedLanguage]
+            ? existingMonthlySubEvent.content.date[selectedLanguage]
+            : "",
+        time:
+          existingMonthlySubEvent?.content?.time &&
+          existingMonthlySubEvent.content.time[selectedLanguage]
+            ? existingMonthlySubEvent.content.time[selectedLanguage]
+            : "",
+        about:
+          existingMonthlySubEvent?.content?.about &&
+          existingMonthlySubEvent.content.about[selectedLanguage]
+            ? existingMonthlySubEvent.content.about[selectedLanguage]
+            : "",
+      },
+    };
 
     if (!existingMonthlySubEvent) {
       return new ErrorHandler(
@@ -244,10 +285,65 @@ const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
       );
     }
 
+    // Slider Section
+    const existingSubEventSliders = await SliderSubEventModel.find({
+      subEventId: existingMonthlySubEvent?._id,
+      active: true,
+    })
+      .sort({
+        sequence: -1,
+      })
+      .lean();
+
+    sliderData = await Promise.all(
+      existingSubEventSliders?.map(async (slider) => ({
+        ...slider,
+        sliderImage: await getFullS3Url(slider?.sliderImage),
+      }))
+    );
+
+    //Schedule Data Section
+    const existingSchedules = await SubEventScheduleModel.find({
+      subEventId: existingMonthlySubEvent?._id,
+      active: true,
+    }).lean();
+
+    if (existingSchedules) {
+      scheduleData = await Promise.all(
+        existingSchedules?.map(async (schedule) => ({
+          ...schedule,
+          content: {
+            title:
+              schedule?.content?.title &&
+              schedule.content.title[selectedLanguage]
+                ? schedule.content.title[selectedLanguage]
+                : "",
+            location:
+              schedule?.content?.location &&
+              schedule.content.location[selectedLanguage]
+                ? schedule.content.location[selectedLanguage]
+                : "",
+            dateTime:
+              schedule?.content?.dateTime &&
+              schedule.content.dateTime[selectedLanguage]
+                ? schedule.content.dateTime[selectedLanguage]
+                : "",
+          },
+          logoImage: schedule?.logoImage && await getFullS3Url(schedule?.logoImage) 
+        }))
+      );
+    }
+
+
+    // Who Speaking Section
+    const existingSpeakerList = await EventSpeakingModel.find({});
+
     return res.status(200).json({
       success: true,
       message: "Single Sub Event is Fetched Successfully",
-      data: existingMonthlySubEvent,
+      data: existingMonthlySubEventData,
+      sliderData: sliderData,
+      scheduleData: scheduleData,
     });
   }
 );
