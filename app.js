@@ -95,6 +95,7 @@ const monthlySubEventRoutes = require("./routes/events/monthly/monthlySubEvent")
 const subEventSliderRoutes = require("./routes/events/monthly/utils/subEventSlider");
 const eventScheduleRoutes = require("./routes/events/monthly/utils/subEventSchedule");
 const eventSpeakingRoutes = require("./routes/events/monthly/utils/eventSpeaking");
+const eventSubGalleryRoutes = require("./routes/events/monthly/utils/subGallery")
 const annuallyEventRoutes = require("./routes/events/annually/list");
 const specailEventRoutes = require("./routes/events/special/list");
 const upcomingProgramRoutes = require("./routes/events/monthly/utils/upcomingProgram");
@@ -205,6 +206,7 @@ app.use("/api/V1/monthly-sub-events", monthlySubEventRoutes);
 app.use("/api/V1/sub-event-slider", subEventSliderRoutes);
 app.use("/api/V1/event-schedule",eventScheduleRoutes);
 app.use("/api/V1/event-speaking",eventSpeakingRoutes);
+app.use("/api/V1/event-sub-gallery",eventSubGalleryRoutes);
 app.use("/api/V1/annually-events", annuallyEventRoutes);
 app.use("/api/V1/special-events", specailEventRoutes);
 app.use("/api/V1/slider-events", sliderEventRoutes);

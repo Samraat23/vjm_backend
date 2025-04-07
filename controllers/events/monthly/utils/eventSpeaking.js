@@ -6,7 +6,7 @@ const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 //Controller to Create the Monthly Event List
 const createEventSpeaking = catchAsyncErrors(async (req, res, next) => {
   let { name, sequence, content, eventId, subEventId } = req.body;
-
+  console.log("event id",req.body)
   const { logoImage } = req.files;
 
   let logoImageURL;
@@ -120,7 +120,7 @@ const getSingleEventSpeakingList = catchAsyncErrors(
 //Controller To Update Monthly  Events
 const updateEventSpeaking = catchAsyncErrors(async (req, res, next) => {
   const speakingId = req.params.speakingId;
-  let { name, sequence, content, eventId, subEventId } = req.body;
+  let { name, sequence, content, eventId, active, subEventId } = req.body;
 
   // Fetch the existing Pooja List
   const existingEventSpeaking = await EventSpeakingModel.findById(
@@ -143,6 +143,7 @@ const updateEventSpeaking = catchAsyncErrors(async (req, res, next) => {
   if (name) existingEventSpeaking.name = name;
   if (content) existingEventSpeaking.title = JSON.parse(content);
   if (sequence) existingEventSpeaking.sequence = sequence;
+  if (active) existingEventSpeaking.active = active;
   if (eventId) existingEventSpeaking.eventId = eventId;
   if (subEventId) existingEventSpeaking.subEventId = subEventId;
   if (speakingImageURL) existingEventSpeaking.logoImage = speakingImageURL;

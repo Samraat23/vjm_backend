@@ -9,8 +9,8 @@ const uploadFields = uploadAWS.fields([ { name: "logoImage", maxCount: 5 }]);
 // Monthly Sub Event List
 router.route("/create").post(uploadFields, createEventSpeaking);
 router.route("/all/:eventId").get(getEventSpeakingList);
-router.route("/update/:eventId").put(uploadFields, updateEventSpeaking);
-router.route("/get/:subEventId").get(getSingleEventSpeakingList);
+router.route("/update/:speakingId").put(uploadFields, updateEventSpeaking);
+router.route("/get/:speakingId").get(getSingleEventSpeakingList);
 // router.route("/user/get/:eventId").get();
 
 
