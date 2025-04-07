@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../utils/schema");
 
 const sliderSubEventSchema = new mongoose.Schema(
   {
