@@ -5,9 +5,7 @@ const uploadAWS = require("../../../../middlewares/s3Config");
 
 const router = express.Router();
 
-const uploadFields = uploadAWS.fields([
-    { name: "galleryImage", maxCount: 5 }
-]);
+const uploadFields = uploadAWS.fields([]);
 
 
 // Gallery Event List routes

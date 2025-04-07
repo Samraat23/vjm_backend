@@ -6,9 +6,15 @@ const gallerySchema = new mongoose.Schema({
     name: {
         type: String,
         require: [true, "Name field is required"]
-  },
-    galleryImage: {
+    },
+    type: {
         type: String,
+        enum: ["video", "image"],
+        required: true,
+    },
+    value: {
+        type: String,
+        required: true,
     },
     sequence: {
         type: Number,
