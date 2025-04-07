@@ -31,6 +31,12 @@ const monthlySubEventListSchema = new mongoose.Schema(
     link: {
       type: String,
     },
+    videoLink: {
+      type: String,
+    },
+    locationLink: {
+      type: String,
+    },
     metaTitle: {
       type: String,
     },

@@ -1,10 +1,12 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const SubEventScheduleModel = require("../../../models/events/utils/subEventSchedule");
-const ErrorHandler = require("../../../utils/errorHandler");
+const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const SubEventScheduleModel = require("../../../../models/events/monthly/utils/subEventSchedule");
+const ErrorHandler = require("../../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 //Controller to Create the Monthly Sub Event List
 const createSubEventSchedule = catchAsyncErrors(async (req, res, next) => {
   let { name, sequence, content, eventId, subEventId } = req.body;
+  console.log("req.body", req.body)
 
   const { logoImage } = req.files;
 
@@ -42,10 +44,12 @@ const createSubEventSchedule = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Get Monthy Sub Event Schedule List
 const getSubEventScheduleList = catchAsyncErrors(async (req, res, next) => {
+  console.log("req.params.subEventId",req.params.subEventId)
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
-
+  const skip = (page - 1) * limit;
   const subEventId = req.params.subEventId;
+
 
   const query = {
     subEventId: subEventId,
@@ -66,6 +70,15 @@ const getSubEventScheduleList = catchAsyncErrors(async (req, res, next) => {
       )
     );
   }
+
+  for (let ScheduleData of monthlySubEventScheduleList) {
+    if (ScheduleData?.logoImage) {
+      ScheduleData.logoImage = await getFullS3Url(ScheduleData.logoImage);
+    }
+  }
+
+
+  console.log("monthlySubEventScheduleList", monthlySubEventScheduleList)
 
   res.status(200).json({
     success: true,
@@ -95,6 +108,13 @@ const getSingleSubEventScheduleList = catchAsyncErrors(
       );
     }
 
+
+    if (existingSubEventSchedule?.logoImage) {
+      existingSubEventSchedule.logoImage = await getFullS3Url(
+        existingSubEventSchedule.logoImage
+      );
+    }
+
     res.status(200).json({
       success: true,
       message: "Monthly Sub Event Schedule List is Fetched Successfully",
@@ -119,10 +139,19 @@ const updateSubEventSchedule = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
+  // Handle file upload if exists
+  let scheduleImageURL = existingSubEventSchedule.logoImage;
+  if (req.files && req.files.length > 0) {
+    scheduleImageURL = req.files[0]?.key;
+  }
+
   // Update Pooja List Details
   if (name) existingSubEventSchedule.name = name;
   if (content) existingSubEventSchedule.title = JSON.parse(content);
   if (sequence) existingSubEventSchedule.sequence = sequence;
+  if (eventId) existingSubEventSchedule.eventId = eventId;
+  if (subEventId) existingSubEventSchedule.subEventId = subEventId;
+  if (scheduleImageURL) existingSubEventSchedule.logoImage = scheduleImageURL;
 
   await existingSubEventSchedule.save();
 

@@ -12,6 +12,8 @@ const createMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
     eventId,
     shortDescription,
     sequence,
+    videoLink,
+    locationLink,
     startDateTime,
     endDateTime,
     metaTitle,
@@ -42,9 +44,11 @@ const createMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
     metaTitle: metaTitle,
     metaDescription: metaDescription,
     metaKeywords: metaKeywords,
+    videoLink: videoLink,
     startDateTime: startDateTime,
     endDateTime: endDateTime,
     link: link,
+    locationLink: locationLink,
     contact: contact,
     sequence: sequence,
     content: content && JSON.parse(content),
@@ -132,9 +136,11 @@ const updateMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
     sequence,
     startDateTime,
     endDateTime,
+    videoLink,
     metaTitle,
     contact,
     link,
+    locationLink,
     metaDescription,
     metaKeywords,
     content,
@@ -160,6 +166,8 @@ const updateMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
     existingMonthlySubEvent.active = active;
   if (slug) existingMonthlySubEvent.slug = slug;
   if (link) existingMonthlySubEvent.link = link;
+  if (locationLink) existingMonthlySubEvent.locationLink = locationLink;
+  if (videoLink) existingMonthlySubEvent.videoLink = videoLink;
   if (contact) existingMonthlySubEvent.contact = link;
   if (metaTitle) existingMonthlySubEvent.metaTitle = metaTitle;
   if (metaDescription)
