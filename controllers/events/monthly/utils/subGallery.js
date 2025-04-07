@@ -92,7 +92,7 @@ const getSubGalleryList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Single SubGallery
 const getSingleSubGallery = catchAsyncErrors(
     async (req, res, next) => {
-      const subGalleryId = req.params.subGalleryId;
+      const subGalleryId = req.params.galleryId;
   
       let existingEventSubGallery = await SubGalleryModel.findById(
         subGalleryId
@@ -116,7 +116,7 @@ const getSingleSubGallery = catchAsyncErrors(
 
 // Controller To Update SubGallery
 const updateSubGallery = catchAsyncErrors(async (req, res, next) => {
-    const subGalleryId = req.params.subGalleryId;
+    const subGalleryId = req.params.galleryId;
     let {
       name,
       sequence,
@@ -156,7 +156,7 @@ const updateSubGallery = catchAsyncErrors(async (req, res, next) => {
     res.status(200).json({
       success: true,
       message: "SubGallery is Updated Successfully",
-      subGallery: existingSubGallery,
+        existingSubGallery,
     });
 });
 
