@@ -126,7 +126,7 @@ const getSingleSubEventScheduleList = catchAsyncErrors(
 //Controller To Update Monthly Sub Events
 const updateSubEventSchedule = catchAsyncErrors(async (req, res, next) => {
   const scheduleId = req.params.scheduleId;
-  let { name, sequence, content, eventId, subEventId } = req.body;
+  let { name, sequence, content, active, eventId, subEventId } = req.body;
 
   // Fetch the existing Pooja List
   const existingSubEventSchedule = await SubEventScheduleModel.findById(
@@ -149,6 +149,7 @@ const updateSubEventSchedule = catchAsyncErrors(async (req, res, next) => {
   if (name) existingSubEventSchedule.name = name;
   if (content) existingSubEventSchedule.title = JSON.parse(content);
   if (sequence) existingSubEventSchedule.sequence = sequence;
+  if (active) existingSubEventSchedule.active = active;
   if (eventId) existingSubEventSchedule.eventId = eventId;
   if (subEventId) existingSubEventSchedule.subEventId = subEventId;
   if (scheduleImageURL) existingSubEventSchedule.logoImage = scheduleImageURL;
