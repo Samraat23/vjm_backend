@@ -7,7 +7,9 @@ const SubEventScheduleModel = require("../../../models/events/monthly/utils/subE
 const {
   SliderSubEventModel,
 } = require("../../../models/events/monthly/utils/subEventSlider");
-const { SubGalleryModel } = require("../../../models/events/monthly/utils/subGalleryEvent");
+const {
+  SubGalleryModel,
+} = require("../../../models/events/monthly/utils/subGalleryEvent");
 const ErrorHandler = require("../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
@@ -364,6 +366,14 @@ const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
       active: true,
     }).lean();
 
+    galleryData = await Promise.all(
+      existingGalleryList?.map(async (gallery) => ({
+        ...gallery,
+        value:
+          gallery.type === "image" ? await getFullS3Url(gallery?.value) :  gallery.value,
+      }))
+    );
+
     return res.status(200).json({
       success: true,
       message: "Single Sub Event is Fetched Successfully",
@@ -371,7 +381,7 @@ const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
       sliderData: sliderData,
       scheduleData: scheduleData,
       speakerData: speakerData,
-      galleryData: existingGalleryList,
+      galleryData: galleryData,
     });
   }
 );
