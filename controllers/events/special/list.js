@@ -198,10 +198,11 @@ const getSpecialEventListForUser = catchAsyncErrors(
     const formattedData = specialEventList.map((event) => {
       return {
         ...event._doc,
-        title: event.title[language],
-        eventLocation: event.eventLocation[language],
+        title: event?.title?.[language] || "",
+        eventLocation: event?.eventLocation?.[language] || "",
       };
     });
+    
    
 
     res.status(200).json({

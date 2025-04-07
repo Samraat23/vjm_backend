@@ -106,6 +106,8 @@ const testimonialEventRoutes = require("./routes/events/monthly/utils/testimonia
 const socialImpactRoutes = require("./routes/events/monthly/utils/socialImpact");
 const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
 const monthlyEventConfigRoutes = require("./routes/configPages/events/monthlyMainPage");
+const homeSliderEventRoutes = require("./routes/events/special/utils/homeSlider");
+const AboutSpecialEventRoutes = require('./routes/events/special/utils/About')
 
 //Setting Routes
 const settingRoutes = require("./routes/setting/setting");
@@ -217,6 +219,8 @@ app.use("/api/V1/testimonial-events", testimonialEventRoutes);
 app.use("/api/V1/social-impact-events", socialImpactRoutes);
 app.use("/api/V1/gallery-events", galleyEventRoutes);
 app.use("/api/V1/monthly-event-config", monthlyEventConfigRoutes);
+app.use("/api/V1/home-slider", homeSliderEventRoutes);
+app.use("/api/V1/about-events", AboutSpecialEventRoutes);
 
 // Middle ware for Errors
 app.use(errorMiddleware);
