@@ -133,20 +133,22 @@ const updateEventSpeaking = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-  // Handle file upload if exists
-  let speakingImageURL = existingEventSpeaking.logoImage;
-  if (req.files && req.files.length > 0) {
-    speakingImageURL = req.files[0]?.key;
-  }
+ 
 
   // Update Pooja List Details
   if (name) existingEventSpeaking.name = name;
-  if (content) existingEventSpeaking.title = JSON.parse(content);
+  if (content) existingEventSpeaking.content = JSON.parse(content);
   if (sequence) existingEventSpeaking.sequence = sequence;
   if (active) existingEventSpeaking.active = active;
   if (eventId) existingEventSpeaking.eventId = eventId;
   if (subEventId) existingEventSpeaking.subEventId = subEventId;
-  if (speakingImageURL) existingEventSpeaking.logoImage = speakingImageURL;
+   // Handle file upload if exists
+   if (req.files) {
+    const { logoImage } = req.files;
+    if (logoImage) {
+      existingEventSpeaking.logoImage = logoImage[0]?.key
+    }
+  }
 
   await existingEventSpeaking.save();
 

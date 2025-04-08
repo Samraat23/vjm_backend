@@ -139,20 +139,21 @@ const updateSubEventSchedule = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-  // Handle file upload if exists
-  let scheduleImageURL = existingSubEventSchedule.logoImage;
-  if (req.files && req.files.length > 0) {
-    scheduleImageURL = req.files[0]?.key;
-  }
-
   // Update Pooja List Details
   if (name) existingSubEventSchedule.name = name;
-  if (content) existingSubEventSchedule.title = JSON.parse(content);
+  if (content) existingSubEventSchedule.content = JSON.parse(content);
   if (sequence) existingSubEventSchedule.sequence = sequence;
   if (active) existingSubEventSchedule.active = active;
   if (eventId) existingSubEventSchedule.eventId = eventId;
   if (subEventId) existingSubEventSchedule.subEventId = subEventId;
-  if (scheduleImageURL) existingSubEventSchedule.logoImage = scheduleImageURL;
+
+  // Handle file upload if exists
+  if (req.files) {
+    const { logoImage } = req.files;
+    if (logoImage) {
+      existingSubEventSchedule.logoImage = logoImage[0]?.key
+    }
+  }
 
   await existingSubEventSchedule.save();
 

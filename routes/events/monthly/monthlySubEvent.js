@@ -17,7 +17,7 @@ router.route("/create").post(uploadFields, createMonthlySubEvent);
 router.route("/all/:eventId").get(getMonthlySubEventList);
 router.route("/update/:eventId").put(uploadFields, updateMonthlySubEvent);
 router.route("/get/:subEventId").get(getSingleMonthlySubEventList);
-router.route("/user/get/:eventId").get(getMonthlySubEventListBasedOnEventId);
+router.route("/user/get/:slug").get(getMonthlySubEventListBasedOnEventId);
 router
   .route("/user/sub/get/:subEventSlug")
   .get(getSingleSubEventCompleteDataForUser);
