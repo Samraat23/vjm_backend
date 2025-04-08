@@ -335,6 +335,8 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, 
 
 })
 
+
+
 module.exports = {
     createFeaturedStoriesList,
     getAllFeaturedStoriesList,

@@ -200,7 +200,7 @@ const getUserGallery = catchAsyncErrors(async (req, res, next) => {
         const formattedData = {
             ...Gallery,
             name:Gallery?.name,
-            galleryImage: Gallery?.galleryImage ? await getFullS3Url(Gallery?.galleryImage) : undefined,
+            galleryImage: Gallery?.value ? await getFullS3Url(Gallery?.value) : undefined,
         }
         return formattedData;
     }));
