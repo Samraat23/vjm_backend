@@ -109,7 +109,12 @@ const socialImpactRoutes = require("./routes/events/monthly/utils/socialImpact")
 const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
 const monthlyEventConfigRoutes = require("./routes/configPages/events/monthlyMainPage");
 const homeSliderEventRoutes = require("./routes/events/special/utils/homeSlider");
-const AboutSpecialEventRoutes = require('./routes/events/special/utils/About')
+const AboutSpecialEventRoutes = require('./routes/events/special/utils/About');
+
+
+
+// Event Meditation Routes
+const meditationEventRoutes = require("./routes/events/meditation/list");
 
 // Event Annually Routes
 const faqAnnuallyRoutes=require("./routes/events/annually/utils/faq");
@@ -229,6 +234,10 @@ app.use("/api/V1/gallery-events", galleyEventRoutes);
 app.use("/api/V1/monthly-event-config", monthlyEventConfigRoutes);
 app.use("/api/V1/home-slider", homeSliderEventRoutes);
 app.use("/api/V1/about-events", AboutSpecialEventRoutes);
+
+
+// Event Meditation Routes
+app.use("/api/V1/meditation-events", meditationEventRoutes);
 
 // Event Annually Routes
 app.use("/api/V1/faq-annually", faqAnnuallyRoutes);
