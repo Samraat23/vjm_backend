@@ -4,7 +4,7 @@ const ErrorHandler = require("../../../utils/errorHandler");
 
 //Controller to Create the Annually Event List
 const createAnnuallyEvent = catchAsyncErrors(async (req, res, next) => {
-  console.log("Annually Event List Body", req.body);
+
 
   const {
     title,

@@ -204,8 +204,6 @@ const getMonthlySubEventListBasedOnEventId = catchAsyncErrors(
 
     const existingMonthlyEvent = await MonthlyEvent.findOne({ slug: slug });
 
-    console.log("The existingMonthly Event Value is:", existingMonthlyEvent);
-
     if(!existingMonthlyEvent){
       return next(new ErrorHandler("No Monthly Event is Found of Fetched", 404));
     }

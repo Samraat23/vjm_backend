@@ -100,13 +100,31 @@ const getSingleCalender = catchAsyncErrors(async (req, res, next) => {
             404
         ));
     }
-
     res.status(200).json({
         success: true,
         message: "Calendar Entry is Fetched Successfully",
         calenderData: existingCalender,
     });
 });
+
+const getUserCalendar = catchAsyncErrors(async (req, res, next) => {
+    // const url = req.protocol + "://" + req.get("host");
+    // const calenderId = req.params.calenderId;
+    
+    let existingCalender = await CalenderModel.find().lean();
+
+    if (!existingCalender) {
+        return next(new ErrorHandler(
+            "Calendar Entry Doesn't Exist or Found",404));
+    }
+    res.status(200).json({
+        success: true,
+        message: "Calendar Entry is Fetched Successfully",
+        calenderData: existingCalender,
+    });
+});
+
+
 
 //Controller To Update Calendar Entry
 const updateCalender = catchAsyncErrors(async (req, res, next) => {
@@ -145,4 +163,5 @@ module.exports = {
     getCalenderList,
     getSingleCalender,
     updateCalender,
+    getUserCalendar
 };

@@ -212,7 +212,6 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
 
   const existingSpecialEvent = await SpecialEvent.findOne({ slug: slug });
-  console.log("The existing Event Value is:", existingSpecialEvent);
 
   if (!existingSpecialEvent) {
     return next(
@@ -228,11 +227,8 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
     eventId: existingSpecialEvent._id,
     active: true,
   };
-  console.log("The query value is:", query);
 
   const sliders = await HomeEventModel.find(query).lean();
-
-  console.log("sliders are:", sliders);
 
   if (!sliders) {
     return next(new ErrorHandler("NO Slider is Found or Fetched", 404));
@@ -240,7 +236,6 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
   const formattedSlider = await Promise.all(
     sliders?.map(async (slider) => {
-      console.log("The slider value is:", slider);
       const formattedData = {
         ...slider,
         sliderImage: slider?.sliderImage

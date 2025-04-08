@@ -65,8 +65,6 @@ const getAnnuallyEventConfigBasedOnSlugForUser = catchAsyncErrors(
         active: true,
       });
   
-      console.log("The existingEvent value is:", existingEvent);
-  
       if (!existingEvent) {
         return new ErrorHandler("No Event is Found with Provided Slug");
       }

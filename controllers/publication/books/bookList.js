@@ -376,7 +376,6 @@ const updateBookList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Wisdom Publication Book List for User
 const getPublicationBookListForUser = catchAsyncErrors(
   async (req, res, next) => {
-    const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 9;
     const selectedLanguage = req.query.selectedLanguage ?? "en";
@@ -390,6 +389,7 @@ const getPublicationBookListForUser = catchAsyncErrors(
       [`${type}.active`]: true,
       [`book_type.${bookType}`]: true,
     };
+
     if (req.query.categories) {
       query.categories = {
         $in: req.query.categories.split(",").map((cat) => cat.trim()),
@@ -415,6 +415,7 @@ const getPublicationBookListForUser = catchAsyncErrors(
       ];
     }
 
+    console.log("The query value is:", query);
     let sortvalue = { sequence: 1 };
     if (req.query.sort === "atoz") {
       sortvalue = { [`${type}.title.${selectedLanguage}`]: 1 };
@@ -442,6 +443,7 @@ const getPublicationBookListForUser = catchAsyncErrors(
       })
       .sort(sortvalue);
 
+      console.log("The wisdomBookList value is:", wisdomBookList);
     const totalCount = await BookList.find(query).countDocuments();
 
     if (!wisdomBookList) {
@@ -586,7 +588,6 @@ const getSingleBookForUserBasedOnSlug = catchAsyncErrors(
     const selectedLanguage = req.query.selectedLanguage ?? "en";
     const bookType = req.query.bookType ?? "";
 
-    console.log("The requested Book Type value is:", bookType);
     const bookSlug = req.params.bookSlug;
 
     let formattedRelatedList = [];
