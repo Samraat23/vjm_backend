@@ -12,7 +12,24 @@ const annuallyEventConfigSchema = new mongoose.Schema(
         faqSection: {
             active: { type: Boolean, default: false },
             title: { type: languageSchema, default: {} },
-        }
+        },
+
+        giftSection: {
+            active: { type: Boolean, default: false },
+            leftImage: { type: String, default: "" },
+            rightImage: { type: String, default: "" },
+            bottomImage: { type: String, defalt: "" },
+            content: {
+                title: { type: languageSchema, default: {} },
+                ShortDescription: { type: languageSchema, default: {} },
+            }  
+        },
+
+        benefitsSection:{
+            active: { type: Boolean, default: false },
+            title: { type: languageSchema, default: {} },
+        },
+
     },
     {
         timestamps: true,
