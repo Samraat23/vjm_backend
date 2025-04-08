@@ -111,6 +111,7 @@ const monthlyEventConfigRoutes = require("./routes/configPages/events/monthlyMai
 const homeSliderEventRoutes = require("./routes/events/special/utils/homeSlider");
 const AboutSpecialEventRoutes = require('./routes/events/special/utils/About')
 const specialGalleryRoutes = require("./routes/events/special/utils/gallery")
+const specialCompetitonRoutes = require("./routes/events/special/utils/cometiton")
 
 // Event Annually Routes
 const faqAnnuallyRoutes=require("./routes/events/annually/utils/faq");
@@ -231,6 +232,7 @@ app.use("/api/V1/monthly-event-config", monthlyEventConfigRoutes);
 app.use("/api/V1/home-slider", homeSliderEventRoutes);
 app.use("/api/V1/about-events", AboutSpecialEventRoutes);
 app.use("/api/V1/special-gallery", specialGalleryRoutes);
+app.use("/api/V1/special-competiton",specialCompetitonRoutes);
 
 
 // Event Annually Routes

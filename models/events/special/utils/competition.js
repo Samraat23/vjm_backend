@@ -18,9 +18,8 @@ const competitionSchema = new mongoose.Schema(
     title: languageSchema,
     desciption: languageSchema,
     mainSection: {
-      icon: {
+      iconImage: {
         type: String,
-        default: "",
       },
       title:languageSchema,
       serialNo: {
