@@ -172,7 +172,6 @@ const getUserGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
     const slug = req.params.slug;
 
     const existingAnnuallyEvent = await AnnuallyEvent.findOne({slug: slug});
-    console.log("The existingAnnually Event Value is:", existingAnnuallyEvent);
 
     if(!existingAnnuallyEvent){
         return next(new ErrorHandler("No Annually Event is Found with the Provided slug", 404));
@@ -187,8 +186,6 @@ const getUserGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
     const sliders = await giftSliderEventModel.find(query).lean();
 
-    console.log("sliders are:", sliders);
-
     if (!sliders || sliders.length === 0) {
         return next(
             new ErrorHandler("No Gift Sliders Found or Fetched", 404)
@@ -196,7 +193,6 @@ const getUserGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
     }
 
     const formattedSlider = await Promise.all((sliders?.map(async (slider) => {
-        console.log("The slider value is:", slider)
         const formattedData = {
             ...slider,
             sliderImage: slider?.sliderImage ? await getFullS3Url(slider?.sliderImage) : undefined,

@@ -147,7 +147,6 @@ const getUserFAQEvent = catchAsyncErrors(async (req, res, next) => {
     const slug = req.params.slug;
 
     const existingMonthlyEvent = await MonthlyEvent.findOne({slug: slug});
-    console.log("The existingMonth Event Value is:", existingMonthlyEvent);
 
     if(!existingMonthlyEvent){
         return next(new ErrorHandler("No Monthly Event is Found with the Provided slug"), 404);
@@ -171,7 +170,6 @@ const getUserFAQEvent = catchAsyncErrors(async (req, res, next) => {
     }
 
     const formattedFAQEvent = await Promise.all(faqs?.map(async (faq) => {
-        console.log("The faq value is:", faq)
         const formattedData = {
             ...faq,
             name: faq?.name,

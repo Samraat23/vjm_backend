@@ -6,8 +6,6 @@ const createOrUpdatePrivacyPolicys = catchAsyncErrors(
     async (req, res, next) => {
         let { web, app } = req.body;
 
-        console.log("req.body", req.body)
-
         if (web) {
             web = JSON.parse(web);
         }
@@ -26,7 +24,6 @@ const createOrUpdatePrivacyPolicys = catchAsyncErrors(
         { new: true, upsert: true, setDefaultsOnInsert: true }
       );
 
-      console.log("privacyPolicys",privacyPolicys )
   
       res.status(200).json({
         success: true,

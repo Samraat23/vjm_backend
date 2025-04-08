@@ -10,8 +10,6 @@ const client = new OAuth2Client(process.env.GOOGLE_ID);
 const registerUser = catchAsyncErrors(async (req, res, next) => {
   const { name, phone, email, password, confirmPassword } = req.body;
   let existingUser = await User.findOne({ phone });
-
-  console.log("The existingUser value is:", existingUser);
   if (existingUser && existingUser.isVerified) {
     return next(
       new ErrorHandler(
@@ -92,10 +90,7 @@ const getUserDetails = catchAsyncErrors(async (req, res, next) => {
 const loginUser = catchAsyncErrors(async (req, res, next) => {
   const { phone, email, password } = req.body;
 
-  console.log("The phone value is:", phone, password);
-
   let existingUser = await User.findOne({ phone }).select("+password");
-  console.log("The existingUser value is:", existingUser);
 
   if (!existingUser) {
     return next(
@@ -249,7 +244,6 @@ const resetPassword = catchAsyncErrors(async (req, res, next) => {
   const { token } = req.params;
   const { password, confirmPassword } = req.body;
 
-  console.log("The reqbody value is:", token, password, confirmPassword);
 
   if (!password || !confirmPassword) {
     return res
@@ -267,7 +261,6 @@ const resetPassword = catchAsyncErrors(async (req, res, next) => {
   // Hash the provided token to compare with stored hashed token
   const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
-  console.log("The hashedToken value is:", hashedToken);
 
   // Find user by hashed token and check expiry time
   const user = await User.findOne({

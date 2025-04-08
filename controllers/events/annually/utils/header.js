@@ -7,7 +7,6 @@ const {
 
 
 const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
-  console.log("Header", req.body);
 
   const {
     title,

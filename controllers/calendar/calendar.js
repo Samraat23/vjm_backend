@@ -113,8 +113,6 @@ const getUserCalendar = catchAsyncErrors(async (req, res, next) => {
     
     let existingCalender = await CalenderModel.find().lean();
 
-    console.log("bwygdgydc",existingCalender )
-
     if (!existingCalender) {
         return next(new ErrorHandler(
             "Calendar Entry Doesn't Exist or Found",404));

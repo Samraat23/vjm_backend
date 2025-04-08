@@ -588,7 +588,6 @@ const getSingleBookForUserBasedOnSlug = catchAsyncErrors(
     const selectedLanguage = req.query.selectedLanguage ?? "en";
     const bookType = req.query.bookType ?? "";
 
-    console.log("The requested Book Type value is:", bookType);
     const bookSlug = req.params.bookSlug;
 
     let formattedRelatedList = [];

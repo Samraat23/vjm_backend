@@ -6,8 +6,6 @@ const createOrUpdateTermConditions = catchAsyncErrors(
   async (req, res, next) => {
     let { web, app } = req.body;
 
-    console.log("req.body", req.body)
-
     if (web) {
       web = JSON.parse(web);
     }
@@ -38,8 +36,6 @@ const getTermConditions = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
 
   const termConditions = await TermConditions.findOne({});
-
-  console.log("The value is:", termConditions);
   if (!termConditions) {
     return next(
       new ErrorHandler("NO termConditions is Found or Fetched", 404)
