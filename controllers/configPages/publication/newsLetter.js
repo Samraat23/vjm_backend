@@ -137,6 +137,8 @@ const getPublicationNewsLetterConfigForUser = catchAsyncErrors(
   async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const language = req.query.selectedLanguage || "en";
+    const fallbackLang = "en";
+
     const publicationNewsLetter = await PublicationNewsLetterConfig.findOne({});
     if (!publicationNewsLetter) {
       return next(
@@ -147,65 +149,70 @@ const getPublicationNewsLetterConfigForUser = catchAsyncErrors(
       );
     }
 
-    // Format image URLs
-    const deskBannerImage = publicationNewsLetter.web.web_images
-      ?.desk_banner_image
-      ? await getFullS3Url(
-          publicationNewsLetter.web.web_images.desk_banner_image
-        )
+    // Format image URLs safely
+    const deskBannerImage = publicationNewsLetter.web?.web_images?.desk_banner_image
+      ? await getFullS3Url(publicationNewsLetter.web.web_images.desk_banner_image)
       : null;
-    const mobBannerImage = publicationNewsLetter.web.web_images
-      ?.mob_banner_image
-      ? await getFullS3Url(
-          publicationNewsLetter.web.web_images.mob_banner_image
-        )
+    const mobBannerImage = publicationNewsLetter.web?.web_images?.mob_banner_image
+      ? await getFullS3Url(publicationNewsLetter.web.web_images.mob_banner_image)
       : null;
-    const thumbnailImage = publicationNewsLetter.web.web_images?.thumbnail_image
+    const thumbnailImage = publicationNewsLetter.web?.web_images?.thumbnail_image
       ? await getFullS3Url(publicationNewsLetter.web.web_images.thumbnail_image)
       : null;
-    const advertisement_image = publicationNewsLetter.web.web_images
-      ?.advertisement_image
-      ? await getFullS3Url(
-          publicationNewsLetter.web.web_images.advertisement_image
-        )
+    const advertisement_image = publicationNewsLetter.web?.web_images?.advertisement_image
+      ? await getFullS3Url(publicationNewsLetter.web.web_images.advertisement_image)
       : null;
 
-    const appBannerImage = publicationNewsLetter.app.app_images
-      ?.app_banner_image
-      ? await getFullS3Url(
-          publicationNewsLetter.app.app_images.app_banner_image
-        )
+    const appBannerImage = publicationNewsLetter.app?.app_images?.app_banner_image
+      ? await getFullS3Url(publicationNewsLetter.app.app_images.app_banner_image)
       : null;
-    const appThumbnailImage = publicationNewsLetter.app.app_images
-      ?.app_thumbnail_image
-      ? await getFullS3Url(
-          publicationNewsLetter.app.app_images.app_thumbnail_image
-        )
+    const appThumbnailImage = publicationNewsLetter.app?.app_images?.app_thumbnail_image
+      ? await getFullS3Url(publicationNewsLetter.app.app_images.app_thumbnail_image)
       : null;
 
-    // Return simplified data structure with both desk and mob in web
+    // Return safely formatted structure
     const formattedData = {
       meta: {
-        metatitle: publicationNewsLetter.metaTitle,
-        metadescription: publicationNewsLetter.metaDescription,
-        metakeyword: publicationNewsLetter.metaKeyword,
+        metatitle: publicationNewsLetter.metaTitle || "",
+        metadescription: publicationNewsLetter.metaDescription || "",
+        metakeyword: publicationNewsLetter.metaKeyword || "",
       },
       web: {
         desk: {
-          title: publicationNewsLetter.web.desk.title[language],
-          description: publicationNewsLetter.web.desk.description[language],
+          title:
+            publicationNewsLetter.web?.desk?.title?.[language] ||
+            publicationNewsLetter.web?.desk?.title?.[fallbackLang] ||
+            "",
+          description:
+            publicationNewsLetter.web?.desk?.description?.[language] ||
+            publicationNewsLetter.web?.desk?.description?.[fallbackLang] ||
+            "",
           fulldescription:
-            publicationNewsLetter.web.desk.fulldescription[language],
+            publicationNewsLetter.web?.desk?.fulldescription?.[language] ||
+            publicationNewsLetter.web?.desk?.fulldescription?.[fallbackLang] ||
+            "",
           configCardDescription:
-            publicationNewsLetter.web.desk.configCardDescription[language],
+            publicationNewsLetter.web?.desk?.configCardDescription?.[language] ||
+            publicationNewsLetter.web?.desk?.configCardDescription?.[fallbackLang] ||
+            "",
         },
         mob: {
-          title: publicationNewsLetter.web.mob.title[language],
-          description: publicationNewsLetter.web.mob.description[language],
+          title:
+            publicationNewsLetter.web?.mob?.title?.[language] ||
+            publicationNewsLetter.web?.mob?.title?.[fallbackLang] ||
+            "",
+          description:
+            publicationNewsLetter.web?.mob?.description?.[language] ||
+            publicationNewsLetter.web?.mob?.description?.[fallbackLang] ||
+            "",
           fulldescription:
-            publicationNewsLetter.web.mob.fulldescription[language],
+            publicationNewsLetter.web?.mob?.fulldescription?.[language] ||
+            publicationNewsLetter.web?.mob?.fulldescription?.[fallbackLang] ||
+            "",
           configCardDescription:
-            publicationNewsLetter.web.mob.configCardDescription[language],
+            publicationNewsLetter.web?.mob?.configCardDescription?.[language] ||
+            publicationNewsLetter.web?.mob?.configCardDescription?.[fallbackLang] ||
+            "",
         },
         images: {
           deskBannerImage,
@@ -213,11 +220,17 @@ const getPublicationNewsLetterConfigForUser = catchAsyncErrors(
           thumbnailImage,
           advertisement_image,
         },
-        links: publicationNewsLetter.web.advertisement_link,
+        links: publicationNewsLetter.web?.advertisement_link || null,
       },
       app: {
-        title: publicationNewsLetter.app.title[language],
-        description: publicationNewsLetter.app.description[language],
+        title:
+          publicationNewsLetter.app?.title?.[language] ||
+          publicationNewsLetter.app?.title?.[fallbackLang] ||
+          "",
+        description:
+          publicationNewsLetter.app?.description?.[language] ||
+          publicationNewsLetter.app?.description?.[fallbackLang] ||
+          "",
         images: {
           appBannerImage,
           appThumbnailImage,
@@ -228,10 +241,11 @@ const getPublicationNewsLetterConfigForUser = catchAsyncErrors(
     res.status(200).json({
       success: true,
       message: "Publication Config NewsLetter Data is Fetched Successfully",
-      data: formattedData, // Simplified structure returned
+      data: formattedData,
     });
   }
 );
+
 
 module.exports = {
   createOrUpdatePublicationNewsLetterConfig,
