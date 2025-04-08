@@ -186,7 +186,6 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
     const slug = req.params.slug;
 
     const existingMonthlyEvent = await MonthlyEvent.findOne({slug: slug});
-    console.log("The existingMonth Event Value is:", existingMonthlyEvent);
 
     if(!existingMonthlyEvent){
         return next(new ErrorHandler("No Monthly Event is Found with the Provided slug"), 404);
@@ -202,8 +201,6 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
     const sliders = await SliderEventModel.find(query).lean();
 
-    console.log("sliders are:", sliders);
-
     if (!sliders) {
         return next(
             new ErrorHandler("NO Slider is Found or Fetched", 404)
@@ -211,7 +208,6 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
     }
 
     const formattedSlider = await Promise.all((sliders?.map(async (slider) => {
-        console.log("The slider value is:", slider)
         const formattedData = {
             ...slider,
             sliderImage: slider?.sliderImage ? await getFullS3Url(slider?.sliderImage) : undefined,

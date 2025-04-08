@@ -232,15 +232,12 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
   const sliders = await HomeEventModel.find(query).lean();
 
-  console.log("sliders are:", sliders);
-
   if (!sliders) {
     return next(new ErrorHandler("NO Slider is Found or Fetched", 404));
   }
 
   const formattedSlider = await Promise.all(
     sliders?.map(async (slider) => {
-      console.log("The slider value is:", slider);
       const formattedData = {
         ...slider,
         sliderImage: slider?.sliderImage

@@ -187,8 +187,6 @@ const getUserGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
     const sliders = await giftSliderEventModel.find(query).lean();
 
-    console.log("sliders are:", sliders);
-
     if (!sliders || sliders.length === 0) {
         return next(
             new ErrorHandler("No Gift Sliders Found or Fetched", 404)
@@ -196,7 +194,6 @@ const getUserGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
     }
 
     const formattedSlider = await Promise.all((sliders?.map(async (slider) => {
-        console.log("The slider value is:", slider)
         const formattedData = {
             ...slider,
             sliderImage: slider?.sliderImage ? await getFullS3Url(slider?.sliderImage) : undefined,
