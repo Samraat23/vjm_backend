@@ -115,6 +115,7 @@ const AboutSpecialEventRoutes = require('./routes/events/special/utils/About');
 
 // Event Meditation Routes
 const meditationEventRoutes = require("./routes/events/meditation/list");
+const specialGalleryRoutes = require("./routes/events/special/utils/gallery")
 
 // Event Annually Routes
 const faqAnnuallyRoutes=require("./routes/events/annually/utils/faq");
@@ -238,6 +239,8 @@ app.use("/api/V1/about-events", AboutSpecialEventRoutes);
 
 // Event Meditation Routes
 app.use("/api/V1/meditation-events", meditationEventRoutes);
+app.use("/api/V1/special-gallery", specialGalleryRoutes);
+
 
 // Event Annually Routes
 app.use("/api/V1/faq-annually", faqAnnuallyRoutes);

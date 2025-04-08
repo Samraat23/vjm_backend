@@ -135,103 +135,89 @@ const getPublicationSpiritualConfig = catchAsyncErrors(
 );
 
 // For User End
-const getPublicationSpiritualConfigForUser = catchAsyncErrors(
-  async (req, res, next) => {
-    const url = process.env.SERVER_URL;
-    const language = req.query.selectedLanguage || "en";
-    const publicationSpiritual = await PublicationSpiritualConfig.findOne({});
-    if (!publicationSpiritual) {
-      return next(
-        new ErrorHandler(
-          "NO Publication Spiritual Config is Found or Fetched",
-          404
-        )
-      );
-    }
+const getPublicationSpiritualConfigForUser = catchAsyncErrors(async (req, res, next) => {
+  const language = req.query.selectedLanguage || "en";
 
-    // Format image URLs
-    const deskBannerImage = publicationSpiritual.web.web_images
-      ?.desk_banner_image
-      ? await getFullS3Url(
-          publicationSpiritual.web.web_images.desk_banner_image
-        )
-      : null;
-    const mobBannerImage = publicationSpiritual.web.web_images?.mob_banner_image
-      ? await getFullS3Url(publicationSpiritual.web.web_images.mob_banner_image)
-      : null;
-    const thumbnailImage = publicationSpiritual.web.web_images?.thumbnail_image
-      ? await getFullS3Url(publicationSpiritual.web.web_images.thumbnail_image)
-      : null;
-    const advertisement_image = publicationSpiritual.web.web_images
-      ?.advertisement_image
-      ? await getFullS3Url(
-          publicationSpiritual.web.web_images.advertisement_image
-        )
-      : null;
-
-    const appBannerImage = publicationSpiritual.app.app_images?.app_banner_image
-      ? await getFullS3Url(publicationSpiritual.app.app_images.app_banner_image)
-      : null;
-    const appThumbnailImage = publicationSpiritual.app.app_images
-      ?.app_thumbnail_image
-      ? await getFullS3Url(
-          publicationSpiritual.app.app_images.app_thumbnail_image
-        )
-      : null;
-
-    // Return simplified data structure with both desk and mob in web
-    const formattedData = {
-      meta: {
-        metatitle: publicationSpiritual.metaTitle,
-        metadescription: publicationSpiritual.metaDescription,
-        metakeyword: publicationSpiritual.metaKeyword,
-      },
-      web: {
-        desk: {
-          title: publicationSpiritual.web.desk.title[language],
-          description: publicationSpiritual.web.desk.description[language],
-          fulldescription:
-            publicationSpiritual.web.desk.fulldescription[language],
-          otherDescription:
-            publicationSpiritual.web.desk.otherDescription[language],
-          configCardDescription:
-            publicationSpiritual.web.desk.configCardDescription[language],
-        },
-        mob: {
-          title: publicationSpiritual.web.mob.title[language],
-          description: publicationSpiritual.web.mob.description[language],
-          fulldescription:
-            publicationSpiritual.web.mob.fulldescription[language],
-          otherDescription:
-            publicationSpiritual.web.mob.otherDescription[language],
-          configCardDescription:
-            publicationSpiritual.web.mob.configCardDescription[language],
-        },
-        images: {
-          deskBannerImage,
-          mobBannerImage,
-          thumbnailImage,
-          advertisement_image,
-        },
-        links: publicationSpiritual.web.advertisement_link,
-      },
-      app: {
-        title: publicationSpiritual.app.title[language],
-        description: publicationSpiritual.app.description[language],
-        images: {
-          appBannerImage,
-          appThumbnailImage,
-        },
-      },
-    };
-
-    res.status(200).json({
-      success: true,
-      message: "Publication Config Spiritual Data is Fetched Successfully",
-      data: formattedData, // Simplified structure returned
-    });
+  const publicationSpiritual = await PublicationSpiritualConfig.findOne({});
+  if (!publicationSpiritual) {
+    return next(
+      new ErrorHandler("NO Publication Spiritual Config is Found or Fetched", 404)
+    );
   }
-);
+
+  // Debug log to see structure
+  console.log("publicationSpiritual fetched:", JSON.stringify(publicationSpiritual, null, 2));
+
+  const getLangValue = (obj) => {
+    if (!obj) return "";
+    return obj[language] || obj["en"] || ""; // fallback to 'en' or empty
+  };
+
+  const deskBannerImage = publicationSpiritual.web?.web_images?.desk_banner_image
+    ? await getFullS3Url(publicationSpiritual.web.web_images.desk_banner_image)
+    : null;
+  const mobBannerImage = publicationSpiritual.web?.web_images?.mob_banner_image
+    ? await getFullS3Url(publicationSpiritual.web.web_images.mob_banner_image)
+    : null;
+  const thumbnailImage = publicationSpiritual.web?.web_images?.thumbnail_image
+    ? await getFullS3Url(publicationSpiritual.web.web_images.thumbnail_image)
+    : null;
+  const advertisement_image = publicationSpiritual.web?.web_images?.advertisement_image
+    ? await getFullS3Url(publicationSpiritual.web.web_images.advertisement_image)
+    : null;
+
+  const appBannerImage = publicationSpiritual.app?.app_images?.app_banner_image
+    ? await getFullS3Url(publicationSpiritual.app.app_images.app_banner_image)
+    : null;
+  const appThumbnailImage = publicationSpiritual.app?.app_images?.app_thumbnail_image
+    ? await getFullS3Url(publicationSpiritual.app.app_images.app_thumbnail_image)
+    : null;
+
+  const formattedData = {
+    meta: {
+      metatitle: publicationSpiritual.metaTitle || "",
+      metadescription: publicationSpiritual.metaDescription || "",
+      metakeyword: publicationSpiritual.metaKeyword || "",
+    },
+    web: {
+      desk: {
+        title: getLangValue(publicationSpiritual.web?.desk?.title),
+        description: getLangValue(publicationSpiritual.web?.desk?.description),
+        fulldescription: getLangValue(publicationSpiritual.web?.desk?.fulldescription),
+        otherDescription: getLangValue(publicationSpiritual.web?.desk?.otherDescription),
+        configCardDescription: getLangValue(publicationSpiritual.web?.desk?.configCardDescription),
+      },
+      mob: {
+        title: getLangValue(publicationSpiritual.web?.mob?.title),
+        description: getLangValue(publicationSpiritual.web?.mob?.description),
+        fulldescription: getLangValue(publicationSpiritual.web?.mob?.fulldescription),
+        otherDescription: getLangValue(publicationSpiritual.web?.mob?.otherDescription),
+        configCardDescription: getLangValue(publicationSpiritual.web?.mob?.configCardDescription),
+      },
+      images: {
+        deskBannerImage,
+        mobBannerImage,
+        thumbnailImage,
+        advertisement_image,
+      },
+      links: publicationSpiritual.web?.advertisement_link || [],
+    },
+    app: {
+      title: getLangValue(publicationSpiritual.app?.title),
+      description: getLangValue(publicationSpiritual.app?.description),
+      images: {
+        appBannerImage,
+        appThumbnailImage,
+      },
+    },
+  };
+
+  res.status(200).json({
+    success: true,
+    message: "Publication Config Spiritual Data is Fetched Successfully",
+    data: formattedData,
+  });
+});
 
 module.exports = {
   createOrUpdatePublicationSpiritualConfig,
