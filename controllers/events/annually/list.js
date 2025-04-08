@@ -1,10 +1,10 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { annuallyEvent : AnnuallyEvent } = require("../../../models/events/annually/list");
+const { AnnuallyEvent } = require("../../../models/events/annually/list");
 const ErrorHandler = require("../../../utils/errorHandler");
 
 //Controller to Create the Annually Event List
 const createAnnuallyEvent = catchAsyncErrors(async (req, res, next) => {
-  console.log("Annually Event List Body", req.body);
+
 
   const {
     title,

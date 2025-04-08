@@ -1,16 +1,8 @@
-<<<<<<< HEAD:controllers/events/utils/subEventSlider.js
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { SliderSubEventModel } = require("../../../models/events/utils/subEventSlider");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
-=======
-const {
-  SliderSubEventModel,
-} = require("../../../../models/events/monthly/utils/subEventSlider");
+
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const { SliderSubEventModel } = require("../../../../models/events/monthly/utils/subEventSlider");
 const ErrorHandler = require("../../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
->>>>>>> fbcc93a70e1076206122ed238a9b7cca78ecb641:controllers/events/monthly/utils/subEventSlider.js
 
 //Controller to Create the Slider Sub Event List
 const createSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
@@ -127,12 +119,6 @@ const updateSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Existing Slider Event is Not Found", 400));
   }
 
-  // Handle file upload if exists
-  let sliderImageURL = existingSliderSubEvent.sliderImage;
-  if (req.files && req.files.length > 0) {
-    sliderImageURL = req.files[0]?.key;
-  }
-
   // Update Slider Event Details
   if (name) existingSliderSubEvent.name = name;
   if (sequence) existingSliderSubEvent.sequence = sequence;
@@ -140,7 +126,13 @@ const updateSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
   if (eventId) existingSliderSubEvent.eventId = eventId;
   if (active !== null && active !== undefined)
     existingSliderSubEvent.active = active;
-  if (sliderImageURL) existingSliderSubEvent.sliderImage = sliderImageURL;
+
+  if (req.files) {
+    const { sliderImage } = req.files;
+    if (sliderImage) {
+      existingSliderSubEvent.sliderImage = sliderImage[0]?.key
+    }
+  }
 
   await existingSliderSubEvent.save();
 

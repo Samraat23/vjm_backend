@@ -9,7 +9,6 @@ const { getFullS3Url } = require("../../utils/generateS3FullURL");
 const createOrUpdateResetPage = catchAsyncErrors(
   async (req, res, next) => {
     let { metaTitle, metaDescription, metaKeyword, web, app , logoImage} = req.body;
-    console.log("req body data", req.body);
 
     // Check if web and app are strings before parsing
     if (typeof web === 'string') {

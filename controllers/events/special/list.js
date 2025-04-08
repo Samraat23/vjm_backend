@@ -4,7 +4,6 @@ const ErrorHandler = require("../../../utils/errorHandler");
 
 //Controller to Create the special Event List
 const createSpecialEvent = catchAsyncErrors(async (req, res, next) => {
-  console.log("special Event List Body", req.body);
 
   const {
     title,
@@ -198,10 +197,11 @@ const getSpecialEventListForUser = catchAsyncErrors(
     const formattedData = specialEventList.map((event) => {
       return {
         ...event._doc,
-        title: event.title[language],
-        eventLocation: event.eventLocation[language],
+        title: event?.title?.[language] || "",
+        eventLocation: event?.eventLocation?.[language] || "",
       };
     });
+    
    
 
     res.status(200).json({

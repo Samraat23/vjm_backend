@@ -709,8 +709,6 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(async (req, res, next) =
   const contentType = req.query.contentType ?? "general";
   const selectedLanguage = req.query.selectedLanguage ?? "en";
 
-  console.log("The slug value is:", slug);
-
   let response = null;
   let pageType = null;
   let formattedArticleList = [];

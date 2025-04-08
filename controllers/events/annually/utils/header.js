@@ -6,8 +6,7 @@ const {
 
 
 
-const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
-  
+const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {  
 
   let {
     title,

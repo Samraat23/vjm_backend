@@ -24,6 +24,7 @@ const aboutEventContentSchema = new mongoose.Schema(
     startDate: { type: languageSchema, default: {} },
     endDate: { type: languageSchema, default: {} },
     eventLocation: { type: languageSchema, default: {} },
+    eventTime: { type: languageSchema, default: {} },
     buttonLink: { type: String, default: "" },
     buttonLabel: { type: languageSchema, default: {} },
   },
@@ -39,6 +40,7 @@ const monthlyEventConfigSchema = new mongoose.Schema(
     },
 
     timerCountdownSection: {
+      dateTime: {type:String},
       buttonActive: { type: Boolean, default: false },
       active: { type: Boolean, default: false },
       title: { type: languageSchema, default: {} },

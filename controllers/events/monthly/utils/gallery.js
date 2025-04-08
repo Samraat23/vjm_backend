@@ -12,19 +12,13 @@ const createGallery = catchAsyncErrors(async (req, res, next) => {
     let {
         name,
         sequence,
+        type,
+        value,
         eventId,
         active,
     } = req.body;
 
     let galleryImageURL;
-
-    if (req.files) {
-        const {galleryImage} = req.files;
-
-        if (galleryImage) {
-            galleryImageURL = galleryImage[0]?.key;
-        }
-    }
 
     const existingGallery = await galleryModel.findOne({
         name: name,
@@ -41,6 +35,8 @@ const createGallery = catchAsyncErrors(async (req, res, next) => {
         name: name,
         galleryImage: galleryImageURL,
         sequence: sequence,
+        type: type,
+        value: value,
         eventId: eventId,
         active: active,
     });
@@ -93,7 +89,7 @@ const getGalleryList = catchAsyncErrors(async (req, res, next) => {
             galleryData.galleryImage = await getFullS3Url(galleryData.galleryImage);
         }
     }
-    
+
     res.status(200).json({
         success: true,
         message: "All Gallery List is Fetched Successfully",
@@ -121,8 +117,8 @@ const getSingleGallery = catchAsyncErrors(async (req, res, next) => {
       ));
     }
 
-    if (existingGallery?.galleryImage) {
-        existingGallery.galleryImage = await getFullS3Url(existingGallery.galleryImage);
+    if (existingGallery?.value) {
+        existingGallery.value = await getFullS3Url(existingGallery.value);
     }
   
     res.status(200).json({
@@ -139,6 +135,8 @@ const updateGallery = catchAsyncErrors(async (req, res, next) => {
     let {
       name,
       sequence,
+      type,
+      value,
       eventId,
       active,
     } = req.body;
@@ -148,22 +146,15 @@ const updateGallery = catchAsyncErrors(async (req, res, next) => {
       return next(new ErrorHandler("Existing Gallery is Not Found", 400));
     }
   
-    // Handle file upload if exists
-    let galleryImageURL = existingGallery.galleryImage;
-    if (req.files) {
-        const {galleryImage} = req.files;
-        if (galleryImage) {
-            galleryImageURL = galleryImage[0]?.key;
-        }
-    }
 
     // Update Gallery Details
     if (name) existingGallery.name = name;
     if (sequence) existingGallery.sequence = sequence;
+    if (type) existingGallery.type = type;
+    if (value) existingGallery.value = value;
     if (eventId) existingGallery.eventId = eventId;
     if (active !== null && active !== undefined)
       existingGallery.active = active;
-    if (galleryImageURL) existingGallery.galleryImage = galleryImageURL;
   
   
     await existingGallery.save();
@@ -182,7 +173,6 @@ const getUserGallery = catchAsyncErrors(async (req, res, next) => {
     const slug = req.params.slug;
 
     const existingMonthlyEvent = await MonthlyEvent.findOne({slug: slug});
-    console.log("The existingMonth Event Value is:", existingMonthlyEvent);
 
     if(!existingMonthlyEvent){
         return next(new ErrorHandler("No Monthly Event is Found with the Provided slug"), 404);
