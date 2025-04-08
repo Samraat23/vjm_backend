@@ -14,8 +14,6 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
     let { user } = req;
     const { order } = req.body;
 
-    console.log("The user and order value is:", user, order);
-
     if (!order) {
       return res.status(400).json({ message: "Invalid request data" });
     }
@@ -67,11 +65,9 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
       }
     }
 
-    console.log("User placing order:", guestUser?.name || user?.name);
 
     let cartAmount = 0;
 
-    console.log("Received Products:", products);
 
     // 🔹 Calculate cart total amount
     for (const product of products) {
@@ -100,7 +96,6 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
       }
     }
 
-    console.log("Calculated Cart Amount:", cartAmount);
 
     // 🔹 Fetch last order to generate order ID
     const lastOrder = await Order.findOne().sort({ createdAt: -1 });
@@ -160,7 +155,6 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
           },
         });
 
-        console.log("The payment Response value is:", paymentResponse);
 
         // Save payment initiation response in `gatewayDetails`
         newOrder.gatewayDetails.intitatePaymentRespone = paymentResponse;
@@ -199,7 +193,6 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
 const updateOrderStatus = catchAsyncErrors(async (req, res, next) => {
   const { orderId } = req.params;
 
-  console.log("The params orderId value is:", orderId);
   if (!orderId) {
     return res.status(400).json({ message: "Order ID is required" });
   }

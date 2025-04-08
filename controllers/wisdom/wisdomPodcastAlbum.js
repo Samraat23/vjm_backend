@@ -759,13 +759,11 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
     const parentSlug = req.params.parentSlug;
     const episodeSlug = req.params.episodeSlug;
 
-    console.log("Test 1");
     let response = null;
     let morePodcastLikeList = [];
     let moreEpisodeList = [];
     //Existing Podcast Album
 
-    console.log("Test Special 1");
     const existingPodcastAlbum = await WisdomPodcastAlbumList.findOne({
       slug: parentSlug,
       active: true,
@@ -784,9 +782,7 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
         path: "parentAlbum",
       });
 
-    console.log("Test Special 2", existingWisdomPodcastEpisode);
     if (!existingWisdomPodcastEpisode) {
-      console.log("Text Special 3");
       return next(
         new ErrorHandler(
           "Wisdom Podcast Episode List Doesn't Existing or Found",
@@ -794,7 +790,6 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
         )
       );
     }
-    console.log("Test 2");
 
     if (existingWisdomPodcastEpisode) {
       const formattedData = { ...existingWisdomPodcastEpisode._doc };
@@ -811,7 +806,6 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
         }
       }
       if (type === "app") {
-        console.log("Test 3");
 
         delete formattedData.web;
         if (formattedData.app) {
@@ -839,8 +833,6 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
           ))
         : formattedData?.thumbnail_image;
 
-      console.log("Test 4");
-
       // Generated the URL for the Episode Content Audio File
       if (formattedData?.episodeContent) {
         formattedData.episodeContent.audio.audiofile = formattedData
@@ -863,8 +855,6 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
       response = formattedData;
     }
 
-    console.log("Test 5");
-
     // More Podcast Like This
     const categoryIds = existingPodcastAlbum?.categories.map((cat) => cat._id);
     const tagIds = existingPodcastAlbum?.tags.map((tag) => tag._id);
@@ -880,7 +870,6 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
       .select(`title slug active ${type} thumbnail_image`)
       .limit(4);
 
-    console.log("Test 6", existingPodcastLikeThis?.length);
 
     if (existingPodcastLikeThis) {
       morePodcastLikeList = await Promise.all(
@@ -898,7 +887,6 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
             }
           }
           if (type === "app") {
-            console.log("Test 8");
 
             if (formattedData.app) {
               formattedData.app.title =
@@ -917,7 +905,6 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
         })
       );
     }
-    console.log("Test final");
 
     // More Episode of this ExisitngPodcast Open Like This
     let moreEpisodeQuery = {

@@ -144,9 +144,9 @@ const getSingleAboutEvent = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("About Event Doesn't Exist or Found", 404));
   }
 
-  if (existingAboutEvent?.aboutImage) {
-    existingAboutEvent.aboutImage = await getFullS3Url(
-      existingAboutEvent.aboutImage
+  if (existingAboutEvent?.sideImage) {
+    existingAboutEvent.sideImage = await getFullS3Url(
+      existingAboutEvent.sideImage
     );
   }
 
@@ -233,7 +233,6 @@ const getUserAboutEvent = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
 
   const existingSpecialEvent = await SpecialEvent.findOne({ slug: slug });
-  console.log("The existing Event Value is:", existingSpecialEvent);
 
   if (!existingSpecialEvent) {
     return next(
@@ -249,11 +248,8 @@ const getUserAboutEvent = catchAsyncErrors(async (req, res, next) => {
     eventId: existingSpecialEvent._id,
     active: true,
   };
-  console.log("The query value is:", query);
 
   const abouts = await AboutEventModel.find(query).lean();
-
-  console.log("abouts are:", abouts);
 
   if (!abouts) {
     return next(new ErrorHandler("NO About is Found or Fetched", 404));
@@ -261,11 +257,10 @@ const getUserAboutEvent = catchAsyncErrors(async (req, res, next) => {
 
   const formattedAbout = await Promise.all(
     abouts?.map(async (about) => {
-      console.log("The about value is:", about);
       const formattedData = {
         ...about,
         sideImage: about?.sideImage
-          ? await getFullS3Url(about?.aboutImage)
+          ? await getFullS3Url(about?.sideImage)
           : undefined,
         title: about?.title[selectedLanguage] || "",
         description: about?.description[selectedLanguage] || "",

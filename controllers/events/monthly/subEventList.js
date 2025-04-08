@@ -1,4 +1,5 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
+const { MonthlyEvent } = require("../../../models/events/monthly/list");
 const {
   MonthlySubEventListModel,
 } = require("../../../models/events/monthly/subEventList");
@@ -176,7 +177,7 @@ const updateMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
   if (link) existingMonthlySubEvent.link = link;
   if (locationLink) existingMonthlySubEvent.locationLink = locationLink;
   if (videoLink) existingMonthlySubEvent.videoLink = videoLink;
-  if (contact) existingMonthlySubEvent.contact = link;
+  if (contact) existingMonthlySubEvent.contact = contact;
   if (metaTitle) existingMonthlySubEvent.metaTitle = metaTitle;
   if (metaDescription)
     existingMonthlySubEvent.metaDescription = metaDescription;
@@ -197,16 +198,24 @@ const updateMonthlySubEvent = catchAsyncErrors(async (req, res, next) => {
 // Controller to get the Sub Event List based on the Event Id
 const getMonthlySubEventListBasedOnEventId = catchAsyncErrors(
   async (req, res, next) => {
-    const eventId = req.params.eventId;
+    const slug = req.params.slug;
     const selectedLanguage = req.query.selectedLanguage || "en";
 
+
+    const existingMonthlyEvent = await MonthlyEvent.findOne({ slug: slug });
+
+    if(!existingMonthlyEvent){
+      return next(new ErrorHandler("No Monthly Event is Found of Fetched", 404));
+    }
+
     const query = {
-      eventId: eventId,
+      eventId: existingMonthlyEvent?._id,
       active: true,
     };
 
+
     let monthlySubEventList = await MonthlySubEventListModel.find(query).sort({
-      sequence: -1,
+      sequence: 1,
     });
 
     if (!monthlySubEventList) {
@@ -257,27 +266,27 @@ const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
       content: {
         title:
           existingMonthlySubEvent?.content?.title &&
-          existingMonthlySubEvent.content.title[selectedLanguage]
+            existingMonthlySubEvent.content.title[selectedLanguage]
             ? existingMonthlySubEvent.content.title[selectedLanguage]
             : "",
         location:
           existingMonthlySubEvent?.content?.location &&
-          existingMonthlySubEvent.content.location[selectedLanguage]
+            existingMonthlySubEvent.content.location[selectedLanguage]
             ? existingMonthlySubEvent.content.location[selectedLanguage]
             : "",
         date:
           existingMonthlySubEvent?.content?.date &&
-          existingMonthlySubEvent.content.date[selectedLanguage]
+            existingMonthlySubEvent.content.date[selectedLanguage]
             ? existingMonthlySubEvent.content.date[selectedLanguage]
             : "",
         time:
           existingMonthlySubEvent?.content?.time &&
-          existingMonthlySubEvent.content.time[selectedLanguage]
+            existingMonthlySubEvent.content.time[selectedLanguage]
             ? existingMonthlySubEvent.content.time[selectedLanguage]
             : "",
         about:
           existingMonthlySubEvent?.content?.about &&
-          existingMonthlySubEvent.content.about[selectedLanguage]
+            existingMonthlySubEvent.content.about[selectedLanguage]
             ? existingMonthlySubEvent.content.about[selectedLanguage]
             : "",
       },
@@ -320,17 +329,17 @@ const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
           content: {
             title:
               schedule?.content?.title &&
-              schedule.content.title[selectedLanguage]
+                schedule.content.title[selectedLanguage]
                 ? schedule.content.title[selectedLanguage]
                 : "",
             location:
               schedule?.content?.location &&
-              schedule.content.location[selectedLanguage]
+                schedule.content.location[selectedLanguage]
                 ? schedule.content.location[selectedLanguage]
                 : "",
             dateTime:
               schedule?.content?.dateTime &&
-              schedule.content.dateTime[selectedLanguage]
+                schedule.content.dateTime[selectedLanguage]
                 ? schedule.content.dateTime[selectedLanguage]
                 : "",
           },
@@ -370,7 +379,7 @@ const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
       existingGalleryList?.map(async (gallery) => ({
         ...gallery,
         value:
-          gallery.type === "image" ? await getFullS3Url(gallery?.value) :  gallery.value,
+          gallery.type === "image" ? await getFullS3Url(gallery?.value) : gallery.value,
       }))
     );
 

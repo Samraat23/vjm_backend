@@ -189,7 +189,6 @@ const getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) =>
 
     // Format response data
     const formattedStoriesList = await Promise.all(pressReleaseList.map(async (story) => {
-        console.log("Test 1", story)
         const formattedData = {
             thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story?.thumbnailImage) : "",
         };
@@ -263,7 +262,6 @@ const getAllPressReleaseListForUser = catchAsyncErrors(async (req, res, next) =>
         )
     }
 
-    console.log("formatedVJMLinks", formatedVJMLinks)
 
     res.status(200).json({
         success: true,
@@ -355,8 +353,6 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(async (req, res
         )
     }
 
-
-    console.log("formatedVJMLinks", formatedVJMLinks)
 
 
     res.status(200).json({

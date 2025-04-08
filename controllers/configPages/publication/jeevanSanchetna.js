@@ -143,8 +143,8 @@ const getPublicationJeevanSanchetnaConfig = catchAsyncErrors(
 // For User End
 const getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(
   async (req, res, next) => {
-    const url = process.env.SERVER_URL;
     const language = req.query.selectedLanguage || "en";
+
     const publicationJeevanSanchetna =
       await PublicationJeevanSanchetnaConfig.findOne({});
     if (!publicationJeevanSanchetna) {
@@ -156,69 +156,84 @@ const getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(
       );
     }
 
-    // Format image URLs
-    const deskBannerImage = publicationJeevanSanchetna.web.web_images
+    const getLangValue = (obj) => {
+      if (!obj) return "";
+      return obj[language] || obj["en"] || "";
+    };
+
+    // Image URLs
+    const deskBannerImage = publicationJeevanSanchetna.web?.web_images
       ?.desk_banner_image
       ? await getFullS3Url(
           publicationJeevanSanchetna.web.web_images.desk_banner_image
         )
       : null;
-    const mobBannerImage = publicationJeevanSanchetna.web.web_images
+
+    const mobBannerImage = publicationJeevanSanchetna.web?.web_images
       ?.mob_banner_image
       ? await getFullS3Url(
           publicationJeevanSanchetna.web.web_images.mob_banner_image
         )
       : null;
-    const thumbnailImage = publicationJeevanSanchetna.web.web_images
+
+    const thumbnailImage = publicationJeevanSanchetna.web?.web_images
       ?.thumbnail_image
       ? await getFullS3Url(
           publicationJeevanSanchetna.web.web_images.thumbnail_image
         )
       : null;
-    const advertisement_image = publicationJeevanSanchetna.web.web_images
+
+    const advertisement_image = publicationJeevanSanchetna.web?.web_images
       ?.advertisement_image
       ? await getFullS3Url(
           publicationJeevanSanchetna.web.web_images.advertisement_image
         )
       : null;
 
-    const appBannerImage = publicationJeevanSanchetna.app.app_images
+    const appBannerImage = publicationJeevanSanchetna.app?.app_images
       ?.app_banner_image
       ? await getFullS3Url(
           publicationJeevanSanchetna.app.app_images.app_banner_image
         )
       : null;
-    const appThumbnailImage = publicationJeevanSanchetna.app.app_images
+
+    const appThumbnailImage = publicationJeevanSanchetna.app?.app_images
       ?.app_thumbnail_image
       ? await getFullS3Url(
           publicationJeevanSanchetna.app.app_images.app_thumbnail_image
         )
       : null;
 
-    // Return simplified data structure with both desk and mob in web
     const formattedData = {
       meta: {
-        metatitle: publicationJeevanSanchetna.metaTitle,
-        metadescription: publicationJeevanSanchetna.metaDescription,
-        metakeyword: publicationJeevanSanchetna.metaKeyword,
+        metatitle: publicationJeevanSanchetna.metaTitle || "",
+        metadescription: publicationJeevanSanchetna.metaDescription || "",
+        metakeyword: publicationJeevanSanchetna.metaKeyword || "",
       },
       web: {
         desk: {
-          title: publicationJeevanSanchetna.web.desk.title[language],
-          description:
-            publicationJeevanSanchetna.web.desk.description[language],
-          fulldescription:
-            publicationJeevanSanchetna.web.desk.fulldescription[language],
-          configCardDescription:
-            publicationJeevanSanchetna.web.desk.configCardDescription[language],
+          title: getLangValue(publicationJeevanSanchetna.web?.desk?.title),
+          description: getLangValue(
+            publicationJeevanSanchetna.web?.desk?.description
+          ),
+          fulldescription: getLangValue(
+            publicationJeevanSanchetna.web?.desk?.fulldescription
+          ),
+          configCardDescription: getLangValue(
+            publicationJeevanSanchetna.web?.desk?.configCardDescription
+          ),
         },
         mob: {
-          title: publicationJeevanSanchetna.web.mob.title[language],
-          description: publicationJeevanSanchetna.web.mob.description[language],
-          fulldescription:
-            publicationJeevanSanchetna.web.mob.fulldescription[language],
-          configCardDescription:
-            publicationJeevanSanchetna.web.mob.configCardDescription[language],
+          title: getLangValue(publicationJeevanSanchetna.web?.mob?.title),
+          description: getLangValue(
+            publicationJeevanSanchetna.web?.mob?.description
+          ),
+          fulldescription: getLangValue(
+            publicationJeevanSanchetna.web?.mob?.fulldescription
+          ),
+          configCardDescription: getLangValue(
+            publicationJeevanSanchetna.web?.mob?.configCardDescription
+          ),
         },
         images: {
           deskBannerImage,
@@ -227,17 +242,20 @@ const getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(
           advertisement_image,
         },
         contactUs: {
-          shortDescription:
-            publicationJeevanSanchetna.web.contactUs.shortDescription[language],
-          address: publicationJeevanSanchetna.web.contactUs.address[language],
-          contact: publicationJeevanSanchetna.web.contactUs.contact,
-          eMail: publicationJeevanSanchetna.web.contactUs.eMail,
+          shortDescription: getLangValue(
+            publicationJeevanSanchetna.web?.contactUs?.shortDescription
+          ),
+          address: getLangValue(
+            publicationJeevanSanchetna.web?.contactUs?.address
+          ),
+          contact: publicationJeevanSanchetna.web?.contactUs?.contact || "",
+          eMail: publicationJeevanSanchetna.web?.contactUs?.eMail || "",
         },
-        links: publicationJeevanSanchetna.web.advertisement_link,
+        links: publicationJeevanSanchetna.web?.advertisement_link || [],
       },
       app: {
-        title: publicationJeevanSanchetna.app.title[language],
-        description: publicationJeevanSanchetna.app.description[language],
+        title: getLangValue(publicationJeevanSanchetna.app?.title),
+        description: getLangValue(publicationJeevanSanchetna.app?.description),
         images: {
           appBannerImage,
           appThumbnailImage,
@@ -249,7 +267,7 @@ const getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(
       success: true,
       message:
         "Publication Config JeevanSanchetna Data is Fetched Successfully",
-      data: formattedData, // Simplified structure returned
+      data: formattedData,
     });
   }
 );
