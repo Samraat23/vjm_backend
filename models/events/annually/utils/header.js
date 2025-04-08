@@ -4,6 +4,9 @@ const { languageSchema } = require("../../../../utils/schema");
 const headerEventSchema = new mongoose.Schema(
   {
     title: languageSchema,
+    sectionId: {
+      type: String,
+    },
     sequence: {
       type: Number,
     },
