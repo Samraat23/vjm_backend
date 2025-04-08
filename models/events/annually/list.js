@@ -45,8 +45,8 @@ const annuallyEventSchema = new mongoose.Schema({
 annuallyEventSchema.index({ title: true });
 annuallyEventSchema.index({ slug: true }, { unique: true });
 
-const annuallyEvent =
-  mongoose.models.annuallyEvent ||
-  mongoose.model("AnnualEvent", annuallyEventSchema, "annually_events_lists");
+const AnnuallyEvent =
+  mongoose.models.AnnuallyEvent ||
+  mongoose.model("AnnuallyEvent", annuallyEventSchema, "annually_events_lists");
 
-module.exports = { annuallyEvent };
+module.exports = { AnnuallyEvent };

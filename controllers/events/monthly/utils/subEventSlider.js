@@ -119,12 +119,6 @@ const updateSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Existing Slider Event is Not Found", 400));
   }
 
-  // Handle file upload if exists
-  let sliderImageURL = existingSliderSubEvent.sliderImage;
-  if (req.files && req.files.length > 0) {
-    sliderImageURL = req.files[0]?.key;
-  }
-
   // Update Slider Event Details
   if (name) existingSliderSubEvent.name = name;
   if (sequence) existingSliderSubEvent.sequence = sequence;
@@ -132,7 +126,13 @@ const updateSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
   if (eventId) existingSliderSubEvent.eventId = eventId;
   if (active !== null && active !== undefined)
     existingSliderSubEvent.active = active;
-  if (sliderImageURL) existingSliderSubEvent.sliderImage = sliderImageURL;
+
+  if (req.files) {
+    const { sliderImage } = req.files;
+    if (sliderImage) {
+      existingSliderSubEvent.sliderImage = sliderImage[0]?.key
+    }
+  }
 
   await existingSliderSubEvent.save();
 

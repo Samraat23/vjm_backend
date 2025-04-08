@@ -106,7 +106,7 @@ const getSingleSubGallery = catchAsyncErrors(async (req, res, next) => {
 // Controller To Update SubGallery
 const updateSubGallery = catchAsyncErrors(async (req, res, next) => {
   const subGalleryId = req.params.galleryId;
-  let { name, sequence, eventId, subEventId, type, active } = req.body;
+  let { name, sequence, eventId, subEventId, type, active, value } = req.body;
 
   const existingSubGallery = await SubGalleryModel.findById(subGalleryId);
   if (!existingSubGallery) {
@@ -114,13 +114,7 @@ const updateSubGallery = catchAsyncErrors(async (req, res, next) => {
   }
 
   // Handle file upload if exists
-  let valueURL = existingSubGallery.subGalleryImage;
-  if (req.files) {
-    const { value } = req.files;
-    if (value) {
-      valueURL = value[0]?.key;
-    }
-  }
+  
 
   // Update SubGallery Details
   if (name) existingSubGallery.name = name;
@@ -130,7 +124,7 @@ const updateSubGallery = catchAsyncErrors(async (req, res, next) => {
   if (subEventId) existingSubGallery.subEventId = subEventId;
   if (active !== null && active !== undefined)
     existingSubGallery.active = active;
-  if (valueURL) existingSubGallery.value = valueURL;
+  if (value) existingSubGallery.value = value;
 
   await existingSubGallery.save();
 
