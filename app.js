@@ -109,7 +109,7 @@ const socialImpactRoutes = require("./routes/events/monthly/utils/socialImpact")
 const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
 const monthlyEventConfigRoutes = require("./routes/configPages/events/monthlyMainPage");
 const homeSliderEventRoutes = require("./routes/events/special/utils/homeSlider");
-const AboutSpecialEventRoutes = require('./routes/events/special/utils/About');
+const AboutSpecialEventRoutes = require('./routes/events/special/utils/About');;
 const whyJoinSpecialRoutes = require('./routes/events/special/utils/whyJoin');
 
 
@@ -117,10 +117,13 @@ const whyJoinSpecialRoutes = require('./routes/events/special/utils/whyJoin');
 // Event Meditation Routes
 const meditationEventRoutes = require("./routes/events/meditation/list");
 const specialGalleryRoutes = require("./routes/events/special/utils/gallery")
+const specialCompetitonRoutes = require("./routes/events/special/utils/cometiton")
 
 // Event Annually Routes
 const faqAnnuallyRoutes=require("./routes/events/annually/utils/faq");
 const annuallyEventConfig =require("./routes/configPages/events/annuallyMainPage");
+const giftAnnuallyRoutes=require("./routes/events/annually/utils/giftSlider");
+const benefitsAnnuallyRoutes=require("./routes/events/annually/utils/benefits");
 
 
 //Setting Routes
@@ -245,12 +248,14 @@ app.use("/api/V1/why-join", whyJoinSpecialRoutes);
 // Event Meditation Routes
 app.use("/api/V1/meditation-events", meditationEventRoutes);
 app.use("/api/V1/special-gallery", specialGalleryRoutes);
+app.use("/api/V1/special-competiton",specialCompetitonRoutes);
 
 
 // Event Annually Routes
 app.use("/api/V1/faq-annually", faqAnnuallyRoutes);
-// app.use("")
+app.use("/api/V1/gift-slider-annually",giftAnnuallyRoutes);
 app.use("/api/V1/annually-event-config",annuallyEventConfig);
+app.use("/api/V1/benefits-slider-annually",benefitsAnnuallyRoutes);
 
 // Middle ware for Errors
 app.use(errorMiddleware);
