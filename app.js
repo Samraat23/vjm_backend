@@ -108,6 +108,7 @@ const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
 const monthlyEventConfigRoutes = require("./routes/configPages/events/monthlyMainPage");
 const homeSliderEventRoutes = require("./routes/events/special/utils/homeSlider");
 const AboutSpecialEventRoutes = require('./routes/events/special/utils/About')
+const specialGalleryRoutes = require("./routes/events/special/utils/gallery")
 
 // Event Annually Routes
 const faqAnnuallyRoutes=require("./routes/events/annually/utils/faq");
@@ -227,6 +228,8 @@ app.use("/api/V1/gallery-events", galleyEventRoutes);
 app.use("/api/V1/monthly-event-config", monthlyEventConfigRoutes);
 app.use("/api/V1/home-slider", homeSliderEventRoutes);
 app.use("/api/V1/about-events", AboutSpecialEventRoutes);
+app.use("/api/V1/special-gallery", specialGalleryRoutes);
+
 
 // Event Annually Routes
 app.use("/api/V1/faq-annually", faqAnnuallyRoutes);

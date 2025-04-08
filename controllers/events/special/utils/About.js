@@ -144,9 +144,9 @@ const getSingleAboutEvent = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("About Event Doesn't Exist or Found", 404));
   }
 
-  if (existingAboutEvent?.aboutImage) {
-    existingAboutEvent.aboutImage = await getFullS3Url(
-      existingAboutEvent.aboutImage
+  if (existingAboutEvent?.sideImage) {
+    existingAboutEvent.sideImage = await getFullS3Url(
+      existingAboutEvent.sideImage
     );
   }
 
@@ -265,7 +265,7 @@ const getUserAboutEvent = catchAsyncErrors(async (req, res, next) => {
       const formattedData = {
         ...about,
         sideImage: about?.sideImage
-          ? await getFullS3Url(about?.aboutImage)
+          ? await getFullS3Url(about?.sideImage)
           : undefined,
         title: about?.title[selectedLanguage] || "",
         description: about?.description[selectedLanguage] || "",
