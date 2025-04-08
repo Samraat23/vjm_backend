@@ -1,19 +1,31 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../utils/schema");
+const { languageSchema } = require("../../../../utils/schema");
 
 const homeEventSchema = new mongoose.Schema(
   {
-    backgroundImage: {
+    name:{
+      type: String,
+      required: true,
+    },
+    sequence: {
+      type: Number,
+      default: 0,
+    },
+    active: {
+      type: Boolean,
+      default: true,
+    },
+    sliderImage: {
       type: String,
     },
     title: languageSchema,
+    description: languageSchema,
     date: languageSchema,
     location: {
       Address: languageSchema,
       city: languageSchema,
     },
     time: Number,
-    description: languageSchema,
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "SpecialEvent",
