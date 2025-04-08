@@ -89,7 +89,7 @@ const poojaConfigPageRoutes = require("./routes/configPages/yugrishiPoojaCenter/
 //calendar Route
 const calendarRoutes = require("./routes/calendar/calendar");
 
-//Event Routes
+//Event Monthly Routes
 const monthlyEventRoutes = require("./routes/events/monthly/list");
 const annuallyEventRoutes = require("./routes/events/annually/list");
 const upcomingProgramRoutes = require("./routes/events/monthly/utils/upcomingProgram");
@@ -100,6 +100,11 @@ const testimonialEventRoutes = require("./routes/events/monthly/utils/testimonia
 const socialImpactRoutes = require("./routes/events/monthly/utils/socialImpact");
 const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
 const monthlyEventConfigRoutes = require("./routes/configPages/events/monthlyMainPage");
+
+// Event Annually Routes
+const faqAnnuallyRoutes=require("./routes/events/annually/utils/faq");
+const annuallyEventConfig =require("./routes/configPages/events/annuallyMainPage");
+
 
 //Setting Routes
 const settingRoutes = require("./routes/setting/setting");
@@ -179,6 +184,7 @@ app.use("/api/V1/pooja-faq", poojaFAQRoutes);
 app.use("/api/V1/pooja-slider", poojaPageSliderRoutes);
 app.use("/api/V1/pooja-config", poojaConfigPageRoutes);
 
+
 //authentication
 app.use("/api/V1/login", loginRoutes);
 app.use("/api/V1/register", registerRoutes);
@@ -194,7 +200,7 @@ app.use("/api/V1/order", orderRoutes);
 //calender route
 app.use("/api/V1/calendar-events", calendarRoutes);
 
-// Event Routes
+// Event Monthly Routes
 app.use("/api/V1/monthly-events", monthlyEventRoutes);
 app.use("/api/V1/annually-events", annuallyEventRoutes);
 app.use("/api/V1/slider-events", sliderEventRoutes);
@@ -205,6 +211,11 @@ app.use("/api/V1/testimonial-events", testimonialEventRoutes);
 app.use("/api/V1/social-impact-events", socialImpactRoutes);
 app.use("/api/V1/gallery-events", galleyEventRoutes);
 app.use("/api/V1/monthly-event-config", monthlyEventConfigRoutes);
+
+// Event Annually Routes
+app.use("/api/V1/faq-annually", faqAnnuallyRoutes);
+// app.use("")
+app.use("/api/V1/annually-event-config",annuallyEventConfig);
 
 // Middle ware for Errors
 app.use(errorMiddleware);
