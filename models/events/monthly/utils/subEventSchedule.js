@@ -1,14 +1,16 @@
 const mongoose = require("mongoose");
 const { languageSchema } = require("../../../../utils/schema");
 
-
 const subEventScheduleSchema = new mongoose.Schema(
   {
     name: { type: String },
     sequence: {
       type: Number,
     },
-    active: { type: boolean },
+    active: { 
+      type: Boolean,
+      default: false
+     },
     logoImage: { type: String },
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
