@@ -110,6 +110,7 @@ const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
 const monthlyEventConfigRoutes = require("./routes/configPages/events/monthlyMainPage");
 const homeSliderEventRoutes = require("./routes/events/special/utils/homeSlider");
 const AboutSpecialEventRoutes = require('./routes/events/special/utils/About');
+const whyJoinSpecialRoutes = require('./routes/events/special/utils/whyJoin');
 
 
 
@@ -235,6 +236,10 @@ app.use("/api/V1/gallery-events", galleyEventRoutes);
 app.use("/api/V1/monthly-event-config", monthlyEventConfigRoutes);
 app.use("/api/V1/home-slider", homeSliderEventRoutes);
 app.use("/api/V1/about-events", AboutSpecialEventRoutes);
+
+
+// Why Join
+app.use("/api/V1/why-join", whyJoinSpecialRoutes);
 
 
 // Event Meditation Routes

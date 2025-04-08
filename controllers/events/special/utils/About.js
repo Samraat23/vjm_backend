@@ -180,18 +180,13 @@ const updateAboutEvent = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Existing About Event is Not Found", 400));
   }
 
-  // Handle file upload if exists
-  let sideImageURL = existingAboutEvent.sideImage;
-  if (req.files && req.files.length > 0) {
-    sideImageURL = req.files[0]?.key;
-  }
+  
 
   if (name) existingAboutEvent.name = name;
   if (sequence) existingAboutEvent.sequence = sequence;
   if (eventId) existingAboutEvent.eventId = eventId;
   if (active !== null && active !== undefined)
     existingAboutEvent.active = active;
-  if (sideImageURL) existingAboutEvent.sideImage = sideImageURL;
 
   // Safely parse or assign values
   if (title) {
@@ -207,7 +202,7 @@ const updateAboutEvent = catchAsyncErrors(async (req, res, next) => {
       typeof subTitle === "string" ? JSON.parse(subTitle) : subTitle;
   }
   if (quotes) {
-    existingAboutEvent.date =
+    existingAboutEvent.quotes =
       typeof quotes === "string" ? JSON.parse(quotes) : quotes;
   }
   if(imageAlignment){
@@ -218,6 +213,14 @@ const updateAboutEvent = catchAsyncErrors(async (req, res, next) => {
   }
   if(position){
     existingAboutEvent.position = position;
+  }
+
+
+  if (req.files) {
+    const { sideImage } = req.files;
+    if (sideImage) {
+      existingAboutEvent.sideImage = sideImage[0]?.key
+    }
   }
 
   await existingAboutEvent.save();
