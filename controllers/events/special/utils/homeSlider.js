@@ -212,7 +212,6 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
 
   const existingSpecialEvent = await SpecialEvent.findOne({ slug: slug });
-  console.log("The existing Event Value is:", existingSpecialEvent);
 
   if (!existingSpecialEvent) {
     return next(
@@ -228,7 +227,6 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
     eventId: existingSpecialEvent._id,
     active: true,
   };
-  console.log("The query value is:", query);
 
   const sliders = await HomeEventModel.find(query).lean();
 

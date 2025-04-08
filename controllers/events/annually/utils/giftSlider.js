@@ -172,7 +172,6 @@ const getUserGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
     const slug = req.params.slug;
 
     const existingAnnuallyEvent = await AnnuallyEvent.findOne({slug: slug});
-    console.log("The existingAnnually Event Value is:", existingAnnuallyEvent);
 
     if(!existingAnnuallyEvent){
         return next(new ErrorHandler("No Annually Event is Found with the Provided slug", 404));

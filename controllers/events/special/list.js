@@ -4,7 +4,6 @@ const ErrorHandler = require("../../../utils/errorHandler");
 
 //Controller to Create the special Event List
 const createSpecialEvent = catchAsyncErrors(async (req, res, next) => {
-  console.log("special Event List Body", req.body);
 
   const {
     title,

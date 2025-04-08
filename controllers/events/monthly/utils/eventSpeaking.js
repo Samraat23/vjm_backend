@@ -6,7 +6,6 @@ const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 //Controller to Create the Monthly Event List
 const createEventSpeaking = catchAsyncErrors(async (req, res, next) => {
   let { name, sequence, content, eventId, subEventId } = req.body;
-  console.log("event id",req.body)
   const { logoImage } = req.files;
 
   let logoImageURL;

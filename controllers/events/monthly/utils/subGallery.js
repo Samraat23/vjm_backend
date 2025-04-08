@@ -7,7 +7,6 @@ const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 // Controller to Create the SubGallery
 const createSubGallery = catchAsyncErrors(async (req, res, next) => {
-  console.log("req.body", req.body);
   let { name, type, value, sequence, eventId, subEventId, active } = req.body;
 
   const existingSubGallery = await SubGalleryModel.findOne({

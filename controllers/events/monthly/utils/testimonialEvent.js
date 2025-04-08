@@ -179,7 +179,6 @@ const getUserTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
     }
 
     const formattedTestimonialEvent = await Promise.all(Testimonials?.map(async (Testimonial) => {
-        console.log("The Testimonial value is:", Testimonial)
         const formattedData = {
             ...Testimonial,
             thumbnailImage: Testimonial?.thumbnailImage ? await getFullS3Url(Testimonial?.thumbnailImage) : undefined,
