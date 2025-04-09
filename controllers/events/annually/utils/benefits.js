@@ -54,7 +54,6 @@ const createBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Get Benefits Slider Event List
 const getBenefitsSliderEventList = catchAsyncErrors(async (req, res, next) => {
-    console.log("start")
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
@@ -173,7 +172,6 @@ const getUserBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
     const slug = req.params.slug;
 
     const existingAnnuallyEvent = await AnnuallyEvent.findOne({slug: slug});
-    console.log("The existingAnnually Event Value is:", existingAnnuallyEvent);
 
     if(!existingAnnuallyEvent){
         return next(new ErrorHandler("No Annually Event is Found with the Provided slug", 404));
@@ -188,8 +186,6 @@ const getUserBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
     const sliders = await BenefitsSliderEventModel.find(query).lean();
 
-    console.log("sliders are:", sliders);
-
     if (!sliders || sliders.length === 0) {
         return next(
             new ErrorHandler("No Benefits Sliders Found or Fetched", 404)
@@ -197,7 +193,6 @@ const getUserBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
     }
 
     const formattedSlider = await Promise.all((sliders?.map(async (slider) => {
-        console.log("The slider value is:", slider)
         const formattedData = {
             ...slider,
             logoImage: slider?.logoImage ? await getFullS3Url(slider?.logoImage) : undefined,
