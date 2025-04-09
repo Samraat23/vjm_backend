@@ -171,8 +171,8 @@ exports.getFeaturedStoriesConfigForUser = catchAsyncErrors(async (req, res, next
       ...(advertisementLink && { links: advertisementLink }),
     },
     app: {
-      title: featuredStories.app.title[language],
-      description: featuredStories.app.description[language],
+      title: featuredStories.app?.title?.[language],
+      description: featuredStories.app?.description?.[language],
       images: {
         appBannerImage,
         appThumbnailImage,
