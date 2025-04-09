@@ -11,7 +11,7 @@ const uploadFields = uploadAWS.fields([]);
 
 // FAQ Annually List routes
 router.route("/create").post(uploadFields,createAnnuallyFAQ);
-router.route("/all").get(getFAQAnnuallyList);
+router.route("/all/:eventId").get(getFAQAnnuallyList);
 router.route("/update/:faqId").put(uploadFields,updateFAQAnnually);
 router.route("/get/:faqId").get(getSingleFAQAnnually);
 router.route("/user/get/:slug").get(getUserFAQAnnually);
