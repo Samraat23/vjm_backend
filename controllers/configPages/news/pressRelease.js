@@ -172,8 +172,8 @@ exports.getPressReleaseConfigForUser = catchAsyncErrors(async (req, res, next) =
       ...(advertisementLink && { links: advertisementLink }),
     },
     app: {
-      title: pressRelease.app.title[language],
-      description: pressRelease.app.description[language],
+      title: pressRelease.app?.title?.[language],
+      description: pressRelease.app?.description?.[language],
       images: {
         appBannerImage,
         appThumbnailImage,

@@ -6,6 +6,7 @@ const {
   updateSpecialEvent,
   getSingleSpecialEventList,
   getSpecialEventListForUser,
+  getSingleSpecialEventForUser,
 } = require("../../../controllers/events/special/list");
 
 
@@ -19,6 +20,7 @@ router.route("/all").get(getSpecialEventList);
 router.route("/update/:eventId").put(uploadFields, updateSpecialEvent);
 router.route("/get/:eventId").get(getSingleSpecialEventList);
 router.route("/user/get").get(getSpecialEventListForUser);
+router.route("/user/get/:slug").get(getSingleSpecialEventForUser);
 
 
 

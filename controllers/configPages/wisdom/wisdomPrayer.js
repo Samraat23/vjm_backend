@@ -163,8 +163,8 @@ const getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) => 
 
     },
     app: {
-      title: wisdomPrayer.app.title[selectedLanguage],
-      description: wisdomPrayer.app.description[selectedLanguage],
+      title: wisdomPrayer?.app?.title?.[selectedLanguage],
+      description: wisdomPrayer?.app?.description?.[selectedLanguage],
       images: {
         appBannerImage,
       },

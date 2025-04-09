@@ -58,11 +58,18 @@ const getSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
   const specialWhyJoinDetail = await SpecialWhyJoinModel.findOne({
     eventId: eventId,
   });
+  console.log("id specialWhyJoinDetail",specialWhyJoinDetail)
+
+  if (specialWhyJoinDetail?.type === "image") {
+    specialWhyJoinDetail.value = await getFullS3Url(
+      specialWhyJoinDetail?.value
+      );
+    }
+
+    console.log("specialWhyJoinDetail",specialWhyJoinDetail)
 
 
-  if (specialWhyJoinDetail?.value) {
-    specialWhyJoinDetail.value = await getFullS3Url(specialWhyJoinDetail.value);
-}
+  
 
   if (!specialWhyJoinDetail) {
     return res.status(200).json({
@@ -84,16 +91,14 @@ const getSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
 
 const getForUSerSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
     const slug = req.params.slugId;
-    console.log("slug id is", slug)
     const language = req.query.language || "en"; // default to 'en'
 
 
     const specialEventId = await specialEvent.findOne({slug})
-    console.log("specialEventId",specialEventId)
+
     const query ={
         eventId: specialEventId?._id
     }
-    console.log("kndknd", query)
   
     const specialWhyJoinDetail = await SpecialWhyJoinModel.find(query);
   
@@ -101,22 +106,32 @@ const getForUSerSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
       const baseData = {
         ...event._doc,
         description: event?.description?.[language] || "",
-        logoImage: await getFullS3Url(event?.value),
       };
-  
-      if (!event.buttionStatus) {
+      console.log("iSIHSB", baseData)
+    
+      // Handling the "image" type condition properly
+      if (baseData?.type === "image") {
+        console.log("skcajsn")
+        baseData.value = await getFullS3Url(baseData?.value);
+        console.log("base.value", baseData.value)
+      }
+    
+      // Check for buttonStatus and remove/modify button-related data accordingly
+      if (!baseData.buttionStatus) {
         delete baseData.buttionTitle;
         delete baseData.buttonColor;
         delete baseData.buttonText;
       } else {
         baseData.buttionTitle = event?.buttionTitle?.[language] || "";
       }
-    //   delete baseData.description
-  
+    
+      // Return the formatted baseData
       return baseData;
     }));
 
-    console.log("formattedDataformattedData",formattedData)
+    console.log("formcnaskjdnattedData", formattedData)
+    
+
   
     res.status(200).json({
       success: true,
