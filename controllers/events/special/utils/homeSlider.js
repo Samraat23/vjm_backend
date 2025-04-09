@@ -81,10 +81,13 @@ const getSliderEventList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
+  const eventId = req.params.eventId;
 
   const skip = (page - 1) * limit;
 
-  let query = {};
+  let query = {
+    eventId: eventId
+  };
   if (req.query.field && req.query.text) {
     const field = req.query.field;
     query[field] = { $regex: req.query.text, $options: "i" };
@@ -213,6 +216,7 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
 const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
+  const selectedLanguage = req.query.selectedLanguage || "en";
 
   const existingSpecialEvent = await SpecialEvent.findOne({ slug: slug });
 
@@ -222,9 +226,6 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
       404
     );
   }
-
-  const selectedLanguage = req.query.selectedLanguage || "en";
-  // const evendId = "6606fcd02e4a5f10a57fa7b1"
 
   const query = {
     eventId: existingSpecialEvent._id,
@@ -247,10 +248,8 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
         title: slider?.title[selectedLanguage] || "",
         description: slider?.description[selectedLanguage] || "",
         date: slider?.date[selectedLanguage] || "",
-        location: {
-          Address: slider?.location?.Address[selectedLanguage] || "",
-          city: slider?.location?.city[selectedLanguage] || "",
-        },
+        address: slider?.location?.Address[selectedLanguage] || "",
+        city: slider?.location?.city[selectedLanguage] || "",
       };
       return formattedData;
     })
@@ -259,7 +258,7 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   res.status(200).json({
     success: true,
     message: "Sliders fetched for User Succesfully",
-    Sliders: formattedSlider,
+    data: formattedSlider,
   });
 });
 

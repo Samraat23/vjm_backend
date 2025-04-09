@@ -10,7 +10,7 @@ const createOrUpdateAnnuallyEventPageConfig = catchAsyncErrors(
     const eventId = req.params.eventId;
     let { faqSection,
           giftSection,
-
+          benefitsSection
 
      } = req.body;
 
