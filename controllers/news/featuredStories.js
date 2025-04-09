@@ -1,5 +1,6 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
 const FeaturedStoriesModel = require("../../models/news/featuredStories");
+const PressReleaseModel = require("../../models/news/pressRelease")
 const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../utils/errorHandler");
 const { getFullS3Url } = require("../../utils/generateS3FullURL");
@@ -210,7 +211,7 @@ const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next)
                 formattedData.web = {
                     title: story.web.title?.[selectedLanguage] || "",
                     description: story.web.description?.[selectedLanguage] || "",
-                    shortDescription: story.web.shortDescription?.[selectedLanguage] || "",
+                    shortDescription: story?.web?.shortDescription?.[selectedLanguage] || "",
                 };
             }
         } else if (type === "app") {
@@ -335,6 +336,140 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, 
 
 })
 
+// features stories and press realease combined list
+const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, next) => {
+    const type = req.query.type || "web";
+    const selectedLanguage = req.query.selectedLanguage || "en";
+    const limit = parseInt(req.query.limit) || 5;
+
+    // set up query filter
+    const queryFilter = {
+        active: true,
+        [`${type}.active`]: true,
+    };
+
+    // fetch featured stories data
+    const featuredStoriesList = await FeaturedStoriesModel.find(queryFilter)
+    .limit(limit)
+    .sort({ sequence: 1})
+
+    // fetch press release data 
+    const pressReleaseList = await PressReleaseModel.find(queryFilter)
+    .limit(limit)
+     .sort({ createdAt: -1});
+
+    // process featured stories data
+    const formattedData = await Promise.all(featuredStoriesList.map(async (story)=>{
+        const formattedData = {
+            id : story._id,
+            contentType: "featured_story",
+            slug: story.slug,
+            createdAt: story?.createdAt,
+            updatedAt: story?.updatedAt,
+            thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story.thumbnailImage) : '',
+        };
+
+        if (type === "web"){
+            formattedData.title = story?.title;
+            formattedData.metaTitle = story?.metaTitle;
+            formattedData.metaDescription = story?.metaDescription;
+            formattedData.readmore = story?.readMore;
+
+
+            if(story?.web?.active){
+                formattedData.content = {
+                    title: story.web.title?.[selectedLanguage] || "",
+                    description: story.web.description?.[selectedLanguage] || "",
+                    shortDescription: story?.web?.shortDescription?.[selectedLanguage] || "",
+                };
+            }
+        } else if (type === "app"){
+            if (story?.app?.active) {
+                formattedData.content = {
+                title: story.app.title?.[selectedLanguage] || "",
+                description: story.app.description?.[selectedLanguage] || "",
+                shortDescription: story.app.shortDescription?.[selectedLanguage] || "",
+                }
+            }
+        }
+        return formattedData;
+    }));
+
+
+    // process press release data
+    const formattedPressReleaseList = await Promise.all(pressReleaseList.map(async (pressRelease)=> {
+        const formattedData = {
+            id: pressRelease._id,
+            contentType: "press_release",
+            slug: pressRelease?.slug,
+            createdAt: pressRelease?.createdAt,
+            updatedAt: pressRelease?.updatedAt,
+            thumbnailImage: pressRelease?.thumbnailImage ? await getFullS3Url(pressRelease.thumbnailImage) : '',
+        };
+
+        if(type === "web"){
+            formattedData.title = pressRelease?.title;
+            formattedData.metaTitle = pressRelease?.metaTitle;
+            formattedData.metaDescription = pressRelease?.metaDescription;
+
+
+            if(type === "web"){
+                formattedData.title = pressRelease?.title;
+                formattedData.metaTitle = pressRelease?.metaTitle;
+                formattedData.metaDescription = pressRelease?.metaDescription;
+
+                if (pressRelease?.web?.active){
+                    formattedData.content = {
+                        title: pressRelease.web.title?.[selectedLanguage] || "",
+                        description: pressRelease.web.description?.[selectedLanguage] || "",
+                        shortDescription: pressRelease?.web?.shortDescription?.[selectedLanguage] || "",
+                    };
+                }
+            } else if (type === "app"){
+                if (pressRelease?.app?.active){
+                    formattedData.content = {
+                        title: pressRelease.app.title?.[selectedLanguage] || "",
+                        description: pressRelease.app.description?.[selectedLanguage] || "",
+                        shortDescription: pressRelease.app.shortDescription?.[selectedLanguage] || "",
+                    }
+                }
+            }
+            return formattedData;
+        }
+    }));
+
+    // count total items of each type
+    const totalFeaturedStories = await FeaturedStoriesModel.countDocuments(queryFilter)
+    const totalPressRelease = await PressReleaseModel.countDocuments(queryFilter)
+
+    // combine the content
+    let combinedContent = [];
+
+    // Match and combine based on type
+    if(type === "web" || type === "app"){
+        combinedContent = [...formattedStoriesList, ...formattedPressReleaseList].sort((a,b) => {
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        })
+    }
+
+
+    // Return the response
+    res.status(200).json({
+        success: true,
+        message: "Combined Featured Stories and Press Release data fetched successfully",
+        data: {
+            combinedContent,
+            featuredStoriesCount: formattedStoriesList.length,
+            pressReleaseCount: formattedPressReleaseList.length,
+            totalFeaturedStories,
+            totalPressRelease,
+            type,
+            selectedLanguage,
+        }
+    })
+})
+
+
 module.exports = {
     createFeaturedStoriesList,
     getAllFeaturedStoriesList,
@@ -342,4 +477,5 @@ module.exports = {
     updateFeaturedStoriesList,
     getAllFeaturedStoriesListForUser,
     getSingleFeaturedStoriesForUserBasedOnSlug,
+    getCombinedFeaturedAndPressContent
 }
