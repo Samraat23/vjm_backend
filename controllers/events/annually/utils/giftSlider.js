@@ -55,12 +55,15 @@ const createGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Gift Slider Event List
 const getGiftSliderEventList = catchAsyncErrors(async (req, res, next) => {
     console.log("start")
+    const eventId = req.params.eventId
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
     const skip = (page - 1) * limit;
 
-    let query = {};
+    let query = {
+        eventId:eventId
+    };
     if (req.query.field && req.query.text) {
         const field = req.query.field;
         query[field] = { $regex: req.query.text, $options: "i" };
@@ -108,6 +111,7 @@ const getGiftSliderEventList = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Single Gift Slider Event
 const getSingleGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
     const sliderId = req.params.sliderId;
+   
 
     let existingGiftSliderEvent = await giftSliderEventModel.findById(sliderId).lean();
 

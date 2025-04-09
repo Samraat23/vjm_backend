@@ -124,6 +124,8 @@ const faqAnnuallyRoutes=require("./routes/events/annually/utils/faq");
 const annuallyEventConfig =require("./routes/configPages/events/annuallyMainPage");
 const giftAnnuallyRoutes=require("./routes/events/annually/utils/giftSlider");
 const benefitsAnnuallyRoutes=require("./routes/events/annually/utils/benefits");
+// const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
+const annuallyGalleryEventRoutes=require("./routes/events/annually/utils/gallery")
 
 
 //Setting Routes
@@ -256,6 +258,7 @@ app.use("/api/V1/faq-annually", faqAnnuallyRoutes);
 app.use("/api/V1/gift-slider-annually",giftAnnuallyRoutes);
 app.use("/api/V1/annually-event-config",annuallyEventConfig);
 app.use("/api/V1/benefits-slider-annually",benefitsAnnuallyRoutes);
+app.use("/api/V1/annually-gallery-events",annuallyGalleryEventRoutes );
 
 // Middle ware for Errors
 app.use(errorMiddleware);
