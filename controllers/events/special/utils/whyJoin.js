@@ -1,22 +1,26 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 const { specialEvent } = require("../../../../models/events/special/list");
 const { SpecialWhyJoinModel } = require("../../../../models/events/special/utils/whyJoin");
+const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 const createOrUpdateSpecialWhyJoin = catchAsyncErrors(
   async (req, res, next) => {
     const eventId = req.params.eventId;
     let {
-        name,
-        type,
-        value,
-        description,
-        buttionStatus,
-        buttionTitle,
-        buttonColor,
-        buttonText,
-        
+      name,
+      type,
+      value,
+      description,
+      buttionStatus,
+      buttionTitle,
+      buttonColor,
+      buttonText,
     } = req.body;
+
+    if (value) {
+      value = cleanS3Path(value);
+    }
 
     // Parse JSON strings into objects if they exist
     const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
@@ -58,18 +62,18 @@ const getSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
   const specialWhyJoinDetail = await SpecialWhyJoinModel.findOne({
     eventId: eventId,
   });
-  console.log("id specialWhyJoinDetail",specialWhyJoinDetail)
+  console.log("id specialWhyJoinDetail", specialWhyJoinDetail)
 
   if (specialWhyJoinDetail?.type === "image") {
     specialWhyJoinDetail.value = await getFullS3Url(
       specialWhyJoinDetail?.value
-      );
-    }
+    );
+  }
 
-    console.log("specialWhyJoinDetail",specialWhyJoinDetail)
+  console.log("specialWhyJoinDetail", specialWhyJoinDetail)
 
 
-  
+
 
   if (!specialWhyJoinDetail) {
     return res.status(200).json({
@@ -90,59 +94,59 @@ const getSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
 
 
 const getForUSerSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
-    const slug = req.params.slugId;
-    const language = req.query.language || "en"; // default to 'en'
+  const slug = req.params.slugId;
+  const language = req.query.selectedLanguage || "en"; // default to 'en'
 
 
-    const specialEventId = await specialEvent.findOne({slug})
+  const specialEventId = await specialEvent.findOne({ slug })
 
-    const query ={
-        eventId: specialEventId?._id
+  const query = {
+    eventId: specialEventId?._id
+  }
+
+  const specialWhyJoinDetail = await SpecialWhyJoinModel.find(query);
+
+  const formattedData = await Promise.all(specialWhyJoinDetail?.map(async (event) => {
+    const baseData = {
+      ...event._doc,
+      description: event?.description[language] || "",
+    };
+    console.log("iSIHSB", baseData)
+
+    // Handling the "image" type condition properly
+    if (baseData?.type === "image") {
+      console.log("skcajsn")
+      baseData.value = await getFullS3Url(baseData?.value);
+      console.log("base.value", baseData.value)
     }
-  
-    const specialWhyJoinDetail = await SpecialWhyJoinModel.find(query);
-  
-    const formattedData = await Promise.all(specialWhyJoinDetail?.map(async (event) => {
-      const baseData = {
-        ...event._doc,
-        description: event?.description?.[language] || "",
-      };
-      console.log("iSIHSB", baseData)
-    
-      // Handling the "image" type condition properly
-      if (baseData?.type === "image") {
-        console.log("skcajsn")
-        baseData.value = await getFullS3Url(baseData?.value);
-        console.log("base.value", baseData.value)
-      }
-    
-      // Check for buttonStatus and remove/modify button-related data accordingly
-      if (!baseData.buttionStatus) {
-        delete baseData.buttionTitle;
-        delete baseData.buttonColor;
-        delete baseData.buttonText;
-      } else {
-        baseData.buttionTitle = event?.buttionTitle?.[language] || "";
-      }
-    
-      // Return the formatted baseData
-      return baseData;
-    }));
 
-    console.log("formcnaskjdnattedData", formattedData)
-    
+    // Check for buttonStatus and remove/modify button-related data accordingly
+    if (!baseData.buttionStatus) {
+      delete baseData.buttionTitle;
+      delete baseData.buttonColor;
+      delete baseData.buttonText;
+    } else {
+      baseData.buttionTitle = event?.buttionTitle?.[language] || "";
+    }
 
-  
-    res.status(200).json({
-      success: true,
-      message: "Why Join Event List fetched successfully",
-      data: formattedData,
-    });
+    // Return the formatted baseData
+    return baseData;
+  }));
+
+  console.log("formcnaskjdnattedData", formattedData)
+
+
+
+  res.status(200).json({
+    success: true,
+    message: "Why Join Event List fetched successfully",
+    data: formattedData,
+  });
 });
-  
+
 
 module.exports = {
-    createOrUpdateSpecialWhyJoin,
-    getSpecialWhyJoin,
-    getForUSerSpecialWhyJoin
+  createOrUpdateSpecialWhyJoin,
+  getSpecialWhyJoin,
+  getForUSerSpecialWhyJoin
 };

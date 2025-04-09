@@ -13,7 +13,7 @@ const uploadFields = uploadAWS.fields([
 
 // Gift Slider Event List routes
 router.route("/create").post(uploadFields, createGiftSliderEvent);
-router.route("/all").get(getGiftSliderEventList);
+router.route("/all/:eventId").get(getGiftSliderEventList);
 router.route("/get/:sliderId").get(getSingleGiftSliderEvent);
 router.route("/update/:sliderId").put(uploadFields,updateGiftSliderEvent);
 router.route("/user/get/:slug").get(getUserGiftSliderEvent);

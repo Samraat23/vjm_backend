@@ -13,7 +13,7 @@ const uploadFields = uploadAWS.fields([
 
 // Slider Event List routes
 router.route("/create").post(uploadFields, createSliderEvent);
-router.route("/all").get(getSliderEventList);
+router.route("/all/:eventId").get(getSliderEventList);
 router.route("/get/:sliderId").get(getSingleSliderEvent);
 router.route("/update/:sliderId").put(uploadFields,updateSliderEvent);
 router.route("/user/get/:slug").get(getUserSliderEvent);

@@ -117,13 +117,15 @@ const whyJoinSpecialRoutes = require('./routes/events/special/utils/whyJoin');
 // Event Meditation Routes
 const meditationEventRoutes = require("./routes/events/meditation/list");
 const specialGalleryRoutes = require("./routes/events/special/utils/gallery")
-const specialCompetitonRoutes = require("./routes/events/special/utils/cometiton")
+const specialCompetitonRoutes = require("./routes/events/special/utils/competiton")
 
 // Event Annually Routes
 const faqAnnuallyRoutes=require("./routes/events/annually/utils/faq");
 const annuallyEventConfig =require("./routes/configPages/events/annuallyMainPage");
 const giftAnnuallyRoutes=require("./routes/events/annually/utils/giftSlider");
 const benefitsAnnuallyRoutes=require("./routes/events/annually/utils/benefits");
+// const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
+const annuallyGalleryEventRoutes=require("./routes/events/annually/utils/gallery")
 
 
 //Setting Routes
@@ -150,6 +152,13 @@ const registerRoutes = require("./routes/authentication/register");
 const otpRoutes = require("./routes/authentication/otp");
 const forgotRoutes = require("./routes/authentication/forgot");
 const resetRoutes = require("./routes/authentication/reset");
+
+//contactform
+const contactFormRoutes = require("./routes/forms/jeevanSanchetna");
+const yugrishiOnlineRoutes = require("./routes/forms/yugrishiPooja/onlinePooja");
+const yugrishiOfflineRoutes = require("./routes/forms/yugrishiPooja/offlinePooja");
+const yougrishiYourPanditRoutes = require("./routes/forms/yugrishiPooja/consultyourpandit")
+
 
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
@@ -256,6 +265,12 @@ app.use("/api/V1/faq-annually", faqAnnuallyRoutes);
 app.use("/api/V1/gift-slider-annually",giftAnnuallyRoutes);
 app.use("/api/V1/annually-event-config",annuallyEventConfig);
 app.use("/api/V1/benefits-slider-annually",benefitsAnnuallyRoutes);
+app.use("/api/V1/annually-gallery-events",annuallyGalleryEventRoutes );
+
+// contact form 
+
+app.use("/api/V1/jeevanSanchetna-form", contactFormRoutes);
+app.use("/api/V1/yougrishi-forms",yugrishiOnlineRoutes , yugrishiOfflineRoutes, yougrishiYourPanditRoutes)
 
 // Middle ware for Errors
 app.use(errorMiddleware);

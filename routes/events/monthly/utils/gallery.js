@@ -10,7 +10,7 @@ const uploadFields = uploadAWS.fields([]);
 
 // Gallery Event List routes
 router.route("/create").post(uploadFields, createGallery);
-router.route("/all").get(getGalleryList);
+router.route("/all/:eventId").get(getGalleryList);
 router.route("/update/:galleryId").put(uploadFields, updateGallery);
 router.route("/get/:galleryId").get(getSingleGallery);
 router.route("/user/get/:slug").get(getUserGallery)
