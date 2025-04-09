@@ -54,7 +54,6 @@ const createGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
 // Controller To Get Gift Slider Event List
 const getGiftSliderEventList = catchAsyncErrors(async (req, res, next) => {
-    console.log("start")
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 

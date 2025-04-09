@@ -213,6 +213,7 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
 const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
+  const selectedLanguage = req.query.selectedLanguage || "en";
 
   const existingSpecialEvent = await SpecialEvent.findOne({ slug: slug });
 
@@ -222,9 +223,6 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
       404
     );
   }
-
-  const selectedLanguage = req.query.selectedLanguage || "en";
-  // const evendId = "6606fcd02e4a5f10a57fa7b1"
 
   const query = {
     eventId: existingSpecialEvent._id,
@@ -247,10 +245,8 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
         title: slider?.title[selectedLanguage] || "",
         description: slider?.description[selectedLanguage] || "",
         date: slider?.date[selectedLanguage] || "",
-        location: {
-          Address: slider?.location?.Address[selectedLanguage] || "",
-          city: slider?.location?.city[selectedLanguage] || "",
-        },
+        address: slider?.location?.Address[selectedLanguage] || "",
+        city: slider?.location?.city[selectedLanguage] || "",
       };
       return formattedData;
     })
@@ -259,7 +255,7 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   res.status(200).json({
     success: true,
     message: "Sliders fetched for User Succesfully",
-    Sliders: formattedSlider,
+    data: formattedSlider,
   });
 });
 

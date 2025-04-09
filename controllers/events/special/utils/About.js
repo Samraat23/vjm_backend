@@ -267,11 +267,16 @@ const getUserAboutEvent = catchAsyncErrors(async (req, res, next) => {
           : undefined,
         title: about?.title[selectedLanguage] || "",
         description: about?.description[selectedLanguage] || "",
+        subTitle: about?.subTitle[selectedLanguage] || "",
+        quotes: about?.quotes[selectedLanguage] || "",
         
       };
       return formattedData;
     })
   );
+
+
+  console.log("aksjchakbdsh",formattedAbout)
 
   res.status(200).json({
     success: true,

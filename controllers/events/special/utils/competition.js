@@ -129,7 +129,6 @@ const getSpecialCompetitionList = catchAsyncErrors(async (req, res, next) => {
       .sort({ createdAt: -1 });
   }
 
-  console.log("list", competitionList);
 
   const totalCount = await specialCompetitionModel.countDocuments(query);
 
