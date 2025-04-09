@@ -156,7 +156,6 @@ const getUserTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
     const slug = req.params.slug;
 
     const existingMonthlyEvent = await MonthlyEvent.findOne({slug: slug});
-    console.log("The existingMonth Event Value is:", existingMonthlyEvent);
 
     if(!existingMonthlyEvent){
         return next(new ErrorHandler("No Monthly Event is Found with the Provided slug"), 404);
@@ -180,7 +179,6 @@ const getUserTestimonialEvent = catchAsyncErrors(async (req, res, next) => {
     }
 
     const formattedTestimonialEvent = await Promise.all(Testimonials?.map(async (Testimonial) => {
-        console.log("The Testimonial value is:", Testimonial)
         const formattedData = {
             ...Testimonial,
             thumbnailImage: Testimonial?.thumbnailImage ? await getFullS3Url(Testimonial?.thumbnailImage) : undefined,

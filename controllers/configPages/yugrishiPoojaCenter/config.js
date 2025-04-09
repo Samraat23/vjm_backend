@@ -107,7 +107,6 @@ const getMainPageConfig = catchAsyncErrors(async (req, res, next) => {
 });
 
 const getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
-  console.log("the main page config is called");
   const selectedLanguage = req.query.selectedLanguage || "en";
   const type = req.query.type ?? "web";
 

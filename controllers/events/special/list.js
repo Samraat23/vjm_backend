@@ -1,10 +1,13 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const { specialEvent : SpecialEvent } = require("../../../models/events/special/list");
+const { AboutEventModel } = require("../../../models/events/special/utils/About");
+const { HomeEventModel } = require("../../../models/events/special/utils/homeSlider");
+const { SpecialWhyJoinModel } = require("../../../models/events/special/utils/whyJoin");
 const ErrorHandler = require("../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 //Controller to Create the special Event List
 const createSpecialEvent = catchAsyncErrors(async (req, res, next) => {
-  console.log("special Event List Body", req.body);
 
   const {
     title,
@@ -213,10 +216,54 @@ const getSpecialEventListForUser = catchAsyncErrors(
   }
 );
 
+
+
+
+const getSingleSpecialEventForUser = catchAsyncErrors(
+  async (req, res, next) => {
+    const selectedLanguage = req.query.selectedLanguage || "en";
+    const slug = req.params.slug;
+
+
+    // Special Event Main
+    const specialEvent = await SpecialEvent.findOne({slug})
+
+    const existingSpecialEventData = {
+      ...specialEvent._doc,
+      title: specialEvent?.title && 
+        specialEvent.title?.[selectedLanguage]
+          ? specialEvent.title?.[selectedLanguage]
+          : "",
+      location:
+        specialEvent?.eventLocation &&
+          specialEvent.eventLocation?.[selectedLanguage]
+          ? specialEvent.eventLocation?.[selectedLanguage]
+          : "",
+    }
+
+    if (!existingSpecialEventData) {
+      return next(
+        new ErrorHandler("NO special Events is Found or Fetched", 404)
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "All special Event List is Fetched Successfully",
+      data: existingSpecialEventData,
+
+    });
+  }
+);
+
+
+
+
 module.exports = {
   createSpecialEvent,
   getSpecialEventList,
   getSingleSpecialEventList,
   updateSpecialEvent,
   getSpecialEventListForUser,
+  getSingleSpecialEventForUser
 };

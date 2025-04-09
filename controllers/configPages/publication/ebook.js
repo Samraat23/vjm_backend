@@ -129,63 +129,81 @@ const getPublicationEbookConfig = catchAsyncErrors(async (req, res, next) => {
 // For User End
 const getPublicationEbookConfigForUser = catchAsyncErrors(
   async (req, res, next) => {
-    const url = process.env.SERVER_URL;
     const language = req.query.selectedLanguage || "en";
-    const publicationEbook = await PublicationEbookConfig.findOne({});
 
+    const publicationEbook = await PublicationEbookConfig.findOne({});
     if (!publicationEbook) {
       return next(
         new ErrorHandler("NO Publication Ebook Config is Found or Fetched", 404)
       );
     }
 
-    // Format image URLs
-    const deskBannerImage = publicationEbook.web.web_images?.desk_banner_image
+    // Helper to safely fetch multilingual content
+    const getLangValue = (obj) => {
+      if (!obj) return "";
+      return obj[language] || obj["en"] || "";
+    };
+
+    // Format image URLs safely
+    const deskBannerImage = publicationEbook.web?.web_images?.desk_banner_image
       ? await getFullS3Url(publicationEbook.web.web_images.desk_banner_image)
       : null;
-    const mobBannerImage = publicationEbook.web.web_images?.mob_banner_image
+
+    const mobBannerImage = publicationEbook.web?.web_images?.mob_banner_image
       ? await getFullS3Url(publicationEbook.web.web_images.mob_banner_image)
       : null;
-    const thumbnailImage = publicationEbook.web.web_images?.thumbnail_image
+
+    const thumbnailImage = publicationEbook.web?.web_images?.thumbnail_image
       ? await getFullS3Url(publicationEbook.web.web_images.thumbnail_image)
       : null;
-    const advertisement_image = publicationEbook.web.web_images
+
+    const advertisement_image = publicationEbook.web?.web_images
       ?.advertisement_image
       ? await getFullS3Url(publicationEbook.web.web_images.advertisement_image)
       : null;
 
-    const appBannerImage = publicationEbook.app.app_images?.app_banner_image
+    const appBannerImage = publicationEbook.app?.app_images?.app_banner_image
       ? await getFullS3Url(publicationEbook.app.app_images.app_banner_image)
       : null;
-    const appThumbnailImage = publicationEbook.app.app_images
+
+    const appThumbnailImage = publicationEbook.app?.app_images
       ?.app_thumbnail_image
       ? await getFullS3Url(publicationEbook.app.app_images.app_thumbnail_image)
       : null;
 
-    // Return simplified data structure with both desk and mob in web
+    // Return formatted data
     const formattedData = {
       meta: {
-        metatitle: publicationEbook.metaTitle,
-        metadescription: publicationEbook.metaDescription,
-        metakeyword: publicationEbook.metaKeyword,
+        metatitle: publicationEbook.metaTitle || "",
+        metadescription: publicationEbook.metaDescription || "",
+        metakeyword: publicationEbook.metaKeyword || "",
       },
       web: {
         desk: {
-          title: publicationEbook.web.desk.title[language],
-          description: publicationEbook.web.desk.description[language],
-          fulldescription: publicationEbook.web.desk.fulldescription[language],
-          otherDescription:
-            publicationEbook.web.desk.otherDescription[language],
-          configCardDescription:
-            publicationEbook.web.desk.configCardDescription[language],
+          title: getLangValue(publicationEbook.web?.desk?.title),
+          description: getLangValue(publicationEbook.web?.desk?.description),
+          fulldescription: getLangValue(
+            publicationEbook.web?.desk?.fulldescription
+          ),
+          otherDescription: getLangValue(
+            publicationEbook.web?.desk?.otherDescription
+          ),
+          configCardDescription: getLangValue(
+            publicationEbook.web?.desk?.configCardDescription
+          ),
         },
         mob: {
-          title: publicationEbook.web.mob.title[language],
-          description: publicationEbook.web.mob.description[language],
-          otherDescription: publicationEbook.web.mob.otherDescription[language],
-          fulldescription: publicationEbook.web.mob.fulldescription[language],
-          configCardDescription:
-            publicationEbook.web.mob.configCardDescription[language],
+          title: getLangValue(publicationEbook.web?.mob?.title),
+          description: getLangValue(publicationEbook.web?.mob?.description),
+          fulldescription: getLangValue(
+            publicationEbook.web?.mob?.fulldescription
+          ),
+          otherDescription: getLangValue(
+            publicationEbook.web?.mob?.otherDescription
+          ),
+          configCardDescription: getLangValue(
+            publicationEbook.web?.mob?.configCardDescription
+          ),
         },
         images: {
           deskBannerImage,
@@ -193,11 +211,11 @@ const getPublicationEbookConfigForUser = catchAsyncErrors(
           thumbnailImage,
           advertisement_image,
         },
-        links: publicationEbook.web.advertisement_link,
+        links: publicationEbook.web?.advertisement_link || [],
       },
       app: {
-        title: publicationEbook.app.title[language],
-        description: publicationEbook.app.description[language],
+        title: getLangValue(publicationEbook.app?.title),
+        description: getLangValue(publicationEbook.app?.description),
         images: {
           appBannerImage,
           appThumbnailImage,
@@ -208,7 +226,7 @@ const getPublicationEbookConfigForUser = catchAsyncErrors(
     res.status(200).json({
       success: true,
       message: "Publication Config Ebook Data is Fetched Successfully",
-      data: formattedData, // Simplified structure returned
+      data: formattedData,
     });
   }
 );

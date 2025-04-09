@@ -165,18 +165,21 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Existing Slider Event is Not Found", 400));
   }
 
-  // Handle file upload if exists
-  let sliderImageURL = existingSliderEvent.sliderImage;
-  if (req.files && req.files.length > 0) {
-    sliderImageURL = req.files[0]?.key;
-  }
+  
 
   if (name) existingSliderEvent.name = name;
   if (sequence) existingSliderEvent.sequence = sequence;
   if (eventId) existingSliderEvent.eventId = eventId;
   if (active !== null && active !== undefined)
     existingSliderEvent.active = active;
-  if (sliderImageURL) existingSliderEvent.sliderImage = sliderImageURL;
+
+
+  if (req.files) {
+    const { sliderImage } = req.files;
+    if (sliderImage) {
+      existingSliderEvent.sliderImage = sliderImage[0]?.key
+    }
+  }
 
   // Safely parse or assign values
   if (title) {
@@ -210,9 +213,9 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
 const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
+  const selectedLanguage = req.query.selectedLanguage || "en";
 
   const existingSpecialEvent = await SpecialEvent.findOne({ slug: slug });
-  console.log("The existing Event Value is:", existingSpecialEvent);
 
   if (!existingSpecialEvent) {
     return next(
@@ -221,18 +224,12 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-  const selectedLanguage = req.query.selectedLanguage || "en";
-  // const evendId = "6606fcd02e4a5f10a57fa7b1"
-
   const query = {
     eventId: existingSpecialEvent._id,
     active: true,
   };
-  console.log("The query value is:", query);
 
   const sliders = await HomeEventModel.find(query).lean();
-
-  console.log("sliders are:", sliders);
 
   if (!sliders) {
     return next(new ErrorHandler("NO Slider is Found or Fetched", 404));
@@ -240,7 +237,6 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
   const formattedSlider = await Promise.all(
     sliders?.map(async (slider) => {
-      console.log("The slider value is:", slider);
       const formattedData = {
         ...slider,
         sliderImage: slider?.sliderImage
@@ -249,10 +245,8 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
         title: slider?.title[selectedLanguage] || "",
         description: slider?.description[selectedLanguage] || "",
         date: slider?.date[selectedLanguage] || "",
-        location: {
-          Address: slider?.location?.Address[selectedLanguage] || "",
-          city: slider?.location?.city[selectedLanguage] || "",
-        },
+        address: slider?.location?.Address[selectedLanguage] || "",
+        city: slider?.location?.city[selectedLanguage] || "",
       };
       return formattedData;
     })
@@ -261,7 +255,7 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   res.status(200).json({
     success: true,
     message: "Sliders fetched for User Succesfully",
-    Sliders: formattedSlider,
+    data: formattedSlider,
   });
 });
 

@@ -8,7 +8,6 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
   async (req, res, next) => {
     let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
-    console.log("Create or Update API")
     if (web) {
       web = JSON.parse(web);
     }
