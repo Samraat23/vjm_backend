@@ -81,10 +81,13 @@ const getSliderEventList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
+  const eventId = req.params.eventId;
 
   const skip = (page - 1) * limit;
 
-  let query = {};
+  let query = {
+    eventId: eventId
+  };
   if (req.query.field && req.query.text) {
     const field = req.query.field;
     query[field] = { $regex: req.query.text, $options: "i" };

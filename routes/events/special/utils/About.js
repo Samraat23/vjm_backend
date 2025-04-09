@@ -13,7 +13,7 @@ const uploadFields = uploadAWS.fields([
 
 // About Event List routes
 router.route("/create").post(uploadFields, createAboutEvent);
-router.route("/all").get(getAboutEventList);
+router.route("/all/:eventId").get(getAboutEventList);
 router.route("/get/:aboutId").get(getSingleAboutEvent);
 router.route("/update/:aboutId").put(uploadFields,updateAboutEvent);
 router.route("/user/get/:slug").get(getUserAboutEvent);

@@ -117,7 +117,7 @@ const whyJoinSpecialRoutes = require('./routes/events/special/utils/whyJoin');
 // Event Meditation Routes
 const meditationEventRoutes = require("./routes/events/meditation/list");
 const specialGalleryRoutes = require("./routes/events/special/utils/gallery")
-const specialCompetitonRoutes = require("./routes/events/special/utils/cometiton")
+const specialCompetitonRoutes = require("./routes/events/special/utils/competiton")
 
 // Event Annually Routes
 const faqAnnuallyRoutes=require("./routes/events/annually/utils/faq");
