@@ -1,5 +1,5 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { specialEvent : SpecialEvent } = require("../../../models/events/special/list");
+const { SpecialEvent : SpecialEvent } = require("../../../models/events/special/list");
 const { AboutEventModel } = require("../../../models/events/special/utils/About");
 const { HomeEventModel } = require("../../../models/events/special/utils/homeSlider");
 const { SpecialWhyJoinModel } = require("../../../models/events/special/utils/whyJoin");

@@ -1,84 +1,39 @@
 const mongoose = require("mongoose");
+const { languageSchema } = require("../../../utils/schema");
 
 const meditationEventSchema = new mongoose.Schema({
   name: {
     type: String,
-    required: [true, "Please provide a valid name"],
+    required: [true, "Please Provide a Valid Meditation Event Title "],
   },
   slug: {
     type: String,
-    required: [true, "Please provide a valid slug"],
+    required: [true, "Please Provide a Valid Slug"],
   },
-  backgroundType: {
-    type: String,
-    enum: ["image", "color"],
-    default: "image",
+  sequence: {
+    type: Number,
   },
-  value: {
+  metaTitle: {
     type: String,
   },
-  scrollId: {
+  metaDescription: {
     type: String,
   },
-  featheredImage: {
+  metaKeywords: {
     type: String,
-    required: true,
   },
-  featheredImageAlignment: {
-    type: String,
-    enum: ["left", "right"],
-    default: "left",
+  content:{
+    title: languageSchema,
+    eventLocation: languageSchema,
   },
-  buttonStatus: {
+  active: {
     type: Boolean,
     default: false,
-  },
-  buttonTitle: {
-    en: { type: String },
-    hi: { type: String },
-  },
-  buttonLink: {
-    type: String,
-  },
-  buttonAlignment: {
-    type: String,
-  },
-  buttonTitleColor: {
-    type: String,
-  },
-  buttonBackgroundColor: {
-    type: String,
-  },
-  buttonIcon: {
-    type: String,
-  },
-  contentSection: [
-    {
-      title: {
-        en: { type: String },
-        hi: { type: String },
-      },
-      shortDescription: {
-        en: { type: String },
-        hi: { type: String },
-      },
-    },
-  ],
-  headerSectionStatus: {
-    type: Boolean,
-    default: false,
-  },
-  headerContent: {
-    title: {
-      en: { type: String },
-      hi: { type: String },
-    },
-    shortDescription: {
-      en: { type: String },
-      hi: { type: String },
-    },
   },
 });
+
+meditationEventSchema.index({ title: true });
+meditationEventSchema.index({ slug: true }, { unique: true });
 
 const MeditationEvent =
   mongoose.models.MeditationEvent ||

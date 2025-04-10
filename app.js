@@ -99,7 +99,6 @@ const eventScheduleRoutes = require("./routes/events/monthly/utils/subEventSched
 const eventSpeakingRoutes = require("./routes/events/monthly/utils/eventSpeaking");
 const eventSubGalleryRoutes = require("./routes/events/monthly/utils/subGallery")
 const annuallyEventRoutes = require("./routes/events/annually/list");
-const specailEventRoutes = require("./routes/events/special/list");
 const upcomingProgramRoutes = require("./routes/events/monthly/utils/upcomingProgram");
 const sliderEventRoutes = require("./routes/events/monthly/utils/slider");
 const commonSubEventRoutes = require("./routes/events/monthly/utils/commonSubEvent");
@@ -108,16 +107,25 @@ const testimonialEventRoutes = require("./routes/events/monthly/utils/testimonia
 const socialImpactRoutes = require("./routes/events/monthly/utils/socialImpact");
 const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
 const monthlyEventConfigRoutes = require("./routes/configPages/events/monthlyMainPage");
+
+
+
+
+// Event Special Routes
+const faqSpecialEventRoutes = require("./routes/events/special/utils/faqEvent");
+const specialEventConfigRoutes = require("./routes/configPages/events/specialMainPage");
 const homeSliderEventRoutes = require("./routes/events/special/utils/homeSlider");
-const AboutSpecialEventRoutes = require('./routes/events/special/utils/About');;
+const AboutSpecialEventRoutes = require('./routes/events/special/utils/About');
 const whyJoinSpecialRoutes = require('./routes/events/special/utils/whyJoin');
+const specialGalleryRoutes = require("./routes/events/special/utils/gallery")
+const specialCompetitonRoutes = require("./routes/events/special/utils/competiton");
+const specailEventRoutes = require("./routes/events/special/list");
 
 
 
 // Event Meditation Routes
 const meditationEventRoutes = require("./routes/events/meditation/list");
-const specialGalleryRoutes = require("./routes/events/special/utils/gallery")
-const specialCompetitonRoutes = require("./routes/events/special/utils/competiton")
+
 
 // Event Annually Routes
 const faqAnnuallyRoutes=require("./routes/events/annually/utils/faq");
@@ -239,7 +247,6 @@ app.use("/api/V1/event-schedule",eventScheduleRoutes);
 app.use("/api/V1/event-speaking",eventSpeakingRoutes);
 app.use("/api/V1/event-sub-gallery",eventSubGalleryRoutes);
 app.use("/api/V1/annually-events", annuallyEventRoutes);
-app.use("/api/V1/special-events", specailEventRoutes);
 app.use("/api/V1/slider-events", sliderEventRoutes);
 app.use("/api/V1/upcoming-program-events", upcomingProgramRoutes);
 app.use("/api/V1/common-sub-events", commonSubEventRoutes);
@@ -249,17 +256,23 @@ app.use("/api/V1/social-impact-events", socialImpactRoutes);
 app.use("/api/V1/gallery-events", galleyEventRoutes);
 app.use("/api/V1/monthly-event-config", monthlyEventConfigRoutes);
 app.use("/api/V1/home-slider", homeSliderEventRoutes);
-app.use("/api/V1/about-events", AboutSpecialEventRoutes);
 
 
-// Why Join
+
+// Event Special
 app.use("/api/V1/why-join", whyJoinSpecialRoutes);
+app.use("/api/V1/special-event-faq", faqSpecialEventRoutes);
+app.use("/api/V1/special-gallery", specialGalleryRoutes);
+app.use("/api/V1/special-competiton",specialCompetitonRoutes);
+app.use("/api/V1/about-events", AboutSpecialEventRoutes);
+app.use("/api/V1/special-event-config", specialEventConfigRoutes);
+app.use("/api/V1/special-events", specailEventRoutes);
+
 
 
 // Event Meditation Routes
-app.use("/api/V1/meditation-events", meditationEventRoutes);
-app.use("/api/V1/special-gallery", specialGalleryRoutes);
-app.use("/api/V1/special-competiton",specialCompetitonRoutes);
+app.use("/api/V1/meditation-events-list", meditationEventRoutes);
+
 
 
 // Event Annually Routes

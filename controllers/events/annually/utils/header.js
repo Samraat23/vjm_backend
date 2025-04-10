@@ -3,10 +3,11 @@ const ErrorHandler = require("../../../../utils/errorHandler");
 const {
   headerEventModel,
 } = require("../../../../models/events/annually/utils/header");
+const { AnnuallyEvent } = require("../../../../models/events/annually/list");
 
 
 
-const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {  
+const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
 
   let {
     title,
@@ -170,43 +171,70 @@ const UpdateHeader = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-//For User End
-const getHeaderForUser = catchAsyncErrors(
-  async (req, res, next) => {
-    
-    const url = process.env.SERVER_URL;
-    const language = req.query.selectedLanguage || "en";
-    
-    const query = { active: true };
+const getHeaderForUser = catchAsyncErrors
+  (
+    async (req, res, next) => {
+      const url = process.env.SERVER_URL;
+      const slug = req.params.slug;
+      const language = req.query.selectedLanguage || "en";
 
-    const headerList = await headerEventModel.find(query).sort({sequence: 1})
+      
+      const existingEvent = await AnnuallyEvent.findOne({ slug: slug });
+      console.log("The event slug value is:", slug, existingEvent);
+      if (!existingEvent) {
+        return next(new ErrorHandler("Event not found", 404));
+      }
 
-    
-    
-
-    if (!headerList) {
-      return next(
-        new ErrorHandler("NO Monthly Events is Found or Fetched", 404)
-      );
-    }
-
-    const formattedData = headerList.map((event) => {
-      return {
-        ...event._doc,
-        title: event?.title?.[language],
-        buttonText: event.buttonText?.[language],
-
+      const query = {
+        active: true,
+        eventId: existingEvent._id,
       };
-    });
-   
 
-    res.status(200).json({
-      success: true,
-      message: "All Monthly Event List is Fetched Successfully",
-      data: formattedData,
+      const headerList = await headerEventModel.find(query).sort({ sequence: 1 });
+
+      if (!headerList || headerList.length === 0) {
+        return next(new ErrorHandler("No header found ", 404));
+      }
+
+      // Group headings
+      const parentHeadings = headerList.filter((item) => !item.parent);
+      const subHeadingsMap = {};
+
+      // Create a map of parentId to subheadings
+      headerList.forEach((item) => {
+        if (item.parent && item.parentId) {
+          const parentId = item.parentId.toString();
+          if (!subHeadingsMap[parentId]) {
+            subHeadingsMap[parentId] = [];
+          }
+
+          subHeadingsMap[parentId].push({
+            ...item._doc,
+            title: item.title?.[language],
+            buttonText: item.buttonText?.[language],
+          });
+        }
+      });
+
+      // Format the final data
+      const formattedData = parentHeadings.map((item) => {
+        const itemId = item._id.toString();
+        return {
+          ...item._doc,
+          title: item.title?.[language],
+          buttonText: item.buttonText?.[language],
+          subHeading: subHeadingsMap[itemId] || [],
+        };
+      });
+
+      res.status(200).json({
+        success: true,
+        message: "Header events fetched successfully",
+        data: formattedData,
+      });
+
     });
-  }
-);
+
 
 
 module.exports = {
