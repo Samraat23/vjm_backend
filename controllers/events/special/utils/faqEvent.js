@@ -1,6 +1,6 @@
 
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { specialEvent } = require("../../../../models/events/special/list");
+const { SpecialEvent } = require("../../../../models/events/special/list");
 const { FAQSpecialEventModel } = require("../../../../models/events/special/utils/faqEvent");
 const ErrorHandler = require("../../../../utils/errorHandler");
 
@@ -151,7 +151,7 @@ const getUserFAQEvent = catchAsyncErrors(async (req, res, next) => {
 
     const slug = req.params.slug;
 
-    const existingSpecialEvent = await specialEvent.findOne({slug: slug});
+    const existingSpecialEvent = await SpecialEvent.findOne({slug: slug});
 
     if(!existingSpecialEvent){
         return next(new ErrorHandler("No Special Event is Found with the Provided slug"), 404);

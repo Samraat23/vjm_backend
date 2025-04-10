@@ -3,7 +3,7 @@ const { specialGalleryModel } = require("../../../../models/events/special/utils
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 const ErrorHandler = require("../../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
-const {specialEvent: SpecialEvent} = require("../../../../models/events/special/list");
+const {SpecialEvent: SpecialEvent} = require("../../../../models/events/special/list");
 
 
 // Controller to Create the Gallery 

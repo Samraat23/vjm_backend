@@ -1,6 +1,6 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const { SpecialEventConfigModel } = require("../../../models/configPages/event/specialMainPage");
-const { specialEvent } = require("../../../models/events/special/list");
+const { SpecialEvent } = require("../../../models/events/special/list");
 
 const createOrUpdateSpecialMainPageConfig = catchAsyncErrors(
     async (req, res, next) => {
@@ -81,7 +81,7 @@ const getSpecialEventConfigBasedOnSlugForUser = catchAsyncErrors(
     const selectedLanguage = req.query.selectedLanguage ?? "en";
     const eventSlug = req.params.eventSlug;
 
-    const existingEvent = await specialEvent.findOne({
+    const existingEvent = await SpecialEvent.findOne({
       slug: eventSlug,
       active: true,
     });
