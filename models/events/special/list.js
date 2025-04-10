@@ -14,7 +14,7 @@ const specialEventSchema = new mongoose.Schema({
     en: String,
     hi: String,
   },
-  shortDescription: {
+  links: {
     type: String,
   },
   sequence: {
@@ -35,7 +35,8 @@ const specialEventSchema = new mongoose.Schema({
   metaKeywords: {
     type: String,
   },
-  eventLocation: languageSchema,
+  shortDescription: languageSchema,
+  fullDescription: languageSchema,
   active: {
     type: Boolean,
     default: false,

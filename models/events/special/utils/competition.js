@@ -15,36 +15,26 @@ const competitionSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    title: languageSchema,
-    desciption: languageSchema,
-    mainSection: {
-      iconImage: {
-        type: String,
-      },
+    iconImage: {
+      type: String,
+    },
+    competitionImage:{
+      type:String
+    },
+    content: {
       title:languageSchema,
-      serialNo: {
-        type: Number,
-        default: 0,
-      },
       competitonTitle: languageSchema,
       competitonDesciption: languageSchema,
       topic: languageSchema,
       topicDesciption: languageSchema,
       buttonText:languageSchema,
-      link:{
-        type:String,
-      },
-      buttonTextColor:{
-        type:String,
-        default:"#f5f5f5"
-      },
-      buttonBgColor:{
-        type:String,
-      },
-      competitionImage:{
-        type:String
-      }
-
+    },
+    links:{
+      type:String,
+    },
+    buttonStatus:{
+      type:Boolean,
+      default:false
     },
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -56,12 +46,12 @@ const competitionSchema = new mongoose.Schema(
   }
 );
 
-const specialCompetitionModel =
-  mongoose.models.specialCompetitionModel ||
+const SpecialCompetitionModel =
+  mongoose.models.SpecialCompetitionModel ||
   mongoose.model(
-    "specialCompetitionModel",
+    "SpecialCompetitionModel",
     competitionSchema,
     "special_competition_event_list"
   );
 
-module.exports = { specialCompetitionModel };
+module.exports = { SpecialCompetitionModel };

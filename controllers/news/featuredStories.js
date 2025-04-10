@@ -359,11 +359,11 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
      .sort({ createdAt: -1});
 
     // process featured stories data
-    const formattedData = await Promise.all(featuredStoriesList.map(async (story)=>{
+    const formattedStoriesList = await Promise.all(featuredStoriesList.map(async (story)=>{
         const formattedData = {
             id : story._id,
             contentType: "featured_story",
-            slug: story.slug,
+            slug: story?.slug,
             createdAt: story?.createdAt,
             updatedAt: story?.updatedAt,
             thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story.thumbnailImage) : '',
@@ -393,8 +393,9 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
             }
         }
         return formattedData;
+        
     }));
-
+    
 
     // process press release data
     const formattedPressReleaseList = await Promise.all(pressReleaseList.map(async (pressRelease)=> {
@@ -468,7 +469,6 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
         }
     })
 })
-
 
 
 
