@@ -27,6 +27,8 @@ const createMeditationEvent = catchAsyncErrors(async (req, res, next) => {
       )
     );
   }
+
+  const parsedContent = typeof content === "string" ? JSON.parse(content) : content;
   
   const meditationEvent = await MeditationEvent.create({
     name: name,
@@ -35,7 +37,7 @@ const createMeditationEvent = catchAsyncErrors(async (req, res, next) => {
     metaTitle:metaTitle,
     metaDescription:metaDescription,
     metaKeywords:metaKeywords,
-    content: content & JSON.parse(content),
+    content: parsedContent,
   });
 
   res.status(200).json({
