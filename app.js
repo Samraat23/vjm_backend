@@ -154,6 +154,13 @@ const otpRoutes = require("./routes/authentication/otp");
 const forgotRoutes = require("./routes/authentication/forgot");
 const resetRoutes = require("./routes/authentication/reset");
 
+//contactform
+const contactFormRoutes = require("./routes/forms/jeevanSanchetna");
+const yugrishiOnlineRoutes = require("./routes/forms/yugrishiPooja/onlinePooja");
+const yugrishiOfflineRoutes = require("./routes/forms/yugrishiPooja/offlinePooja");
+const yougrishiYourPanditRoutes = require("./routes/forms/yugrishiPooja/consultyourpandit")
+
+
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
 app.use("/api/V1", moduleRoutes);
@@ -261,6 +268,11 @@ app.use("/api/V1/gift-slider-annually",giftAnnuallyRoutes);
 app.use("/api/V1/annually-event-config",annuallyEventConfig);
 app.use("/api/V1/benefits-slider-annually",benefitsAnnuallyRoutes);
 app.use("/api/V1/annually-gallery-events",annuallyGalleryEventRoutes );
+
+// contact form 
+
+app.use("/api/V1/jeevanSanchetna-form", contactFormRoutes);
+app.use("/api/V1/yougrishi-forms",yugrishiOnlineRoutes , yugrishiOfflineRoutes, yougrishiYourPanditRoutes)
 
 // Middle ware for Errors
 app.use(errorMiddleware);
