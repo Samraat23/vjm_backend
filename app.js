@@ -269,7 +269,7 @@ app.use("/api/V1/special-events", specailEventRoutes);
 
 
 // Event Meditation Routes
-app.use("/api/V1/meditation-events", meditationEventRoutes);
+app.use("/api/V1/meditation-events-list", meditationEventRoutes);
 
 
 
