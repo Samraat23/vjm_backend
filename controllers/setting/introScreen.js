@@ -155,10 +155,46 @@ const deleteIntroScreen = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
+
+
+
+// Get Single 
+const getIntroScreenForUser = catchAsyncErrors(async (req, res, next) => {
+    const selectedLanguage = req.query.selectedLanguage || "en";
+
+    const introScreen = await IntroScreenModel.find()
+
+    if (!introScreen) {
+        return next(new ErrorHandler("Intro screen not found", 404));
+    }
+
+
+
+    const formattedIntroScreen = await Promise.all(introScreen?.map(async (screen) => {
+       
+        const formattedData = {
+            ...screen._doc,
+            title:screen?.title[selectedLanguage],
+            description:screen?.description[selectedLanguage],
+            image:  await getFullS3Url(screen?.image),
+        }
+        return formattedData;
+    }));
+
+
+      console.log("introScreenintroScreen",introScreen)
+
+    res.status(200).json({
+        success: true,
+        data:formattedIntroScreen,
+    });
+});
+
 module.exports = {
     createIntroScreen,
     getIntroScreens,
     getSingleIntroScreen,
     updateIntroScreen,
     deleteIntroScreen,
+    getIntroScreenForUser,
 };
