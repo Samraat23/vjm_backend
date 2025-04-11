@@ -227,6 +227,10 @@ const sendForgotPasswordOTP = catchAsyncErrors(async (req, res, next) => {
   if (!user) {
     return res.status(404).json({ success: false, message: "User not Found" });
   }
+  if(user.phone.includes('+91'))
+  {
+    return res.status(400).json({success:false, message:"Access is restricted for Indian users only. Please log in using OTP for verification."});
+  }
 
   user.otp = "1234";
   user.otpExpires = Date.now() + 10 * 60 * 1000;

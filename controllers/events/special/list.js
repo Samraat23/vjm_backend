@@ -1,6 +1,10 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { specialEvent : SpecialEvent } = require("../../../models/events/special/list");
+const { SpecialEvent : SpecialEvent } = require("../../../models/events/special/list");
+const { AboutEventModel } = require("../../../models/events/special/utils/About");
+const { HomeEventModel } = require("../../../models/events/special/utils/homeSlider");
+const { SpecialWhyJoinModel } = require("../../../models/events/special/utils/whyJoin");
 const ErrorHandler = require("../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 //Controller to Create the special Event List
 const createSpecialEvent = catchAsyncErrors(async (req, res, next) => {
@@ -9,14 +13,15 @@ const createSpecialEvent = catchAsyncErrors(async (req, res, next) => {
     title,
     slug,
     name,
-    shortDescription,
+    links,
     sequence,
     startDateTime,
     endDateTime,
     metaTitle,
     metaDescription,
     metaKeywords,
-    eventLocation,
+    shortDescription,
+    fullDescription,
   } = req.body;
 
   const existingspecialEvent = await SpecialEvent.findOne({ name, slug });
@@ -29,20 +34,21 @@ const createSpecialEvent = catchAsyncErrors(async (req, res, next) => {
 
   const parsedTitle = typeof title === "string" ? JSON.parse(title) : title;
   const parsedEventLocation =
-    typeof eventLocation === "string" ? JSON.parse(eventLocation) : eventLocation;
+    typeof shortDescription === "string" ? JSON.parse(shortDescription) : shortDescription;
 
   const newspecialEvent = await SpecialEvent.create({
     title: parsedTitle,
     slug,
     name,
-    shortDescription,
+    links,
     metaTitle,
     metaDescription,
     metaKeywords,
     startDateTime,
     endDateTime,
     sequence,
-    eventLocation: parsedEventLocation,
+    shortDescription: parsedEventLocation,
+    fullDescription: fullDescription && JSON.parse(fullDescription),
   });
 
   res.status(200).json({
@@ -130,14 +136,15 @@ const updateSpecialEvent = catchAsyncErrors(async (req, res, next) => {
     title,
     slug,
     name,
-    shortDescription,
+    links,
     sequence,
     startDateTime,
     endDateTime,
     metaTitle,
     metaDescription,
     metaKeywords,
-    eventLocation,
+    shortDescription,
+    fullDescription,
     active,
   } = req.body;
 
@@ -150,8 +157,8 @@ const updateSpecialEvent = catchAsyncErrors(async (req, res, next) => {
   if (title)
     existingspecialEvent.title =
       typeof title === "string" ? JSON.parse(title) : title;
-  if (shortDescription)
-    existingspecialEvent.shortDescription = shortDescription;
+  if (links)
+    existingspecialEvent.links = links;
   if (active !== null && active !== undefined)
     existingspecialEvent.active = active;
   if (slug) existingspecialEvent.slug = slug;
@@ -159,11 +166,12 @@ const updateSpecialEvent = catchAsyncErrors(async (req, res, next) => {
   if (metaDescription) existingspecialEvent.metaDescription = metaDescription;
   if (metaKeywords) existingspecialEvent.metaKeywords = metaKeywords;
   if (sequence) existingspecialEvent.sequence = sequence;
-  if (eventLocation)
-    existingspecialEvent.eventLocation =
-      typeof eventLocation === "string"
-        ? JSON.parse(eventLocation)
-        : eventLocation;
+  if (fullDescription) existingspecialEvent.fullDescription = JSON.parse(fullDescription);
+  if (shortDescription)
+    existingspecialEvent.shortDescription =
+      typeof shortDescription === "string"
+        ? JSON.parse(shortDescription)
+        : shortDescription;
   if (startDateTime) existingspecialEvent.startDateTime = startDateTime;
   if (endDateTime) existingspecialEvent.endDateTime = endDateTime;
 
@@ -198,7 +206,7 @@ const getSpecialEventListForUser = catchAsyncErrors(
       return {
         ...event._doc,
         title: event?.title?.[language] || "",
-        eventLocation: event?.eventLocation?.[language] || "",
+        shortDescription: event?.shortDescription?.[language] || "",
       };
     });
     
@@ -212,10 +220,59 @@ const getSpecialEventListForUser = catchAsyncErrors(
   }
 );
 
+
+
+
+const getSingleSpecialEventForUser = catchAsyncErrors(
+  async (req, res, next) => {
+    const selectedLanguage = req.query.selectedLanguage || "en";
+    const slug = req.params.slug;
+
+
+    // Special Event Main
+    const specialEvent = await SpecialEvent.findOne({slug})
+
+    const existingSpecialEventData = {
+      ...specialEvent._doc,
+      title: specialEvent?.title && 
+        specialEvent.title?.[selectedLanguage]
+          ? specialEvent.title?.[selectedLanguage]
+          : "",
+      shortDescription:
+        specialEvent?.shortDescription &&
+          specialEvent.shortDescription?.[selectedLanguage]
+          ? specialEvent.shortDescription?.[selectedLanguage]
+          : "",
+      fullDescription:
+        specialEvent?.fullDescription &&
+          specialEvent.fullDescription?.[selectedLanguage]
+          ? specialEvent.fullDescription?.[selectedLanguage]
+          : "",
+    }
+
+    if (!existingSpecialEventData) {
+      return next(
+        new ErrorHandler("NO special Events is Found or Fetched", 404)
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "All special Event List is Fetched Successfully",
+      data: existingSpecialEventData,
+
+    });
+  }
+);
+
+
+
+
 module.exports = {
   createSpecialEvent,
   getSpecialEventList,
   getSingleSpecialEventList,
   updateSpecialEvent,
   getSpecialEventListForUser,
+  getSingleSpecialEventForUser
 };

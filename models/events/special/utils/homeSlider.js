@@ -25,7 +25,7 @@ const homeEventSchema = new mongoose.Schema(
       Address: languageSchema,
       city: languageSchema,
     },
-    time: Number,
+    time: String,
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "SpecialEvent",

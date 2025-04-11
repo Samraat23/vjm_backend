@@ -52,12 +52,15 @@ const createGallery = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Gallery List
 const getGalleryList = catchAsyncErrors(async (req, res, next) => {
     const url = process.env.SERVER_URL;
+    const eventId = req.params.eventId
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
     const skip = (page - 1) * limit;
 
-    let query = {};
+    let query = {
+        eventId:eventId
+    };
     if (req.query.field && req.query.text) {
         const field = req.query.field;
         query[field] = { $regex: req.query.text, $options: "i" };
@@ -200,7 +203,7 @@ const getUserGallery = catchAsyncErrors(async (req, res, next) => {
         const formattedData = {
             ...Gallery,
             name:Gallery?.name,
-            galleryImage: Gallery?.galleryImage ? await getFullS3Url(Gallery?.galleryImage) : undefined,
+            galleryImage: Gallery?.value ? await getFullS3Url(Gallery?.value) : undefined,
         }
         return formattedData;
     }));

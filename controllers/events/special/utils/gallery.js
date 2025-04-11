@@ -3,7 +3,7 @@ const { specialGalleryModel } = require("../../../../models/events/special/utils
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 const ErrorHandler = require("../../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
-const {specialEvent: SpecialEvent} = require("../../../../models/events/special/list");
+const {SpecialEvent: SpecialEvent} = require("../../../../models/events/special/list");
 
 
 // Controller to Create the Gallery 
@@ -117,9 +117,13 @@ const getSingleGallery = catchAsyncErrors(async (req, res, next) => {
       ));
     }
 
-    if (existingGallery?.value) {
-        existingGallery.value = await getFullS3Url(existingGallery.value);
+    if (existingGallery?.type === "image"){
+        if (existingGallery?.value) {
+            existingGallery.value = await getFullS3Url(existingGallery.value);
+        }
     }
+
+    
   
     res.status(200).json({
       success: true,
@@ -173,7 +177,6 @@ const getUserGallery = catchAsyncErrors(async (req, res, next) => {
     const slug = req.params.slug;
 
     const existingSpecialEvent = await SpecialEvent.findOne({slug: slug});
-    console.log("The existingMonth Event Value is:", existingSpecialEvent);
 
     if(!existingSpecialEvent){
         return next(new ErrorHandler("No Special Gallery Event is Found with the Provided slug"), 404);

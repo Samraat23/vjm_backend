@@ -414,8 +414,6 @@ const getPublicationBookListForUser = catchAsyncErrors(
         { tags: { $in: matchingTagIds } },
       ];
     }
-
-    console.log("The query value is:", query);
     let sortvalue = { sequence: 1 };
     if (req.query.sort === "atoz") {
       sortvalue = { [`${type}.title.${selectedLanguage}`]: 1 };
@@ -442,8 +440,6 @@ const getPublicationBookListForUser = catchAsyncErrors(
         path: "tags",
       })
       .sort(sortvalue);
-
-      console.log("The wisdomBookList value is:", wisdomBookList);
     const totalCount = await BookList.find(query).countDocuments();
 
     if (!wisdomBookList) {

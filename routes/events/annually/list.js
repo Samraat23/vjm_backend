@@ -27,7 +27,7 @@ router.route("/header/create").post(uploadFields, createHeaderEvent);
 router.route("/header/all/:eventId").get(getAllHeaderList);
 router.route("/header/get/:eventId").get(getSingleHeaderList);
 router.route("/header/update/:eventId").put(uploadFields, UpdateHeader);
-router.route("/header/user/get").get(getHeaderForUser);
+router.route("/header/user/get/:slug").get(getHeaderForUser);
 
 // Overview List
 // router.route("/overview/create").post(uploadFields,createOverviewEvent);

@@ -11,7 +11,7 @@ const uploadFields = uploadAWS.fields([]);
 
 // FAQ Event List routes
 router.route("/create").post(uploadFields,createFAQEvent);
-router.route("/all").get(getFAQEventList);
+router.route("/all/:eventId").get(getFAQEventList);
 router.route("/update/:faqId").put(uploadFields,updateFAQEvent);
 router.route("/get/:faqId").get(getSingleFAQEvent);
 router.route("/user/get/:slug").get(getUserFAQEvent);

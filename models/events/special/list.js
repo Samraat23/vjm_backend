@@ -14,7 +14,7 @@ const specialEventSchema = new mongoose.Schema({
     en: String,
     hi: String,
   },
-  shortDescription: {
+  links: {
     type: String,
   },
   sequence: {
@@ -35,7 +35,8 @@ const specialEventSchema = new mongoose.Schema({
   metaKeywords: {
     type: String,
   },
-  eventLocation: languageSchema,
+  shortDescription: languageSchema,
+  fullDescription: languageSchema,
   active: {
     type: Boolean,
     default: false,
@@ -45,8 +46,8 @@ const specialEventSchema = new mongoose.Schema({
 specialEventSchema.index({ title: true });
 specialEventSchema.index({ slug: true }, { unique: true });
 
-const specialEvent =
-  mongoose.models.specialEvent ||
+const SpecialEvent =
+  mongoose.models.SpecialEvent ||
   mongoose.model("SpecialEvent", specialEventSchema, "special_events_lists");
 
-module.exports = { specialEvent };
+module.exports = { SpecialEvent };
