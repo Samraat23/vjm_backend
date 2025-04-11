@@ -1,14 +1,23 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const { AnnuallyEvent } = require("../../../../models/events/annually/list");
 const {
   AnnualOverviewModel,
 } = require("../../../../models/events/annually/utils/overview");
+const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
+const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 const createOrUpdateAnnualOverviewData = catchAsyncErrors(
   async (req, res, next) => {
     const eventId = req.params.eventId;
     let { designState, design1, design2, design3 } = req.body;
 
-    // Parse JSON strings into objects if they exist
+    // Utility Function for Clean the Path
+    const processImageFieldForClean = (obj, field) => {
+      if (obj?.[field]) {
+        obj[field] = cleanS3Path(obj[field]);
+      }
+    };
+
     const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
 
     designState = parseJSON(designState);
@@ -17,29 +26,67 @@ const createOrUpdateAnnualOverviewData = catchAsyncErrors(
     design3 = parseJSON(design3);
 
     // Convert overviewListSection from object to array
-    if (
-      design1?.overviewListSection &&
-      typeof design1.overviewListSection === "object"
-    ) {
-      design1.overviewListSection = Object.values(design1.overviewListSection);
-    }
+    const normalizeOverviewList = (design) => {
+      if (
+        design?.overviewListSection &&
+        typeof design.overviewListSection === "object"
+      ) {
+        design.overviewListSection = Object.values(design.overviewListSection);
+      }
+    };
 
-    if (
-      design2?.overviewListSection &&
-      typeof design2.overviewListSection === "object"
-    ) {
-      design2.overviewListSection = Object.values(design2.overviewListSection);
-    }
+    normalizeOverviewList(design1);
+    normalizeOverviewList(design2);
+    normalizeOverviewList(design3);
 
-    if (
-      design3?.overviewListSection &&
-      typeof design3.overviewListSection === "object"
-    ) {
-      design3.overviewListSection = Object.values(design3.overviewListSection);
-    }
+    // Clean images before saving
+    const cleanDesignImages = () => {
+      // Design 1
+      if (designState?.design1 && design1) {
+        processImageFieldForClean(design1.headerSection, "bottomImage");
+        processImageFieldForClean(
+          design1.featuredImageSection,
+          "featuredImage"
+        );
+      }
+
+      // Design 2
+      if (designState?.design2 && design2) {
+        processImageFieldForClean(design2.headerSection, "bottomImage");
+        processImageFieldForClean(
+          design2.featuredImageSection,
+          "featuredImage"
+        );
+        processImageFieldForClean(design2.overviewSection, "buttonLogoImage");
+
+        if (design2.extraDetailListSection) {
+          if (Array.isArray(design2.extraDetailListSection.extraDetails)) {
+            design2.extraDetailListSection.extraDetails.forEach((item) =>
+              processImageFieldForClean(item, "logoImage")
+            );
+          }
+        }
+      }
+
+      // Design 3
+      if (designState?.design3 && design3) {
+        processImageFieldForClean(design3.headerSection, "bottomImage");
+        processImageFieldForClean(design3.overviewSection, "buttonLogoImage");
+
+        if (design3.extraDetailListSection) {
+          if (Array.isArray(design3.extraDetailListSection.extraDetails)) {
+            design3.extraDetailListSection.extraDetails.forEach((item) =>
+              processImageFieldForClean(item, "logoImage")
+            );
+          }
+        }
+      }
+    };
+
+    cleanDesignImages();
 
     const annualOverviewData = await AnnualOverviewModel.findOneAndUpdate(
-      { eventId: eventId },
+      { eventId },
       {
         $set: {
           designState,
@@ -61,51 +108,120 @@ const createOrUpdateAnnualOverviewData = catchAsyncErrors(
 
 const getAnnualOverviewData = catchAsyncErrors(async (req, res, next) => {
   const eventId = req.params.eventId;
-  const annualOverviewData = await AnnualOverviewModel.findOne({
-    eventId: eventId,
-  });
+  const annualOverviewData = await AnnualOverviewModel.findOne({ eventId });
 
   if (!annualOverviewData) {
     return res.status(200).json({
       success: true,
-      message: "No Monthly Event Config Found",
+      message: "No Annual Overview Event Data Found",
       data: {},
     });
+  }
+
+  const updatedData = annualOverviewData.toObject();
+
+  const processImageField = async (obj, field) => {
+    if (obj?.[field]) {
+      obj[field] = await getFullS3Url(obj[field]);
+    }
+  };
+
+  const designState = updatedData.designState || {};
+
+  // Design 1
+  if (designState.design1 && updatedData.design1) {
+    await processImageField(updatedData.design1.headerSection, "bottomImage");
+    await processImageField(
+      updatedData.design1.featuredImageSection,
+      "featuredImage"
+    );
+  }
+
+  // Design 2
+  if (designState.design2 && updatedData.design2) {
+    await processImageField(updatedData.design2.headerSection, "bottomImage");
+    await processImageField(
+      updatedData.design2.featuredImageSection,
+      "featuredImage"
+    );
+    await processImageField(
+      updatedData.design2.overviewSection,
+      "buttonLogoImage"
+    );
+    await processImageField(
+      updatedData.design2.extraDetailListSection,
+      "logoImage"
+    );
+
+    if (
+      Array.isArray(updatedData.design2.extraDetailListSection?.extraDetails)
+    ) {
+      for (let item of updatedData.design2.extraDetailListSection
+        .extraDetails) {
+        await processImageField(item, "logoImage");
+      }
+    }
+  }
+
+  // Design 3
+  if (designState.design3 && updatedData.design3) {
+    await processImageField(updatedData.design3.headerSection, "bottomImage");
+    await processImageField(
+      updatedData.design3.overviewSection,
+      "buttonLogoImage"
+    );
+    await processImageField(
+      updatedData.design3.extraDetailListSection,
+      "logoImage"
+    );
+
+    if (
+      Array.isArray(updatedData.design3.extraDetailListSection?.extraDetails)
+    ) {
+      for (let item of updatedData.design3.extraDetailListSection
+        .extraDetails) {
+        await processImageField(item, "logoImage");
+      }
+    }
   }
 
   res.status(200).json({
     success: true,
     message: "Monthly Event Config is Fetched Successfully",
-    data: annualOverviewData || {},
+    data: updatedData,
   });
 });
 
-// Get Monthly Page Config For the User
-const getOverviewDataBasedOnSlugForUser = catchAsyncErrors(
+// Get Annual Page Config For the User
+const getAnnualOverviewDataBasedOnSlugForUser = catchAsyncErrors(
   async (req, res, next) => {
     const selectedLanguage = req.query.selectedLanguage ?? "en";
     const eventSlug = req.params.eventSlug;
 
-    const existingEvent = await MonthlyEvent.findOne({
+    const existingEvent = await AnnuallyEvent.findOne({
       slug: eventSlug,
       active: true,
     });
 
     if (!existingEvent) {
-      return new ErrorHandler("No Event is Found with Provided Slug");
+      return next(new ErrorHandler("No Event is Found with Provided Slug"));
     }
 
-    // Found the mainPage Monthly Event Config
-
-    const monthlyEventConfigData = await MonthlyEventConfigModel.findOne({
+    const annualOverviewData = await AnnualOverviewModel.findOne({
       eventId: existingEvent?._id,
     });
 
+    if (!annualOverviewData) {
+      return next(new ErrorHandler("No Overview Data Found for This Event"));
+    }
+
+    // Helper to check if a field is a language schema
     const isLanguageSchema = (field) =>
       field &&
       typeof field === "object" &&
       Object.keys(field).some((key) => ["en", "hi"].includes(key));
 
+    // Recursively replace language fields with selected language
     const filterLanguageFields = (obj) => {
       if (Array.isArray(obj)) {
         return obj.map(filterLanguageFields);
@@ -128,23 +244,30 @@ const getOverviewDataBasedOnSlugForUser = catchAsyncErrors(
       return obj;
     };
 
-    const transformedData = Object.entries(
-      monthlyEventConfigData.toObject()
-    ).reduce((acc, [key, value]) => {
-      if (value?.active === false) {
-        acc[key] = { active: false };
-      } else if (value?.active === true) {
-        acc[key] = filterLanguageFields(value);
-      }
-      return acc;
-    }, {});
+    const { designState, design1, design2, design3 } =
+      annualOverviewData.toObject();
 
-    // ✅ Replace image paths with full URLs
-    const finalData = await replaceImagePathsWithFullUrl(transformedData);
+    let selectedDesign = {};
+
+    if (designState?.design1) {
+      selectedDesign = { design1: filterLanguageFields(design1) };
+    } else if (designState?.design2) {
+      selectedDesign = { design2: filterLanguageFields(design2) };
+    } else if (designState?.design3) {
+      selectedDesign = { design3: filterLanguageFields(design3) };
+    }
+
+    const dataWithImgURL = await replaceImagePathsWithFullUrl(selectedDesign);
+
+    const finalData = {
+      ...dataWithImgURL,
+      designState: designState,
+      eventId: existingEvent?._id,
+    };
 
     return res.status(200).json({
       success: true,
-      message: "Event Config Page Details are Fetched Successfully",
+      message: "Annual Overview Data is Fetched Successfully",
       data: finalData,
     });
   }
@@ -182,5 +305,5 @@ const replaceImagePathsWithFullUrl = async (obj) => {
 module.exports = {
   createOrUpdateAnnualOverviewData,
   getAnnualOverviewData,
-  getOverviewDataBasedOnSlugForUser,
+  getAnnualOverviewDataBasedOnSlugForUser,
 };
