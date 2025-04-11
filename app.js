@@ -89,15 +89,13 @@ const poojaConfigPageRoutes = require("./routes/configPages/yugrishiPoojaCenter/
 //calendar Route
 const calendarRoutes = require("./routes/calendar/calendar");
 
-
-
 //Event Monthly Routes
 const monthlyEventRoutes = require("./routes/events/monthly/list");
 const monthlySubEventRoutes = require("./routes/events/monthly/monthlySubEvent");
 const subEventSliderRoutes = require("./routes/events/monthly/utils/subEventSlider");
 const eventScheduleRoutes = require("./routes/events/monthly/utils/subEventSchedule");
 const eventSpeakingRoutes = require("./routes/events/monthly/utils/eventSpeaking");
-const eventSubGalleryRoutes = require("./routes/events/monthly/utils/subGallery")
+const eventSubGalleryRoutes = require("./routes/events/monthly/utils/subGallery");
 const annuallyEventRoutes = require("./routes/events/annually/list");
 const upcomingProgramRoutes = require("./routes/events/monthly/utils/upcomingProgram");
 const sliderEventRoutes = require("./routes/events/monthly/utils/slider");
@@ -130,13 +128,13 @@ const testimonialMeditationEventRoutes = require("./routes/events/meditation/uti
 
 
 // Event Annually Routes
-const faqAnnuallyRoutes=require("./routes/events/annually/utils/faq");
-const annuallyEventConfig =require("./routes/configPages/events/annuallyMainPage");
-const giftAnnuallyRoutes=require("./routes/events/annually/utils/giftSlider");
-const benefitsAnnuallyRoutes=require("./routes/events/annually/utils/benefits");
+const overviewAnnualRoutes = require("./routes/events/annually/utils/overview");
+const faqAnnuallyRoutes = require("./routes/events/annually/utils/faq");
+const annuallyEventConfig = require("./routes/configPages/events/annuallyMainPage");
+const giftAnnuallyRoutes = require("./routes/events/annually/utils/giftSlider");
+const benefitsAnnuallyRoutes = require("./routes/events/annually/utils/benefits");
 // const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
 const annuallyGalleryEventRoutes=require("./routes/events/annually/utils/gallery")
-
 
 //Setting Routes
 const settingRoutes = require("./routes/setting/setting");
@@ -229,7 +227,6 @@ app.use("/api/V1/pooja-faq", poojaFAQRoutes);
 app.use("/api/V1/pooja-slider", poojaPageSliderRoutes);
 app.use("/api/V1/pooja-config", poojaConfigPageRoutes);
 
-
 //authentication
 app.use("/api/V1/login", loginRoutes);
 app.use("/api/V1/register", registerRoutes);
@@ -249,9 +246,9 @@ app.use("/api/V1/calendar-events", calendarRoutes);
 app.use("/api/V1/monthly-events", monthlyEventRoutes);
 app.use("/api/V1/monthly-sub-events", monthlySubEventRoutes);
 app.use("/api/V1/sub-event-slider", subEventSliderRoutes);
-app.use("/api/V1/event-schedule",eventScheduleRoutes);
-app.use("/api/V1/event-speaking",eventSpeakingRoutes);
-app.use("/api/V1/event-sub-gallery",eventSubGalleryRoutes);
+app.use("/api/V1/event-schedule", eventScheduleRoutes);
+app.use("/api/V1/event-speaking", eventSpeakingRoutes);
+app.use("/api/V1/event-sub-gallery", eventSubGalleryRoutes);
 app.use("/api/V1/annually-events", annuallyEventRoutes);
 app.use("/api/V1/slider-events", sliderEventRoutes);
 app.use("/api/V1/upcoming-program-events", upcomingProgramRoutes);
@@ -263,13 +260,13 @@ app.use("/api/V1/gallery-events", galleyEventRoutes);
 app.use("/api/V1/monthly-event-config", monthlyEventConfigRoutes);
 app.use("/api/V1/home-slider", homeSliderEventRoutes);
 
-
+app.use("/api/V1/overview-annual", overviewAnnualRoutes);
 
 // Event Special
 app.use("/api/V1/why-join", whyJoinSpecialRoutes);
 app.use("/api/V1/special-event-faq", faqSpecialEventRoutes);
 app.use("/api/V1/special-gallery", specialGalleryRoutes);
-app.use("/api/V1/special-competiton",specialCompetitonRoutes);
+app.use("/api/V1/special-competiton", specialCompetitonRoutes);
 app.use("/api/V1/about-events", AboutSpecialEventRoutes);
 app.use("/api/V1/special-event-config", specialEventConfigRoutes);
 app.use("/api/V1/special-events", specailEventRoutes);
@@ -282,12 +279,11 @@ app.use("/api/V1/meditation-event-faq", faqMeditationEventRoutes);
 app.use("/api/V1/meditation-event-testimonial", testimonialMeditationEventRoutes);
 
 
-
 // Event Annually Routes
 app.use("/api/V1/faq-annually", faqAnnuallyRoutes);
-app.use("/api/V1/gift-slider-annually",giftAnnuallyRoutes);
-app.use("/api/V1/annually-event-config",annuallyEventConfig);
-app.use("/api/V1/benefits-slider-annually",benefitsAnnuallyRoutes);
+app.use("/api/V1/gift-slider-annually", giftAnnuallyRoutes);
+app.use("/api/V1/annually-event-config", annuallyEventConfig);
+app.use("/api/V1/benefits-slider-annually", benefitsAnnuallyRoutes);
 app.use("/api/V1/annually-gallery-events",annuallyGalleryEventRoutes );
 
 // contact form 
