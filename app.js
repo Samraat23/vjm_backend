@@ -124,6 +124,7 @@ const specailEventRoutes = require("./routes/events/special/list");
 // Event Meditation Routes
 const meditationEventRoutes = require("./routes/events/meditation/list");
 const faqMeditationEventRoutes = require("./routes/events/meditation/utils/faqEvents");
+const testimonialMeditationEventRoutes = require("./routes/events/meditation/utils/testimonialEvent");
 
 
 // Event Annually Routes
@@ -169,6 +170,7 @@ const newsLetterRoutes = require("./routes/forms/newsLetter/featuredStoriesJoin"
 const specialEventFormRoutes = require("./routes/forms/specialEvent/nari");
 const meditationEventFormRoutes = require("./routes/forms/meditation/manali");
 const annuallyEventFormRoutes = require("./routes/forms/annually/ganesh");
+const introScreenRoutes = require("./routes/setting/introScreen")
 
 
 app.use("/api/V1", employeeRoutes);
@@ -188,6 +190,7 @@ app.use("/api/V1", pagesRoutes);
 app.use("/api/V1/cart", cartRoutes);
 // app.use("/api/V1/pooja", yugrishiPoojaRoutes);
 app.use("/api/V1/banner", bannerRoutes);
+app.use("/api/V1/intro-screen", introScreenRoutes);
 app.use("/api/V1/terms-conditions", termsConditionRoutes);
 app.use("/api/V1/privacy-policy", privacyPolicyRoutes);
 app.use("/api/V1/user", userRoutes);
@@ -273,6 +276,7 @@ app.use("/api/V1/special-events", specailEventRoutes);
 // Event Meditation Routes
 app.use("/api/V1/meditation-events-list", meditationEventRoutes);
 app.use("/api/V1/meditation-event-faq", faqMeditationEventRoutes);
+app.use("/api/V1/meditation-event-testimonial", testimonialMeditationEventRoutes);
 
 
 // Event Annually Routes
