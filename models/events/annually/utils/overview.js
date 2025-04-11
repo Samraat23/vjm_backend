@@ -1,75 +1,154 @@
-const mongoose = require('mongoose');
-const { languageSchema } = require('../../../../utils/schema');
+const mongoose = require("mongoose");
+const { languageSchema } = require("../../../../utils/schema");
 
-const OverviewSchema = new mongoose.Schema({
-    section:{
-        type:Boolean,
-        default:false
-    },
-    backgroundColor:{
-        type:String,
-        default:"#000000"
-    },
-    background_image:{
-        type:String,
-    },
-    backgroundStatus:{
-        type: Boolean,
-        default: false
-    },
-    imageStatus:{
-        type: Boolean,
-        default: false
-    },
-    image:{
-        type:String,
-    },
-    imageAlignment:{
-        type:String,
-        default:"left"
-    },
-    DesignType: [
-        {
-            type: Number,
-            enum: [1,2,3,4],
-            default: 1
-        }
-    ],
-    sideImage:{
-        type:String,
-    },
-    Heading:{
-        type:Boolean,
-        default:false
-    },
+const overviewListItemSchema = new mongoose.Schema(
+  {
     title: languageSchema,
     description: languageSchema,
-    button: {
-        type: Boolean,
-        default: false
-    },
-    buttonText: languageSchema,
-    Link: {
-        type: String,
-    },
-    buttonBgColor: {
-        type: String,
-    },
-    buttonTextColor: {
-        type: String,
-    },
-    buttonAllignment:{
-        type: String,
-        default:"left"
-    },
-    active: {
-        type: Boolean,
-        default: false,
-    },
-})
+  },
+  { _id: false }
+);
 
+const extraDetailItemSchema = new mongoose.Schema(
+  {
+    logoImage: { type: String },
+    title: languageSchema,
+    description: languageSchema,
+  },
+  { _id: false }
+);
 
-const OverviewModel =
-  mongoose.models.OverviewModel ||
-  mongoose.model("OverviewModel", OverviewSchema, "overview_lists");
-module.exports = { OverviewModel };
+const designCommonHeaderSection = new mongoose.Schema(
+  {
+    active: { type: Boolean, default: false },
+    bottomImage: { type: String },
+    title: languageSchema,
+    shortDescription: languageSchema,
+  },
+  { _id: false }
+);
+
+const backgroundSectionSchema = new mongoose.Schema(
+  {
+    type: { type: String, enum: ["image", "color"], default: "image" },
+    value: { type: String },
+    scrollCSSId: String,
+    overlayColorActive: Boolean,
+    overlayColor: String,
+  },
+  { _id: false }
+);
+
+const featuredImageSectionSchema = new mongoose.Schema(
+  {
+    featuredImage: { type: String },
+    imageAlignment: { type: String, enum: ["left", "right"], default: "left" },
+    buttonActive: Boolean,
+    buttonLink: String,
+    buttonAlignment: {
+      type: String,
+      enum: ["left", "right", "center"],
+      default: "left",
+    },
+    buttonLabelColor: String,
+    buttonBgColor: String,
+    buttonLogoImage: { type: String },
+    buttonLabel: languageSchema,
+  },
+  { _id: false }
+);
+
+const overviewSectionSchema = new mongoose.Schema(
+  {
+    buttonActive: Boolean,
+    buttonLink: String,
+    buttonAlignment: {
+      type: String,
+      enum: ["left", "right", "center"],
+      default: "left",
+    },
+    buttonLabelColor: String,
+    buttonBgColor: String,
+    buttonLogoImage: { type: String },
+    title: languageSchema,
+    description: languageSchema,
+    buttonLabel: languageSchema,
+  },
+  { _id: false }
+);
+
+const extraDetailListSectionSchema = new mongoose.Schema(
+  {
+    active: { type: Boolean, default: false },
+    title: languageSchema,
+    description: languageSchema,
+    extraDetails: [extraDetailItemSchema],
+  },
+  { _id: false }
+);
+
+const design1Schema = new mongoose.Schema(
+  {
+    headerSection: designCommonHeaderSection,
+    backgroundSection: backgroundSectionSchema,
+    featuredImageSection: featuredImageSectionSchema,
+    overviewListSection: [overviewListItemSchema],
+  },
+  { _id: false }
+);
+
+const design2Schema = new mongoose.Schema(
+  {
+    headerSection: designCommonHeaderSection,
+    backgroundSection: backgroundSectionSchema,
+    featuredImageSection: {
+      featuredImage: { type: String },
+      imageAlignment: {
+        type: String,
+        enum: ["left", "right"],
+        default: "left",
+      },
+    },
+    overviewSection: overviewSectionSchema,
+    extraDetailListSection: extraDetailListSectionSchema,
+  },
+  { _id: false }
+);
+
+const design3Schema = new mongoose.Schema(
+  {
+    headerSection: designCommonHeaderSection,
+    backgroundSection: backgroundSectionSchema,
+    overviewSection: overviewSectionSchema,
+    extraDetailListSection: {
+      active: { type: Boolean, default: false },
+      extraDetails: [extraDetailItemSchema],
+    },
+  },
+  { _id: false }
+);
+
+const AnnualOverviewSchema = new mongoose.Schema(
+  {
+    eventId: { type: String },
+    designState: {
+      design1: { type: Boolean, default: false },
+      design2: { type: Boolean, default: false },
+      design3: { type: Boolean, default: false },
+    },
+    design1: design1Schema,
+    design2: design2Schema,
+    design3: design3Schema,
+  },
+  { timestamps: true }
+);
+
+const AnnualOverviewModel =
+  mongoose.models.AnnualOverviewModel ||
+  mongoose.model(
+    "AnnualOverviewModel",
+    AnnualOverviewSchema,
+    "annual_overview_lists"
+  );
+
+module.exports = { AnnualOverviewModel };
