@@ -8,7 +8,6 @@ const { AnnuallyEvent } = require("../../../../models/events/annually/list");
 
 
 const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
-
   let {
     title,
     sectionId,
@@ -24,15 +23,16 @@ const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
     active,
   } = req.body;
 
+  const existingButton = await headerEventModel.findOne({
+    eventId: eventId,
+  });
 
-
-  // if (parent !== undefined) {
-  //   if (parent) {
-  //     parent = parent?.split(",").filter(Boolean);
-  //   } else {
-  //     parent = [];
-  //   }
-  // }
+  if (existingButton) {
+    return res.status(400).json({
+      success: false,
+      message: "A button header already exists for this event.",
+    });
+  }
 
 
 
@@ -57,6 +57,7 @@ const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
     message: "Header created successfully",
   });
 });
+
 
 const getAllHeaderList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
@@ -178,7 +179,7 @@ const getHeaderForUser = catchAsyncErrors
       const slug = req.params.slug;
       const language = req.query.selectedLanguage || "en";
 
-      
+
       const existingEvent = await AnnuallyEvent.findOne({ slug: slug });
       console.log("The event slug value is:", slug, existingEvent);
       if (!existingEvent) {
@@ -196,11 +197,9 @@ const getHeaderForUser = catchAsyncErrors
         return next(new ErrorHandler("No header found ", 404));
       }
 
-      // Group headings
       const parentHeadings = headerList.filter((item) => !item.parent);
       const subHeadingsMap = {};
 
-      // Create a map of parentId to subheadings
       headerList.forEach((item) => {
         if (item.parent && item.parentId) {
           const parentId = item.parentId.toString();
@@ -216,21 +215,41 @@ const getHeaderForUser = catchAsyncErrors
         }
       });
 
-      // Format the final data
       const formattedData = parentHeadings.map((item) => {
         const itemId = item._id.toString();
+        delete item.buttonTextColor
+        delete item.buttonBgColor
+        delete item.buttonText
         return {
-          ...item._doc,
+          _id: item._id,
           title: item.title?.[language],
-          buttonText: item.buttonText?.[language],
+          sectionId: item.sectionId,
+          sequence: item.sequence,
+          parent: item.parent,
+          parentId: item.parentId,
+          eventId: item.eventId,
+          active: item.active,
           subHeading: subHeadingsMap[itemId] || [],
         };
       });
+
+      const formattedButtonData = parentHeadings.map((item) => {
+        const itemId = item._id.toString();
+        return {
+          button: item.button,
+          buttonTextColor: item.buttonTextColor,
+          buttonBgColor: item.buttonBgColor,
+          buttonText: item.buttonText?.[language],
+        };
+      });
+
+      console.log("this is header button data", formattedData)
 
       res.status(200).json({
         success: true,
         message: "Header events fetched successfully",
         data: formattedData,
+        buttonData:formattedButtonData
       });
 
     });
