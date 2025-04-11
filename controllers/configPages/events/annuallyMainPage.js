@@ -10,7 +10,8 @@ const createOrUpdateAnnuallyEventPageConfig = catchAsyncErrors(
     const eventId = req.params.eventId;
     let { faqSection,
           giftSection,
-          benefitsSection
+          benefitsSection,
+          mainVideoSection
 
      } = req.body;
 
@@ -19,6 +20,7 @@ const createOrUpdateAnnuallyEventPageConfig = catchAsyncErrors(
     faqSection = parseJSON(faqSection);
     giftSection = parseJSON(giftSection);
     benefitsSection=parseJSON(benefitsSection);
+    mainVideoSection = parseJSON(mainVideoSection);
 
     if (giftSection?.leftImage) {
       giftSection.logoImage = cleanS3Path(giftSection?.logoImage);
@@ -40,6 +42,7 @@ const createOrUpdateAnnuallyEventPageConfig = catchAsyncErrors(
             faqSection,
             giftSection,
             benefitsSection,
+            mainVideoSection
           },
         },
         {
@@ -101,6 +104,7 @@ const getAnnuallyEventPageConfig = catchAsyncErrors(async (req, res, next) => {
 
 const getAnnuallyEventConfigBasedOnSlugForUser = catchAsyncErrors(
   async (req, res, next) => {
+    const selectedLanguage = req.query.selectedLanguage ?? "en";
     const eventSlug = req.params.eventSlug;
 
     const existingEvent = await AnnuallyEvent.findOne({
@@ -116,24 +120,49 @@ const getAnnuallyEventConfigBasedOnSlugForUser = catchAsyncErrors(
 
     // Found the mainPage Monthly Event Config
 
-    const AnnuallyEventConfigData = await AnnuallyEventConfigModel.find({
+    const AnnuallyEventConfigData = await AnnuallyEventConfigModel.findOne({
       eventId: existingEvent?._id,
     });
 
-    // Transform the config data
-    const transformedData = AnnuallyEventConfigData.map((configItem) => {
-      return Object.entries(configItem.toObject()).reduce(
-        (acc, [key, value]) => {
-          if (value?.active === false) {
-            acc[key] = { active: false };
-          } else if (value?.active === true) {
-            acc[key] = value;
+    
+    const isLanguageSchema = (field) =>
+      field &&
+      typeof field === "object" &&
+      Object.keys(field).some((key) => ["en", "hi"].includes(key));
+
+      const filterLanguageFields = (obj) => {
+        if (Array.isArray(obj)) {
+          return obj.map(filterLanguageFields);
+        }
+
+        if (typeof obj === "object" && obj !== null) {
+          const newObj = {};
+          for (const [key, value] of Object.entries(obj)) {
+            if (isLanguageSchema(value)) {
+              newObj[key] = value[selectedLanguage] || "";
+            } else if (typeof value === "object") {
+              newObj[key] = filterLanguageFields(value);
+            } else {
+              newObj[key] = value;
+            }
           }
-          return acc;
-        },
-        {}
-      );
-    });
+          return newObj;
+        }
+  
+        return obj;
+      };
+
+
+    const transformedData = Object.entries(
+      AnnuallyEventConfigData.toObject()
+    ).reduce((acc, [key, value]) => {
+      if (value?.active === false) {
+        acc[key] = { active: false };
+      } else if (value?.active === true) {
+        acc[key] = filterLanguageFields(value);
+      }
+      return acc;
+    }, {});
 
     const finalData = await replaceImagePathsWithFullUrl(transformedData);
 

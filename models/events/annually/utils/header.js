@@ -30,7 +30,7 @@ const headerEventSchema = new mongoose.Schema(
     Link: {
       type: String,
     },
-    buttongBgColor: {
+    buttonBgColor: {
       type: String,
     },
     buttonTextColor: {
