@@ -1,18 +1,19 @@
 const express = require("express");
 const uploadAWS = require("../../../../middlewares/s3Config");
 const {
-  createEventSection,
-  updateEventSection,
-  getEventSection,
-  getAnnuallyEventSections,
+  createAnnualEventSection,
+  updateAnnualEventSection,
+  getAnnualEventSection,
+  getAnnuallyEventSectionList,
 } = require("../../../../controllers/events/annually/utils/sections");
+
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([]);
 
-router.route("/create").post(uploadFields, createEventSection);
-router.route("/update").put(uploadFields, updateEventSection);
-router.route("/all/:eventId").get(getAnnuallyEventSections);
-router.route("/get/:id").get(getEventSection);
+router.route("/create").post(uploadFields, createAnnualEventSection);
+router.route("/update").put(uploadFields, updateAnnualEventSection);
+router.route("/all/:eventId").get(getAnnuallyEventSectionList);
+router.route("/get/:id").get(getAnnualEventSection);
 
 module.exports = router;
