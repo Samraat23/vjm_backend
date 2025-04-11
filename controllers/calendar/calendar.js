@@ -24,11 +24,20 @@ const createCalender = catchAsyncErrors(async (req, res, next) => {
         );
     }
 
+    if(content) {
+        if (content.title) {
+            content.title = typeof content.title === "string" ? JSON.parse(content.title) : content.title;
+        }
+        if(content.shortDescription) {
+            content.shortDescription = typeof content.shortDescription === "string" ? JSON.parse(content.shortDescription) : content.shortDescription;
+        }
+    }
+
     const Calender = await CalenderModel.create({
         name: name,
         startDateTime: startDateTime,
         endDateTime: endDateTime,
-        content: content && JSON.parse(content),
+        content,
         active: active,
     });
 
@@ -147,7 +156,16 @@ const updateCalender = catchAsyncErrors(async (req, res, next) => {
     if (endDateTime) existingCalender.endDateTime = endDateTime;
     if (active !== null && active !== undefined)
         existingCalender.active = active;
-    if (content) existingCalender.content = JSON.parse(content);
+    if (content) {
+        content = typeof content === "string" ? JSON.parse(content) : content;
+        if (content.title) {
+            content.title = typeof content.title === "string" ? JSON.parse(content.title) : content.title;
+        }
+        if (content.shortDescription) {
+            content.shortDescription = typeof content.shortDescription === "string" ? JSON.parse(content.shortDescription) : content.shortDescription;
+        }
+        existingCalender.content = content;
+    }
 
     await existingCalender.save();
 
