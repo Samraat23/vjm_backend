@@ -1,5 +1,5 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { specialEvent } = require("../../../../models/events/special/list");
+const { SpecialEvent } = require("../../../../models/events/special/list");
 const { SpecialWhyJoinModel } = require("../../../../models/events/special/utils/whyJoin");
 const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
@@ -98,7 +98,7 @@ const getForUSerSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
   const language = req.query.selectedLanguage || "en"; // default to 'en'
 
 
-  const specialEventId = await specialEvent.findOne({ slug })
+  const specialEventId = await SpecialEvent.findOne({ slug })
 
   const query = {
     eventId: specialEventId?._id

@@ -1,5 +1,5 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { specialEvent: SpecialEvent }= require("../../../../models/events/special/list")
+const { SpecialEvent: SpecialEvent }= require("../../../../models/events/special/list")
 const { AboutEventModel } = require("../../../../models/events/special/utils/About");
 const ErrorHandler = require("../../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");

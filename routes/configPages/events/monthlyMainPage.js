@@ -10,7 +10,7 @@ const router = express.Router();
 // File upload configuration
 const uploadFields = uploadAWS.fields([]);
 
-// Feature Stories Config Routes
+// Monthly Main Page Config Routes
 router
   .route("/create-or-update/:eventId")
   .post(uploadFields, createOrUpdateMonthlyEventPageConfig);
