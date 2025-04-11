@@ -1,5 +1,5 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { specialEvent } = require("../../../../models/events/special/list");
+const { SpecialEvent } = require("../../../../models/events/special/list");
 const { SpecialCompetitionModel } = require("../../../../models/events/special/utils/competition");
 const ErrorHandler = require("../../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
@@ -213,7 +213,7 @@ const getForUSerSpecialCompetition = catchAsyncErrors(async (req, res, next) => 
   const selectedLanguage = req.query.selectedLanguage || "en";
   console.log("slug",slug)
 
-  const existingSpecialEvent = await specialEvent.findOne({ slug: slug });
+  const existingSpecialEvent = await SpecialEvent.findOne({ slug: slug });
 
   if (!existingSpecialEvent) {
     return next(
