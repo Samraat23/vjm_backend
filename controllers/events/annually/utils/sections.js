@@ -2,6 +2,7 @@ const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 const {
   EventSectionModel,
 } = require("../../../../models/events/annually/utils/sections");
+const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
 
 // Create a new event section
 const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
