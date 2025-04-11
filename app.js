@@ -168,8 +168,10 @@ const contactFormRoutes = require("./routes/forms/jeevanSanchetna");
 const yugrishiOnlineRoutes = require("./routes/forms/yugrishiPooja/onlinePooja");
 const yugrishiOfflineRoutes = require("./routes/forms/yugrishiPooja/offlinePooja");
 const yougrishiYourPanditRoutes = require("./routes/forms/yugrishiPooja/consultyourpandit");
-const newsLetterRoutes = require("./routes/forms/newsLetter/featuredStoriesJoin")
-const specialEventFormRoutes = require("./routes/forms/specialEvent/nari")
+const newsLetterRoutes = require("./routes/forms/newsLetter/featuredStoriesJoin");
+const specialEventFormRoutes = require("./routes/forms/specialEvent/nari");
+const meditationEventFormRoutes = require("./routes/forms/meditation/manali");
+const annuallyEventFormRoutes = require("./routes/forms/annually/ganesh");
 const introScreenRoutes = require("./routes/setting/introScreen")
 
 
@@ -294,6 +296,8 @@ app.use("/api/V1/jeevanSanchetna-form", contactFormRoutes);
 app.use("/api/V1/yugrishi-forms",yugrishiOnlineRoutes , yugrishiOfflineRoutes, yougrishiYourPanditRoutes);
 app.use("/api/V1/newsletter-forms",newsLetterRoutes);
 app.use("/api/V1/specialEvent-forms",specialEventFormRoutes),
+app.use("/api/V1/meditation-forms", meditationEventFormRoutes);
+app.use("/api/V1/annuallyEvent-form", annuallyEventFormRoutes);
 
 // Middle ware for Errors
 app.use(errorMiddleware);
