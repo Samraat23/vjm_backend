@@ -1,6 +1,6 @@
 const { FAQModel } = require("../../../../models/events/annually/utils/faq");
 const ErrorHandler = require("../../../../utils/errorHandler");
-const { annuallyEvent } = require("../../../../models/events/annually/list");
+const { annuallyEvent, AnnuallyEvent } = require("../../../../models/events/annually/list");
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 
 
@@ -149,7 +149,7 @@ const getUserFAQAnnually = catchAsyncErrors(async (req, res, next) => {
 
     const slug = req.params.slug;
 
-    const existingAnnuallyEvent = await annuallyEvent.findOne({slug: slug});
+    const existingAnnuallyEvent = await AnnuallyEvent.findOne({ slug: slug });
 
     if(!existingAnnuallyEvent){
         return next(new ErrorHandler("No Monthly Event is Found with the Provided slug"), 404);

@@ -11,7 +11,7 @@ const uploadFields = uploadAWS.fields([]);
 router
   .route("/create-or-update/:eventId")
   .post(uploadFields, createOrUpdateAnnuallyEventPageConfig);
-router.route("/get/:eventId").get(getAnnuallyEventPageConfig);
+router.route("/get/:eventId ").get(getAnnuallyEventPageConfig);
 
 router.route("/user/get/:eventSlug").get(getAnnuallyEventConfigBasedOnSlugForUser);
 

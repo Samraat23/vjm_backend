@@ -1,0 +1,111 @@
+const mongoose = require("mongoose");
+const { languageSchema } = require("../../../../utils/schema");
+
+// Reusable Schemas
+const designStateSchema = new mongoose.Schema(
+  {
+    design11: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
+const backgroundSectionSchema = new mongoose.Schema(
+  {
+    type: { type: String, enum: ["image", "color"], default: "image" },
+    value: { type: String },
+    sequence: Number,
+    scrollCSSId: String,
+  },
+  { _id: false }
+);
+
+const featuredImageSchema = new mongoose.Schema(
+  {
+    featuredImage: { type: String },
+    imageAlignment: { type: String, enum: ["left", "right"], default: "left" },
+  },
+  { _id: false }
+);
+
+const buttonConfigSchema = new mongoose.Schema(
+  {
+    buttonActive: { type: Boolean, default: false },
+    buttonLink: String,
+    buttonAlignment: {
+      type: String,
+      enum: ["left", "right", "center"],
+      default: "left",
+    },
+    buttonLabelColor: String,
+    buttonBgColor: String,
+    buttonLogoImage: { type: String },
+    buttonLabel: languageSchema,
+  },
+  { _id: false }
+);
+
+const headerSectionSchema = new mongoose.Schema(
+  {
+    active: { type: Boolean, default: false },
+    leftImage: String,
+    rightImage: String,
+    bottomImage: String,
+    title: languageSchema,
+  },
+  { _id: false }
+);
+
+const detailSectionSchema = new mongoose.Schema(
+  {
+    title: languageSchema,
+    description: languageSchema,
+    ...buttonConfigSchema.obj,
+  },
+  { _id: false }
+);
+
+const design11Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      color: String,
+      sequence: Number,
+      scrollCSSId: String,
+    },
+    quoteSection: {
+      active: { type: Boolean, default: false },
+      quote: languageSchema,
+    },
+    headerSection: headerSectionSchema,
+    detailSection: {
+      description: languageSchema,
+      ...buttonConfigSchema.obj,
+    },
+    multiVideoSection: [
+      {
+        videoLink: String,
+      },
+    ],
+  },
+  { _id: false }
+);
+
+// Final Event Section Schema
+const EventSectionSchema = new mongoose.Schema(
+  {
+    eventId: { type: String },
+    designState: designStateSchema,
+    design11: design11Schema,
+  },
+  { timestamps: true }
+);
+
+// Model
+const EventSectionModel =
+  mongoose.models.EventSectionModel ||
+  mongoose.model(
+    "EventSectionModel",
+    EventSectionSchema,
+    "annually_section_events_lists"
+  );
+
+module.exports = { EventSectionModel };

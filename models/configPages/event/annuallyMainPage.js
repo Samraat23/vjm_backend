@@ -8,6 +8,13 @@ const annuallyEventConfigSchema = new mongoose.Schema(
             required: true,
             ref: "AnnualEvent",
         },
+        mainVideoSection: {
+            videoLink: {
+                type: String,
+                required: true,
+            },
+            active: { type: Boolean, default: true },
+        },
 
         faqSection: {
             active: { type: Boolean, default: false },
@@ -22,10 +29,10 @@ const annuallyEventConfigSchema = new mongoose.Schema(
             content: {
                 title: { type: languageSchema, default: {} },
                 ShortDescription: { type: languageSchema, default: {} },
-            }  
+            }
         },
 
-        benefitsSection:{
+        benefitsSection: {
             active: { type: Boolean, default: false },
             title: { type: languageSchema, default: {} },
         },
