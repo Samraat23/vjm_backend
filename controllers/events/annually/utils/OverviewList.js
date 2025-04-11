@@ -35,11 +35,27 @@ const createOrUpdateAnnualOverviewData = catchAsyncErrors(
       }
     };
 
+    // Normalize extraDetailListSection.extraDetails (object -> array)
+    const normalizeExtraDetails = (design) => {
+      if (
+        design?.extraDetailListSection?.extraDetails &&
+        typeof design.extraDetailListSection.extraDetails === "object" &&
+        !Array.isArray(design.extraDetailListSection.extraDetails)
+      ) {
+        design.extraDetailListSection.extraDetails = Object.values(
+          design.extraDetailListSection.extraDetails
+        );
+      }
+    };
+
+    // Normalize all sections
     normalizeOverviewList(design1);
     normalizeOverviewList(design2);
     normalizeOverviewList(design3);
+    normalizeExtraDetails(design2);
+    normalizeExtraDetails(design3);
 
-    // Clean images before saving
+    // Clean image paths
     const cleanDesignImages = () => {
       // Design 1
       if (designState?.design1 && design1) {
@@ -59,12 +75,10 @@ const createOrUpdateAnnualOverviewData = catchAsyncErrors(
         );
         processImageFieldForClean(design2.overviewSection, "buttonLogoImage");
 
-        if (design2.extraDetailListSection) {
-          if (Array.isArray(design2.extraDetailListSection.extraDetails)) {
-            design2.extraDetailListSection.extraDetails.forEach((item) =>
-              processImageFieldForClean(item, "logoImage")
-            );
-          }
+        if (Array.isArray(design2.extraDetailListSection?.extraDetails)) {
+          design2.extraDetailListSection.extraDetails.forEach((item) =>
+            processImageFieldForClean(item, "logoImage")
+          );
         }
       }
 
@@ -73,12 +87,10 @@ const createOrUpdateAnnualOverviewData = catchAsyncErrors(
         processImageFieldForClean(design3.headerSection, "bottomImage");
         processImageFieldForClean(design3.overviewSection, "buttonLogoImage");
 
-        if (design3.extraDetailListSection) {
-          if (Array.isArray(design3.extraDetailListSection.extraDetails)) {
-            design3.extraDetailListSection.extraDetails.forEach((item) =>
-              processImageFieldForClean(item, "logoImage")
-            );
-          }
+        if (Array.isArray(design3.extraDetailListSection?.extraDetails)) {
+          design3.extraDetailListSection.extraDetails.forEach((item) =>
+            processImageFieldForClean(item, "logoImage")
+          );
         }
       }
     };
