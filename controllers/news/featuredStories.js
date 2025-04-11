@@ -362,7 +362,7 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
     const formattedStoriesList = await Promise.all(featuredStoriesList.map(async (story)=>{
         const formattedData = {
             id : story._id,
-            contentType: "featured_story",
+            pageType: "featured-stories",
             slug: story?.slug,
             createdAt: story?.createdAt,
             updatedAt: story?.updatedAt,
@@ -401,7 +401,7 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
     const formattedPressReleaseList = await Promise.all(pressReleaseList.map(async (pressRelease)=> {
         const formattedData = {
             id: pressRelease._id,
-            contentType: "press_release",
+            pageType: "press-release",
             slug: pressRelease?.slug,
             createdAt: pressRelease?.createdAt,
             updatedAt: pressRelease?.updatedAt,
