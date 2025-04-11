@@ -16,7 +16,7 @@ const uploadFields = uploadAWS.fields([
 router.route("/create").post(uploadFields,createIntroScreen);
 router.route("/all").get(getIntroScreens);
 router.route("/update/:id").put(uploadFields,updateIntroScreen);
-router.route("/get/:id").put(uploadFields,getSingleIntroScreen);
+router.route("/get/:id").get(uploadFields,getSingleIntroScreen);
 router.route("/delete/:id").get(deleteIntroScreen);
 
 module.exports = router;

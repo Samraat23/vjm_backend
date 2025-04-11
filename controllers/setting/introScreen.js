@@ -122,7 +122,7 @@ const updateIntroScreen = catchAsyncErrors(async (req, res, next) => {
     if (title) existingIntro.title = JSON.parse(title);
     if (description) existingIntro.description = JSON.parse(description);
     if (sequence) existingIntro.sequence = sequence;
-    if (active !== null && active !== undefined)
+    if (active)
         existingIntro.active = active;
 
     let imageURL = existingIntro.image;
