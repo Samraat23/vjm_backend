@@ -214,8 +214,8 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
   // Handle design3
   if (designState.design3 && updatedData.design3) {
     await processImageField(
-      updatedData.design3.featuredImageSection,
-      "featuredImage"
+      updatedData.design3.backgroundSection,
+      "backgroundImage"
     );
   }
   // Handle design4
@@ -379,7 +379,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     }
 
     if (designState?.design2 && design2) {
-      processImageFieldForClean(design2.featuredImageSection, "featuredImage");
+      processImageFieldForClean(design2.backgroundSection, "backgroundImage");
     }
 
     if (designState?.design3 && design3) {
