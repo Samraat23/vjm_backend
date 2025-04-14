@@ -4,6 +4,7 @@ const {
   AnnualOverviewModel,
 } = require("../../../../models/events/annually/utils/overview");
 const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
+const ErrorHandler = require("../../../../utils/errorHandler");
 const { replaceImagePathsWithFullUrl } = require("../../../../utils/configUtils/generateFullURL");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
@@ -64,6 +65,10 @@ const createOrUpdateAnnualOverviewData = catchAsyncErrors(
         processImageFieldForClean(
           design1.featuredImageSection,
           "featuredImage"
+        );
+        processImageFieldForClean(
+          design1.featuredImageSection,
+          "buttonLogoImage"
         );
       }
 
@@ -147,6 +152,10 @@ const getAnnualOverviewData = catchAsyncErrors(async (req, res, next) => {
     await processImageField(
       updatedData.design1.featuredImageSection,
       "featuredImage"
+    );
+    await processImageField(
+      updatedData.design1.featuredImageSection,
+      "buttonLogoImage"
     );
   }
 
