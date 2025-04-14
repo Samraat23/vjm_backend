@@ -1,6 +1,7 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const { SpecialEventConfigModel } = require("../../../models/configPages/event/specialMainPage");
 const { SpecialEvent } = require("../../../models/events/special/list");
+const { replaceImagePathsWithFullUrl } = require("../../../utils/configUtils/generateFullURL");
 
 const createOrUpdateSpecialMainPageConfig = catchAsyncErrors(
     async (req, res, next) => {
@@ -144,35 +145,6 @@ const getSpecialEventConfigBasedOnSlugForUser = catchAsyncErrors(
     });
   }
 );
-
-
-// Add a recursive function to update all image paths
-const replaceImagePathsWithFullUrl = async (obj) => {
-  if (Array.isArray(obj)) {
-    return Promise.all(obj.map(replaceImagePathsWithFullUrl));
-  }
-
-  if (typeof obj === "object" && obj !== null) {
-    const updatedObj = {};
-    for (const [key, value] of Object.entries(obj)) {
-      if (
-        typeof value === "string" &&
-        value.startsWith("public/") &&
-        (key.toLowerCase().includes("image") || value.match(/\.(jpg|jpeg|png|gif|webp)$/i))
-      ) {
-        console.log("✅ Image path matched:", value);
-        updatedObj[key] = await getFullS3Url(value);
-      } else if (typeof value === "object") {
-        updatedObj[key] = await replaceImagePathsWithFullUrl(value);
-      } else {
-        updatedObj[key] = value;
-      }
-    }
-    return updatedObj;
-  }
-
-  return obj;
-};
 
 
 
