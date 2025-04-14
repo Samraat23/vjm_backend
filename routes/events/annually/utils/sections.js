@@ -12,8 +12,8 @@ const router = express.Router();
 const uploadFields = uploadAWS.fields([]);
 
 router.route("/create").post(uploadFields, createAnnualEventSection);
-router.route("/update").put(uploadFields, updateAnnualEventSection);
+router.route("/update/:sectionId").put(uploadFields, updateAnnualEventSection);
 router.route("/all/:eventId").get(getAnnuallyEventSectionList);
-router.route("/get/:id").get(getAnnualEventSection);
+router.route("/get/:sectionId").get(getAnnualEventSection);
 
 module.exports = router;
