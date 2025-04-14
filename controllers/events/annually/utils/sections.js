@@ -3,6 +3,7 @@ const {
   EventSectionModel,
 } = require("../../../../models/events/annually/utils/sections");
 const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
+const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 // Create a new event section
 const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
@@ -122,7 +123,9 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
 });
 
 const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
-  const section = await EventSectionModel.findById(req.params.id);
+  const sectionId = req.params.sectionId;
+
+  const section = await EventSectionModel.findById(sectionId);
 
   if (!section) {
     return res.status(404).json({
@@ -144,28 +147,14 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
   // Handle design11
   if (designState.design11 && updatedData.design11) {
     await processImageField(updatedData.design11.headerSection, "bottomImage");
+    await processImageField(updatedData.design11.headerSection, "leftImage");
+    await processImageField(updatedData.design11.headerSection, "rightImage");
 
-    // Optional: If there's a logo image in overviewSection
-    await processImageField(
-      updatedData.design11.overviewSection,
-      "buttonLogoImage"
-    );
-
-    // Optional: If extraDetailListSection has a logoImage field
-    if (updatedData.design11.extraDetailListSection) {
+    if (updatedData?.design11?.detailSection?.buttonActive) {
       await processImageField(
-        updatedData.design11.extraDetailListSection,
-        "logoImage"
+        updatedData.design11.detailSection,
+        "buttonLogoImage"
       );
-
-      if (
-        Array.isArray(updatedData.design11.extraDetailListSection.extraDetails)
-      ) {
-        for (let item of updatedData.design11.extraDetailListSection
-          .extraDetails) {
-          await processImageField(item, "logoImage");
-        }
-      }
     }
   }
 
@@ -188,14 +177,6 @@ const getAnnuallyEventSectionList = catchAsyncErrors(async (req, res, next) => {
   let query = {
     eventId: eventId,
   };
-  if (req.query.field && req.query.text) {
-    const field = req.query.field;
-    query[field] = { $regex: req.query.text, $options: "i" };
-  }
-
-  if (req.query.active) {
-    query.active = req.query.active === "true";
-  }
 
   let sectionList = await EventSectionModel.find(query)
     .limit(limit)
@@ -223,7 +204,19 @@ const getAnnuallyEventSectionList = catchAsyncErrors(async (req, res, next) => {
 // Update Annual Event Section
 const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   const sectionId = req.params.sectionId;
-  let { designState, design1, design2, design3, design11 } = req.body;
+  let {
+    designState,
+    name,
+    sequence,
+    active,
+    scrollCSSId,
+    design1,
+    design2,
+    design3,
+    design11,
+  } = req.body;
+
+  active = String(active).toLowerCase() === "true";
 
   // Parse stringified sections
   const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
@@ -302,11 +295,12 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
     if (designState?.design11 && design11) {
       processImageFieldForClean(design11.headerSection, "bottomImage");
-
-      // Optional: clean images for video thumbnails if they exist
-      if (Array.isArray(design11.multiVideoSection)) {
-        design11.multiVideoSection.forEach((item) =>
-          processImageFieldForClean(item, "thumbnail")
+      processImageFieldForClean(design11.headerSection, "leftImage");
+      processImageFieldForClean(design11.headerSection, "rightImage");
+      if (design11.detailSection.buttonActive) {
+        processImageFieldForClean(
+          design11.headerSection.detailSection,
+          "buttonLogoImage"
         );
       }
     }
@@ -323,6 +317,10 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
   // Construct update payload
   const updatePayload = {
+    ...(name && { name }),
+    ...(sequence !== undefined && { sequence }),
+    ...(scrollCSSId && { scrollCSSId }),
+    active,
     ...(designState && { designState }),
     ...(design1 && { design1 }),
     ...(design2 && { design2 }),

@@ -119,6 +119,10 @@ const EventSectionSchema = new mongoose.Schema(
     sequence: {
       type: Number,
     },
+    active: {
+      type: Boolean,
+      default: false,
+    },
     scrollCSSId: String,
     designState: designStateSchema,
     design11: design11Schema,
