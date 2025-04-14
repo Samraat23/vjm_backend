@@ -1,8 +1,13 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const { AnnuallyEvent } = require("../../../../models/events/annually/list");
 const {
   EventSectionModel,
 } = require("../../../../models/events/annually/utils/sections");
 const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
+const {
+  replaceImagePathsWithFullUrl,
+} = require("../../../../utils/configUtils/generateFullURL");
+const ErrorHandler = require("../../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 // Create a new event section
@@ -339,10 +344,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       processImageFieldForClean(design11.headerSection, "leftImage");
       processImageFieldForClean(design11.headerSection, "rightImage");
       if (design11.detailSection.buttonActive) {
-        processImageFieldForClean(
-          design11.headerSection.detailSection,
-          "buttonLogoImage"
-        );
+        processImageFieldForClean(design11.detailSection, "buttonLogoImage");
       }
     }
   };
@@ -390,9 +392,95 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   });
 });
 
+// Get the Sections List Based on the Annual Event Section
+const getAnnualEventSectionForUser = catchAsyncErrors(
+  async (req, res, next) => {
+    const slug = req.params.slug;
+    const selectedLanguage = req.query.selectedLanguage ?? "en";
+
+    const existingAnnualEvent = await AnnuallyEvent.findOne({
+      slug: slug,
+      active: true,
+    }).sort({ sequence: 1 });
+
+    if (!existingAnnualEvent) {
+      return next(
+        new ErrorHandler("No Annual Event Found with Provided Slug", 404)
+      );
+    }
+
+    const query = {
+      eventId: existingAnnualEvent._id,
+      active: true,
+    };
+
+    const rawSections = await EventSectionModel.find(query)
+      .sort({ sequence: 1 })
+      .lean();
+
+    // Recursive language filter
+    const isLanguageSchema = (field) =>
+      field &&
+      typeof field === "object" &&
+      Object.keys(field).some((key) => ["en", "hi"].includes(key));
+
+    const filterLanguageFields = (obj) => {
+      if (Array.isArray(obj)) return obj.map(filterLanguageFields);
+
+      if (typeof obj === "object" && obj !== null) {
+        const newObj = {};
+        for (const [key, value] of Object.entries(obj)) {
+          if (isLanguageSchema(value)) {
+            newObj[key] = value[selectedLanguage] || "";
+          } else if (typeof value === "object") {
+            newObj[key] = filterLanguageFields(value);
+          } else {
+            newObj[key] = value;
+          }
+        }
+        return newObj;
+      }
+
+      return obj;
+    };
+
+    const formattedSections = await Promise.all(
+      rawSections.map(async (section) => {
+        let selectedDesign = {};
+
+        if (section.designState?.design1) {
+          selectedDesign = { design1: filterLanguageFields(section.design1) };
+        } else if (section.designState?.design11) {
+          selectedDesign = { design11: filterLanguageFields(section.design11) };
+        }
+
+        const sectionWithImages = await replaceImagePathsWithFullUrl(
+          selectedDesign
+        );
+
+        return {
+          _id: section._id,
+          name: section.name,
+          sequence: section.sequence,
+          scrollCSSId: section.scrollCSSId,
+          designState: section.designState,
+          ...sectionWithImages,
+        };
+      })
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "All Sections Fetched Successfully",
+      eventSectionList: formattedSections,
+    });
+  }
+);
+
 module.exports = {
   createAnnualEventSection,
   getAnnualEventSection,
   updateAnnualEventSection,
   getAnnuallyEventSectionList,
+  getAnnualEventSectionForUser,
 };
