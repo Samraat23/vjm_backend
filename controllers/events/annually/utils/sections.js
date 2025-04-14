@@ -1,12 +1,29 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const { AnnuallyEvent } = require("../../../../models/events/annually/list");
 const {
   EventSectionModel,
 } = require("../../../../models/events/annually/utils/sections");
 const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
+const {
+  replaceImagePathsWithFullUrl,
+} = require("../../../../utils/configUtils/generateFullURL");
+const ErrorHandler = require("../../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 // Create a new event section
 const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
-  let { eventId, designState, design1, design2, design3, design11 } = req.body;
+  let {
+    eventId,
+    name,
+    sequence,
+    scrollCSSId,
+    designState,
+    design1,
+    design2,
+    design3,
+    design4,
+    design11,
+  } = req.body;
 
   // Parse stringified sections
   const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
@@ -15,6 +32,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design1 = parseJSON(design1);
   design2 = parseJSON(design2);
   design3 = parseJSON(design3);
+  design4 = parseJSON(design4);
   design11 = parseJSON(design11);
 
   // Utility to normalize and clean
@@ -56,33 +74,36 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
   const cleanDesignImages = () => {
     if (designState?.design1 && design1) {
-      processImageFieldForClean(design1.headerSection, "bottomImage");
       processImageFieldForClean(design1.featuredImageSection, "featuredImage");
+      processImageFieldForClean(design1.featuredImageSection, "leftImage");
+      processImageFieldForClean(design1.featuredImageSection, "rightImage");
     }
-
     if (designState?.design2 && design2) {
-      processImageFieldForClean(design2.headerSection, "bottomImage");
-      processImageFieldForClean(design2.featuredImageSection, "featuredImage");
-      processImageFieldForClean(design2.overviewSection, "buttonLogoImage");
-
-      if (Array.isArray(design2.extraDetailListSection?.extraDetails)) {
-        design2.extraDetailListSection.extraDetails.forEach((item) =>
-          processImageFieldForClean(item, "logoImage")
-        );
-      }
+      processImageFieldForClean(
+        design2.backgroundSection.backgroundImage,
+        "backgroundImage"
+      );
     }
 
     if (designState?.design3 && design3) {
       processImageFieldForClean(design3.headerSection, "bottomImage");
-      processImageFieldForClean(design3.overviewSection, "buttonLogoImage");
-
-      if (Array.isArray(design3.extraDetailListSection?.extraDetails)) {
-        design3.extraDetailListSection.extraDetails.forEach((item) =>
+      processImageFieldForClean(
+        design2.backgroundSection.backgroundImage,
+        "backgroundImage"
+      );
+      if (Array.isArray(design3.logoSection)) {
+        design3.logoSection.forEach((item) =>
           processImageFieldForClean(item, "logoImage")
         );
       }
     }
-
+    //desgin 4
+    if (designState?.design4 && design4) {
+      processImageFieldForClean(
+        design4.featuredImageSection.featuredImage,
+        "featuredImage"
+      );
+    }
     // Design 11 Images
     if (designState?.design11 && design11) {
       processImageFieldForClean(design11.headerSection, "bottomImage");
@@ -95,6 +116,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeOverviewList(design1);
   normalizeOverviewList(design2);
   normalizeOverviewList(design3);
+  normalizeOverviewList(design4);
   normalizeExtraDetails(design2);
   normalizeExtraDetails(design3);
   normalizeMultiVideoSection(design11); // For design11
@@ -103,6 +125,9 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   // Create new Event Section document
   const newSection = new EventSectionModel({
     eventId,
+    name,
+    sequence,
+    scrollCSSId,
     designState,
     design1,
     design2,
@@ -120,7 +145,9 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
 });
 
 const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
-  const section = await EventSectionModel.findById(req.params.id);
+  const sectionId = req.params.sectionId;
+
+  const section = await EventSectionModel.findById(sectionId);
 
   if (!section) {
     return res.status(404).json({
@@ -139,31 +166,45 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
   const designState = updatedData.designState || {};
 
+  // Handle design1
+  if (designState.design1 && updatedData.design1) {
+    await processImageField(
+      updatedData.design1.featuredImageSection,
+      "featuredImage"
+    );
+  }
+  // Handle design2
+  if (designState.design2 && updatedData.design2) {
+    await processImageField(
+      updatedData.design2.featuredImageSection,
+      "featuredImage"
+    );
+  }
+  // Handle design3
+  if (designState.design3 && updatedData.design3) {
+    await processImageField(
+      updatedData.design3.featuredImageSection,
+      "featuredImage"
+    );
+  }
+  // Handle design4
+  if (designState.design4 && updatedData.design4) {
+    await processImageField(
+      updatedData.design4.featuredImageSection,
+      "featuredImage"
+    );
+  }
   // Handle design11
   if (designState.design11 && updatedData.design11) {
     await processImageField(updatedData.design11.headerSection, "bottomImage");
+    await processImageField(updatedData.design11.headerSection, "leftImage");
+    await processImageField(updatedData.design11.headerSection, "rightImage");
 
-    // Optional: If there's a logo image in overviewSection
-    await processImageField(
-      updatedData.design11.overviewSection,
-      "buttonLogoImage"
-    );
-
-    // Optional: If extraDetailListSection has a logoImage field
-    if (updatedData.design11.extraDetailListSection) {
+    if (updatedData?.design11?.detailSection?.buttonActive) {
       await processImageField(
-        updatedData.design11.extraDetailListSection,
-        "logoImage"
+        updatedData.design11.detailSection,
+        "buttonLogoImage"
       );
-
-      if (
-        Array.isArray(updatedData.design11.extraDetailListSection.extraDetails)
-      ) {
-        for (let item of updatedData.design11.extraDetailListSection
-          .extraDetails) {
-          await processImageField(item, "logoImage");
-        }
-      }
     }
   }
 
@@ -175,26 +216,58 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
 });
 
 // Get an event section by ID
-const getAnnuallyEventSectionList = async (req, res) => {
+const getAnnuallyEventSectionList = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
   const eventId = req.params.eventId;
-  console.log("event id data is.....", eventId);
-  try {
-    const section = await EventSectionModel.find({ eventId: eventId });
-    if (!section) {
-      return res
-        .status(404)
-        .json({ message: "Section With this event not found" });
-    }
-    res.status(200).json(section);
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching section", error });
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 5;
+
+  const skip = (page - 1) * limit;
+
+  let query = {
+    eventId: eventId,
+  };
+
+  let sectionList = await EventSectionModel.find(query)
+    .limit(limit)
+    .skip(skip)
+    .sort({ createdAt: -1 });
+
+  let totalCount = await EventSectionModel.find(query).countDocuments();
+
+  if (!sectionList) {
+    return next(new ErrorHandler("No FAQ Entries are Found or Fetched", 400));
   }
-};
+
+  res.status(200).json({
+    success: true,
+    message: "All FAQ Entries are Fetched Successfully",
+    sectionList: sectionList,
+    currentPage: page,
+    limit: limit,
+    skip: skip,
+    totalPage: Math.ceil(totalCount / limit),
+    totalSections: totalCount,
+  });
+});
 
 // Update Annual Event Section
 const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   const sectionId = req.params.sectionId;
-  let { designState, design1, design2, design3, design11 } = req.body;
+  let {
+    designState,
+    name,
+    sequence,
+    active,
+    scrollCSSId,
+    design1,
+    design2,
+    design3,
+    design4,
+    design11,
+  } = req.body;
+
+  active = String(active).toLowerCase() === "true";
 
   // Parse stringified sections
   const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
@@ -203,6 +276,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design1 = parseJSON(design1);
   design2 = parseJSON(design2);
   design3 = parseJSON(design3);
+  design4 = parseJSON(design4);
   design11 = parseJSON(design11);
 
   // Utility to normalize and clean
@@ -244,20 +318,11 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
   const cleanDesignImages = () => {
     if (designState?.design1 && design1) {
-      processImageFieldForClean(design1.headerSection, "bottomImage");
       processImageFieldForClean(design1.featuredImageSection, "featuredImage");
     }
 
     if (designState?.design2 && design2) {
-      processImageFieldForClean(design2.headerSection, "bottomImage");
       processImageFieldForClean(design2.featuredImageSection, "featuredImage");
-      processImageFieldForClean(design2.overviewSection, "buttonLogoImage");
-
-      if (Array.isArray(design2.extraDetailListSection?.extraDetails)) {
-        design2.extraDetailListSection.extraDetails.forEach((item) =>
-          processImageFieldForClean(item, "logoImage")
-        );
-      }
     }
 
     if (designState?.design3 && design3) {
@@ -270,15 +335,16 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
         );
       }
     }
+    if (designState?.design4 && design4) {
+      processImageFieldForClean(design4.featuredImageSection, "featuredImage");
+    }
 
     if (designState?.design11 && design11) {
       processImageFieldForClean(design11.headerSection, "bottomImage");
-
-      // Optional: clean images for video thumbnails if they exist
-      if (Array.isArray(design11.multiVideoSection)) {
-        design11.multiVideoSection.forEach((item) =>
-          processImageFieldForClean(item, "thumbnail")
-        );
+      processImageFieldForClean(design11.headerSection, "leftImage");
+      processImageFieldForClean(design11.headerSection, "rightImage");
+      if (design11.detailSection.buttonActive) {
+        processImageFieldForClean(design11.detailSection, "buttonLogoImage");
       }
     }
   };
@@ -287,6 +353,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeOverviewList(design1);
   normalizeOverviewList(design2);
   normalizeOverviewList(design3);
+  normalizeOverviewList(design4);
   normalizeExtraDetails(design2);
   normalizeExtraDetails(design3);
   normalizeMultiVideoSection(design11);
@@ -294,10 +361,15 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
   // Construct update payload
   const updatePayload = {
+    ...(name && { name }),
+    ...(sequence !== undefined && { sequence }),
+    ...(scrollCSSId && { scrollCSSId }),
+    active,
     ...(designState && { designState }),
     ...(design1 && { design1 }),
     ...(design2 && { design2 }),
     ...(design3 && { design3 }),
+    ...(design4 && { design4 }),
     ...(design11 && { design11 }),
   };
 
@@ -320,9 +392,95 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   });
 });
 
+// Get the Sections List Based on the Annual Event Section
+const getAnnualEventSectionForUser = catchAsyncErrors(
+  async (req, res, next) => {
+    const slug = req.params.slug;
+    const selectedLanguage = req.query.selectedLanguage ?? "en";
+
+    const existingAnnualEvent = await AnnuallyEvent.findOne({
+      slug: slug,
+      active: true,
+    }).sort({ sequence: 1 });
+
+    if (!existingAnnualEvent) {
+      return next(
+        new ErrorHandler("No Annual Event Found with Provided Slug", 404)
+      );
+    }
+
+    const query = {
+      eventId: existingAnnualEvent._id,
+      active: true,
+    };
+
+    const rawSections = await EventSectionModel.find(query)
+      .sort({ sequence: 1 })
+      .lean();
+
+    // Recursive language filter
+    const isLanguageSchema = (field) =>
+      field &&
+      typeof field === "object" &&
+      Object.keys(field).some((key) => ["en", "hi"].includes(key));
+
+    const filterLanguageFields = (obj) => {
+      if (Array.isArray(obj)) return obj.map(filterLanguageFields);
+
+      if (typeof obj === "object" && obj !== null) {
+        const newObj = {};
+        for (const [key, value] of Object.entries(obj)) {
+          if (isLanguageSchema(value)) {
+            newObj[key] = value[selectedLanguage] || "";
+          } else if (typeof value === "object") {
+            newObj[key] = filterLanguageFields(value);
+          } else {
+            newObj[key] = value;
+          }
+        }
+        return newObj;
+      }
+
+      return obj;
+    };
+
+    const formattedSections = await Promise.all(
+      rawSections.map(async (section) => {
+        let selectedDesign = {};
+
+        if (section.designState?.design1) {
+          selectedDesign = { design1: filterLanguageFields(section.design1) };
+        } else if (section.designState?.design11) {
+          selectedDesign = { design11: filterLanguageFields(section.design11) };
+        }
+
+        const sectionWithImages = await replaceImagePathsWithFullUrl(
+          selectedDesign
+        );
+
+        return {
+          _id: section._id,
+          name: section.name,
+          sequence: section.sequence,
+          scrollCSSId: section.scrollCSSId,
+          designState: section.designState,
+          ...sectionWithImages,
+        };
+      })
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "All Sections Fetched Successfully",
+      eventSectionList: formattedSections,
+    });
+  }
+);
+
 module.exports = {
   createAnnualEventSection,
   getAnnualEventSection,
   updateAnnualEventSection,
   getAnnuallyEventSectionList,
+  getAnnualEventSectionForUser,
 };

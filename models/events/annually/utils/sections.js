@@ -4,6 +4,10 @@ const { languageSchema } = require("../../../../utils/schema");
 // Reusable Schemas
 const designStateSchema = new mongoose.Schema(
   {
+    design1: { type: Boolean, default: false },
+    design2: { type: Boolean, default: false },
+    design3: { type: Boolean, default: false },
+    design4: { type: Boolean, default: false },
     design11: { type: Boolean, default: false },
   },
   { _id: false }
@@ -63,13 +67,80 @@ const detailSectionSchema = new mongoose.Schema(
   },
   { _id: false }
 );
+const design1Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      color: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    detailSection: detailSectionSchema,
+    featuredImageSection: featuredImageSchema,
+  },
+  { _id: false }
+);
 
+const design2Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      backgroundImage: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    detailSection: detailSectionSchema,
+  },
+  { _id: false }
+);
+const design3Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      backgroundImage: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    detailSection: detailSectionSchema,
+    logoSection: [
+      {
+        logoTitle: languageSchema,
+        logoImage: String,
+      },
+    ],
+  },
+  { _id: false }
+);
+const design4Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      color: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    detailSection: detailSectionSchema,
+    featuredImageSection: featuredImageSchema,
+  },
+  { _id: false }
+);
 const design11Schema = new mongoose.Schema(
   {
     backgroundSection: {
       color: String,
-      sequence: Number,
-      scrollCSSId: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
     },
     quoteSection: {
       active: { type: Boolean, default: false },
@@ -92,8 +163,27 @@ const design11Schema = new mongoose.Schema(
 // Final Event Section Schema
 const EventSectionSchema = new mongoose.Schema(
   {
-    eventId: { type: String },
+    eventId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "AnnuallyEvent",
+    },
+    name: {
+      type: String,
+      required: [true, "Please required a Valid Section Name"],
+    },
+    sequence: {
+      type: Number,
+    },
+    active: {
+      type: Boolean,
+      default: false,
+    },
+    scrollCSSId: String,
     designState: designStateSchema,
+    design1: design1Schema,
+    design2: design2Schema,
+    design3: design3Schema,
+    design4: design4Schema,
     design11: design11Schema,
   },
   { timestamps: true }
