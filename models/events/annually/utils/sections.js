@@ -5,6 +5,7 @@ const { languageSchema } = require("../../../../utils/schema");
 const designStateSchema = new mongoose.Schema(
   {
     design11: { type: Boolean, default: false },
+    design1: { type: Boolean, default: false },
   },
   { _id: false }
 );
@@ -63,7 +64,19 @@ const detailSectionSchema = new mongoose.Schema(
   },
   { _id: false }
 );
-
+const design1Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      color: String,
+      name: String,
+      sequence: Number,
+      scrollCSSId: String,
+    },
+    detailSection: detailSectionSchema,
+    featuredImage: featuredImageSchema,
+  },
+  { _id: false }
+);
 const design11Schema = new mongoose.Schema(
   {
     backgroundSection: {
@@ -95,6 +108,7 @@ const EventSectionSchema = new mongoose.Schema(
     eventId: { type: String },
     designState: designStateSchema,
     design11: design11Schema,
+    design1: design1Schema,
   },
   { timestamps: true }
 );

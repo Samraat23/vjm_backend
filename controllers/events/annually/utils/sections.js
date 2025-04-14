@@ -58,6 +58,8 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     if (designState?.design1 && design1) {
       processImageFieldForClean(design1.headerSection, "bottomImage");
       processImageFieldForClean(design1.featuredImageSection, "featuredImage");
+      processImageFieldForClean(design1.featuredImageSection, "leftImage");
+      processImageFieldForClean(design1.featuredImageSection, "rightImage");
     }
 
     if (designState?.design2 && design2) {
