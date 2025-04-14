@@ -9,6 +9,7 @@ const designStateSchema = new mongoose.Schema(
     design3: { type: Boolean, default: false },
     design4: { type: Boolean, default: false },
     design11: { type: Boolean, default: false },
+    design12: { type: Boolean, default: false },
   },
   { _id: false }
 );
@@ -17,8 +18,6 @@ const backgroundSectionSchema = new mongoose.Schema(
   {
     type: { type: String, enum: ["image", "color"], default: "image" },
     value: { type: String },
-    sequence: Number,
-    scrollCSSId: String,
   },
   { _id: false }
 );
@@ -160,6 +159,23 @@ const design11Schema = new mongoose.Schema(
   { _id: false }
 );
 
+const design12Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      ...backgroundSectionSchema.obj,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    videoSection: {
+      videoLink: String,
+    },
+  },
+  { _id: false }
+);
+
 // Final Event Section Schema
 const EventSectionSchema = new mongoose.Schema(
   {
@@ -185,6 +201,7 @@ const EventSectionSchema = new mongoose.Schema(
     design3: design3Schema,
     design4: design4Schema,
     design11: design11Schema,
+    design12: design12Schema,
   },
   { timestamps: true }
 );
