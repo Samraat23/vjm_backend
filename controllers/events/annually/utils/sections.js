@@ -88,8 +88,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   const cleanDesignImages = () => {
     if (designState?.design1 && design1) {
       processImageFieldForClean(design1.featuredImageSection, "featuredImage");
-      processImageFieldForClean(design1.featuredImageSection, "leftImage");
-      processImageFieldForClean(design1.featuredImageSection, "rightImage");
+      processImageFieldForClean(design1.detailSectionSchema, "buttonLogoImage");
     }
     if (designState?.design2 && design2) {
       processImageFieldForClean(
@@ -209,14 +208,16 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
   if (designState.design1 && updatedData.design1) {
     await processImageField(
       updatedData.design1.featuredImageSection,
-      "featuredImage"
+      "featuredImage",
+      updatedData.design1.detailSectionSchema,
+      "buttonLogoImage"
     );
   }
   // Handle design2
   if (designState.design2 && updatedData.design2) {
     await processImageField(
-      updatedData.design2.featuredImageSection,
-      "featuredImage"
+      updatedData.design2.backgroundSection,
+      "backgroundImage"
     );
   }
   // Handle design3
@@ -233,13 +234,7 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
       "featuredImage"
     );
   }
-  // Handle design5
-  if (designState.design5 && updatedData.design5) {
-    await processImageField(
-      updatedData.design5.featuredImageSection,
-      "featuredImage"
-    );
-  }
+
   // Handle design6
   if (designState.design6 && updatedData.design6) {
     await processImageField(
@@ -393,6 +388,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   const cleanDesignImages = () => {
     if (designState?.design1 && design1) {
       processImageFieldForClean(design1.featuredImageSection, "featuredImage");
+      processImageFieldForClean(design1.detailSectionSchema, "buttonLogoImage");
     }
 
     if (designState?.design2 && design2) {
@@ -551,6 +547,24 @@ const getAnnualEventSectionForUser = catchAsyncErrors(
 
         if (section.designState?.design1) {
           selectedDesign = { design1: filterLanguageFields(section.design1) };
+        } else if (section.designState?.design2) {
+          selectedDesign = { design2: filterLanguageFields(section.design2) };
+        } else if (section.designState?.design3) {
+          selectedDesign = { design3: filterLanguageFields(section.design3) };
+        } else if (section.designState?.design4) {
+          selectedDesign = { design4: filterLanguageFields(section.design4) };
+        } else if (section.designState?.design5) {
+          selectedDesign = { design5: filterLanguageFields(section.design5) };
+        } else if (section.designState?.design6) {
+          selectedDesign = { design6: filterLanguageFields(section.design6) };
+        } else if (section.designState?.design7) {
+          selectedDesign = { design7: filterLanguageFields(section.design7) };
+        } else if (section.designState?.design8) {
+          selectedDesign = { design8: filterLanguageFields(section.design8) };
+        } else if (section.designState?.design9) {
+          selectedDesign = { design9: filterLanguageFields(section.design9) };
+        } else if (section.designState?.design10) {
+          selectedDesign = { design11: filterLanguageFields(section.design11) };
         } else if (section.designState?.design11) {
           selectedDesign = { design11: filterLanguageFields(section.design11) };
         } else if (section.designState?.design12) {
