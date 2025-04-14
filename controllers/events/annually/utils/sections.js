@@ -12,7 +12,16 @@ const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 // Create a new event section
 const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
-  let { eventId, designState, design1, design2, design3, design11 } = req.body;
+  let {
+    eventId,
+    name,
+    sequence,
+    designState,
+    design1,
+    design2,
+    design3,
+    design11,
+  } = req.body;
 
   // Parse stringified sections
   const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
@@ -62,10 +71,15 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
   const cleanDesignImages = () => {
     if (designState?.design1 && design1) {
-      processImageFieldForClean(design1.headerSection, "bottomImage");
       processImageFieldForClean(design1.featuredImageSection, "featuredImage");
       processImageFieldForClean(design1.featuredImageSection, "leftImage");
       processImageFieldForClean(design1.featuredImageSection, "rightImage");
+    }
+    if (designState?.design2 && design2) {
+      processImageFieldForClean(
+        design2.backgroundSection.backgroundImage,
+        "backgroundImage"
+      );
     }
 
     if (designState?.design2 && design2) {
@@ -111,6 +125,8 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   // Create new Event Section document
   const newSection = new EventSectionModel({
     eventId,
+    name,
+    sequence,
     designState,
     design1,
     design2,
