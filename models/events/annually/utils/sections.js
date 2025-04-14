@@ -8,6 +8,12 @@ const designStateSchema = new mongoose.Schema(
     design2: { type: Boolean, default: false },
     design3: { type: Boolean, default: false },
     design4: { type: Boolean, default: false },
+    design5: { type: Boolean, default: false },
+    design6: { type: Boolean, default: false },
+    design7: { type: Boolean, default: false },
+    design8: { type: Boolean, default: false },
+    design9: { type: Boolean, default: false },
+    design10: { type: Boolean, default: false },
     design11: { type: Boolean, default: false },
   },
   { _id: false }
@@ -97,10 +103,30 @@ const design2Schema = new mongoose.Schema(
   },
   { _id: false }
 );
-const design3Schema = new mongoose.Schema(
+// const design3Schema = new mongoose.Schema(
+//   {
+//     backgroundSection: {
+//       backgroundImage: String,
+//       sectionType: {
+//         type: String,
+//         enum: ["full", "container"],
+//         default: "container",
+//       },
+//     },
+//     detailSection: detailSectionSchema,
+//     logoSection: [
+//       {
+//         logoTitle: languageSchema,
+//         logoImage: String,
+//       },
+//     ],
+//   },
+//   { _id: false }
+// );
+const design4Schema = new mongoose.Schema(
   {
     backgroundSection: {
-      backgroundImage: String,
+      color: String,
       sectionType: {
         type: String,
         enum: ["full", "container"],
@@ -108,16 +134,26 @@ const design3Schema = new mongoose.Schema(
       },
     },
     detailSection: detailSectionSchema,
-    logoSection: [
-      {
-        logoTitle: languageSchema,
-        logoImage: String,
-      },
-    ],
+    featuredImageSection: featuredImageSchema,
   },
   { _id: false }
 );
-const design4Schema = new mongoose.Schema(
+const design5Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      color: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+
+    featuredVideoSection: { featuredVideo: String },
+  },
+  { _id: false }
+);
+const design6Schema = new mongoose.Schema(
   {
     backgroundSection: {
       color: String,
@@ -182,8 +218,10 @@ const EventSectionSchema = new mongoose.Schema(
     designState: designStateSchema,
     design1: design1Schema,
     design2: design2Schema,
-    design3: design3Schema,
+    // design3: design3Schema,
     design4: design4Schema,
+    design5: design5Schema,
+    design6: design6Schema,
     design11: design11Schema,
   },
   { timestamps: true }

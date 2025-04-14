@@ -22,9 +22,14 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design2,
     design3,
     design4,
+    design5,
+    design6,
+    design7,
+    design8,
+    design9,
+    design10,
     design11,
   } = req.body;
-
   // Parse stringified sections
   const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
 
@@ -33,6 +38,12 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design2 = parseJSON(design2);
   design3 = parseJSON(design3);
   design4 = parseJSON(design4);
+  design5 = parseJSON(design5);
+  design6 = parseJSON(design6);
+  design7 = parseJSON(design7);
+  design8 = parseJSON(design8);
+  design9 = parseJSON(design9);
+  design10 = parseJSON(design10);
   design11 = parseJSON(design11);
 
   // Utility to normalize and clean
@@ -85,22 +96,29 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
       );
     }
 
-    if (designState?.design3 && design3) {
-      processImageFieldForClean(design3.headerSection, "bottomImage");
-      processImageFieldForClean(
-        design2.backgroundSection.backgroundImage,
-        "backgroundImage"
-      );
-      if (Array.isArray(design3.logoSection)) {
-        design3.logoSection.forEach((item) =>
-          processImageFieldForClean(item, "logoImage")
-        );
-      }
-    }
+    // if (designState?.design3 && design3) {
+    //   processImageFieldForClean(design3.headerSection, "bottomImage");
+    //   processImageFieldForClean(
+    //     design2.backgroundSection.backgroundImage,
+    //     "backgroundImage"
+    //   );
+    //   if (Array.isArray(design3.logoSection)) {
+    //     design3.logoSection.forEach((item) =>
+    //       processImageFieldForClean(item, "logoImage")
+    //     );
+    //   }
+    // }
     //desgin 4
     if (designState?.design4 && design4) {
       processImageFieldForClean(
         design4.featuredImageSection.featuredImage,
+        "featuredImage"
+      );
+    }
+
+    if (designState?.design6 && design6) {
+      processImageFieldForClean(
+        design6.featuredImageSection.featuredImage,
         "featuredImage"
       );
     }
@@ -117,6 +135,12 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeOverviewList(design2);
   normalizeOverviewList(design3);
   normalizeOverviewList(design4);
+  normalizeOverviewList(design5);
+  normalizeOverviewList(design6);
+  normalizeOverviewList(design7);
+  normalizeOverviewList(design8);
+  normalizeOverviewList(design9);
+  normalizeOverviewList(design10);
   normalizeExtraDetails(design2);
   normalizeExtraDetails(design3);
   normalizeMultiVideoSection(design11); // For design11
@@ -132,6 +156,13 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design1,
     design2,
     design3,
+    design4,
+    design5,
+    design6,
+    design7,
+    design8,
+    design9,
+    design10,
     design11,
   });
 
@@ -191,6 +222,20 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
   if (designState.design4 && updatedData.design4) {
     await processImageField(
       updatedData.design4.featuredImageSection,
+      "featuredImage"
+    );
+  }
+  // Handle design5
+  if (designState.design5 && updatedData.design5) {
+    await processImageField(
+      updatedData.design5.featuredImageSection,
+      "featuredImage"
+    );
+  }
+  // Handle design6
+  if (designState.design6 && updatedData.design6) {
+    await processImageField(
+      updatedData.design6.featuredImageSection,
       "featuredImage"
     );
   }
@@ -264,6 +309,12 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design2,
     design3,
     design4,
+    design5,
+    design6,
+    design7,
+    design8,
+    design9,
+    design10,
     design11,
   } = req.body;
 
@@ -277,6 +328,12 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design2 = parseJSON(design2);
   design3 = parseJSON(design3);
   design4 = parseJSON(design4);
+  design5 = parseJSON(design5);
+  design6 = parseJSON(design6);
+  design7 = parseJSON(design7);
+  design8 = parseJSON(design8);
+  design9 = parseJSON(design9);
+  design10 = parseJSON(design10);
   design11 = parseJSON(design11);
 
   // Utility to normalize and clean
@@ -338,6 +395,15 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     if (designState?.design4 && design4) {
       processImageFieldForClean(design4.featuredImageSection, "featuredImage");
     }
+    if (designState?.design5 && design5) {
+      processImageFieldForClean(design5.featuredImageSection, "featuredImage");
+    }
+    if (designState?.design6 && design6) {
+      processImageFieldForClean(design6.featuredImageSection, "featuredImage");
+    }
+    if (designState?.design7 && design7) {
+      processImageFieldForClean(design7.featuredImageSection, "featuredImage");
+    }
 
     if (designState?.design11 && design11) {
       processImageFieldForClean(design11.headerSection, "bottomImage");
@@ -354,6 +420,12 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeOverviewList(design2);
   normalizeOverviewList(design3);
   normalizeOverviewList(design4);
+  normalizeOverviewList(design5);
+  normalizeOverviewList(design6);
+  normalizeOverviewList(design7);
+  normalizeOverviewList(design8);
+  normalizeOverviewList(design9);
+  normalizeOverviewList(design10);
   normalizeExtraDetails(design2);
   normalizeExtraDetails(design3);
   normalizeMultiVideoSection(design11);
@@ -370,6 +442,12 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     ...(design2 && { design2 }),
     ...(design3 && { design3 }),
     ...(design4 && { design4 }),
+    ...(design5 && { design5 }),
+    ...(design6 && { design6 }),
+    ...(design7 && { design7 }),
+    ...(design8 && { design8 }),
+    ...(design9 && { design9 }),
+    ...(design10 && { design10 }),
     ...(design11 && { design11 }),
   };
 
