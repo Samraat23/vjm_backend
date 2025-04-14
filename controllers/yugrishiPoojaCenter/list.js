@@ -711,10 +711,11 @@ const getSinglePoojaDetailsForUser = catchAsyncErrors(
         return {
           ...mainItem._doc,
           content: {
-            title: mainItem.content?.title[selectedLanguage] || "",
+            title: mainItem?.content?.title?.[selectedLanguage] || "",
             shortDescription:
-              mainItem.content?.shortDescription[selectedLanguage] || "",
-            description: mainItem.content?.description[selectedLanguage] || "",
+              mainItem?.content?.shortDescription?.[selectedLanguage] || "",
+            description:
+              mainItem?.content?.description?.[selectedLanguage] || "",
           },
           subItems: formattedData.subItems
             .filter((subItem) =>
@@ -725,11 +726,11 @@ const getSinglePoojaDetailsForUser = catchAsyncErrors(
             .map((subItem) => ({
               ...subItem._doc,
               content: {
-                title: subItem.content?.title[selectedLanguage] || "",
+                title: subItem.content?.title?.[selectedLanguage] || "",
                 shortDescription:
-                  subItem.content?.shortDescription[selectedLanguage] || "",
+                  subItem.content?.shortDescription?.[selectedLanguage] || "",
                 description:
-                  subItem.content?.description[selectedLanguage] || "",
+                  subItem.content?.description?.[selectedLanguage] || "",
               },
             })),
         };
