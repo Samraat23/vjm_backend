@@ -68,8 +68,11 @@ const design11Schema = new mongoose.Schema(
   {
     backgroundSection: {
       color: String,
-      sequence: Number,
-      scrollCSSId: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
     },
     quoteSection: {
       active: { type: Boolean, default: false },
@@ -92,7 +95,18 @@ const design11Schema = new mongoose.Schema(
 // Final Event Section Schema
 const EventSectionSchema = new mongoose.Schema(
   {
-    eventId: { type: String },
+    eventId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "AnnuallyEvent",
+    },
+    name: {
+      type: String,
+      required: [true, "Please required a Valid Section Name"],
+    },
+    sequence: {
+      type: Number,
+    },
+    scrollCSSId: String,
     designState: designStateSchema,
     design11: design11Schema,
   },

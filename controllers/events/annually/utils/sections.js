@@ -175,21 +175,48 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
 });
 
 // Get an event section by ID
-const getAnnuallyEventSectionList = async (req, res) => {
+const getAnnuallyEventSectionList = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
   const eventId = req.params.eventId;
-  console.log("event id data is.....", eventId);
-  try {
-    const section = await EventSectionModel.find({ eventId: eventId });
-    if (!section) {
-      return res
-        .status(404)
-        .json({ message: "Section With this event not found" });
-    }
-    res.status(200).json(section);
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching section", error });
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 5;
+
+  const skip = (page - 1) * limit;
+
+  let query = {
+    eventId: eventId,
+  };
+  if (req.query.field && req.query.text) {
+    const field = req.query.field;
+    query[field] = { $regex: req.query.text, $options: "i" };
   }
-};
+
+  if (req.query.active) {
+    query.active = req.query.active === "true";
+  }
+
+  let sectionList = await EventSectionModel.find(query)
+    .limit(limit)
+    .skip(skip)
+    .sort({ createdAt: -1 });
+
+  let totalCount = await EventSectionModel.find(query).countDocuments();
+
+  if (!sectionList) {
+    return next(new ErrorHandler("No FAQ Entries are Found or Fetched", 400));
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "All FAQ Entries are Fetched Successfully",
+    sectionList: sectionList,
+    currentPage: page,
+    limit: limit,
+    skip: skip,
+    totalPage: Math.ceil(totalCount / limit),
+    totalSections: totalCount,
+  });
+});
 
 // Update Annual Event Section
 const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
