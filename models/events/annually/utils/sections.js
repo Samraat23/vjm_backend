@@ -69,6 +69,11 @@ const detailSectionSchema = new mongoose.Schema(
   {
     title: languageSchema,
     description: languageSchema,
+    detailAlignment: {
+      type: String,
+      enum: ["left", "right", "top", "bottom"],
+      default: "left",
+    },
     ...buttonConfigSchema.obj,
   },
   { _id: false }
