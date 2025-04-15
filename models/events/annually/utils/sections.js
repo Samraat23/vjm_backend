@@ -173,6 +173,43 @@ const design6Schema = new mongoose.Schema(
   },
   { _id: false }
 );
+
+const design7Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      backgroundImage: String,
+      backgroundBgColor: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    detailSection: {
+      title: languageSchema,
+    },
+    cardSection: [
+      {
+        cardImage: String,
+        buttonActive: Boolean,
+        buttonLink: String,
+        buttonAlignment: {
+          type: String,
+          enum: ["left", "right", "center"],
+          default: "right",
+        },
+        buttonLabelColor: String,
+        buttonBgColor: String,
+        buttonLogoImage: String,
+        buttonLabel: languageSchema,
+        title: languageSchema,
+        description: languageSchema,
+      },
+    ],
+  },
+  { _id: false }
+);
+
 const design11Schema = new mongoose.Schema(
   {
     backgroundSection: {
@@ -277,6 +314,7 @@ const EventSectionSchema = new mongoose.Schema(
     design4: design4Schema,
     design5: design5Schema,
     design6: design6Schema,
+    design7: design7Schema,
     design11: design11Schema,
     design12: design12Schema,
     design13: design13Schema,
