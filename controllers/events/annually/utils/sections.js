@@ -30,6 +30,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design10,
     design11,
     design12,
+    design13,
   } = req.body;
 
   console.log("req body of sections....", req.body);
@@ -49,6 +50,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design10 = parseJSON(design10);
   design11 = parseJSON(design11);
   design12 = parseJSON(design12);
+  design13 = parseJSON(design13);
 
   // Utility to normalize and clean
   const normalizeOverviewList = (design) => {
@@ -134,6 +136,16 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     if (designState?.design12 && design12?.backgroundSection.type === "image") {
       processImageFieldForClean(design12.backgroundSection, "value");
     }
+
+    //Design 12 Images
+    if (designState?.design12 && design12?.backgroundSection.type === "image") {
+      processImageFieldForClean(design12.backgroundSection, "value");
+    }
+
+    //Design 13 Images
+    if (designState?.design13 && design13?.backgroundSection) {
+      processImageFieldForClean(design13.backgroundSection, "backgroundImage");
+    }
   };
 
   // Normalize & clean all sections
@@ -171,6 +183,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design10,
     design11,
     design12,
+    design13,
   });
 
   await newSection.save();
@@ -268,6 +281,22 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
   ) {
     await processImageField(updatedData.design12.backgroundSection, "value");
   }
+  // Design 13
+  if (designState.design13 && updatedData.design13) {
+    await processImageField(
+      updatedData.design13.backgroundSection,
+      "backgroundImage"
+    );
+
+    await processImageField(
+      updatedData.design13.detailSection,
+      "detailAlignImage"
+    );
+    await processImageField(
+      updatedData.design13.detailSection,
+      "mainFeaturedImage"
+    );
+  }
 
   res.status(200).json({
     success: true,
@@ -333,6 +362,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design10,
     design11,
     design12,
+    design13,
   } = req.body;
 
   active = String(active).toLowerCase() === "true";
@@ -353,6 +383,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design10 = parseJSON(design10);
   design11 = parseJSON(design11);
   design12 = parseJSON(design12);
+  design13 = parseJSON(design13);
 
   // Utility to normalize and clean
   const normalizeOverviewList = (design) => {
@@ -438,6 +469,12 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     if (designState?.design12 && design12?.backgroundSection.type === "image") {
       processImageFieldForClean(design12.backgroundSection, "value");
     }
+
+    if (designState?.design13 && design13) {
+      processImageFieldForClean(design13.backgroundSection, "bottomImage");
+      processImageFieldForClean(design13.detailSection, "detailAlignImage");
+      processImageFieldForClean(design13.detailSection, "mainFeaturedImage");
+    }
   };
 
   // Normalize and clean
@@ -475,6 +512,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     ...(design10 && { design10 }),
     ...(design11 && { design11 }),
     ...(design12 && { design12 }),
+    ...(design13 && { design13 }),
   };
 
   const updatedSection = await EventSectionModel.findByIdAndUpdate(
