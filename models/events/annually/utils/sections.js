@@ -17,6 +17,7 @@ const designStateSchema = new mongoose.Schema(
     design11: { type: Boolean, default: false },
     design12: { type: Boolean, default: false },
     design13: { type: Boolean, default: false },
+    design14: { type: Boolean, default: false },
   },
   { _id: false }
 );
@@ -225,7 +226,7 @@ const design13Schema = new mongoose.Schema(
         type: String,
       },
     },
-    detialSection: {
+    detailSection: {
       detailAlignment: {
         type: String,
         enum: ["left", "right"],
@@ -233,18 +234,46 @@ const design13Schema = new mongoose.Schema(
       },
       title: languageSchema,
       description: languageSchema,
-      appLink: String,
+      appleLink: String,
       googleLink: String,
       detailAlignImage: String,
       mainFeaturedImage: String,
     },
     bottomSection: {
       title: languageSchema,
-      description: languageSchema,
+      shortDescription: languageSchema,
     },
   },
   { _id: false }
 );
+
+//Design 14
+const design14Schema = new mongoose.Schema({
+  backgroundSection: {
+    sectionType: {
+      type: String,
+      enum: ["full", "container"],
+      default: "container",
+    },
+    color: String,
+  },
+  detailSection: {
+    detailAlignment: {
+      type: String,
+      enum: ["left", "right"],
+      default: "left",
+    },
+    title: languageSchema,
+    shortDescription: languageSchema,
+  },
+  cardSection: [
+    {
+      title: languageSchema,
+      description: languageSchema,
+      cardImage: String,
+    },
+  ],
+});
 
 // Final Event Section Schema
 const EventSectionSchema = new mongoose.Schema(
@@ -275,6 +304,7 @@ const EventSectionSchema = new mongoose.Schema(
     design11: design11Schema,
     design12: design12Schema,
     design13: design13Schema,
+    design14: design14Schema,
   },
   { timestamps: true }
 );
