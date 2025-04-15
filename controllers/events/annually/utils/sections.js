@@ -82,6 +82,15 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
       design.multiVideoSection = Object.values(design.multiVideoSection);
     }
   };
+  const normalizeMultiLogoSection = (design) => {
+    if (
+      design?.logoSection &&
+      typeof design.logoSection === "object" &&
+      !Array.isArray(design.logoSection)
+    ) {
+      design.logoSection = Object.values(design.logoSection);
+    }
+  };
 
   const processImageFieldForClean = (obj, field) => {
     if (obj?.[field]) {
@@ -103,8 +112,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     }
 
     if (designState?.design3 && design3) {
-      processImageFieldForClean(design2.backgroundSection, "backgroundImage");
-      console.log("design 3 data is ", design3);
+      processImageFieldForClean(design3.backgroundSection, "backgroundImage");
       if (Array.isArray(design3.logoSection)) {
         design3.logoSection.forEach((item) =>
           processImageFieldForClean(item, "logoImage")
@@ -152,6 +160,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeOverviewList(design1);
   normalizeOverviewList(design2);
   normalizeOverviewList(design3);
+  normalizeMultiLogoSection(design3);
   normalizeOverviewList(design4);
   normalizeOverviewList(design5);
   normalizeOverviewList(design6);
