@@ -252,12 +252,10 @@ const design8Schema = new mongoose.Schema(
         default: "left",
       },
     },
-    multipleImageVideoSection: [
-      {
-        active: { type: Boolean, default: false },
-        contentItems: { type: [contentItemSchema], default: [] },
-      },
-    ],
+    multipleImageVideoSection: {
+      active: { type: Boolean, default: false },
+      contentItems: { type: [contentItemSchema], default: [] },
+    },
   },
   { _id: false }
 );
