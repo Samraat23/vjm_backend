@@ -1,6 +1,24 @@
 const mongoose = require("mongoose")
 const { languageSchema } = require("../../utils/schema");
 
+
+// Schema for contentItems array
+const contentItemSchema = new mongoose.Schema(
+  {
+    type: {
+      type: String,
+      enum: ["video", "image"],
+      required: true,
+    },
+    value: {
+      type: String,
+      required: true,
+    },
+  },
+  { _id: false }
+);
+
+
 const featuredStoriesSchema = new mongoose.Schema(
     {
         title: {
@@ -32,6 +50,7 @@ const featuredStoriesSchema = new mongoose.Schema(
         active: {
             type: Boolean
         },
+        contentItems: { type: [contentItemSchema], default: [] },
         web: {
             active: {
                 type: Boolean,

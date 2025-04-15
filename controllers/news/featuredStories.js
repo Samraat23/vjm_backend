@@ -12,6 +12,7 @@ const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         sequence,
         metaTitle,
         metaDescription,
+        contentItems,
         readMore,
         metaKeyword,
         active,
@@ -31,6 +32,7 @@ const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     const featuredStoriesData = await FeaturedStoriesModel.create({
         web: web ? JSON.parse(web) : undefined,
         app: app ? JSON.parse(app) : undefined,
+        contentItems: contentItems ? JSON.parse(contentItems) : undefined,
         title,
         sequence,
         metaTitle,
@@ -119,7 +121,7 @@ const getSingleFeaturedStories = catchAsyncErrors(async (req, res, next) => {
             ? existingFeaturedStories.thumbnailImage = await getFullS3Url(existingFeaturedStories?.thumbnailImage)
             : existingFeaturedStories?.thumbnailImage;
     }
-
+    
     res.status(200).json({
         success: true,
         message: "News featured stories is Fetched Successfully",
@@ -135,6 +137,7 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         sequence,
         metaTitle,
         metaDescription,
+        contentItems,
         readMore,
         metaKeyword,
         active, } = req.body;
@@ -151,6 +154,7 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     if (sequence) existingFeaturedStories.sequence = sequence;
     if (metaTitle) existingFeaturedStories.metaTitle = metaTitle;
     if (metaDescription) existingFeaturedStories.metaDescription = metaDescription;
+    if (contentItems) existingFeaturedStories.contentItems = JSON.parse(contentItems);
     if (readMore) existingFeaturedStories.readMore = readMore;
     if (metaKeyword) existingFeaturedStories.metaKeyword = metaKeyword;
     if (active) existingFeaturedStories.active = active;
@@ -175,7 +179,7 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
 });
 
 const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next) => {
-   
+
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 4;
     const type = req.query.type || "web";
@@ -187,17 +191,17 @@ const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next)
         .skip(skip).sort({ sequence: 1 });
 
     const totalCount = await FeaturedStoriesModel.countDocuments(query);
-   
+
 
     // Format response data
-    
+
     const formattedStoriesList = await Promise.all(featuredStoriesList.map(async (story) => {
-      
+
         const formattedData = {
             thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story.thumbnailImage) : '',
         };
 
-        
+
 
 
         if (type === "web") {
@@ -227,7 +231,7 @@ const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next)
             }
         }
 
-       
+
 
         return formattedData;
     }));
@@ -289,43 +293,43 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, 
     }
 
 
-   
+
     let latestVJMLinks = await FeaturedStoriesModel.find({ active: true, [`${type}.active`]: true }).sort({ createdAt: -1 }).limit(3);
-   
+
     if (latestVJMLinks.length > 0) {
-       
+
         formatedVJMLinks = await Promise.all(
             latestVJMLinks.map(async (latestLinks) => {
-            let formattedVJMLinks = { ...latestLinks._doc };
-
-            
-            
-            formattedVJMLinks.thumbnailImage = formattedVJMLinks.thumbnailImage
-            ? await getFullS3Url(formattedVJMLinks.thumbnailImage)
-            : null;
-            
-
-            if (type === "web") {
-                delete formattedVJMLinks.app;
-                
-                formattedVJMLinks.title = formattedVJMLinks.web?.title?.[selectedLanguage] || "";
-                
-              }
-    
-              // Handle app-specific properties
-              if (type === "app") {
-                delete formattedArticle.web;
-                
-                formattedVJMLinks.title = formattedVJMLinks.title?.[selectedLanguage] || "";
-              }
+                let formattedVJMLinks = { ...latestLinks._doc };
 
 
-            return formattedVJMLinks;
+
+                formattedVJMLinks.thumbnailImage = formattedVJMLinks.thumbnailImage
+                    ? await getFullS3Url(formattedVJMLinks.thumbnailImage)
+                    : null;
+
+
+                if (type === "web") {
+                    delete formattedVJMLinks.app;
+
+                    formattedVJMLinks.title = formattedVJMLinks.web?.title?.[selectedLanguage] || "";
+
+                }
+
+                // Handle app-specific properties
+                if (type === "app") {
+                    delete formattedArticle.web;
+
+                    formattedVJMLinks.title = formattedVJMLinks.title?.[selectedLanguage] || "";
+                }
+
+
+                return formattedVJMLinks;
             })
         )
     }
 
-        
+
 
     res.status(200).json({
         success: true,
@@ -350,18 +354,18 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
 
     // fetch featured stories data
     const featuredStoriesList = await FeaturedStoriesModel.find(queryFilter)
-    .limit(limit)
-    .sort({ sequence: 1})
+        .limit(limit)
+        .sort({ sequence: 1 })
 
     // fetch press release data 
     const pressReleaseList = await PressReleaseModel.find(queryFilter)
-    .limit(limit)
-     .sort({ createdAt: -1});
+        .limit(limit)
+        .sort({ createdAt: -1 });
 
     // process featured stories data
-    const formattedStoriesList = await Promise.all(featuredStoriesList.map(async (story)=>{
+    const formattedStoriesList = await Promise.all(featuredStoriesList.map(async (story) => {
         const formattedData = {
-            id : story._id,
+            id: story._id,
             pageType: "featured-stories",
             slug: story?.slug,
             createdAt: story?.createdAt,
@@ -369,36 +373,36 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
             thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story.thumbnailImage) : '',
         };
 
-        if (type === "web"){
+        if (type === "web") {
             formattedData.title = story?.title;
             formattedData.metaTitle = story?.metaTitle;
             formattedData.metaDescription = story?.metaDescription;
             formattedData.readmore = story?.readMore;
 
 
-            if(story?.web?.active){
+            if (story?.web?.active) {
                 formattedData.content = {
                     title: story.web.title?.[selectedLanguage] || "",
                     description: story.web.description?.[selectedLanguage] || "",
                     shortDescription: story?.web?.shortDescription?.[selectedLanguage] || "",
                 };
             }
-        } else if (type === "app"){
+        } else if (type === "app") {
             if (story?.app?.active) {
                 formattedData.content = {
-                title: story.app.title?.[selectedLanguage] || "",
-                description: story.app.description?.[selectedLanguage] || "",
-                shortDescription: story.app.shortDescription?.[selectedLanguage] || "",
+                    title: story.app.title?.[selectedLanguage] || "",
+                    description: story.app.description?.[selectedLanguage] || "",
+                    shortDescription: story.app.shortDescription?.[selectedLanguage] || "",
                 }
             }
         }
         return formattedData;
-        
+
     }));
-    
+
 
     // process press release data
-    const formattedPressReleaseList = await Promise.all(pressReleaseList.map(async (pressRelease)=> {
+    const formattedPressReleaseList = await Promise.all(pressReleaseList.map(async (pressRelease) => {
         const formattedData = {
             id: pressRelease._id,
             pageType: "press-release",
@@ -408,26 +412,26 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
             thumbnailImage: pressRelease?.thumbnailImage ? await getFullS3Url(pressRelease.thumbnailImage) : '',
         };
 
-        if(type === "web"){
+        if (type === "web") {
             formattedData.title = pressRelease?.title;
             formattedData.metaTitle = pressRelease?.metaTitle;
             formattedData.metaDescription = pressRelease?.metaDescription;
 
 
-            if(type === "web"){
+            if (type === "web") {
                 formattedData.title = pressRelease?.title;
                 formattedData.metaTitle = pressRelease?.metaTitle;
                 formattedData.metaDescription = pressRelease?.metaDescription;
 
-                if (pressRelease?.web?.active){
+                if (pressRelease?.web?.active) {
                     formattedData.content = {
                         title: pressRelease.web.title?.[selectedLanguage] || "",
                         description: pressRelease.web.description?.[selectedLanguage] || "",
                         shortDescription: pressRelease?.web?.shortDescription?.[selectedLanguage] || "",
                     };
                 }
-            } else if (type === "app"){
-                if (pressRelease?.app?.active){
+            } else if (type === "app") {
+                if (pressRelease?.app?.active) {
                     formattedData.content = {
                         title: pressRelease.app.title?.[selectedLanguage] || "",
                         description: pressRelease.app.description?.[selectedLanguage] || "",
@@ -447,8 +451,8 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
     let combinedContent = [];
 
     // Match and combine based on type
-    if(type === "web" || type === "app"){
-        combinedContent = [...formattedStoriesList, ...formattedPressReleaseList].sort((a,b) => {
+    if (type === "web" || type === "app") {
+        combinedContent = [...formattedStoriesList, ...formattedPressReleaseList].sort((a, b) => {
             return new Date(b.createdAt) - new Date(a.createdAt);
         })
     }
