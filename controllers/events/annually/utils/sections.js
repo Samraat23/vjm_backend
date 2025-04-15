@@ -31,6 +31,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design11,
     design12,
     design13,
+    design14,
   } = req.body;
 
   console.log("req body of sections....", req.body);
@@ -51,6 +52,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design11 = parseJSON(design11);
   design12 = parseJSON(design12);
   design13 = parseJSON(design13);
+  design14 = parseJSON(design14);
 
   // Utility to normalize and clean
   const normalizeOverviewList = (design) => {
@@ -97,6 +99,12 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
       typeof design.cardSection === "object" &&
       !Array.isArray(design.cardSection)
     ) {
+      design.cardSection = Object.values(design.cardSection);
+    }
+  };
+
+  const normalizeCardDetailsList = (design) => {
+    if (design?.cardSection && typeof design.cardSection === "object") {
       design.cardSection = Object.values(design.cardSection);
     }
   };
@@ -168,6 +176,17 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     //Design 13 Images
     if (designState?.design13 && design13?.backgroundSection) {
       processImageFieldForClean(design13.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design13.detailSection, "detailAlignImage");
+      processImageFieldForClean(design13.detailSection, "mainFeaturedImage");
+    }
+
+    // For Design 14
+    if (designState?.design14 && design14) {
+      if (Array.isArray(design14.cardSection)) {
+        design14.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
     }
   };
 
@@ -187,6 +206,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeExtraDetails(design2);
   normalizeExtraDetails(design3);
   normalizeMultiVideoSection(design11); // For design11
+  normalizeCardDetailsList(design14); // For Design 14
   cleanDesignImages();
 
   // Create new Event Section document
@@ -209,6 +229,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design11,
     design12,
     design13,
+    design14,
   });
 
   await newSection.save();
@@ -307,6 +328,7 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
   ) {
     await processImageField(updatedData.design12.backgroundSection, "value");
   }
+
   // Design 13
   if (designState.design13 && updatedData.design13) {
     await processImageField(
@@ -324,6 +346,15 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
     );
   }
 
+  //Design 14
+  if (designState.design14 && updatedData.design14) {
+    if (Array.isArray(updatedData.design14.cardSection)) {
+      for (let item of updatedData.design14.cardSection) {
+        await processImageField(item, "cardImage");
+      }
+    }
+  }
+
   res.status(200).json({
     success: true,
     message: "Event section fetched successfully",
@@ -333,7 +364,6 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
 // Get an event section by ID
 const getAnnuallyEventSectionList = catchAsyncErrors(async (req, res, next) => {
-  const url = process.env.SERVER_URL;
   const eventId = req.params.eventId;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
@@ -389,6 +419,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design11,
     design12,
     design13,
+    design14,
   } = req.body;
 
   active = String(active).toLowerCase() === "true";
@@ -410,6 +441,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design11 = parseJSON(design11);
   design12 = parseJSON(design12);
   design13 = parseJSON(design13);
+  design14 = parseJSON(design14);
 
   // Utility to normalize and clean
   const normalizeOverviewList = (design) => {
@@ -456,6 +488,12 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       typeof design.cardSection === "object" &&
       !Array.isArray(design.cardSection)
     ) {
+      design.cardSection = Object.values(design.cardSection);
+    }
+  };
+
+  const normalizeCardDetailsList = (design) => {
+    if (design?.cardSection && typeof design.cardSection === "object") {
       design.cardSection = Object.values(design.cardSection);
     }
   };
@@ -525,6 +563,15 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       processImageFieldForClean(design13.detailSection, "detailAlignImage");
       processImageFieldForClean(design13.detailSection, "mainFeaturedImage");
     }
+
+    // For Design 14
+    if (designState?.design14 && design14) {
+      if (Array.isArray(design14.cardSection)) {
+        design14.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
+    }
   };
 
   // Normalize and clean
@@ -543,6 +590,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeMultiLogoSection(design3);
   normalizeMultiCardSection(design7);
   normalizeMultiVideoSection(design11);
+  normalizeCardDetailsList(design14);
   cleanDesignImages();
 
   // Construct update payload
@@ -565,6 +613,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     ...(design11 && { design11 }),
     ...(design12 && { design12 }),
     ...(design13 && { design13 }),
+    ...(design14 && { design14 }),
   };
 
   const updatedSection = await EventSectionModel.findByIdAndUpdate(
@@ -595,7 +644,7 @@ const getAnnualEventSectionForUser = catchAsyncErrors(
     const existingAnnualEvent = await AnnuallyEvent.findOne({
       slug: slug,
       active: true,
-    }).sort({ sequence: 1 });
+    }).sort({ sequence: 1 }).lean();
 
     if (!existingAnnualEvent) {
       return next(
@@ -666,6 +715,10 @@ const getAnnualEventSectionForUser = catchAsyncErrors(
           selectedDesign = { design11: filterLanguageFields(section.design11) };
         } else if (section.designState?.design12) {
           selectedDesign = { design12: filterLanguageFields(section.design12) };
+        } else if (section.designState?.design13) {
+          selectedDesign = { design13: filterLanguageFields(section.design13) };
+        } else if (section.designState?.design14) {
+          selectedDesign = { design14: filterLanguageFields(section.design14) };
         }
 
         const sectionWithImages = await replaceImagePathsWithFullUrl(
