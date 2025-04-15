@@ -254,6 +254,7 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
       updatedData.design3.backgroundSection,
       "backgroundImage"
     );
+    await processImageField(updatedData.design3.logoSection, "logoImage");
   }
   // Handle design4
   if (designState.design4 && updatedData.design4) {
@@ -424,6 +425,15 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       design.multiVideoSection = Object.values(design.multiVideoSection);
     }
   };
+  const normalizeMultiLogoSection = (design) => {
+    if (
+      design?.logoSection &&
+      typeof design.logoSection === "object" &&
+      !Array.isArray(design.logoSection)
+    ) {
+      design.logoSection = Object.values(design.logoSection);
+    }
+  };
 
   const processImageFieldForClean = (obj, field) => {
     if (obj?.[field]) {
@@ -443,11 +453,11 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     }
 
     if (designState?.design3 && design3) {
-      processImageFieldForClean(design3.headerSection, "bottomImage");
-      processImageFieldForClean(design3.overviewSection, "buttonLogoImage");
+      processImageFieldForClean(design3.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design3.detailSection, "buttonLogoImage");
 
-      if (Array.isArray(design3.extraDetailListSection?.extraDetails)) {
-        design3.extraDetailListSection.extraDetails.forEach((item) =>
+      if (Array.isArray(design3.logoSection)) {
+        design3.logoSection.forEach((item) =>
           processImageFieldForClean(item, "logoImage")
         );
       }
@@ -499,6 +509,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeOverviewList(design10);
   normalizeExtraDetails(design2);
   normalizeExtraDetails(design3);
+  normalizeMultiLogoSection(design3);
   normalizeMultiVideoSection(design11);
   cleanDesignImages();
 
@@ -618,7 +629,7 @@ const getAnnualEventSectionForUser = catchAsyncErrors(
         } else if (section.designState?.design9) {
           selectedDesign = { design9: filterLanguageFields(section.design9) };
         } else if (section.designState?.design10) {
-          selectedDesign = { design11: filterLanguageFields(section.design11) };
+          selectedDesign = { design10: filterLanguageFields(section.design10) };
         } else if (section.designState?.design11) {
           selectedDesign = { design11: filterLanguageFields(section.design11) };
         } else if (section.designState?.design12) {
