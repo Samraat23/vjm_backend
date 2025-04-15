@@ -86,12 +86,12 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   };
   const normalizeMultiImageVideoSection = (design) => {
     if (
-      design?.multipleImageVideoSection &&
-      typeof design.multipleImageVideoSection === "object" &&
-      !Array.isArray(design.multipleImageVideoSection)
+      design?.multipleImageVideoSection?.contentItems &&
+      typeof design.multipleImageVideoSection?.contentItems === "object" &&
+      !Array.isArray(design.multipleImageVideoSection?.contentItems)
     ) {
-      design.multipleImageVideoSection = Object.values(
-        design.multipleImageVideoSection
+      design.multipleImageVideoSection.contentItems = Object.values(
+        design.multipleImageVideoSection.contentItems
       );
     }
   };
@@ -170,6 +170,11 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     //design 8
     if (designState?.design8 && design8) {
       processImageFieldForClean(design8.backgroundSection, "backgroundImage");
+      if (Array.isArray(design8.multipleImageVideoSection.contentItems)) {
+        design8.multipleImageVideoSection.contentItems.forEach((item) =>
+          processImageFieldForClean(item, "value")
+        );
+      }
     }
     // Design 11 Images
     if (designState?.design11 && design11) {
@@ -539,14 +544,15 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       obj[field] = cleanS3Path(obj[field]);
     }
   };
+
   const normalizeMultiImageVideoSection = (design) => {
     if (
-      design?.multipleImageVideoSection &&
-      typeof design.multipleImageVideoSection === "object" &&
-      !Array.isArray(design.multipleImageVideoSection)
+      design?.multipleImageVideoSection?.contentItems &&
+      typeof design.multipleImageVideoSection?.contentItems === "object" &&
+      !Array.isArray(design.multipleImageVideoSection?.contentItems)
     ) {
-      design.multipleImageVideoSection = Object.values(
-        design.multipleImageVideoSection
+      design.multipleImageVideoSection.contentItems = Object.values(
+        design.multipleImageVideoSection.contentItems
       );
     }
   };
@@ -590,9 +596,15 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
         );
       }
     }
+
     //design 8
     if (designState?.design8 && design8) {
       processImageFieldForClean(design8.backgroundSection, "backgroundImage");
+      if (Array.isArray(design8.multipleImageVideoSection.contentItems)) {
+        design8.multipleImageVideoSection.contentItems.forEach((item) =>
+          processImageFieldForClean(item, "value")
+        );
+      }
     }
 
     if (designState?.design11 && design11) {
