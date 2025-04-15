@@ -80,7 +80,7 @@ const getSpecialEventPageConfig = catchAsyncErrors(async (req, res, next) => {
 const getSpecialEventConfigBasedOnSlugForUser = catchAsyncErrors(
   async (req, res, next) => {
     const selectedLanguage = req.query.selectedLanguage ?? "en";
-    const eventSlug = req.params.eventSlug;
+    const eventSlug = req.params.slug;
 
     const existingEvent = await SpecialEvent.findOne({
       slug: eventSlug,

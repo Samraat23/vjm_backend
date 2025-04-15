@@ -120,16 +120,35 @@ const getUserCalendar = catchAsyncErrors(async (req, res, next) => {
     // const url = req.protocol + "://" + req.get("host");
     // const calenderId = req.params.calenderId;
     
+    const language = req.query.selectedLanguage || "en"; 
     let existingCalender = await CalenderModel.find().lean();
-
-    if (!existingCalender) {
+    if (!existingCalender || existingCalender.length === 0) {
         return next(new ErrorHandler(
-            "Calendar Entry Doesn't Exist or Found",404));
+            "Calendar Entry Doesn't Exist or Found", 404));
     }
+    
+    const formattedData = existingCalender.map(calendar => {
+        const filtered = {
+            ...calendar,
+            content: {}
+        };
+        
+        
+        if (calendar.content) {
+            Object.keys(calendar.content).forEach(key => {
+                if (calendar.content[key] && calendar.content[key][language]) {
+                    filtered.content[key] = calendar.content[key][language];
+                }
+            });
+        }
+        
+        return filtered;
+    });
+    
     res.status(200).json({
         success: true,
         message: "Calendar Entry is Fetched Successfully",
-        calenderData: existingCalender,
+        calenderData: formattedData,
     });
 });
 
