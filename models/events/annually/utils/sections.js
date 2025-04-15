@@ -74,7 +74,21 @@ const headerSectionSchema = new mongoose.Schema(
   },
   { _id: false }
 );
-
+// Schema for contentItems array
+const contentItemSchema = new mongoose.Schema(
+  {
+    type: {
+      type: String,
+      enum: ["video", "image"],
+      required: true,
+    },
+    value: {
+      type: String,
+      required: true,
+    },
+  },
+  { _id: false }
+);
 const detailSectionSchema = new mongoose.Schema(
   {
     title: languageSchema,
@@ -219,6 +233,34 @@ const design7Schema = new mongoose.Schema(
   },
   { _id: false }
 );
+const design8Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      backgroundImage: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    detailSection: {
+      title: languageSchema,
+      description: languageSchema,
+      detailAlignment: {
+        type: String,
+        enum: ["left", "right", "center"],
+        default: "left",
+      },
+    },
+    multipleImageVideoSection: [
+      {
+        active: { type: Boolean, default: false },
+        contentItems: { type: [contentItemSchema], default: [] },
+      },
+    ],
+  },
+  { _id: false }
+);
 
 const design11Schema = new mongoose.Schema(
   {
@@ -350,6 +392,7 @@ const EventSectionSchema = new mongoose.Schema(
     design5: design5Schema,
     design6: design6Schema,
     design7: design7Schema,
+    design8: design8Schema,
     design11: design11Schema,
     design12: design12Schema,
     design13: design13Schema,
