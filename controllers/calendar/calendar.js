@@ -116,35 +116,36 @@ const getSingleCalender = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
+//Controller To Get User Calendar
 const getUserCalendar = catchAsyncErrors(async (req, res, next) => {
-    // const url = req.protocol + "://" + req.get("host");
-    // const calenderId = req.params.calenderId;
+    const language = req.query.selectedLanguage || "en";
     
-    const language = req.query.selectedLanguage || "en"; 
     let existingCalender = await CalenderModel.find().lean();
-    if (!existingCalender || existingCalender.length === 0) {
+
+    if (!existingCalender) {
         return next(new ErrorHandler(
             "Calendar Entry Doesn't Exist or Found", 404));
     }
-    
-    const formattedData = existingCalender.map(calendar => {
-        const filtered = {
-            ...calendar,
-            content: {}
+
+    const getLangValue = (obj) => {
+        if (!obj) return "";
+        return obj[language] || obj["en"] || "";
+    };
+
+    const formattedData = existingCalender.map((event) => {
+        const modifiedContent = {
+            title: getLangValue(event.content?.title),
+            shortDescription: getLangValue(event.content?.shortDescription)
         };
-        
-        
-        if (calendar.content) {
-            Object.keys(calendar.content).forEach(key => {
-                if (calendar.content[key] && calendar.content[key][language]) {
-                    filtered.content[key] = calendar.content[key][language];
-                }
-            });
-        }
-        
-        return filtered;
+
+        return {
+            ...event,
+            content: modifiedContent, 
+            title: getLangValue(event.content?.title),
+            shortDescription: getLangValue(event.content?.shortDescription),
+        };
     });
-    
+
     res.status(200).json({
         success: true,
         message: "Calendar Entry is Fetched Successfully",
