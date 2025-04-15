@@ -1,69 +1,819 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const { AnnuallyEvent } = require("../../../../models/events/annually/list");
 const {
   EventSectionModel,
 } = require("../../../../models/events/annually/utils/sections");
+const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
+const {
+  replaceImagePathsWithFullUrl,
+} = require("../../../../utils/configUtils/generateFullURL");
+const ErrorHandler = require("../../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 // Create a new event section
-const createEventSection = catchAsyncErrors(async (req, res) => {
-  try {
-    const newSection = new EventSectionModel(req.body);
-    console.log("new sections data is....", newSection);
-    await newSection.save();
-    res.status(201).json(newSection);
-  } catch (error) {
-    res.status(500).json({ message: "Error creating section", error });
+const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
+  let {
+    eventId,
+    name,
+    sequence,
+    scrollCSSId,
+    designState,
+    design1,
+    design2,
+    design3,
+    design4,
+    design5,
+    design6,
+    design7,
+    design8,
+    design9,
+    design10,
+    design11,
+    design12,
+    design13,
+    design14,
+  } = req.body;
+
+  console.log("req body of sections....", req.body);
+  // Parse stringified sections
+  const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
+
+  designState = parseJSON(designState);
+  design1 = parseJSON(design1);
+  design2 = parseJSON(design2);
+  design3 = parseJSON(design3);
+  design4 = parseJSON(design4);
+  design5 = parseJSON(design5);
+  design6 = parseJSON(design6);
+  design7 = parseJSON(design7);
+  design8 = parseJSON(design8);
+  design9 = parseJSON(design9);
+  design10 = parseJSON(design10);
+  design11 = parseJSON(design11);
+  design12 = parseJSON(design12);
+  design13 = parseJSON(design13);
+  design14 = parseJSON(design14);
+
+  // Utility to normalize and clean
+  const normalizeOverviewList = (design) => {
+    if (
+      design?.overviewListSection &&
+      typeof design.overviewListSection === "object"
+    ) {
+      design.overviewListSection = Object.values(design.overviewListSection);
+    }
+  };
+
+  const normalizeExtraDetails = (design) => {
+    if (
+      design?.extraDetailListSection?.extraDetails &&
+      typeof design.extraDetailListSection.extraDetails === "object"
+    ) {
+      design.extraDetailListSection.extraDetails = Object.values(
+        design.extraDetailListSection.extraDetails
+      );
+    }
+  };
+
+  const normalizeMultiVideoSection = (design) => {
+    if (
+      design?.multiVideoSection &&
+      typeof design.multiVideoSection === "object" &&
+      !Array.isArray(design.multiVideoSection)
+    ) {
+      design.multiVideoSection = Object.values(design.multiVideoSection);
+    }
+  };
+  const normalizeMultiImageVideoSection = (design) => {
+    if (
+      design?.multipleImageVideoSection?.contentItems &&
+      typeof design.multipleImageVideoSection?.contentItems === "object" &&
+      !Array.isArray(design.multipleImageVideoSection?.contentItems)
+    ) {
+      design.multipleImageVideoSection.contentItems = Object.values(
+        design.multipleImageVideoSection.contentItems
+      );
+    }
+  };
+  const normalizeMultiLogoSection = (design) => {
+    if (
+      design?.logoSection &&
+      typeof design.logoSection === "object" &&
+      !Array.isArray(design.logoSection)
+    ) {
+      design.logoSection = Object.values(design.logoSection);
+    }
+  };
+  const normalizeMultiCardSection = (design) => {
+    if (
+      design?.cardSection &&
+      typeof design.cardSection === "object" &&
+      !Array.isArray(design.cardSection)
+    ) {
+      design.cardSection = Object.values(design.cardSection);
+    }
+  };
+
+  const normalizeCardDetailsList = (design) => {
+    if (design?.cardSection && typeof design.cardSection === "object") {
+      design.cardSection = Object.values(design.cardSection);
+    }
+  };
+
+  const processImageFieldForClean = (obj, field) => {
+    if (obj?.[field]) {
+      obj[field] = cleanS3Path(obj[field]);
+    }
+  };
+
+  const cleanDesignImages = () => {
+    if (designState?.design1 && design1) {
+      processImageFieldForClean(design1.featuredImageSection, "featuredImage");
+      processImageFieldForClean(design1.detailSectionSchema, "buttonLogoImage");
+    }
+
+    if (designState?.design2 && design2) {
+      processImageFieldForClean(
+        design2.backgroundSection.backgroundImage,
+        "backgroundImage"
+      );
+    }
+
+    if (designState?.design3 && design3) {
+      processImageFieldForClean(design3.backgroundSection, "backgroundImage");
+      if (Array.isArray(design3.logoSection)) {
+        design3.logoSection.forEach((item) =>
+          processImageFieldForClean(item, "logoImage")
+        );
+      }
+    }
+    //desgin 4
+    if (designState?.design4 && design4) {
+      processImageFieldForClean(
+        design4.featuredImageSection.featuredImage,
+        "featuredImage"
+      );
+    }
+
+    if (designState?.design6 && design6) {
+      processImageFieldForClean(design6.featuredImageSection, "featuredImage");
+    }
+    //design 7
+    if (designState?.design7 && design7) {
+      processImageFieldForClean(design7.backgroundSection, "backgroundImage");
+      if (Array.isArray(design7.cardSection)) {
+        design7.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
+    }
+    //design 8
+    if (designState?.design8 && design8) {
+      processImageFieldForClean(design8.backgroundSection, "backgroundImage");
+      if (Array.isArray(design8.multipleImageVideoSection.contentItems)) {
+        design8.multipleImageVideoSection.contentItems.forEach((item) =>
+          processImageFieldForClean(item, "value")
+        );
+      }
+    }
+    // Design 11 Images
+    if (designState?.design11 && design11) {
+      processImageFieldForClean(design11.headerSection, "bottomImage");
+      processImageFieldForClean(design11.headerSection, "leftImage");
+      processImageFieldForClean(design11.headerSection, "rightImage");
+    }
+
+    //Design 12 Images
+    if (designState?.design12 && design12?.backgroundSection.type === "image") {
+      processImageFieldForClean(design12.backgroundSection, "value");
+    }
+
+    //Design 12 Images
+    if (designState?.design12 && design12?.backgroundSection.type === "image") {
+      processImageFieldForClean(design12.backgroundSection, "value");
+    }
+
+    //Design 13 Images
+    if (designState?.design13 && design13?.backgroundSection) {
+      processImageFieldForClean(design13.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design13.detailSection, "detailAlignImage");
+      processImageFieldForClean(design13.detailSection, "mainFeaturedImage");
+    }
+
+    // For Design 14
+    if (designState?.design14 && design14) {
+      if (Array.isArray(design14.cardSection)) {
+        design14.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
+    }
+  };
+
+  // Normalize & clean all sections
+  normalizeOverviewList(design1);
+  normalizeOverviewList(design2);
+  normalizeOverviewList(design3);
+  normalizeMultiLogoSection(design3);
+  normalizeOverviewList(design4);
+  normalizeOverviewList(design5);
+  normalizeOverviewList(design6);
+  normalizeOverviewList(design7);
+  normalizeMultiCardSection(design7);
+  normalizeMultiImageVideoSection(design8);
+  normalizeOverviewList(design8);
+  normalizeOverviewList(design9);
+  normalizeOverviewList(design10);
+  normalizeExtraDetails(design2);
+  normalizeExtraDetails(design3);
+  normalizeMultiVideoSection(design11); // For design11
+  normalizeCardDetailsList(design14); // For Design 14
+  cleanDesignImages();
+
+  // Create new Event Section document
+  const newSection = new EventSectionModel({
+    eventId,
+    name,
+    sequence,
+    scrollCSSId,
+    designState,
+    design1,
+    design2,
+    design3,
+    design4,
+    design5,
+    design6,
+    design7,
+    design8,
+    design9,
+    design10,
+    design11,
+    design12,
+    design13,
+    design14,
+  });
+
+  await newSection.save();
+
+  res.status(201).json({
+    success: true,
+    message: "Event section created successfully",
+    data: newSection,
+  });
+});
+
+const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
+  const sectionId = req.params.sectionId;
+
+  const section = await EventSectionModel.findById(sectionId);
+
+  if (!section) {
+    return res.status(404).json({
+      success: false,
+      message: "Section not found",
+    });
   }
+
+  const updatedData = section.toObject();
+
+  const processImageField = async (obj, field) => {
+    if (obj?.[field]) {
+      obj[field] = await getFullS3Url(obj[field]);
+    }
+  };
+
+  const designState = updatedData.designState || {};
+
+  // Handle design1
+  if (designState.design1 && updatedData.design1) {
+    await processImageField(
+      updatedData.design1.featuredImageSection,
+      "featuredImage"
+    );
+    await processImageField(
+      updatedData.design1.detailSection,
+      "buttonLogoImage"
+    );
+  }
+  // Handle design2
+  if (designState.design2 && updatedData.design2) {
+    await processImageField(
+      updatedData.design2.backgroundSection,
+      "backgroundImage"
+    );
+    await processImageField(
+      updatedData.design2.detailSection,
+      "buttonLogoImage"
+    );
+  }
+  // Handle design3
+  if (designState.design3 && updatedData.design3) {
+    await processImageField(
+      updatedData.design3.backgroundSection,
+      "backgroundImage"
+    );
+    await processImageField(updatedData.design3.logoSection, "logoImage");
+  }
+  // Handle design4
+  if (designState.design4 && updatedData.design4) {
+    await processImageField(
+      updatedData.design4.featuredImageSection,
+      "featuredImage"
+    );
+  }
+
+  // Handle design6
+  if (designState.design6 && updatedData.design6) {
+    await processImageField(
+      updatedData.design6.featuredImageSection,
+      "featuredImage"
+    );
+  }
+  // Handle design7
+  if (designState.design7 && updatedData.design7) {
+    await processImageField(
+      updatedData.design7.backgroundSection,
+      "backgroundImage"
+    );
+    if (Array.isArray(updatedData.design7.cardSection)) {
+      for (let item of updatedData.design7.cardSection) {
+        await processImageField(item, "cardImage");
+      }
+    }
+  }
+
+  // Handle design8
+  if (designState.design8 && updatedData.design8) {
+    await processImageField(
+      updatedData.design8.backgroundSection,
+      "backgroundImage"
+    );
+  }
+  // Handle design11
+  if (designState.design11 && updatedData.design11) {
+    await processImageField(updatedData.design11.headerSection, "bottomImage");
+    await processImageField(updatedData.design11.headerSection, "leftImage");
+    await processImageField(updatedData.design11.headerSection, "rightImage");
+
+    if (updatedData?.design11?.detailSection?.buttonActive) {
+      await processImageField(
+        updatedData.design11.detailSection,
+        "buttonLogoImage"
+      );
+    }
+  }
+
+  if (
+    designState.design12 &&
+    updatedData.design12?.backgroundSection?.type === "image"
+  ) {
+    await processImageField(updatedData.design12.backgroundSection, "value");
+  }
+
+  // Design 13
+  if (designState.design13 && updatedData.design13) {
+    await processImageField(
+      updatedData.design13.backgroundSection,
+      "backgroundImage"
+    );
+
+    await processImageField(
+      updatedData.design13.detailSection,
+      "detailAlignImage"
+    );
+    await processImageField(
+      updatedData.design13.detailSection,
+      "mainFeaturedImage"
+    );
+  }
+
+  //Design 14
+  if (designState.design14 && updatedData.design14) {
+    if (Array.isArray(updatedData.design14.cardSection)) {
+      for (let item of updatedData.design14.cardSection) {
+        await processImageField(item, "cardImage");
+      }
+    }
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Event section fetched successfully",
+    data: updatedData,
+  });
 });
 
 // Get an event section by ID
-const getEventSection = async (req, res) => {
-  try {
-    const section = await EventSectionModel.findById(req.params.id);
-    if (!section) {
-      return res.status(404).json({ message: "Section not found" });
-    }
-    res.status(200).json(section);
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching section", error });
-  }
-};
-// Get an event section by ID
-const getAnnuallyEventSections = async (req, res) => {
+const getAnnuallyEventSectionList = catchAsyncErrors(async (req, res, next) => {
   const eventId = req.params.eventId;
-  console.log("event id data is.....", eventId);
-  try {
-    const section = await EventSectionModel.find({ eventId: eventId });
-    if (!section) {
-      return res
-        .status(404)
-        .json({ message: "Section With this event not found" });
-    }
-    res.status(200).json(section);
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching section", error });
-  }
-};
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 5;
 
-// Update an event section by ID
-const updateEventSection = async (req, res) => {
-  try {
-    const updatedSection = await EventSectionModel.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
-    );
-    if (!updatedSection) {
-      return res.status(404).json({ message: "Section not found" });
-    }
-    res.status(200).json(updatedSection);
-  } catch (error) {
-    res.status(500).json({ message: "Error updating section", error });
+  const skip = (page - 1) * limit;
+
+  let query = {
+    eventId: eventId,
+  };
+
+  let sectionList = await EventSectionModel.find(query)
+    .limit(limit)
+    .skip(skip)
+    .sort({ createdAt: -1 });
+
+  let totalCount = await EventSectionModel.find(query).countDocuments();
+
+  if (!sectionList) {
+    return next(new ErrorHandler("No FAQ Entries are Found or Fetched", 400));
   }
-};
+
+  res.status(200).json({
+    success: true,
+    message: "All FAQ Entries are Fetched Successfully",
+    sectionList: sectionList,
+    currentPage: page,
+    limit: limit,
+    skip: skip,
+    totalPage: Math.ceil(totalCount / limit),
+    totalSections: totalCount,
+  });
+});
+
+// Update Annual Event Section
+const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
+  const sectionId = req.params.sectionId;
+  let {
+    designState,
+    name,
+    sequence,
+    active,
+    scrollCSSId,
+    design1,
+    design2,
+    design3,
+    design4,
+    design5,
+    design6,
+    design7,
+    design8,
+    design9,
+    design10,
+    design11,
+    design12,
+    design13,
+    design14,
+  } = req.body;
+
+  active = String(active).toLowerCase() === "true";
+
+  // Parse stringified sections
+  const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
+
+  designState = parseJSON(designState);
+  design1 = parseJSON(design1);
+  design2 = parseJSON(design2);
+  design3 = parseJSON(design3);
+  design4 = parseJSON(design4);
+  design5 = parseJSON(design5);
+  design6 = parseJSON(design6);
+  design7 = parseJSON(design7);
+  design8 = parseJSON(design8);
+  design9 = parseJSON(design9);
+  design10 = parseJSON(design10);
+  design11 = parseJSON(design11);
+  design12 = parseJSON(design12);
+  design13 = parseJSON(design13);
+  design14 = parseJSON(design14);
+
+  // Utility to normalize and clean
+  const normalizeOverviewList = (design) => {
+    if (
+      design?.overviewListSection &&
+      typeof design.overviewListSection === "object"
+    ) {
+      design.overviewListSection = Object.values(design.overviewListSection);
+    }
+  };
+
+  const normalizeExtraDetails = (design) => {
+    if (
+      design?.extraDetailListSection?.extraDetails &&
+      typeof design.extraDetailListSection.extraDetails === "object"
+    ) {
+      design.extraDetailListSection.extraDetails = Object.values(
+        design.extraDetailListSection.extraDetails
+      );
+    }
+  };
+
+  const normalizeMultiVideoSection = (design) => {
+    if (
+      design?.multiVideoSection &&
+      typeof design.multiVideoSection === "object" &&
+      !Array.isArray(design.multiVideoSection)
+    ) {
+      design.multiVideoSection = Object.values(design.multiVideoSection);
+    }
+  };
+  const normalizeMultiLogoSection = (design) => {
+    if (
+      design?.logoSection &&
+      typeof design.logoSection === "object" &&
+      !Array.isArray(design.logoSection)
+    ) {
+      design.logoSection = Object.values(design.logoSection);
+    }
+  };
+  const normalizeMultiCardSection = (design) => {
+    if (
+      design?.cardSection &&
+      typeof design.cardSection === "object" &&
+      !Array.isArray(design.cardSection)
+    ) {
+      design.cardSection = Object.values(design.cardSection);
+    }
+  };
+
+  const normalizeCardDetailsList = (design) => {
+    if (design?.cardSection && typeof design.cardSection === "object") {
+      design.cardSection = Object.values(design.cardSection);
+    }
+  };
+
+  const processImageFieldForClean = (obj, field) => {
+    if (obj?.[field]) {
+      obj[field] = cleanS3Path(obj[field]);
+    }
+  };
+
+  const normalizeMultiImageVideoSection = (design) => {
+    if (
+      design?.multipleImageVideoSection?.contentItems &&
+      typeof design.multipleImageVideoSection?.contentItems === "object" &&
+      !Array.isArray(design.multipleImageVideoSection?.contentItems)
+    ) {
+      design.multipleImageVideoSection.contentItems = Object.values(
+        design.multipleImageVideoSection.contentItems
+      );
+    }
+  };
+  const cleanDesignImages = () => {
+    if (designState?.design1 && design1) {
+      processImageFieldForClean(design1.featuredImageSection, "featuredImage");
+      processImageFieldForClean(design1.detailSection, "buttonLogoImage");
+    }
+
+    if (designState?.design2 && design2) {
+      processImageFieldForClean(design2.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design2.detailSection, "buttonLogoImage");
+    }
+
+    if (designState?.design3 && design3) {
+      processImageFieldForClean(design3.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design3.detailSection, "buttonLogoImage");
+
+      if (Array.isArray(design3.logoSection)) {
+        design3.logoSection.forEach((item) =>
+          processImageFieldForClean(item, "logoImage")
+        );
+      }
+    }
+    if (designState?.design4 && design4) {
+      processImageFieldForClean(design4.featuredImageSection, "featuredImage");
+    }
+    if (designState?.design5 && design5) {
+      processImageFieldForClean(design5.featuredImageSection, "featuredImage");
+    }
+    if (designState?.design6 && design6) {
+      processImageFieldForClean(design6.featuredImageSection, "featuredImage");
+    }
+
+    //design 7
+    if (designState?.design7 && design7) {
+      processImageFieldForClean(design7.backgroundSection, "backgroundImage");
+      if (Array.isArray(design7.cardSection)) {
+        design7.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
+    }
+
+    //design 8
+    if (designState?.design8 && design8) {
+      processImageFieldForClean(design8.backgroundSection, "backgroundImage");
+      if (Array.isArray(design8.multipleImageVideoSection.contentItems)) {
+        design8.multipleImageVideoSection.contentItems.forEach((item) =>
+          processImageFieldForClean(item, "value")
+        );
+      }
+    }
+
+    if (designState?.design11 && design11) {
+      processImageFieldForClean(design11.headerSection, "bottomImage");
+      processImageFieldForClean(design11.headerSection, "leftImage");
+      processImageFieldForClean(design11.headerSection, "rightImage");
+      if (design11.detailSection.buttonActive) {
+        processImageFieldForClean(design11.detailSection, "buttonLogoImage");
+      }
+    }
+
+    //Design 12 Images
+    if (designState?.design12 && design12?.backgroundSection.type === "image") {
+      processImageFieldForClean(design12.backgroundSection, "value");
+    }
+
+    if (designState?.design13 && design13) {
+      processImageFieldForClean(design13.backgroundSection, "bottomImage");
+      processImageFieldForClean(design13.detailSection, "detailAlignImage");
+      processImageFieldForClean(design13.detailSection, "mainFeaturedImage");
+    }
+
+    // For Design 14
+    if (designState?.design14 && design14) {
+      if (Array.isArray(design14.cardSection)) {
+        design14.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
+    }
+  };
+
+  // Normalize and clean
+  normalizeOverviewList(design1);
+  normalizeOverviewList(design2);
+  normalizeOverviewList(design3);
+  normalizeOverviewList(design4);
+  normalizeOverviewList(design5);
+  normalizeOverviewList(design6);
+  normalizeOverviewList(design7);
+  normalizeOverviewList(design8);
+  normalizeMultiImageVideoSection(design8);
+  normalizeOverviewList(design9);
+  normalizeOverviewList(design10);
+  normalizeExtraDetails(design2);
+  normalizeExtraDetails(design3);
+  normalizeMultiLogoSection(design3);
+  normalizeMultiCardSection(design7);
+  normalizeMultiVideoSection(design11);
+  normalizeCardDetailsList(design14);
+  cleanDesignImages();
+
+  // Construct update payload
+  const updatePayload = {
+    ...(name && { name }),
+    ...(sequence !== undefined && { sequence }),
+    ...(scrollCSSId && { scrollCSSId }),
+    active,
+    ...(designState && { designState }),
+    ...(design1 && { design1 }),
+    ...(design2 && { design2 }),
+    ...(design3 && { design3 }),
+    ...(design4 && { design4 }),
+    ...(design5 && { design5 }),
+    ...(design6 && { design6 }),
+    ...(design7 && { design7 }),
+    ...(design8 && { design8 }),
+    ...(design9 && { design9 }),
+    ...(design10 && { design10 }),
+    ...(design11 && { design11 }),
+    ...(design12 && { design12 }),
+    ...(design13 && { design13 }),
+    ...(design14 && { design14 }),
+  };
+
+  const updatedSection = await EventSectionModel.findByIdAndUpdate(
+    sectionId,
+    updatePayload,
+    { new: true }
+  );
+
+  if (!updatedSection) {
+    return res
+      .status(404)
+      .json({ success: false, message: "Section not found" });
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Event section updated successfully",
+    data: updatedSection,
+  });
+});
+
+// Get the Sections List Based on the Annual Event Section
+const getAnnualEventSectionForUser = catchAsyncErrors(
+  async (req, res, next) => {
+    const slug = req.params.slug;
+    const selectedLanguage = req.query.selectedLanguage ?? "en";
+
+    const existingAnnualEvent = await AnnuallyEvent.findOne({
+      slug: slug,
+      active: true,
+    })
+      .sort({ sequence: 1 })
+      .lean();
+
+    if (!existingAnnualEvent) {
+      return next(
+        new ErrorHandler("No Annual Event Found with Provided Slug", 404)
+      );
+    }
+
+    const query = {
+      eventId: existingAnnualEvent._id,
+      active: true,
+    };
+
+    const rawSections = await EventSectionModel.find(query)
+      .sort({ sequence: 1 })
+      .lean();
+
+    // Recursive language filter
+    const isLanguageSchema = (field) =>
+      field &&
+      typeof field === "object" &&
+      Object.keys(field).some((key) => ["en", "hi"].includes(key));
+
+    const filterLanguageFields = (obj) => {
+      if (Array.isArray(obj)) return obj.map(filterLanguageFields);
+
+      if (typeof obj === "object" && obj !== null) {
+        const newObj = {};
+        for (const [key, value] of Object.entries(obj)) {
+          if (isLanguageSchema(value)) {
+            newObj[key] = value[selectedLanguage] || "";
+          } else if (typeof value === "object") {
+            newObj[key] = filterLanguageFields(value);
+          } else {
+            newObj[key] = value;
+          }
+        }
+        return newObj;
+      }
+
+      return obj;
+    };
+
+    const formattedSections = await Promise.all(
+      rawSections.map(async (section) => {
+        let selectedDesign = {};
+
+        if (section.designState?.design1) {
+          selectedDesign = { design1: filterLanguageFields(section.design1) };
+        } else if (section.designState?.design2) {
+          selectedDesign = { design2: filterLanguageFields(section.design2) };
+        } else if (section.designState?.design3) {
+          selectedDesign = { design3: filterLanguageFields(section.design3) };
+        } else if (section.designState?.design4) {
+          selectedDesign = { design4: filterLanguageFields(section.design4) };
+        } else if (section.designState?.design5) {
+          selectedDesign = { design5: filterLanguageFields(section.design5) };
+        } else if (section.designState?.design6) {
+          selectedDesign = { design6: filterLanguageFields(section.design6) };
+        } else if (section.designState?.design7) {
+          selectedDesign = { design7: filterLanguageFields(section.design7) };
+        } else if (section.designState?.design8) {
+          selectedDesign = { design8: filterLanguageFields(section.design8) };
+        } else if (section.designState?.design9) {
+          selectedDesign = { design9: filterLanguageFields(section.design9) };
+        } else if (section.designState?.design10) {
+          selectedDesign = { design10: filterLanguageFields(section.design10) };
+        } else if (section.designState?.design11) {
+          selectedDesign = { design11: filterLanguageFields(section.design11) };
+        } else if (section.designState?.design12) {
+          selectedDesign = { design12: filterLanguageFields(section.design12) };
+        } else if (section.designState?.design13) {
+          selectedDesign = { design13: filterLanguageFields(section.design13) };
+        } else if (section.designState?.design14) {
+          selectedDesign = { design14: filterLanguageFields(section.design14) };
+        }
+
+        const sectionWithImages = await replaceImagePathsWithFullUrl(
+          selectedDesign
+        );
+
+        return {
+          _id: section._id,
+          name: section.name,
+          sequence: section.sequence,
+          scrollCSSId: section.scrollCSSId,
+          designState: section.designState,
+          ...sectionWithImages,
+        };
+      })
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "All Sections Fetched Successfully",
+      eventSectionList: formattedSections,
+    });
+  }
+);
 
 module.exports = {
-  createEventSection,
-  getEventSection,
-  updateEventSection,
-  getAnnuallyEventSections,
+  createAnnualEventSection,
+  getAnnualEventSection,
+  updateAnnualEventSection,
+  getAnnuallyEventSectionList,
+  getAnnualEventSectionForUser,
 };

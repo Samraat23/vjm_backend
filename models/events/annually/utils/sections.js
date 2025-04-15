@@ -1,176 +1,405 @@
 const mongoose = require("mongoose");
+const { languageSchema } = require("../../../../utils/schema");
 
-const EventSectionSchema = new mongoose.Schema({
-  eventId: { type: String },
-
-  designState: {
+// Reusable Schemas
+const designStateSchema = new mongoose.Schema(
+  {
     design1: { type: Boolean, default: false },
     design2: { type: Boolean, default: false },
     design3: { type: Boolean, default: false },
     design4: { type: Boolean, default: false },
+    design5: { type: Boolean, default: false },
+    design6: { type: Boolean, default: false },
+    design7: { type: Boolean, default: false },
+    design8: { type: Boolean, default: false },
+    design9: { type: Boolean, default: false },
+    design10: { type: Boolean, default: false },
+    design11: { type: Boolean, default: false },
+    design12: { type: Boolean, default: false },
+    design13: { type: Boolean, default: false },
+    design14: { type: Boolean, default: false },
   },
-  design1: {
-    backgroundSection: {
-      type: {
-        type: String, // should be 'color'
-        enum: ["color"],
-      },
-      value: mongoose.Schema.Types.Mixed, // can be File or String
-      sequence: Number,
-      scrollCSSId: String,
-    },
-    headerSection: {
-      active: Boolean,
-      leftImage: mongoose.Schema.Types.Mixed,
-      rightImage: mongoose.Schema.Types.Mixed,
-      title: {
-        en: String,
-        hi: String,
-      },
-      shortDescription: {
-        en: String,
-        hi: String,
-      },
-    },
-    featuredImageSection: {
-      featuredImage: mongoose.Schema.Types.Mixed,
-      imageAlignment: {
-        type: String,
-        enum: ["left", "right"],
-      },
-    },
-    detailSection: {
-      title: {
-        en: String,
-        hi: String,
-      },
-      description: {
-        en: String,
-        hi: String,
-      },
-      buttonActive: Boolean,
-      buttonLink: String,
-      buttonAlignment: {
-        type: String,
-        enum: ["left", "right", "center"],
-      },
-      buttonLabelColor: String,
-      buttonBgColor: String,
-      buttonLogoImage: mongoose.Schema.Types.Mixed,
-      buttonLabel: {
-        en: String,
-        hi: String,
-      },
-    },
-  },
+  { _id: false }
+);
 
-  design2: {
-    backgroundSection: {
-      sequence: Number,
-      backgroundImage: String,
+const backgroundSectionSchema = new mongoose.Schema(
+  {
+    type: { type: String, enum: ["image", "color"], default: "image" },
+    value: { type: String },
+  },
+  { _id: false }
+);
+
+const featuredImageSchema = new mongoose.Schema(
+  {
+    featuredImage: { type: String },
+    imageAlignment: { type: String, enum: ["left", "right"], default: "left" },
+  },
+  { _id: false }
+);
+
+const buttonConfigSchema = new mongoose.Schema(
+  {
+    buttonActive: { type: Boolean, default: false },
+    buttonLink: String,
+    buttonAlignment: {
+      type: String,
+      enum: ["left", "right", "center"],
+      default: "left",
     },
-    detailSection: {
-      detailAlignment: {
-        type: String,
-        enum: ["left", "right", "bottom", "top"],
-      },
-      title: {
-        en: String,
-        hi: String,
-      },
-      shortDescription: {
-        en: String,
-        hi: String,
-      },
-      buttonActive: Boolean,
-      buttonLink: String,
-      buttonAlignment: {
-        type: String,
-        enum: ["left", "right", "center"],
-      },
-      buttonLabelColor: String,
-      buttonBgColor: String,
-      buttonLogoImage: mongoose.Schema.Types.Mixed,
-      buttonLabel: {
-        en: String,
-        hi: String,
-      },
+    buttonLabelColor: String,
+    buttonBgColor: String,
+    buttonLogoImage: { type: String },
+    buttonLabel: languageSchema,
+  },
+  { _id: false }
+);
+
+const cardDetailSchema = new mongoose.Schema(
+  {
+    title: languageSchema,
+    description: languageSchema,
+    cardImage: String,
+  },
+  { _id: false }
+);
+
+const headerSectionSchema = new mongoose.Schema(
+  {
+    active: { type: Boolean, default: false },
+    leftImage: String,
+    rightImage: String,
+    bottomImage: String,
+    title: languageSchema,
+  },
+  { _id: false }
+);
+// Schema for contentItems array
+const contentItemSchema = new mongoose.Schema(
+  {
+    type: {
+      type: String,
+      enum: ["video", "image"],
+      required: true,
+    },
+    value: {
+      type: String,
+      required: true,
     },
   },
+  { _id: false }
+);
+const detailSectionSchema = new mongoose.Schema(
+  {
+    title: languageSchema,
+    description: languageSchema,
+    detailAlignment: {
+      type: String,
+      enum: ["left", "right", "top", "bottom"],
+      default: "left",
+    },
+    ...buttonConfigSchema.obj,
+  },
+  { _id: false }
+);
+const design1Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      color: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    detailSection: detailSectionSchema,
+    featuredImageSection: featuredImageSchema,
+  },
+  { _id: false }
+);
 
-  design3: {
+const design2Schema = new mongoose.Schema(
+  {
     backgroundSection: {
       backgroundImage: String,
-      sequence: Number,
-    },
-    detailSection: {
-      titleAlignment: {
+      sectionType: {
         type: String,
-        enum: ["left", "right"],
-      },
-      title: {
-        en: String,
-        hi: String,
-      },
-      shortDescription: {
-        en: String,
-        hi: String,
+        enum: ["full", "container"],
+        default: "container",
       },
     },
+    detailSection: detailSectionSchema,
+  },
+  { _id: false }
+);
+const design3Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      backgroundImage: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    detailSection: detailSectionSchema,
     logoSection: [
       {
-        logoTitle: {
-          en: String,
-          hi: String,
-        },
+        logoTitle: languageSchema,
         logoImage: String,
       },
     ],
   },
-
-  design4: {
+  { _id: false }
+);
+const design4Schema = new mongoose.Schema(
+  {
     backgroundSection: {
-      type: {
+      color: String,
+      sectionType: {
         type: String,
-        enum: ["color"],
+        enum: ["full", "container"],
+        default: "container",
       },
-      value: String,
-      sequence: Number,
-      scrollCSSId: String,
     },
-    featuredImageSection: {
-      featuredImage: mongoose.Schema.Types.Mixed,
-      imageAlignment: {
+    detailSection: detailSectionSchema,
+    featuredImageSection: featuredImageSchema,
+  },
+  { _id: false }
+);
+const design5Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      color: String,
+      sectionType: {
         type: String,
-        enum: ["left", "right"],
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+
+    featuredVideoSection: { featuredVideo: String },
+  },
+  { _id: false }
+);
+const design6Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      color: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    detailSection: detailSectionSchema,
+    featuredImageSection: featuredImageSchema,
+  },
+  { _id: false }
+);
+
+const design7Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      backgroundImage: String,
+      backgroundBgColor: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
       },
     },
     detailSection: {
-      title: {
-        en: String,
-        hi: String,
+      title: languageSchema,
+    },
+    cardSection: [
+      {
+        cardImage: String,
+        buttonActive: Boolean,
+        buttonLink: String,
+        buttonAlignment: {
+          type: String,
+          enum: ["left", "right", "center"],
+          default: "right",
+        },
+        buttonLabelColor: String,
+        buttonBgColor: String,
+        buttonLogoImage: String,
+        buttonLabel: languageSchema,
+        title: languageSchema,
+        description: languageSchema,
       },
-      description: {
-        en: String,
-        hi: String,
-      },
-      buttonActive: Boolean,
-      buttonLink: String,
-      buttonAlignment: {
+    ],
+  },
+  { _id: false }
+);
+const design8Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      backgroundImage: String,
+      sectionType: {
         type: String,
-        enum: ["left", "right", "center"],
-      },
-      buttonLabelColor: String,
-      buttonBgColor: String,
-      buttonLogoImage: mongoose.Schema.Types.Mixed,
-      buttonLabel: {
-        en: String,
-        hi: String,
+        enum: ["full", "container"],
+        default: "container",
       },
     },
+    detailSection: {
+      title: languageSchema,
+      description: languageSchema,
+      detailAlignment: {
+        type: String,
+        enum: ["left", "right", "center"],
+        default: "left",
+      },
+    },
+    multipleImageVideoSection: {
+      active: { type: Boolean, default: false },
+      contentItems: { type: [contentItemSchema], default: [] },
+    },
   },
-});
+  { _id: false }
+);
 
+const design11Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      color: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    quoteSection: {
+      active: { type: Boolean, default: false },
+      quote: languageSchema,
+    },
+    headerSection: headerSectionSchema,
+    detailSection: {
+      description: languageSchema,
+      ...buttonConfigSchema.obj,
+    },
+    multiVideoSection: [
+      {
+        videoLink: String,
+      },
+    ],
+  },
+  { _id: false }
+);
+
+const design12Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      ...backgroundSectionSchema.obj,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    videoSection: {
+      videoLink: String,
+    },
+  },
+  { _id: false }
+);
+
+const design13Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "full",
+      },
+      backgroundImage: {
+        type: String,
+      },
+    },
+    detailSection: {
+      detailAlignment: {
+        type: String,
+        enum: ["left", "right"],
+        default: "left",
+      },
+      title: languageSchema,
+      description: languageSchema,
+      appleLink: String,
+      googleLink: String,
+      detailAlignImage: String,
+      mainFeaturedImage: String,
+    },
+    bottomSection: {
+      title: languageSchema,
+      shortDescription: languageSchema,
+    },
+  },
+  { _id: false }
+);
+
+//Design 14
+const design14Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+      color: String,
+    },
+    detailSection: {
+      detailAlignment: {
+        type: String,
+        enum: ["left", "right"],
+        default: "left",
+      },
+      title: languageSchema,
+      shortDescription: languageSchema,
+    },
+    cardSection: [cardDetailSchema],
+  },
+  { _id: false }
+);
+
+// Final Event Section Schema
+const EventSectionSchema = new mongoose.Schema(
+  {
+    eventId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "AnnuallyEvent",
+    },
+    name: {
+      type: String,
+      required: [true, "Please required a Valid Section Name"],
+    },
+    sequence: {
+      type: Number,
+    },
+    active: {
+      type: Boolean,
+      default: false,
+    },
+    scrollCSSId: String,
+    designState: designStateSchema,
+    design1: design1Schema,
+    design2: design2Schema,
+    design3: design3Schema,
+    design4: design4Schema,
+    design5: design5Schema,
+    design6: design6Schema,
+    design7: design7Schema,
+    design8: design8Schema,
+    design11: design11Schema,
+    design12: design12Schema,
+    design13: design13Schema,
+    design14: design14Schema,
+  },
+  { timestamps: true }
+);
+
+// Model
 const EventSectionModel =
   mongoose.models.EventSectionModel ||
   mongoose.model(
