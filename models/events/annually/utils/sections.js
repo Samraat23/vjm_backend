@@ -55,6 +55,15 @@ const buttonConfigSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const cardDetailSchema = new mongoose.Schema(
+  {
+    title: languageSchema,
+    description: languageSchema,
+    cardImage: String,
+  },
+  { _id: false }
+);
+
 const headerSectionSchema = new mongoose.Schema(
   {
     active: { type: Boolean, default: false },
@@ -253,32 +262,29 @@ const design13Schema = new mongoose.Schema(
 );
 
 //Design 14
-const design14Schema = new mongoose.Schema({
-  backgroundSection: {
-    sectionType: {
-      type: String,
-      enum: ["full", "container"],
-      default: "container",
+const design14Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+      color: String,
     },
-    color: String,
-  },
-  detailSection: {
-    detailAlignment: {
-      type: String,
-      enum: ["left", "right"],
-      default: "left",
-    },
-    title: languageSchema,
-    shortDescription: languageSchema,
-  },
-  cardSection: [
-    {
+    detailSection: {
+      detailAlignment: {
+        type: String,
+        enum: ["left", "right"],
+        default: "left",
+      },
       title: languageSchema,
-      description: languageSchema,
-      cardImage: String,
+      shortDescription: languageSchema,
     },
-  ],
-});
+    cardSection: [cardDetailSchema],
+  },
+  { _id: false }
+);
 
 // Final Event Section Schema
 const EventSectionSchema = new mongoose.Schema(

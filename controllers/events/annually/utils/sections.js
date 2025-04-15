@@ -612,7 +612,7 @@ const getAnnualEventSectionForUser = catchAsyncErrors(
     const existingAnnualEvent = await AnnuallyEvent.findOne({
       slug: slug,
       active: true,
-    }).sort({ sequence: 1 });
+    }).sort({ sequence: 1 }).lean();
 
     if (!existingAnnualEvent) {
       return next(
