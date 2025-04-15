@@ -13,6 +13,6 @@ router
   .post(uploadFields, createOrUpdateSpecialMainPageConfig);
 router.route("/get/:eventId").get(getSpecialEventPageConfig);
 
-router.route("/user/get/:eventSlug").get(getSpecialEventConfigBasedOnSlugForUser);
+router.route("/user/get/:slug").get(getSpecialEventConfigBasedOnSlugForUser);
 
 module.exports = router;

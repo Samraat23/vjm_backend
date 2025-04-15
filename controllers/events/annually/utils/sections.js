@@ -16,13 +16,25 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     eventId,
     name,
     sequence,
+    scrollCSSId,
     designState,
     design1,
     design2,
     design3,
+    design4,
+    design5,
+    design6,
+    design7,
+    design8,
+    design9,
+    design10,
     design11,
+    design12,
+    design13,
+    design14,
   } = req.body;
 
+  console.log("req body of sections....", req.body);
   // Parse stringified sections
   const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
 
@@ -30,7 +42,17 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design1 = parseJSON(design1);
   design2 = parseJSON(design2);
   design3 = parseJSON(design3);
+  design4 = parseJSON(design4);
+  design5 = parseJSON(design5);
+  design6 = parseJSON(design6);
+  design7 = parseJSON(design7);
+  design8 = parseJSON(design8);
+  design9 = parseJSON(design9);
+  design10 = parseJSON(design10);
   design11 = parseJSON(design11);
+  design12 = parseJSON(design12);
+  design13 = parseJSON(design13);
+  design14 = parseJSON(design14);
 
   // Utility to normalize and clean
   const normalizeOverviewList = (design) => {
@@ -62,6 +84,41 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
       design.multiVideoSection = Object.values(design.multiVideoSection);
     }
   };
+  const normalizeMultiImageVideoSection = (design) => {
+    if (
+      design?.multipleImageVideoSection?.contentItems &&
+      typeof design.multipleImageVideoSection?.contentItems === "object" &&
+      !Array.isArray(design.multipleImageVideoSection?.contentItems)
+    ) {
+      design.multipleImageVideoSection.contentItems = Object.values(
+        design.multipleImageVideoSection.contentItems
+      );
+    }
+  };
+  const normalizeMultiLogoSection = (design) => {
+    if (
+      design?.logoSection &&
+      typeof design.logoSection === "object" &&
+      !Array.isArray(design.logoSection)
+    ) {
+      design.logoSection = Object.values(design.logoSection);
+    }
+  };
+  const normalizeMultiCardSection = (design) => {
+    if (
+      design?.cardSection &&
+      typeof design.cardSection === "object" &&
+      !Array.isArray(design.cardSection)
+    ) {
+      design.cardSection = Object.values(design.cardSection);
+    }
+  };
+
+  const normalizeCardDetailsList = (design) => {
+    if (design?.cardSection && typeof design.cardSection === "object") {
+      design.cardSection = Object.values(design.cardSection);
+    }
+  };
 
   const processImageFieldForClean = (obj, field) => {
     if (obj?.[field]) {
@@ -72,9 +129,9 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   const cleanDesignImages = () => {
     if (designState?.design1 && design1) {
       processImageFieldForClean(design1.featuredImageSection, "featuredImage");
-      processImageFieldForClean(design1.featuredImageSection, "leftImage");
-      processImageFieldForClean(design1.featuredImageSection, "rightImage");
+      processImageFieldForClean(design1.detailSectionSchema, "buttonLogoImage");
     }
+
     if (designState?.design2 && design2) {
       processImageFieldForClean(
         design2.backgroundSection.backgroundImage,
@@ -82,34 +139,87 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
       );
     }
 
-    if (designState?.design2 && design2) {
-      processImageFieldForClean(design2.headerSection, "bottomImage");
-      processImageFieldForClean(design2.featuredImageSection, "featuredImage");
-      processImageFieldForClean(design2.overviewSection, "buttonLogoImage");
-
-      if (Array.isArray(design2.extraDetailListSection?.extraDetails)) {
-        design2.extraDetailListSection.extraDetails.forEach((item) =>
-          processImageFieldForClean(item, "logoImage")
-        );
-      }
-    }
-
     if (designState?.design3 && design3) {
-      processImageFieldForClean(design3.headerSection, "bottomImage");
-      processImageFieldForClean(design3.overviewSection, "buttonLogoImage");
-
-      if (Array.isArray(design3.extraDetailListSection?.extraDetails)) {
-        design3.extraDetailListSection.extraDetails.forEach((item) =>
+      processImageFieldForClean(design3.backgroundSection, "backgroundImage");
+      if (Array.isArray(design3.logoSection)) {
+        design3.logoSection.forEach((item) =>
           processImageFieldForClean(item, "logoImage")
         );
       }
     }
+    //desgin 4
+    if (designState?.design4 && design4) {
+      processImageFieldForClean(
+        design4.featuredImageSection.featuredImage,
+        "featuredImage"
+      );
+    }
 
+    if (designState?.design6 && design6) {
+      processImageFieldForClean(design6.featuredImageSection, "featuredImage");
+    }
+    //design 7
+    if (designState?.design7 && design7) {
+      processImageFieldForClean(design7.backgroundSection, "backgroundImage");
+      if (Array.isArray(design7.cardSection)) {
+        design7.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
+    }
+    //design 8
+    if (designState?.design8 && design8) {
+      processImageFieldForClean(design8.backgroundSection, "backgroundImage");
+      if (Array.isArray(design8.multipleImageVideoSection.contentItems)) {
+        design8.multipleImageVideoSection.contentItems.forEach((item) =>
+          processImageFieldForClean(item, "value")
+        );
+      }
+    }
+    //design 10
+    if (designState?.design10 && design10) {
+      processImageFieldForClean(
+        design10.backgroundSection.backgroundImage,
+        "backgroundImage"
+      );
+    }
     // Design 11 Images
     if (designState?.design11 && design11) {
       processImageFieldForClean(design11.headerSection, "bottomImage");
       processImageFieldForClean(design11.headerSection, "leftImage");
       processImageFieldForClean(design11.headerSection, "rightImage");
+    }
+
+    //Design 12 Images
+    if (designState?.design12 && design12?.backgroundSection.type === "image") {
+      processImageFieldForClean(design12.backgroundSection, "value");
+    }
+
+    //Design 12 Images
+    if (designState?.design12 && design12?.backgroundSection.type === "image") {
+      processImageFieldForClean(design12.backgroundSection, "value");
+    }
+
+    //Design 13 Images
+    if (designState?.design13 && design13?.backgroundSection) {
+      processImageFieldForClean(design13.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design13.detailSection, "detailAlignImage");
+      processImageFieldForClean(design13.detailSection, "mainFeaturedImage");
+    }
+    //Design 9 Images
+    if (designState?.design9 && design9?.backgroundSection) {
+      processImageFieldForClean(design9.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design9.detailSection, "detailAlignImage");
+      processImageFieldForClean(design9.detailSection, "mainFeaturedImage");
+    }
+
+    // For Design 14
+    if (designState?.design14 && design14) {
+      if (Array.isArray(design14.cardSection)) {
+        design14.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
     }
   };
 
@@ -117,9 +227,21 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeOverviewList(design1);
   normalizeOverviewList(design2);
   normalizeOverviewList(design3);
+  normalizeMultiLogoSection(design3);
+  normalizeOverviewList(design4);
+  normalizeOverviewList(design5);
+  normalizeOverviewList(design6);
+  normalizeOverviewList(design7);
+  normalizeMultiCardSection(design7);
+  normalizeMultiImageVideoSection(design8);
+  normalizeOverviewList(design8);
+  normalizeOverviewList(design9);
+  normalizeOverviewList(design10);
   normalizeExtraDetails(design2);
+  normalizeExtraDetails(design10);
   normalizeExtraDetails(design3);
   normalizeMultiVideoSection(design11); // For design11
+  normalizeCardDetailsList(design14); // For Design 14
   cleanDesignImages();
 
   // Create new Event Section document
@@ -127,11 +249,22 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     eventId,
     name,
     sequence,
+    scrollCSSId,
     designState,
     design1,
     design2,
     design3,
+    design4,
+    design5,
+    design6,
+    design7,
+    design8,
+    design9,
+    design10,
     design11,
+    design12,
+    design13,
+    design14,
   });
 
   await newSection.save();
@@ -165,6 +298,78 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
   const designState = updatedData.designState || {};
 
+  // Handle design1
+  if (designState.design1 && updatedData.design1) {
+    await processImageField(
+      updatedData.design1.featuredImageSection,
+      "featuredImage"
+    );
+    await processImageField(
+      updatedData.design1.detailSection,
+      "buttonLogoImage"
+    );
+  }
+  // Handle design2
+  if (designState.design2 && updatedData.design2) {
+    await processImageField(
+      updatedData.design2.backgroundSection,
+      "backgroundImage"
+    );
+    await processImageField(
+      updatedData.design2.detailSection,
+      "buttonLogoImage"
+    );
+  }
+  // Handle design3
+  if (designState.design3 && updatedData.design3) {
+    await processImageField(
+      updatedData.design3.backgroundSection,
+      "backgroundImage"
+    );
+    await processImageField(updatedData.design3.logoSection, "logoImage");
+  }
+  // Handle design4
+  if (designState.design4 && updatedData.design4) {
+    await processImageField(
+      updatedData.design4.featuredImageSection,
+      "featuredImage"
+    );
+  }
+
+  // Handle design6
+  if (designState.design6 && updatedData.design6) {
+    await processImageField(
+      updatedData.design6.featuredImageSection,
+      "featuredImage"
+    );
+  }
+  // Handle design7
+  if (designState.design7 && updatedData.design7) {
+    await processImageField(
+      updatedData.design7.backgroundSection,
+      "backgroundImage"
+    );
+    if (Array.isArray(updatedData.design7.cardSection)) {
+      for (let item of updatedData.design7.cardSection) {
+        await processImageField(item, "cardImage");
+      }
+    }
+  }
+
+  // Handle design8
+  if (designState.design8 && updatedData.design8) {
+    await processImageField(
+      updatedData.design8.backgroundSection,
+      "backgroundImage"
+    );
+  }
+  // Handle design10
+  if (designState.design10 && updatedData.design10) {
+    await processImageField(
+      updatedData.design10.backgroundSection,
+      "backgroundImage"
+    );
+  }
   // Handle design11
   if (designState.design11 && updatedData.design11) {
     await processImageField(updatedData.design11.headerSection, "bottomImage");
@@ -179,6 +384,55 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
     }
   }
 
+  if (
+    designState.design12 &&
+    updatedData.design12?.backgroundSection?.type === "image"
+  ) {
+    await processImageField(updatedData.design12.backgroundSection, "value");
+  }
+
+  // Design 13
+  if (designState.design13 && updatedData.design13) {
+    await processImageField(
+      updatedData.design13.backgroundSection,
+      "backgroundImage"
+    );
+
+    await processImageField(
+      updatedData.design13.detailSection,
+      "detailAlignImage"
+    );
+    await processImageField(
+      updatedData.design13.detailSection,
+      "mainFeaturedImage"
+    );
+  }
+  // Design 9
+  if (designState.design9 && updatedData.design9) {
+    await processImageField(
+      updatedData.design9.backgroundSection,
+      "backgroundImage"
+    );
+
+    await processImageField(
+      updatedData.design9.detailSection,
+      "detailAlignImage"
+    );
+    await processImageField(
+      updatedData.design9.detailSection,
+      "mainFeaturedImage"
+    );
+  }
+
+  //Design 14
+  if (designState.design14 && updatedData.design14) {
+    if (Array.isArray(updatedData.design14.cardSection)) {
+      for (let item of updatedData.design14.cardSection) {
+        await processImageField(item, "cardImage");
+      }
+    }
+  }
+
   res.status(200).json({
     success: true,
     message: "Event section fetched successfully",
@@ -188,7 +442,6 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
 // Get an event section by ID
 const getAnnuallyEventSectionList = catchAsyncErrors(async (req, res, next) => {
-  const url = process.env.SERVER_URL;
   const eventId = req.params.eventId;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
@@ -234,7 +487,17 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design1,
     design2,
     design3,
+    design4,
+    design5,
+    design6,
+    design7,
+    design8,
+    design9,
+    design10,
     design11,
+    design12,
+    design13,
+    design14,
   } = req.body;
 
   active = String(active).toLowerCase() === "true";
@@ -246,7 +509,17 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design1 = parseJSON(design1);
   design2 = parseJSON(design2);
   design3 = parseJSON(design3);
+  design4 = parseJSON(design4);
+  design5 = parseJSON(design5);
+  design6 = parseJSON(design6);
+  design7 = parseJSON(design7);
+  design8 = parseJSON(design8);
+  design9 = parseJSON(design9);
+  design10 = parseJSON(design10);
   design11 = parseJSON(design11);
+  design12 = parseJSON(design12);
+  design13 = parseJSON(design13);
+  design14 = parseJSON(design14);
 
   // Utility to normalize and clean
   const normalizeOverviewList = (design) => {
@@ -278,6 +551,30 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       design.multiVideoSection = Object.values(design.multiVideoSection);
     }
   };
+  const normalizeMultiLogoSection = (design) => {
+    if (
+      design?.logoSection &&
+      typeof design.logoSection === "object" &&
+      !Array.isArray(design.logoSection)
+    ) {
+      design.logoSection = Object.values(design.logoSection);
+    }
+  };
+  const normalizeMultiCardSection = (design) => {
+    if (
+      design?.cardSection &&
+      typeof design.cardSection === "object" &&
+      !Array.isArray(design.cardSection)
+    ) {
+      design.cardSection = Object.values(design.cardSection);
+    }
+  };
+
+  const normalizeCardDetailsList = (design) => {
+    if (design?.cardSection && typeof design.cardSection === "object") {
+      design.cardSection = Object.values(design.cardSection);
+    }
+  };
 
   const processImageFieldForClean = (obj, field) => {
     if (obj?.[field]) {
@@ -285,33 +582,70 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     }
   };
 
+  const normalizeMultiImageVideoSection = (design) => {
+    if (
+      design?.multipleImageVideoSection?.contentItems &&
+      typeof design.multipleImageVideoSection?.contentItems === "object" &&
+      !Array.isArray(design.multipleImageVideoSection?.contentItems)
+    ) {
+      design.multipleImageVideoSection.contentItems = Object.values(
+        design.multipleImageVideoSection.contentItems
+      );
+    }
+  };
   const cleanDesignImages = () => {
     if (designState?.design1 && design1) {
-      processImageFieldForClean(design1.headerSection, "bottomImage");
       processImageFieldForClean(design1.featuredImageSection, "featuredImage");
+      processImageFieldForClean(design1.detailSection, "buttonLogoImage");
     }
 
     if (designState?.design2 && design2) {
-      processImageFieldForClean(design2.headerSection, "bottomImage");
-      processImageFieldForClean(design2.featuredImageSection, "featuredImage");
-      processImageFieldForClean(design2.overviewSection, "buttonLogoImage");
+      processImageFieldForClean(design2.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design2.detailSection, "buttonLogoImage");
+    }
 
-      if (Array.isArray(design2.extraDetailListSection?.extraDetails)) {
-        design2.extraDetailListSection.extraDetails.forEach((item) =>
+    if (designState?.design3 && design3) {
+      processImageFieldForClean(design3.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design3.detailSection, "buttonLogoImage");
+
+      if (Array.isArray(design3.logoSection)) {
+        design3.logoSection.forEach((item) =>
           processImageFieldForClean(item, "logoImage")
         );
       }
     }
+    if (designState?.design4 && design4) {
+      processImageFieldForClean(design4.featuredImageSection, "featuredImage");
+    }
+    if (designState?.design5 && design5) {
+      processImageFieldForClean(design5.featuredImageSection, "featuredImage");
+    }
+    if (designState?.design6 && design6) {
+      processImageFieldForClean(design6.featuredImageSection, "featuredImage");
+    }
 
-    if (designState?.design3 && design3) {
-      processImageFieldForClean(design3.headerSection, "bottomImage");
-      processImageFieldForClean(design3.overviewSection, "buttonLogoImage");
-
-      if (Array.isArray(design3.extraDetailListSection?.extraDetails)) {
-        design3.extraDetailListSection.extraDetails.forEach((item) =>
-          processImageFieldForClean(item, "logoImage")
+    //design 7
+    if (designState?.design7 && design7) {
+      processImageFieldForClean(design7.backgroundSection, "backgroundImage");
+      if (Array.isArray(design7.cardSection)) {
+        design7.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
         );
       }
+    }
+
+    //design 8
+    if (designState?.design8 && design8) {
+      processImageFieldForClean(design8.backgroundSection, "backgroundImage");
+      if (Array.isArray(design8.multipleImageVideoSection.contentItems)) {
+        design8.multipleImageVideoSection.contentItems.forEach((item) =>
+          processImageFieldForClean(item, "value")
+        );
+      }
+    }
+
+    if (designState?.design10 && design10) {
+      processImageFieldForClean(design10.backgroundSection, "backgroundImage");
     }
 
     if (designState?.design11 && design11) {
@@ -322,15 +656,52 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
         processImageFieldForClean(design11.detailSection, "buttonLogoImage");
       }
     }
+
+    //Design 12 Images
+    if (designState?.design12 && design12?.backgroundSection.type === "image") {
+      processImageFieldForClean(design12.backgroundSection, "value");
+    }
+
+    if (designState?.design13 && design13) {
+      processImageFieldForClean(design13.backgroundSection, "bottomImage");
+      processImageFieldForClean(design13.detailSection, "detailAlignImage");
+      processImageFieldForClean(design13.detailSection, "mainFeaturedImage");
+    }
+    if (designState?.design9 && design9) {
+      processImageFieldForClean(design9.backgroundSection, "bottomImage");
+      processImageFieldForClean(design9.detailSection, "detailAlignImage");
+      processImageFieldForClean(design9.detailSection, "mainFeaturedImage");
+    }
+
+    // For Design 14
+    if (designState?.design14 && design14) {
+      if (Array.isArray(design14.cardSection)) {
+        design14.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
+    }
   };
 
   // Normalize and clean
   normalizeOverviewList(design1);
   normalizeOverviewList(design2);
   normalizeOverviewList(design3);
+  normalizeOverviewList(design4);
+  normalizeOverviewList(design5);
+  normalizeOverviewList(design6);
+  normalizeOverviewList(design7);
+  normalizeOverviewList(design8);
+  normalizeMultiImageVideoSection(design8);
+  normalizeOverviewList(design9);
+  normalizeOverviewList(design10);
   normalizeExtraDetails(design2);
+  normalizeExtraDetails(design10);
   normalizeExtraDetails(design3);
+  normalizeMultiLogoSection(design3);
+  normalizeMultiCardSection(design7);
   normalizeMultiVideoSection(design11);
+  normalizeCardDetailsList(design14);
   cleanDesignImages();
 
   // Construct update payload
@@ -343,7 +714,17 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     ...(design1 && { design1 }),
     ...(design2 && { design2 }),
     ...(design3 && { design3 }),
+    ...(design4 && { design4 }),
+    ...(design5 && { design5 }),
+    ...(design6 && { design6 }),
+    ...(design7 && { design7 }),
+    ...(design8 && { design8 }),
+    ...(design9 && { design9 }),
+    ...(design10 && { design10 }),
     ...(design11 && { design11 }),
+    ...(design12 && { design12 }),
+    ...(design13 && { design13 }),
+    ...(design14 && { design14 }),
   };
 
   const updatedSection = await EventSectionModel.findByIdAndUpdate(
@@ -374,7 +755,9 @@ const getAnnualEventSectionForUser = catchAsyncErrors(
     const existingAnnualEvent = await AnnuallyEvent.findOne({
       slug: slug,
       active: true,
-    }).sort({ sequence: 1 });
+    })
+      .sort({ sequence: 1 })
+      .lean();
 
     if (!existingAnnualEvent) {
       return next(
@@ -423,8 +806,32 @@ const getAnnualEventSectionForUser = catchAsyncErrors(
 
         if (section.designState?.design1) {
           selectedDesign = { design1: filterLanguageFields(section.design1) };
+        } else if (section.designState?.design2) {
+          selectedDesign = { design2: filterLanguageFields(section.design2) };
+        } else if (section.designState?.design3) {
+          selectedDesign = { design3: filterLanguageFields(section.design3) };
+        } else if (section.designState?.design4) {
+          selectedDesign = { design4: filterLanguageFields(section.design4) };
+        } else if (section.designState?.design5) {
+          selectedDesign = { design5: filterLanguageFields(section.design5) };
+        } else if (section.designState?.design6) {
+          selectedDesign = { design6: filterLanguageFields(section.design6) };
+        } else if (section.designState?.design7) {
+          selectedDesign = { design7: filterLanguageFields(section.design7) };
+        } else if (section.designState?.design8) {
+          selectedDesign = { design8: filterLanguageFields(section.design8) };
+        } else if (section.designState?.design9) {
+          selectedDesign = { design9: filterLanguageFields(section.design9) };
+        } else if (section.designState?.design10) {
+          selectedDesign = { design10: filterLanguageFields(section.design10) };
         } else if (section.designState?.design11) {
           selectedDesign = { design11: filterLanguageFields(section.design11) };
+        } else if (section.designState?.design12) {
+          selectedDesign = { design12: filterLanguageFields(section.design12) };
+        } else if (section.designState?.design13) {
+          selectedDesign = { design13: filterLanguageFields(section.design13) };
+        } else if (section.designState?.design14) {
+          selectedDesign = { design14: filterLanguageFields(section.design14) };
         }
 
         const sectionWithImages = await replaceImagePathsWithFullUrl(

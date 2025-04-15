@@ -130,6 +130,7 @@ const benefitsAnnuallyRoutes = require("./routes/events/annually/utils/benefits"
 // const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
 const annuallyGalleryEventRoutes = require("./routes/events/annually/utils/gallery");
 const annuallySectionEventRoutes = require("./routes/events/annually/utils/sections");
+const eventUtilRoutes = require("./routes/events/utils/event");
 
 //Setting Routes
 const settingRoutes = require("./routes/setting/setting");
@@ -256,6 +257,7 @@ app.use("/api/V1/home-slider", homeSliderEventRoutes);
 
 app.use("/api/V1/overview-annual", overviewAnnualRoutes);
 
+app.use("/api/V1/event-utils", eventUtilRoutes);
 // Event Special
 app.use("/api/V1/why-join", whyJoinSpecialRoutes);
 app.use("/api/V1/special-event-faq", faqSpecialEventRoutes);
