@@ -6,7 +6,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 const createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode_Header, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -25,6 +25,12 @@ const createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
       app_banner_image: cleanS3Path(app?.app_images?.app_banner_image),
     };
 
+    let seoImgURL;
+    if (req.files) {
+      const { seo_image } = req.files;
+      if (seo_image) seoImgURL = seo_image[0]?.key;
+    }
+
     const wisdomPrayerConfig = await WisdomPrayerConfig.findOneAndUpdate(
       {},
       {
@@ -32,6 +38,8 @@ const createOrUpdateWisdomPrayerConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode_Header,
+          seo_image: seoImgURL,
           web: {
             web_images: cleanedWebImages,
             advertisement_link: web?.advertisement_link,
@@ -92,6 +100,10 @@ const getWisdomPrayerConfig = catchAsyncErrors(async (req, res, next) => {
     wisdomPrayer.app.app_images.app_banner_image = await getFullS3Url(wisdomPrayer.app.app_images.app_banner_image);
   }
 
+  if (wisdomPrayer.seo_image) {
+    wisdomPrayer.seo_image = await getFullS3Url(wisdomPrayer.seo_image);
+  }
+
 
   res.status(200).json({
     success: true,
@@ -120,6 +132,10 @@ const getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) => 
     ? await getFullS3Url(wisdomPrayer.web.web_images.mob_banner_image)
     : null;
 
+    const seoImage = wisdomPrayer.seo_image
+    ? await getFullS3Url(wisdomPrayer.seo_image)
+    : null;
+
     let advertisement_image = "";
     let advertisement_link = "";
   
@@ -142,6 +158,9 @@ const getWisdomPrayerConfigForUser = catchAsyncErrors(async (req, res, next) => 
       metatitle: wisdomPrayer.metaTitle,
       metadescription: wisdomPrayer.metaDescription,
       metakeyword: wisdomPrayer.metaKeyword,
+      customCode_Header: wisdomPrayer.customCode_Header,
+      seo_image:seoImage
+
     },
     web: {
       desk: {
