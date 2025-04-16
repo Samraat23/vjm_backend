@@ -6,7 +6,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 const createOrUpdateWisdomPageConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, bannerStatus, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword,customCode_Header, bannerStatus, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -25,6 +25,13 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
       app_banner_image: cleanS3Path(app?.app_images?.app_banner_image),
     };
 
+
+    let seoImgURL;
+    if (req.files) {
+      const { seo_image } = req.files;
+      if (seo_image) seoImgURL = seo_image[0]?.key;
+    }
+
     const wisdomPageConfig = await WisdomPageConfig.findOneAndUpdate(
       {},
       {
@@ -32,7 +39,8 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
-          
+          customCode_Header,
+          seo_image: seoImgURL,
           
           web: {
             web_images: cleanedWebImages,
@@ -92,6 +100,10 @@ const getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
 
   if (wisdomPage.app.app_images.app_banner_image) {
     wisdomPage.app.app_images.app_banner_image =  await getFullS3Url(wisdomPage.app.app_images.app_banner_image);
+  }
+
+  if (wisdomPage.seo_image) {
+    wisdomPage.seo_image = await getFullS3Url(wisdomPage.seo_image);
   }
 
   res.status(200).json({

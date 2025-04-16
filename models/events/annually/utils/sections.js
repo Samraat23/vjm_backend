@@ -149,7 +149,15 @@ const design3Schema = new mongoose.Schema(
         default: "container",
       },
     },
-    detailSection: detailSectionSchema,
+    detailSection: {
+      title: languageSchema,
+      description: languageSchema,
+      titleAlignment: {
+        type: String,
+        enum: ["left", "right"],
+        default: "left",
+      },
+    },
     logoSection: [
       {
         logoTitle: languageSchema,
@@ -218,6 +226,11 @@ const design7Schema = new mongoose.Schema(
     },
     detailSection: {
       title: languageSchema,
+      titleAlignment: {
+        type: String,
+        enum: ["left", "right", "center"],
+        default: "center",
+      },
     },
     cardSection: [
       {
