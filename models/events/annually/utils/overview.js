@@ -110,7 +110,6 @@ const design2Schema = new mongoose.Schema(
       },
     },
     overviewSection: overviewSectionSchema,
-    extraDetailListSection: extraDetailListSectionSchema,
   },
   { _id: false }
 );
