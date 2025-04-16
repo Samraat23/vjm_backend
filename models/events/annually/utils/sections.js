@@ -19,6 +19,13 @@ const designStateSchema = new mongoose.Schema(
     design13: { type: Boolean, default: false },
     design14: { type: Boolean, default: false },
     design15: { type: Boolean, default: false },
+    design16: { type: Boolean, default: false },
+    design17: { type: Boolean, default: false },
+    design18: { type: Boolean, default: false },
+    design19: { type: Boolean, default: false },
+    design20: { type: Boolean, default: false },
+    design21: { type: Boolean, default: false },
+    design22: { type: Boolean, default: false },
   },
   { _id: false }
 );
@@ -60,6 +67,14 @@ const cardDetailSchema = new mongoose.Schema(
   {
     title: languageSchema,
     description: languageSchema,
+    cardImage: String,
+  },
+  { _id: false }
+);
+
+const cardDetailWithoutDescSchema = new mongoose.Schema(
+  {
+    title: languageSchema,
     cardImage: String,
   },
   { _id: false }
@@ -447,6 +462,99 @@ const design15Schema = new mongoose.Schema(
   { _id: false }
 );
 
+const design16Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+      color: String,
+    },
+    featuredImageSection: featuredImageSchema,
+    detailSection: {
+      title: languageSchema,
+      titleBackgroundImage: String,
+      description: languageSchema,
+      buttonActive: {
+        type: Boolean,
+        default: false,
+      },
+      buttonLink: String,
+      buttonAlignment: {
+        type: String,
+        enum: ["left", "right", "center"],
+      },
+      buttonLabelColor: String,
+      buttonBgColor: String,
+      buttonLabel: languageSchema,
+    },
+  },
+  { _id: false }
+);
+
+// Design 17
+const design17Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+      color: String,
+    },
+    cardSection: [cardDetailWithoutDescSchema],
+  },
+  { _id: false }
+);
+
+//Design 21
+const design21Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+  },
+  { _id: false }
+);
+
+// Design 22
+const design22Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+      deskBackgroundImage: String,
+      mobBackgroundImage: String,
+    },
+    detailSection: {
+      title: languageSchema,
+      buttonActive: {
+        type: Boolean,
+        default: false,
+      },
+      buttonLink: String,
+      buttonAlignment: {
+        type: String,
+        enum: ["left", "right", "center"],
+      },
+      buttonLabelColor: String,
+      buttonBgColor: String,
+      buttonLabel: languageSchema,
+    },
+  },
+  { _id: false }
+);
+
 // Final Event Section Schema
 const EventSectionSchema = new mongoose.Schema(
   {
@@ -482,6 +590,10 @@ const EventSectionSchema = new mongoose.Schema(
     design13: design13Schema,
     design14: design14Schema,
     design15: design15Schema,
+    design16: design16Schema,
+    design17: design17Schema,
+    design21: design21Schema,
+    design22: design22Schema,
   },
   { timestamps: true }
 );
