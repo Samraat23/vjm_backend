@@ -677,7 +677,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     }
 
     if (designState?.design13 && design13) {
-      processImageFieldForClean(design13.backgroundSection, "bottomImage");
+      processImageFieldForClean(design13.backgroundSection, "backgroundImage");
       processImageFieldForClean(design13.detailSection, "detailAlignImage");
       processImageFieldForClean(design13.detailSection, "mainFeaturedImage");
     }
