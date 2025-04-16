@@ -81,11 +81,6 @@ const createOrUpdateAnnualOverviewData = catchAsyncErrors(
         );
         processImageFieldForClean(design2.overviewSection, "buttonLogoImage");
 
-        if (Array.isArray(design2.extraDetailListSection?.extraDetails)) {
-          design2.extraDetailListSection.extraDetails.forEach((item) =>
-            processImageFieldForClean(item, "logoImage")
-          );
-        }
       }
 
       // Design 3
@@ -170,19 +165,7 @@ const getAnnualOverviewData = catchAsyncErrors(async (req, res, next) => {
       updatedData.design2.overviewSection,
       "buttonLogoImage"
     );
-    await processImageField(
-      updatedData.design2.extraDetailListSection,
-      "logoImage"
-    );
 
-    if (
-      Array.isArray(updatedData.design2.extraDetailListSection?.extraDetails)
-    ) {
-      for (let item of updatedData.design2.extraDetailListSection
-        .extraDetails) {
-        await processImageField(item, "logoImage");
-      }
-    }
   }
 
   // Design 3

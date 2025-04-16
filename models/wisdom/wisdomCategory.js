@@ -28,11 +28,20 @@ const wisdomCategorySchema = new mongoose.Schema(
     metaKeywords: {
       type: String,
     },
+    customCode:{
+      type:String
+    },
+    seoImage:{
+      type:String
+    },
     sequence: {
       type: Number,
     },
     banner_image: {
       type: String,
+    },
+    mob_banner_image:{
+      type:String
     },
     logo_image: {
       type: String,
@@ -59,6 +68,14 @@ const wisdomCategorySchema = new mongoose.Schema(
         },
       },
       shortDescription: {
+        en: {
+          type: String,
+        },
+        hi: {
+          type: String,
+        },
+      },
+      bottomDescription: {
         en: {
           type: String,
         },

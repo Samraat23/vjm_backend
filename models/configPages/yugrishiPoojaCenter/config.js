@@ -16,6 +16,12 @@ const mainPageConfigSchema = new mongoose.Schema(
             type: String,
             require: [true, "Please Provide a Valid Meta Keyword"]
         },
+        customCode:{
+          type:String
+        },
+        seoImage:{
+          type:String
+        },
         web: {
             web_images:{
                 video_banner_image: {
@@ -57,6 +63,12 @@ const listPageConfigSchema = new mongoose.Schema({
   },
   metaKeyword: {
     type: String,
+  },
+  customCode:{
+    type:String
+  },
+  seoImage:{
+    type:String
   },
   
   web: {

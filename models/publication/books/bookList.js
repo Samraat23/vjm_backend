@@ -79,6 +79,12 @@ const bookListSchema = new mongoose.Schema(
     metaKeywords: {
       type: String,
     },
+    customCode:{
+      type:String
+    },
+    seoImage:{
+      type:String
+    },
     tags: [{ type: mongoose.Schema.ObjectId, ref: "tags" }],
     categories: [
       { type: mongoose.Schema.ObjectId, ref: "PublicationCategory" },

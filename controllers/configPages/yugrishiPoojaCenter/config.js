@@ -22,7 +22,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 // Main page controller
 const createOrUpdateMainPageConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -34,6 +34,12 @@ const createOrUpdateMainPageConfig = catchAsyncErrors(
       offline_pooja_image: cleanS3Path(web?.web_images?.offline_pooja_image),
     };
 
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
+
     const mainPageConfig = await MainPageConfigModel.findOneAndUpdate(
       {},
       {
@@ -41,6 +47,8 @@ const createOrUpdateMainPageConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode,
+          seoImage: seoImgURL,
           web: {
             web_images: WebImages,
             overviewSection: {
@@ -97,6 +105,10 @@ const getMainPageConfig = catchAsyncErrors(async (req, res, next) => {
         mainPage.web.web_images.offline_pooja_image
       );
     }
+
+    if (mainPage.seoImage) {
+      mainPage.seoImage = await getFullS3Url(mainPage.seoImage);
+        }
   }
 
   res.status(200).json({
@@ -125,6 +137,8 @@ const getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
       title: mainPage?.metaTitle,
       description: mainPage?.metaDescription,
       keyword: mainPage?.metaKeyword,
+      customCode: mainPage?.customCode,
+      seoImage: mainPage?.seoImage
     },
     overviewSection: {
       title: mainPage.web.overviewSection.title?.[selectedLanguage],
@@ -378,7 +392,7 @@ const getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
 // List page controller
 const createOrUpdateListPageConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, bannerStatus, web, app } =
+    let { metaTitle, metaDescription, metaKeyword, customCode, bannerStatus, web, app } =
       req.body;
 
     if (web) {
@@ -397,6 +411,11 @@ const createOrUpdateListPageConfig = catchAsyncErrors(
     const cleanedAppImage = {
       app_banner_image: cleanS3Path(app?.app_images?.app_banner_image),
     };
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
 
     const ListPageConfig = await ListPageConfigModel.findOneAndUpdate(
       {},
@@ -405,6 +424,8 @@ const createOrUpdateListPageConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode,
+          seoImage: seoImgURL,
 
           web: {
             web_images: cleanedWebImages,
@@ -472,6 +493,10 @@ const getListPageConfig = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
+  if (listPage.seoImage) {
+    listPage.seoImage = await getFullS3Url(listPage.seoImage);
+      }
+
   res.status(200).json({
     success: true,
     message: "List Config Page Data is Fetched Successfully",
@@ -499,6 +524,10 @@ const getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   const mobBannerImage = listPage.web.web_images?.mob_banner_image
     ? await getFullS3Url(listPage.web.web_images.mob_banner_image)
     : null;
+
+    const seoImage = listPage.seoImage
+          ? await getFullS3Url(listPage.seoImage)
+          : null;
 
   let advertisement_image = "";
   let advertisement_link = "";

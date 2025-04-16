@@ -14,17 +14,22 @@ const uploadFields = uploadAWS.fields([
 ]);
 
 // Press Release Config Route
-router.route("/config/create-or-update").post(uploadFields, createOrUpdatePressReleaseConfig);
+router.route("/config/create-or-update").post(uploadAWS.fields([
+    { name: "seoImage", maxCount: 1 }
+  ]), createOrUpdatePressReleaseConfig);
 router.route("/config/get").get(getPressReleaseConfig);
 
 
 //Press Release List Admin Route
 router.route("/create").post(uploadAWS.fields([
     { name: "thumbnailImage", maxCount: 5 },
+    { name: "seoImage", maxCount: 1 }
 ]), createPressReleaseList);
 router.route("/all").get(getAllPressReleaseList);
 router.route("/update/:storyId").put(uploadAWS.fields([
-    { name: "thumbnailImage" },]),
+    { name: "thumbnailImage" },
+    { name: "seoImage", maxCount: 1 }
+]),
     updatePressReleaseList
 );
 router.route("/get/:storyId").get(getSinglePressRelease);

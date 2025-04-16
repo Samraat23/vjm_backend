@@ -13,6 +13,8 @@ const uploadFields = uploadAWS.fields([
   { name: "logo_image", maxCount: 5 },
   { name: "banner_image", maxCount: 5 },
   { name: "thumbnail_image", maxCount: 5 },
+  { name: "seoImage", maxCount: 1 },
+  { name: "mob_banner_image", maxCount: 1 },
 ]);
 
 //Publication Category Route for Admin

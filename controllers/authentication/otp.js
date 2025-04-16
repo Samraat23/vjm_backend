@@ -7,7 +7,7 @@ const { getFullS3Url } = require("../../utils/generateS3FullURL");
 //create and update the OTP page 
 const createOrUpdateOTPPage = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app , logoImage} = req.body;
+    let { metaTitle, metaDescription, metaKeyword,customCode, web, app ,seoImage, logoImage} = req.body;
 
     // Check if web and app are strings before parsing
     if (typeof web === 'string') {
@@ -28,6 +28,8 @@ const createOrUpdateOTPPage = catchAsyncErrors(
 
     const cleanedLogoImage = cleanS3Path(logoImage);
 
+    const cleanedSeoImage = cleanS3Path(seoImage);
+
     const otpPage = await OTPModel.findOneAndUpdate(
       {},
       {
@@ -35,6 +37,8 @@ const createOrUpdateOTPPage = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode,
+          seoImage: cleanedSeoImage,
           logoImage: cleanedLogoImage,
           web: {
             title: web?.title || {},
@@ -75,6 +79,10 @@ const getOTPPage = catchAsyncErrors(async (req, res, next) => {
     otpPage.logoImage = await getFullS3Url(otpPage.logoImage);
   }
 
+  if (otpPage.seoImage) {
+    otpPage.seoImage = await getFullS3Url(otpPage.seoImage);
+      }
+
   res.status(200).json({
     success: true,
     message: "OTP Page Fetched Successfully",
@@ -100,12 +108,19 @@ const getOTPPageForUser = catchAsyncErrors(async (req, res, next) => {
     logoImage = await getFullS3Url(otpPage.logoImage);
   }
 
+  let seoImage = null;
+      if (otpPage.seoImage) {
+        seoImage = await getFullS3Url(otpPage.seoImage);
+      }
+
 
   const formattedData = {
     meta: {
       metatitle: otpPage.metaTitle,
       metadescription: otpPage.metaDescription,
       metakeyword: otpPage.metaKeyword,
+      customCode: otpPage.customCode,
+      seoImage: seoImage
     },
     logoImage,
     web: {

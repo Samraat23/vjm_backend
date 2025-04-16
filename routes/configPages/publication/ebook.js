@@ -11,7 +11,10 @@ const uploadFields = uploadAWS.fields([]);
 // E-Book
 router
   .route("/create-or-update")
-  .post(uploadFields, createOrUpdatePublicationEbookConfig);
+  .post(uploadAWS.fields([
+    { name: "seoImage", maxCount: 1 }
+  ]), createOrUpdatePublicationEbookConfig);
+  
 router.route("/get").get(getPublicationEbookConfig);
 router.route("/user/get").get(getPublicationEbookConfigForUser);
 

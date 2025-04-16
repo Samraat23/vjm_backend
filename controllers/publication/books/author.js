@@ -14,14 +14,17 @@ const createAuthorList = catchAsyncErrors(async (req, res, next) => {
         return next(new ErrorHandler("Name and Slug are required.", 400));
     }
 
-    let bannerImgURL, thumbnailImgURL, authorImgURL;
+    let bannerImgURL, mobBannerImgURL, thumbnailImgURL, authorImgURL;
 
     // Handle file uploads if req.files exist
     if (req.files) {
-        const { banner_image, thumbnail_image, author_image } = req.files;
+        const { banner_image, mob_banner_image, thumbnail_image, author_image } = req.files;
 
         if (banner_image) {
             bannerImgURL = banner_image[0]?.key;
+        }
+        if (mob_banner_image) {
+            mobBannerImgURL = mob_banner_image[0]?.key;
         }
         if (thumbnail_image) {
             thumbnailImgURL = thumbnail_image[0]?.key;
@@ -37,6 +40,7 @@ const createAuthorList = catchAsyncErrors(async (req, res, next) => {
         slug,
         title: title && JSON.parse(title),
         banner_image: bannerImgURL,
+        mob_banner_image: mobBannerImgURL,
         thumbnail_image: thumbnailImgURL,
         author_image: authorImgURL,
     });
@@ -46,12 +50,10 @@ const createAuthorList = catchAsyncErrors(async (req, res, next) => {
         message: "Author created successfully",
         data: author,
     });
-
 });
 
 
 const getAuthor = catchAsyncErrors(async (req, res, next) => {
-    const url = process.env.SERVER_URL;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
@@ -90,6 +92,9 @@ const getAuthor = catchAsyncErrors(async (req, res, next) => {
         if (author.banner_image) {
             author.banner_image = await getFullS3Url(author.banner_image);
         }
+        if (author.mob_banner_image) {
+            author.mob_banner_image = await getFullS3Url(author.mob_banner_image);
+        }
         if (author.thumbnail_image) {
             author.thumbnail_image = await getFullS3Url(author.thumbnail_image);
         }
@@ -112,11 +117,9 @@ const getAuthor = catchAsyncErrors(async (req, res, next) => {
 
 
 const getSingleAuthor = catchAsyncErrors(async (req, res, next) => {
-
-    const url = process.env.SERVER_URL;
     const authorId = req.params.authorId;
 
-    const existingAuthor = await Author.findById(authorId).lean()
+    const existingAuthor = await Author.findById(authorId).lean();
 
     if (!existingAuthor) {
         return next(new ErrorHandler("Author Doesn't Exist or Not Found", 404));
@@ -124,6 +127,9 @@ const getSingleAuthor = catchAsyncErrors(async (req, res, next) => {
     // Construct full image URLs
     if (existingAuthor.banner_image) {
         existingAuthor.banner_image = await getFullS3Url(existingAuthor.banner_image);
+    }
+    if (existingAuthor.mob_banner_image) {
+        existingAuthor.mob_banner_image = await getFullS3Url(existingAuthor.mob_banner_image);
     }
     if (existingAuthor.thumbnail_image) {
         existingAuthor.thumbnail_image = await getFullS3Url(existingAuthor.thumbnail_image);
@@ -150,22 +156,24 @@ const updateAuthor = catchAsyncErrors(async (req, res, next) => {
 
     const existingAuthor = await Author.findById(authorId);
     if (!existingAuthor) {
-        return next(new ErrorHandler("Category Not Found", 400));
+        return next(new ErrorHandler("Author Not Found", 400));
     }
 
-    // Update Category details
+    // Update Author details
     if (name) existingAuthor.name = name;
     if (slug) existingAuthor.slug = slug;
     if (title) existingAuthor.title = JSON.parse(title);
 
     if (req.files) {
-
-        const { thumbnail_image, banner_image, author_image } = req.files;
+        const { thumbnail_image, banner_image, mob_banner_image, author_image } = req.files;
         if (thumbnail_image) {
             existingAuthor.thumbnail_image = thumbnail_image[0]?.key;
         }
         if (banner_image) {
             existingAuthor.banner_image = banner_image[0]?.key;
+        }
+        if (mob_banner_image) {
+            existingAuthor.mob_banner_image = mob_banner_image[0]?.key;
         }
         if (author_image) {
             existingAuthor.author_image = author_image[0]?.key;
@@ -176,10 +184,10 @@ const updateAuthor = catchAsyncErrors(async (req, res, next) => {
 
     res.status(200).json({
         success: true,
-        message: "Author is Update Successfully",
+        message: "Author is Updated Successfully",
         existingAuthor,
-    })
-})
+    });
+});
 
 
 module.exports = {

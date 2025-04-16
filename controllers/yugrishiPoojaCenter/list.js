@@ -22,9 +22,12 @@ const createPoojaList = catchAsyncErrors(async (req, res, next) => {
     metaTitle,
     metaKeywords,
     metaDescription,
+    customCode,
     web,
     app,
   } = req.body;
+
+  console.log("req.body", req.body);
 
   if (categories !== undefined) {
     if (typeof categories === "string") {
@@ -51,8 +54,9 @@ const createPoojaList = catchAsyncErrors(async (req, res, next) => {
   let deskBannerImgURL;
   let mobBannerImgURL;
   let thumbnailImgURL;
+  let seoImgURL;
   if (req.files) {
-    const { desk_banner_image, mob_banner_image, thumbnail_image } = req.files;
+    const { desk_banner_image, mob_banner_image, thumbnail_image, seoImage } = req.files;
 
     if (desk_banner_image) {
       deskBannerImgURL = desk_banner_image[0]?.key;
@@ -62,6 +66,9 @@ const createPoojaList = catchAsyncErrors(async (req, res, next) => {
     }
     if (thumbnail_image) {
       thumbnailImgURL = thumbnail_image[0]?.key;
+    }
+    if (seoImage) {
+      seoImgURL = seoImage[0]?.key;
     }
   }
 
@@ -87,6 +94,8 @@ const createPoojaList = catchAsyncErrors(async (req, res, next) => {
     metaTitle: metaTitle,
     metaDescription: metaDescription,
     metaKeywords: metaKeywords,
+    customCode: customCode,
+    seoImage: seoImgURL,
     web: web && JSON.parse(web),
     app: app && JSON.parse(app),
     desk_banner_image: deskBannerImgURL,
@@ -155,6 +164,10 @@ const getYugrishiPoojaList = catchAsyncErrors(async (req, res, next) => {
     }
     if (poojaData.thumbnail_image) {
       poojaData.thumbnail_image = await getFullS3Url(poojaData.thumbnail_image);
+    }
+
+    if (poojaData.seoImage) {
+      poojaData.seoImage = await getFullS3Url(poojaData.seoImage);
     }
   }
 
@@ -234,6 +247,12 @@ const getSingleYugrishiPoojaList = catchAsyncErrors(async (req, res, next) => {
           existingPoojaList?.thumbnail_image
         ))
       : existingPoojaList?.thumbnail_image;
+
+      existingPoojaList.seoImage
+      ? (existingPoojaList.seoImage = await getFullS3Url(
+          existingPoojaList?.seoImage
+        ))
+      : existingPoojaList?.seoImage;
   }
 
   res.status(200).json({
@@ -257,6 +276,7 @@ const updatePoojaList = catchAsyncErrors(async (req, res, next) => {
     metaTitle,
     metaKeywords,
     metaDescription,
+    customCode,
     web,
     app,
     active,
@@ -298,6 +318,7 @@ const updatePoojaList = catchAsyncErrors(async (req, res, next) => {
   if (metaTitle) existingPoojaList.metaTitle = metaTitle;
   if (metaDescription) existingPoojaList.metaDescription = metaDescription;
   if (metaKeywords) existingPoojaList.metaKeywords = metaKeywords;
+  if (customCode) existingPoojaList.customCode = customCode;
   if (categories) existingPoojaList.categories = categories;
   if (mainItems) existingPoojaList.mainItems = mainItems;
   if (subItems) existingPoojaList.subItems = subItems;
@@ -306,7 +327,7 @@ const updatePoojaList = catchAsyncErrors(async (req, res, next) => {
   if (app) existingPoojaList.app = JSON.parse(app);
 
   if (req.files) {
-    const { thumbnail_image, desk_banner_image, mob_banner_image } = req.files;
+    const { thumbnail_image, desk_banner_image, mob_banner_image, seoImage } = req.files;
     if (thumbnail_image) {
       existingPoojaList.thumbnail_image = thumbnail_image[0]?.key;
     }
@@ -315,6 +336,10 @@ const updatePoojaList = catchAsyncErrors(async (req, res, next) => {
     }
     if (mob_banner_image) {
       existingPoojaList.mob_banner_image = mob_banner_image[0]?.key;
+    }
+
+    if (seoImage) {
+      existingPoojaList.seoImage = seoImage[0]?.key;
     }
   }
 
@@ -607,6 +632,10 @@ const getPoojaListForUser = catchAsyncErrors(async (req, res, next) => {
     if (poojaData.thumbnail_image) {
       poojaData.thumbnail_image = await getFullS3Url(poojaData.thumbnail_image);
     }
+
+    if (poojaData.seoImage) {
+      poojaData.seoImage = await getFullS3Url(poojaData.seoImage);
+    }
   }
 
   // Apply pagination
@@ -751,6 +780,10 @@ const getSinglePoojaDetailsForUser = catchAsyncErrors(
       formattedData.thumbnail_image = formattedData.thumbnail_image
         ? await getFullS3Url(formattedData.thumbnail_image)
         : formattedData.thumbnail_image;
+
+        formattedData.seoImage = formattedData.seoImage
+        ? await getFullS3Url(formattedData.seoImage)
+        : formattedData.seoImage;
 
       if (formattedData?.categories) {
         let newCategory = { ...formattedData?.categories._doc };
