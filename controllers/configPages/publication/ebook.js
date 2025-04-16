@@ -6,7 +6,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 const createOrUpdatePublicationEbookConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -27,6 +27,12 @@ const createOrUpdatePublicationEbookConfig = catchAsyncErrors(
       app_thumbnail_image: cleanS3Path(app?.app_images?.app_thumbnail_image),
     };
 
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
+
     const publicationEbookConfig =
       await PublicationEbookConfig.findOneAndUpdate(
         {},
@@ -35,6 +41,8 @@ const createOrUpdatePublicationEbookConfig = catchAsyncErrors(
             metaTitle,
             metaDescription,
             metaKeyword,
+            customCode,
+            seoImage:seoImgURL,
             web: {
               web_images: cleanedWebImages,
               advertisement_link: web?.advertisement_link,
@@ -119,6 +127,10 @@ const getPublicationEbookConfig = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
+  if (publicationEbook.seoImage) {
+    publicationEbook.seoImage = await getFullS3Url(publicationEbook.seoImage);
+    }
+
   res.status(200).json({
     success: true,
     message: "Publication Config Ebook Data is Fetched Successfully",
@@ -171,12 +183,18 @@ const getPublicationEbookConfigForUser = catchAsyncErrors(
       ? await getFullS3Url(publicationEbook.app.app_images.app_thumbnail_image)
       : null;
 
+      const seoImage = publicationEbook.seoImage
+      ? await getFullS3Url(publicationEbook.seoImage)
+      : null;
+
     // Return formatted data
     const formattedData = {
       meta: {
         metatitle: publicationEbook.metaTitle || "",
         metadescription: publicationEbook.metaDescription || "",
         metakeyword: publicationEbook.metaKeyword || "",
+        customCode: publicationEbook.customCode || "",
+        seoImage: seoImage,
       },
       web: {
         desk: {

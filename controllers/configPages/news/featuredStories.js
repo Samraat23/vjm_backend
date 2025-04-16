@@ -6,7 +6,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 exports.createOrUpdateFeaturedStoriesConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -26,6 +26,12 @@ exports.createOrUpdateFeaturedStoriesConfig = catchAsyncErrors(
       appThumbnailImage: cleanS3Path(app?.appImages?.appThumbnailImage),
     };
 
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
+
     const featuredStoriesConfig = await FeaturedStoriesConfig.findOneAndUpdate(
       {},
       {
@@ -33,6 +39,8 @@ exports.createOrUpdateFeaturedStoriesConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode,
+          seoImage: seoImgURL,
           web: {
             webImages: cleanedWebImages,
             advertisementLink: web?.advertisementLink,
@@ -96,6 +104,10 @@ exports.getFeaturedStoriesConfig = catchAsyncErrors(async (req, res, next) => {
     featuredStories.app.appImages.appThumbnailImage = await getFullS3Url(featuredStories.app.appImages.appThumbnailImage);
   }
 
+   if (featuredStories.seoImage) {
+    featuredStories.seoImage = await getFullS3Url(featuredStories.seoImage);
+      }
+
 
   res.status(200).json({
     success: true,
@@ -144,6 +156,9 @@ exports.getFeaturedStoriesConfigForUser = catchAsyncErrors(async (req, res, next
       : null;
     advertisementLink = featuredStories.web?.advertisementLink || "";
   }
+  const seoImage = featuredStories.seoImage
+        ? await getFullS3Url(featuredStories.seoImage)
+        : null;
 
   // Return simplified data structure with both desk and mob in web
   const formattedData = {
@@ -151,6 +166,8 @@ exports.getFeaturedStoriesConfigForUser = catchAsyncErrors(async (req, res, next
       metatitle: featuredStories.metaTitle,
       metadescription: featuredStories.metaDescription,
       metakeyword: featuredStories.metaKeyword,
+      customCode: featuredStories.customCode || "",
+        seoImage: seoImage,
     },
     web: {
       desk: {

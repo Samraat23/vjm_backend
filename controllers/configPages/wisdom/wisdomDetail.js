@@ -2,11 +2,14 @@ const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const WisdomDetailsConfig = require("../../../models/configPages/wisdom/wisdomDetail");
 const { cleanS3Path} = require("../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../utils/errorHandler");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 
 exports.createOrUpdateWisdomDetailsConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } = req.body;
+
+    console.log("body", req.body);
 
     if (web) {
       web = JSON.parse(web);
@@ -24,6 +27,12 @@ exports.createOrUpdateWisdomDetailsConfig = catchAsyncErrors(
       app_banner_image: cleanS3Path(app?.app_images?.app_banner_image),
     };
 
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
+
     const wisdomDetailsConfig = await WisdomDetailsConfig.findOneAndUpdate(
       {},
       {
@@ -31,6 +40,8 @@ exports.createOrUpdateWisdomDetailsConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode,
+          seoImage: seoImgURL,
           web: {
             web_images: cleanedWebImages,
             desk: {
@@ -51,6 +62,8 @@ exports.createOrUpdateWisdomDetailsConfig = catchAsyncErrors(
       },
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
+
+    console.log("wisdomdata",wisdomDetailsConfig);
 
     res.status(200).json({
       success: true,
@@ -82,6 +95,10 @@ exports.getWisdomDetailsConfig = catchAsyncErrors(async (req, res, next) => {
   if (wisdomDetails.app.app_images.app_banner_image) {
     wisdomDetails.app.app_images.app_banner_image = await getFullS3Url(wisdomDetails.app.app_images.app_banner_image);
   }
+
+  if (wisdomDetails.seoImage) {
+      wisdomDetails.seoImage = await getFullS3Url(wisdomDetails.seoImage);
+    }
 
   res.status(200).json({
     success: true,

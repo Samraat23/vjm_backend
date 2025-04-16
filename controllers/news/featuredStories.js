@@ -15,6 +15,7 @@ const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         contentItems,
         readMore,
         metaKeyword,
+        customCode,
         active,
         web,
         app,
@@ -28,6 +29,11 @@ const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
             thumbnailImgURL = thumbnailImage[0]?.key
         }
     }
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
 
     const featuredStoriesData = await FeaturedStoriesModel.create({
         web: web ? JSON.parse(web) : undefined,
@@ -40,6 +46,8 @@ const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         metaDescription,
         readMore,
         metaKeyword,
+        customCode,
+        seoImage: seoImgURL,
         active,
         thumbnailImage: thumbnailImgURL,
     })
@@ -92,6 +100,9 @@ const getAllFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         if (featuredStories.thumbnailImage) {
             featuredStories.thumbnailImage = await getFullS3Url(featuredStories.thumbnailImage)
         }
+        if (featuredStories.seoImage) {
+            featuredStories.seoImage = await getFullS3Url(featuredStories.seoImage)
+        }
     }
 
     res.status(200).json({
@@ -120,6 +131,10 @@ const getSingleFeaturedStories = catchAsyncErrors(async (req, res, next) => {
         existingFeaturedStories.thumbnailImage
             ? existingFeaturedStories.thumbnailImage = await getFullS3Url(existingFeaturedStories?.thumbnailImage)
             : existingFeaturedStories?.thumbnailImage;
+
+            existingFeaturedStories.seoImage
+            ? existingFeaturedStories.seoImage = await getFullS3Url(existingFeaturedStories?.seoImage)
+            : existingFeaturedStories?.seoImage;
     }
     
     res.status(200).json({
@@ -157,15 +172,20 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     if (contentItems) existingFeaturedStories.contentItems = JSON.parse(contentItems);
     if (readMore) existingFeaturedStories.readMore = readMore;
     if (metaKeyword) existingFeaturedStories.metaKeyword = metaKeyword;
+    if(customCode) existingFeaturedStories.customCode = customCode;
     if (active) existingFeaturedStories.active = active;
     if (web) existingFeaturedStories.web = JSON.parse(web);
     if (app) existingFeaturedStories.app = JSON.parse(app);
 
     if (req.files) {
-        const { thumbnailImage } = req.files;
+        const { thumbnailImage, seoImage } = req.files;
         if (thumbnailImage) {
             existingFeaturedStories.thumbnailImage = thumbnailImage[0]?.key;
         }
+        if (seoImage) {
+            existingFeaturedStories.seoImage = seoImage[0]?.key;
+            }
+
     }
 
     // Save updated FeaturedStories
@@ -268,6 +288,7 @@ const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next)
     const formattedStoriesList = await Promise.all(featuredStoriesList.map(async (story) => {
         const formattedData = {
             thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story.thumbnailImage) : '',
+            seoImage: story?.seoImage ? await getFullS3Url(story.seoImage) : '',
             
             contentItems: story.contentItems || []
         };
@@ -384,6 +405,10 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, 
                     ? await getFullS3Url(formattedVJMLinks.thumbnailImage)
                     : null;
 
+                    formattedVJMLinks.seoImage = formattedVJMLinks.seoImage
+                    ? await getFullS3Url(formattedVJMLinks.seoImage)
+                    : null;
+
 
                 if (type === "web") {
                     delete formattedVJMLinks.app;
@@ -447,6 +472,7 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
             createdAt: story?.createdAt,
             updatedAt: story?.updatedAt,
             thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story.thumbnailImage) : '',
+            seoImage: story?.seoImage ? await getFullS3Url(story.seoImage) : '',
         };
 
         if (type === "web") {
@@ -486,6 +512,7 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
             createdAt: pressRelease?.createdAt,
             updatedAt: pressRelease?.updatedAt,
             thumbnailImage: pressRelease?.thumbnailImage ? await getFullS3Url(pressRelease.thumbnailImage) : '',
+            seoImage: pressRelease?.seoImage ? await getFullS3Url(pressRelease.seoImage) : '',
         };
 
         if (type === "web") {

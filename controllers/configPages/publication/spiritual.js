@@ -6,7 +6,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 const createOrUpdatePublicationSpiritualConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword,customCode, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -27,6 +27,12 @@ const createOrUpdatePublicationSpiritualConfig = catchAsyncErrors(
       app_thumbnail_image: cleanS3Path(app?.app_images?.app_thumbnail_image),
     };
 
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
+
     const publicationSpiritualConfig =
       await PublicationSpiritualConfig.findOneAndUpdate(
         {},
@@ -35,6 +41,8 @@ const createOrUpdatePublicationSpiritualConfig = catchAsyncErrors(
             metaTitle,
             metaDescription,
             metaKeyword,
+            customCode,
+            seoImage:seoImgURL,
             web: {
               web_images: cleanedWebImages,
               advertisement_link: web?.advertisement_link,
@@ -125,6 +133,10 @@ const getPublicationSpiritualConfig = catchAsyncErrors(
           publicationSpiritual.app.app_images.app_thumbnail_image
         );
     }
+    
+     if (publicationSpiritual.seoImage) {
+      publicationSpiritual.seoImage = await getFullS3Url(publicationSpiritual.seoImage);
+                }
 
     res.status(200).json({
       success: true,
@@ -172,12 +184,17 @@ const getPublicationSpiritualConfigForUser = catchAsyncErrors(async (req, res, n
   const appThumbnailImage = publicationSpiritual.app?.app_images?.app_thumbnail_image
     ? await getFullS3Url(publicationSpiritual.app.app_images.app_thumbnail_image)
     : null;
-
+  
+    const seoImage = publicationSpiritual.seoImage
+                      ? await getFullS3Url(publicationSpiritual.seoImage)
+                      : null;
   const formattedData = {
     meta: {
       metatitle: publicationSpiritual.metaTitle || "",
       metadescription: publicationSpiritual.metaDescription || "",
       metakeyword: publicationSpiritual.metaKeyword || "",
+      customCode: publicationSpiritual.customCode || "",
+        seoImage: seoImage,
     },
     web: {
       desk: {

@@ -9,7 +9,7 @@ const { getFullS3Url } = require("../../utils/generateS3FullURL");
 //create and update the Forgot page 
 const createOrUpdateForgotPage = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app , logoImage} = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app ,seoImage, logoImage} = req.body;
 
     // Check if web and app are strings before parsing
     if (typeof web === 'string') {
@@ -29,6 +29,7 @@ const createOrUpdateForgotPage = catchAsyncErrors(
     }
 
     const cleanedLogoImage = cleanS3Path(logoImage);
+    const cleanedSeoImage = cleanS3Path(seoImage);
 
     const forgotPage = await ForgotModel.findOneAndUpdate(
       {},
@@ -37,6 +38,8 @@ const createOrUpdateForgotPage = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode,
+          seoImage: cleanedSeoImage,
           logoImage: cleanedLogoImage,
           web: {
             title: web?.title || {},
@@ -77,6 +80,10 @@ const getForgotPage = catchAsyncErrors(async (req, res, next) => {
     forgotPage.logoImage = await getFullS3Url(forgotPage.logoImage);
   }
 
+  if (forgotPage.seoImage) {
+    forgotPage.seoImage = await getFullS3Url(forgotPage.seoImage);
+  }
+
   res.status(200).json({
     success: true,
     message: "Forgot Page Fetched Successfully",
@@ -102,12 +109,19 @@ const getForgotPageForUser = catchAsyncErrors(async (req, res, next) => {
     logoImage = await getFullS3Url(forgotPage.logoImage);
   }
 
+  let seoImage = null;
+  if (forgotPage.seoImage) {
+    seoImage = await getFullS3Url(forgotPage.seoImage);
+  }
+
 
   const formattedData = {
     meta: {
       metatitle: forgotPage.metaTitle,
       metadescription: forgotPage.metaDescription,
       metakeyword: forgotPage.metaKeyword,
+      customCode: forgotPage.customCode,
+      seoImage: seoImage
     },
     logoImage,
     web: {

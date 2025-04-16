@@ -8,6 +8,7 @@ const uploadFields = uploadAWS.fields([
   { name: "mob_banner_image", maxCount: 5 },
   { name: "thumbnail_image", maxCount: 5 },
   { name: "featured_image", maxCount: 5 },
+  { name: "seoImage", maxCount: 1 },
 ]);
 
 // Book List Routes for User

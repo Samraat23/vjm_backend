@@ -23,6 +23,12 @@ const pressReleaseSchema = new mongoose.Schema(
         metaKeyword: {
             type: String,
         },
+        customCode:{
+            type:String
+          },
+          seoImage:{
+            type:String
+          },
         readMore: {
             type: Boolean,
         },
