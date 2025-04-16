@@ -66,6 +66,14 @@ const wisdomCategorySchema = new mongoose.Schema(
           type: String,
         },
       },
+      bottomDescription: {
+        en: {
+          type: String,
+        },
+        hi: {
+          type: String,
+        },
+      },
       active: {
         type: Boolean,
         default: false,

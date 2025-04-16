@@ -738,7 +738,7 @@ const getAllWisdomPodcastAlbumList = catchAsyncErrors(
                 "";
               formattedData.web.general_prayer.shortDescription =
                 wisdomData.web.general_prayer.shortDescription?.[
-                  selectedLanguage
+                selectedLanguage
                 ] || "";
             }
             if (wisdomData.web.quotes.text) {
@@ -774,7 +774,7 @@ const getAllWisdomPodcastAlbumList = catchAsyncErrors(
                 "";
               formattedData.app.general_prayer.shortDescription =
                 wisdomData.app.general_prayer.shortDescription?.[
-                  selectedLanguage
+                selectedLanguage
                 ] || "";
             }
             if (wisdomData.app.quotes.text) {
@@ -913,6 +913,8 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
             formattedData?.web?.description?.[selectedLanguage];
           formattedData.web.shortDescription =
             formattedData?.web?.shortDescription?.[selectedLanguage];
+          formattedData.web.bottomDescription =
+            formattedData?.web?.bottomDescription?.[selectedLanguage];
         }
       }
       if (type === "app") {
@@ -924,6 +926,8 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
             formattedData?.app?.description?.[selectedLanguage];
           formattedData.app.shortDescription =
             formattedData?.app?.shortDescription?.[selectedLanguage];
+          formattedData.web.bottomDescription =
+            formattedData?.web?.bottomDescription?.[selectedLanguage];
         }
       }
 
@@ -1014,11 +1018,11 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
               formattedData.web.general_prayer.title?.[selectedLanguage] || "";
             formattedData.web.general_prayer.description =
               formattedData.web.general_prayer.description?.[
-                selectedLanguage
+              selectedLanguage
               ] || "";
             formattedData.web.general_prayer.shortDescription =
               formattedData.web.general_prayer.shortDescription?.[
-                selectedLanguage
+              selectedLanguage
               ] || "";
           }
           if (formattedData.web.quotes) {
@@ -1044,11 +1048,11 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
               formattedData.app.general_prayer.title?.[selectedLanguage] || "";
             formattedData.app.general_prayer.description =
               formattedData.app.general_prayer.description?.[
-                selectedLanguage
+              selectedLanguage
               ] || "";
             formattedData.app.general_prayer.shortDescription =
               formattedData.app.general_prayer.shortDescription?.[
-                selectedLanguage
+              selectedLanguage
               ] || "";
           }
           if (formattedData.app.quotes) {
