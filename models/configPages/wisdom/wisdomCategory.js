@@ -11,6 +11,12 @@ const wisdomCategoryConfigSchema = new mongoose.Schema({
   metaKeyword: {
     type: String,
   },
+  customCode_Header:{
+    type:String
+  },
+  seo_image:{
+    type:String
+  },
   web: {
     advertisement_link: { type: String},
     advertisement_status: { type: Boolean},

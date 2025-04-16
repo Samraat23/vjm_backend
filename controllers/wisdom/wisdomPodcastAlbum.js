@@ -19,6 +19,7 @@ const createWisdomPodcastAlbumList = catchAsyncErrors(
       sequence,
       metaKeywords,
       metaDescription,
+      customCode_Header,
       web,
       app,
       trailer,
@@ -43,6 +44,7 @@ const createWisdomPodcastAlbumList = catchAsyncErrors(
     let deskBannerImgURL;
     let mobBannerImgURL;
     let thumbnailImgURL;
+    let seoImageURL;
     let trailerThumbnailImgURL;
     if (req.files) {
       const {
@@ -50,6 +52,7 @@ const createWisdomPodcastAlbumList = catchAsyncErrors(
         mob_banner_image,
         thumbnail_image,
         trailer_thumbnail_image,
+        seo_image
       } = req.files;
 
       if (desk_banner_image) {
@@ -63,6 +66,9 @@ const createWisdomPodcastAlbumList = catchAsyncErrors(
       }
       if (trailer_thumbnail_image) {
         trailerThumbnailImgURL = trailer_thumbnail_image[0]?.key;
+      }
+      if (seo_image) {
+        seoImageURL = seo_image[0]?.key;
       }
     }
 
@@ -98,6 +104,8 @@ const createWisdomPodcastAlbumList = catchAsyncErrors(
       thumbnail_image: thumbnailImgURL,
       trailer_thumbnail_image: trailerThumbnailImgURL,
       sequence: sequence,
+      customCode_Header: customCode_Header,
+      seo_image: seoImageURL,
     });
 
     res.status(200).json({
@@ -163,6 +171,11 @@ const getWisdomPodcastAlbumList = catchAsyncErrors(async (req, res, next) => {
         wisdomPodcastAlbum.trailer_thumbnail_image
       );
     }
+    if (wisdomPodcastAlbum.seo_image) {
+      wisdomPodcastAlbum.seo_image = await getFullS3Url(
+        wisdomPodcastAlbum.seo_image
+      );
+    }
   }
 
   res.status(200).json({
@@ -219,6 +232,12 @@ const getSingleWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
             existingWisdomPodcastAlbum?.trailer_thumbnail_image
           ))
       : existingWisdomPodcastAlbum?.trailer_thumbnail_image;
+
+    existingWisdomPodcastAlbum.seo_image
+      ? (existingWisdomPodcastAlbum.seo_image = await getFullS3Url(
+          existingWisdomPodcastAlbum?.seo_image
+        ))
+      : existingWisdomPodcastAlbum?.seo_image;
   }
 
   res.status(200).json({
@@ -243,6 +262,7 @@ const updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
     metaTitle,
     metaKeywords,
     metaDescription,
+    customCode_Header,
     web,
     app,
     active,
@@ -283,6 +303,7 @@ const updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
   if (metaDescription)
     existingWisdomPodcastAlbum.metaDescription = metaDescription;
   if (metaKeywords) existingWisdomPodcastAlbum.metaKeywords = metaKeywords;
+  if (customCode_Header) existingWisdomPodcastAlbum.customCode_Header = customCode_Header;
   if (tags) existingWisdomPodcastAlbum.tags = tags;
   if (categories) existingWisdomPodcastAlbum.categories = categories;
   if (sequence) existingWisdomPodcastAlbum.sequence = sequence;
@@ -298,6 +319,7 @@ const updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
       desk_banner_image,
       mob_banner_image,
       trailer_thumbnail_image,
+      seo_image
     } = req.files;
     if (thumbnail_image) {
       existingWisdomPodcastAlbum.thumbnail_image = thumbnail_image[0]?.key;
@@ -311,6 +333,9 @@ const updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
     if (trailer_thumbnail_image) {
       existingWisdomPodcastAlbum.trailer_thumbnail_image =
         trailer_thumbnail_image[0]?.key;
+    }
+    if (seo_image) {
+      existingWisdomPodcastAlbum.seo_image = seo_image[0]?.key;
     }
   }
 
@@ -490,6 +515,11 @@ const getWisdomPodcastAlbumListForUser = catchAsyncErrors(
           wisdomPodcastAlbum.trailer_thumbnail_image
         );
       }
+      if (wisdomPodcastAlbum.seo_image) {
+        wisdomPodcastAlbum.seo_image = await getFullS3Url(
+          wisdomPodcastAlbum.seo_image
+        );
+      }
     }
 
     res.status(200).json({
@@ -580,6 +610,14 @@ const getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(
             formattedEpisode.banner_image = await getFullS3Url(
               formattedEpisode.banner_image
             );
+            formattedEpisode.mob_banner_image = await getFullS3Url(
+              formattedEpisode.mob_banner_image
+            );
+
+            formattedEpisode.seo_image = await getFullS3Url(
+              formattedEpisode.seo_image
+            );
+            
 
             if (formattedEpisode.episodeContent?.audio?.audiofile) {
               formattedEpisode.episodeContent.audio.audiofile =
@@ -604,6 +642,9 @@ const getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(
       );
       existingPodcastAlbum.trailer_thumbnail_image = await getFullS3Url(
         existingPodcastAlbum.trailer_thumbnail_image
+      );
+      existingPodcastAlbum.seo_image = await getFullS3Url(
+        existingPodcastAlbum.seo_image
       );
 
       const formattedData = {
@@ -832,6 +873,19 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
             formattedData?.thumbnail_image
           ))
         : formattedData?.thumbnail_image;
+
+        formattedData.mob_banner_image
+        ? (formattedData.mob_banner_image = await getFullS3Url(
+            formattedData?.mob_banner_image
+          ))
+        : formattedData?.mob_banner_image;
+
+        formattedData.seo_image
+        ? (formattedData.seo_image = await getFullS3Url(
+            formattedData?.seo_image
+          ))
+        : formattedData?.seo_image;
+
 
       // Generated the URL for the Episode Content Audio File
       if (formattedData?.episodeContent) {

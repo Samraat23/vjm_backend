@@ -10,6 +10,7 @@ router.route("/create-or-update").post(
       { name: "desk_banner_image", maxCount: 5 },
       { name: "mob_banner_image", maxCount: 5 },
       { name: "app_banner_image", maxCount: 5 },
+      { name: "seo_image", maxCount: 1 },
     ]),
     createOrUpdateWisdomPodcastPageConfig
   );
