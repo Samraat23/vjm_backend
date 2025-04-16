@@ -35,6 +35,8 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design15,
     design16,
     design17,
+    design18,
+    design19,
     design21,
     design22,
     heading1,
@@ -67,6 +69,8 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design15 = parseJSON(design15);
   design16 = parseJSON(design16);
   design17 = parseJSON(design17);
+  design18 = parseJSON(design18);
+  design19 = parseJSON(design19);
   design21 = parseJSON(design21);
   design22 = parseJSON(design22);
   heading1 = parseJSON(heading1);
@@ -246,20 +250,50 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     if (designState?.design15 && design15?.backgroundSection) {
       processImageFieldForClean(design15.detailSection, "backgroundImage");
     }
+
+    // For Design 16
+    if (designState?.design16 && design16) {
+      processImageFieldForClean(design16.featuredImageSection, "featuredImage");
+      processImageFieldForClean(design16.detailSection, "titleBackgroundImage");
+    }
+    // For Design 17
+    if (designState?.design17 && design17) {
+      if (Array.isArray(design17.cardSection)) {
+        design17.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
+    }
+    //Design 18 Images
+    if (designState?.design18 && design18) {
+      processImageFieldForClean(design18.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design18.headerSection, "topImage");
+      processImageFieldForClean(design18.featuredImageSection, "featuredImage");
+    }
+
+    // For Design 19
+    if (designState?.design19 && design19) {
+      processImageFieldForClean(design18.backgroundSection, "backgroundImage");
+      if (Array.isArray(design19.cardSection)) {
+        design19.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
+    }
+
+    //Heading 1
+    if (designState?.heading1 && heading1) {
+      processImageFieldForClean(heading1.headerSection, "leftImage");
+      processImageFieldForClean(heading1.headerSection, "rightImage");
+    }
+
+    //Heading 2
+    if (designState?.heading2 && heading2) {
+      processImageFieldForClean(heading2.headerSection, "leftImage");
+      processImageFieldForClean(heading2.headerSection, "rightImage");
+      processImageFieldForClean(heading2.headerSection, "bottomImage");
+    }
   };
-
-  //Heading 1
-  if (designState?.heading1 && heading1) {
-    processImageFieldForClean(heading1.headerSection, "leftImage");
-    processImageFieldForClean(heading1.headerSection, "rightImage");
-  }
-
-  //Heading 2
-  if (designState?.heading2 && heading2) {
-    processImageFieldForClean(heading2.headerSection, "leftImage");
-    processImageFieldForClean(heading2.headerSection, "rightImage");
-    processImageFieldForClean(heading2.headerSection, "bottomImage");
-  }
 
   // Normalize & clean all sections
   normalizeOverviewList(design1);
@@ -281,6 +315,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeMultiVideoSection(design11); // For design11
   normalizeCardDetailsList(design14); // For Design 14
   normalizeCardDetailsList(design17); // For Design 17
+  normalizeCardDetailsList(design19); // For Design 19
   cleanDesignImages();
 
   // Create new Event Section document
@@ -307,6 +342,8 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design15,
     design16,
     design17,
+    design18,
+    design19,
     design21,
     design22,
     heading1,
@@ -523,6 +560,32 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
     }
   }
 
+  //Design 18
+  if (designState.design18 && updatedData.design18) {
+    await processImageField(updatedData.design18.headingSection, "topImage");
+    await processImageField(
+      updatedData.design18.featuredImageSection,
+      "featuredImage"
+    );
+    await processImageField(
+      updatedData.design18.backgroundSection,
+      "backgroundImage"
+    );
+  }
+
+  //Design 19
+  if (designState.design19 && updatedData.design19) {
+    await processImageField(
+      updatedData.design19.backgroundSection,
+      "backgroundImage"
+    );
+    if (Array.isArray(updatedData.design19.cardSection)) {
+      for (let item of updatedData.design19.cardSection) {
+        await processImageField(item, "cardImage");
+      }
+    }
+  }
+
   // Design 22
   if (designState.design22 && updatedData.design22) {
     await processImageField(
@@ -537,33 +600,18 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
   // Heading 1
   if (designState.heading1 && updatedData.heading1) {
-    await processImageField(
-      updatedData.heading1.headerSection,
-      "leftImage"
-    );
+    await processImageField(updatedData.heading1.headerSection, "leftImage");
 
-    await processImageField(
-      updatedData.heading1.headerSection,
-      "rightImage"
-    );
+    await processImageField(updatedData.heading1.headerSection, "rightImage");
   }
 
   // Heading 2
   if (designState.heading2 && updatedData.heading2) {
-    await processImageField(
-      updatedData.heading2.headerSection,
-      "leftImage"
-    );
+    await processImageField(updatedData.heading2.headerSection, "leftImage");
 
-    await processImageField(
-      updatedData.heading2.headerSection,
-      "rightImage"
-    );
+    await processImageField(updatedData.heading2.headerSection, "rightImage");
 
-    await processImageField(
-      updatedData.heading2.headerSection,
-      "bottomImage"
-    );
+    await processImageField(updatedData.heading2.headerSection, "bottomImage");
   }
 
   res.status(200).json({
@@ -634,6 +682,8 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design15,
     design16,
     design17,
+    design18,
+    design19,
     design21,
     design22,
     heading1,
@@ -667,6 +717,8 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design15 = parseJSON(design15);
   design16 = parseJSON(design16);
   design17 = parseJSON(design17);
+  design18 = parseJSON(design18);
+  design19 = parseJSON(design19);
   design21 = parseJSON(design21);
   design22 = parseJSON(design22);
   heading1 = parseJSON(heading1);
@@ -675,7 +727,6 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   faq1 = parseJSON(faq1);
   faq2 = parseJSON(faq2);
   overview = parseJSON(overview);
-
 
   // Utility to normalize and clean
   const normalizeOverviewList = (design) => {
@@ -860,6 +911,23 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       }
     }
 
+    // Design 18
+    if (designState?.design18 && design18) {
+      processImageFieldForClean(design18.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design18.headingSection, "topImage");
+      processImageFieldForClean(design18.featuredImageSection, "featuredImage");
+    }
+
+    // For Design 19
+    if (designState?.design19 && design19) {
+      processImageFieldForClean(design18.backgroundSection, "backgroundImage");
+      if (Array.isArray(design19.cardSection)) {
+        design19.cardSection.forEach((item) =>
+          processImageFieldForClean(item, "cardImage")
+        );
+      }
+    }
+
     // Design 22
     if (designState?.design22 && design22) {
       processImageFieldForClean(
@@ -884,7 +952,6 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       processImageFieldForClean(heading2.headerSection, "rightImage");
       processImageFieldForClean(heading2.headerSection, "bottomImage");
     }
-
   };
 
   // Normalize and clean
@@ -907,6 +974,8 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeMultiVideoSection(design11);
   normalizeCardDetailsList(design14);
   normalizeCardDetailsList(design17);
+  normalizeCardDetailsList(design19);
+
   cleanDesignImages();
 
   // Construct update payload
@@ -933,6 +1002,8 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     ...(design15 && { design15 }),
     ...(design16 && { design16 }),
     ...(design17 && { design17 }),
+    ...(design18 && { design18 }),
+    ...(design19 && { design19 }),
     ...(design21 && { design21 }),
     ...(design22 && { design22 }),
     ...(heading1 && { heading1 }),
@@ -1054,45 +1125,37 @@ const getAnnualEventSectionForUser = catchAsyncErrors(
           selectedDesign = { design16: filterLanguageFields(section.design16) };
         } else if (section.designState?.design17) {
           selectedDesign = { design17: filterLanguageFields(section.design17) };
+        } else if (section.designState?.design18) {
+          selectedDesign = { design18: filterLanguageFields(section.design18) };
+        } else if (section.designState?.design19) {
+          selectedDesign = { design19: filterLanguageFields(section.design19) };
         } else if (section.designState?.design21) {
           selectedDesign = { design21: filterLanguageFields(section.design21) };
         } else if (section.designState?.design22) {
           selectedDesign = { design22: filterLanguageFields(section.design22) };
-        }
-        else if (section.designState?.heading1) {
+        } else if (section.designState?.heading1) {
           selectedDesign = { heading1: filterLanguageFields(section.heading1) };
-        }
-        else if (section.designState?.heading2) {
+        } else if (section.designState?.heading2) {
           selectedDesign = { heading2: filterLanguageFields(section.heading2) };
-        }
-        else if (section.designState?.heading3) {
+        } else if (section.designState?.heading3) {
           selectedDesign = { heading3: filterLanguageFields(section.heading3) };
-        }
-        else if (section.designState?.faq1) {
+        } else if (section.designState?.faq1) {
           selectedDesign = { faq1: filterLanguageFields(section.faq1) };
-        }
-        else if (section.designState?.faq2) {
+        } else if (section.designState?.faq2) {
           selectedDesign = { faq2: filterLanguageFields(section.faq2) };
-        }
-        else if (section.designState?.overview) {
+        } else if (section.designState?.overview) {
           selectedDesign = { overview: filterLanguageFields(section.overview) };
-        }
-        else if (section.designState?.heading1) {
+        } else if (section.designState?.heading1) {
           selectedDesign = { heading1: filterLanguageFields(section.heading1) };
-        }
-        else if (section.designState?.heading2) {
+        } else if (section.designState?.heading2) {
           selectedDesign = { heading2: filterLanguageFields(section.heading2) };
-        }
-        else if (section.designState?.heading3) {
+        } else if (section.designState?.heading3) {
           selectedDesign = { heading3: filterLanguageFields(section.heading3) };
-        }
-        else if (section.designState?.faq1) {
+        } else if (section.designState?.faq1) {
           selectedDesign = { faq1: filterLanguageFields(section.faq1) };
-        }
-        else if (section.designState?.faq2) {
+        } else if (section.designState?.faq2) {
           selectedDesign = { faq2: filterLanguageFields(section.faq2) };
-        }
-        else if (section.designState?.overview) {
+        } else if (section.designState?.overview) {
           selectedDesign = { overview: filterLanguageFields(section.overview) };
         }
 
