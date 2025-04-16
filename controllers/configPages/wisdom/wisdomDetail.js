@@ -7,7 +7,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 exports.createOrUpdateWisdomDetailsConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, customCode_Header, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } = req.body;
 
     console.log("body", req.body);
 
@@ -29,8 +29,8 @@ exports.createOrUpdateWisdomDetailsConfig = catchAsyncErrors(
 
     let seoImgURL;
     if (req.files) {
-      const { seo_image } = req.files;
-      if (seo_image) seoImgURL = seo_image[0]?.key;
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
     }
 
     const wisdomDetailsConfig = await WisdomDetailsConfig.findOneAndUpdate(
@@ -40,8 +40,8 @@ exports.createOrUpdateWisdomDetailsConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
-          customCode_Header,
-          seo_image: seoImgURL,
+          customCode,
+          seoImage: seoImgURL,
           web: {
             web_images: cleanedWebImages,
             desk: {
@@ -96,8 +96,8 @@ exports.getWisdomDetailsConfig = catchAsyncErrors(async (req, res, next) => {
     wisdomDetails.app.app_images.app_banner_image = await getFullS3Url(wisdomDetails.app.app_images.app_banner_image);
   }
 
-  if (wisdomDetails.seo_image) {
-      wisdomDetails.seo_image = await getFullS3Url(wisdomDetails.seo_image);
+  if (wisdomDetails.seoImage) {
+      wisdomDetails.seoImage = await getFullS3Url(wisdomDetails.seoImage);
     }
 
   res.status(200).json({

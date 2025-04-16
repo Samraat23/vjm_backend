@@ -27,7 +27,7 @@ const createWisdomList = catchAsyncErrors(async (req, res, next) => {
     metaTitle,
     metaKeywords,
     metaDescription,
-    customCode_Header,
+    customCode,
     web,
     app,
     prefered_content_type,
@@ -53,7 +53,7 @@ const createWisdomList = catchAsyncErrors(async (req, res, next) => {
 
   let bannerImgURL, thumbnailImgURL, seoImgURL, mobBannerImgURL;
   if (req.files) {
-    const { banner_image, thumbnail_image, seo_image, mob_banner_image } =
+    const { banner_image, thumbnail_image, seoImage, mob_banner_image } =
       req.files;
 
     if (banner_image) {
@@ -62,8 +62,8 @@ const createWisdomList = catchAsyncErrors(async (req, res, next) => {
     if (thumbnail_image) {
       thumbnailImgURL = thumbnail_image[0]?.key;
     }
-    if (seo_image) {
-      seoImgURL = seo_image[0]?.key;
+    if (seoImage) {
+      seoImgURL = seoImage[0]?.key;
     }
     if (mob_banner_image) {
       mobBannerImgURL = mob_banner_image[0]?.key;
@@ -118,8 +118,8 @@ const createWisdomList = catchAsyncErrors(async (req, res, next) => {
     metaTitle,
     metaDescription,
     metaKeywords,
-    customCode_Header,
-    seo_image: seoImgURL,
+    customCode,
+    seoImage: seoImgURL,
     mob_banner_image: mobBannerImgURL,
     web: web && JSON.parse(web),
     app: app && JSON.parse(app),
@@ -248,8 +248,8 @@ const getWisdomList = catchAsyncErrors(async (req, res, next) => {
         wisdomData.thumbnail_image
       );
     }
-    if(wisdomData?.seo_image){
-      wisdomData.seo_image = await getFullS3Url(wisdomData.seo_imag);
+    if(wisdomData?.seoImage){
+      wisdomData.seoImage = await getFullS3Url(wisdomData.seo_imag);
     }
     if(wisdomData?.mob_banner_image){
       wisdomData.mob_banner_image = await getFullS3Url(wisdomData.mob_banner_imag);
@@ -294,8 +294,8 @@ const getSingleWisdomList = catchAsyncErrors(async (req, res, next) => {
     ? await getFullS3Url(existingWisdomList.thumbnail_image)
     : null;
 
-  existingWisdomList.seo_image = existingWisdomList.seo_image
-    ? await getFullS3Url(existingWisdomList.seo_image)
+  existingWisdomList.seoImage = existingWisdomList.seoImage
+    ? await getFullS3Url(existingWisdomList.seoImage)
     : null;
 
   existingWisdomList.mob_banner_image = existingWisdomList.mob_banner_image
@@ -419,7 +419,7 @@ const updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     metaTitle,
     metaKeywords,
     metaDescription,
-    customCode_Header,
+    customCode,
     web,
     app,
   } = req.body;
@@ -549,8 +549,8 @@ const updateWisdomList = catchAsyncErrors(async (req, res, next) => {
   if (metaTitle) existingWisdomList.metaTitle = metaTitle;
   if (metaDescription) existingWisdomList.metaDescription = metaDescription;
   if (metaKeywords) existingWisdomList.metaKeywords = metaKeywords;
-  if (customCode_Header)
-    existingWisdomList.customCode_Header = customCode_Header;
+  if (customCode)
+    existingWisdomList.customCode = customCode;
   if (sequence) existingWisdomList.sequence = sequence;
   if (web) existingWisdomList.web = web;
   if (app) existingWisdomList.app = app;
@@ -559,7 +559,7 @@ const updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     const {
       thumbnail_image,
       banner_image,
-      seo_image,
+      seoImage,
       mob_banner_image,
     } = req.files;
     if (thumbnail_image) {
@@ -568,8 +568,8 @@ const updateWisdomList = catchAsyncErrors(async (req, res, next) => {
     if (banner_image) {
       existingWisdomList.banner_image = banner_image[0]?.key;
     }
-    if (seo_image) {
-      existingWisdomList.seo_image = seo_image[0]?.key;
+    if (seoImage) {
+      existingWisdomList.seoImage = seoImage[0]?.key;
     }
     if (mob_banner_image) {
       existingWisdomList.mob_banner_image = mob_banner_image[0]?.key;
@@ -748,8 +748,8 @@ const getAllWisdomPodcastAlbumList = catchAsyncErrors(
           wisdomData.thumbnail_image
         );
       }
-      if (wisdomData?.seo_image) {
-        wisdomData.seo_image = await getFullS3Url(wisdomData.seo_image);
+      if (wisdomData?.seoImage) {
+        wisdomData.seoImage = await getFullS3Url(wisdomData.seoImage);
       }
       if (wisdomData?.mob_banner_image) {
         wisdomData.mob_banner_image = await getFullS3Url(
@@ -971,8 +971,8 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
       existingCategory.logo_image = existingCategory.logo_image
         ? await getFullS3Url(existingCategory.logo_image)
         : null;
-      existingCategory.seo_image = existingCategory.seo_image
-        ? await getFullS3Url(existingCategory.seo_image)
+      existingCategory.seoImage = existingCategory.seoImage
+        ? await getFullS3Url(existingCategory.seoImage)
         : null;
       existingCategory.mob_banner_image = existingCategory.mob_banner_image
         ? await getFullS3Url(existingCategory.mob_banner_image)
@@ -1029,8 +1029,8 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
       existingWisdomList.thumbnail_image = existingWisdomList.thumbnail_image
         ? await getFullS3Url(existingWisdomList.thumbnail_image)
         : null;
-      existingWisdomList.seo_image = existingWisdomList.seo_image
-        ? await getFullS3Url(existingWisdomList.seo_image)
+      existingWisdomList.seoImage = existingWisdomList.seoImage
+        ? await getFullS3Url(existingWisdomList.seoImage)
         : null;
       existingWisdomList.mob_banner_image = existingWisdomList.mob_banner_image
         ? await getFullS3Url(existingWisdomList.mob_banner_image)

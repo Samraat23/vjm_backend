@@ -11,6 +11,12 @@ const pressReleaseConfigSchema = new mongoose.Schema({
   metaKeyword: {
     type: String,
   },
+  customCode:{
+    type:String
+  },
+  seoImage:{
+    type:String
+  },
   web: {
     advertisementLink: { type: String },
     advertisementStatus: { type: Boolean },

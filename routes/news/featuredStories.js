@@ -14,18 +14,22 @@ const uploadFields = uploadAWS.fields([
 ]);
 
 // Feature Stories Config Routes
-router.route("/config/create-or-update").post(uploadFields, createOrUpdateFeaturedStoriesConfig);
+router.route("/config/create-or-update").post(uploadAWS.fields([
+    { name: "seoImage", maxCount: 1 }
+  ]), createOrUpdateFeaturedStoriesConfig);
 router.route("/config/get").get(getFeaturedStoriesConfig);
 
 
 //Feature Stories List Admin Routes
 router.route("/create").post(uploadAWS.fields([
     { name: "thumbnailImage", maxCount: 5 },
+    {name: "seoImage", maxCount: 1 }
 ]), createFeaturedStoriesList);
 router.route("/all").get(getAllFeaturedStoriesList);
 router.route("/update/:storyId").put(
     uploadAWS.fields([
         { name: "thumbnailImage", maxCount: 5 },
+        { name: "seoImage", maxCount: 1 }
     ]),
     updateFeaturedStoriesList
 );

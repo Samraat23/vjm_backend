@@ -11,10 +11,10 @@ const wisdomPodcastConfigPageSchema = new mongoose.Schema({
   metaKeyword: {
     type: String,
   },
-  customCode_Header:{
+  customCode:{
     type:String
   },
-  seo_image:{
+  seoImage:{
     type:String
   },
   web: {

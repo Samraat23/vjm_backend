@@ -11,6 +11,12 @@ const forgotSchema = new mongoose.Schema({
     metaKeyword: {
         type: String,
     },
+    customCode:{
+        type:String
+      },
+      seoImage:{
+        type:String
+      },
     logoImage:{
         type:String,
     },

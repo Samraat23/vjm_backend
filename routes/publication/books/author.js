@@ -9,6 +9,7 @@ const uploadFields = uploadAWS.fields([
   { name: "banner_image", maxCount: 5 },
   { name: "thumbnail_image", maxCount: 5 },
   { name: "author_image", maxCount: 5 },
+  { name: "mob_banner_image", maxCount:5}
 ]);
 
 router.route("/create").post(uploadFields, createAuthorList);

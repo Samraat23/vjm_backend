@@ -8,7 +8,7 @@ const { getFullS3Url } = require("../../utils/generateS3FullURL");
 //create and update the Reset page 
 const createOrUpdateResetPage = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app , logoImage} = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app ,seoImage, logoImage} = req.body;
 
     // Check if web and app are strings before parsing
     if (typeof web === 'string') {
@@ -29,6 +29,8 @@ const createOrUpdateResetPage = catchAsyncErrors(
 
     const cleanedLogoImage = cleanS3Path(logoImage);
 
+    const cleanedSeoImage = cleanS3Path(seoImage);
+
     const resetPage = await ResetModel.findOneAndUpdate(
       {},
       {
@@ -36,6 +38,8 @@ const createOrUpdateResetPage = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode,
+          seoImage: cleanedSeoImage,
           logoImage: cleanedLogoImage,
           web: {
             title: web?.title || {},
@@ -76,6 +80,10 @@ const getResetPage = catchAsyncErrors(async (req, res, next) => {
     resetPage.logoImage = await getFullS3Url(resetPage.logoImage);
   }
 
+   if (resetPage.seoImage) {
+    resetPage.seoImage = await getFullS3Url(resetPage.seoImage);
+          }
+
   res.status(200).json({
     success: true,
     message: "Reset Page Fetched Successfully",
@@ -101,12 +109,19 @@ const getResetPageForUser = catchAsyncErrors(async (req, res, next) => {
     logoImage = await getFullS3Url(resetPage.logoImage);
   }
 
+  let seoImage = null;
+          if (resetPage.seoImage) {
+            seoImage = await getFullS3Url(resetPage.seoImage);
+          }
+
 
   const formattedData = {
     meta: {
       metatitle: resetPage.metaTitle,
       metadescription: resetPage.metaDescription,
       metakeyword: resetPage.metaKeyword,
+      customCode: resetPage.customCode,
+      seoImage: seoImage
     },
     logoImage,
     web: {

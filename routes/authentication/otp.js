@@ -8,6 +8,7 @@ const router = express.Router();
 
 const uploadFields = uploadAWS.fields([
   { name: "logoImage" },
+  {name: "seoImage", maxCount: 1 }
 ]);
 
 // OTP Page routes

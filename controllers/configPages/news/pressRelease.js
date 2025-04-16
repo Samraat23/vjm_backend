@@ -6,7 +6,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 exports.createOrUpdatePressReleaseConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -26,6 +26,12 @@ exports.createOrUpdatePressReleaseConfig = catchAsyncErrors(
       appThumbnailImage: cleanS3Path(app?.appImages?.appThumbnailImage),
     };
 
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
+
     const pressReleaseConfig = await PressReleaseConfig.findOneAndUpdate(
       {},
       {
@@ -33,6 +39,8 @@ exports.createOrUpdatePressReleaseConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode,
+          seoImage: seoImgURL,
           web: {
             webImages: cleanedWebImages,
             advertisementLink: web?.advertisementLink,
@@ -98,6 +106,10 @@ exports.getPressReleaseConfig = catchAsyncErrors(async (req, res, next) => {
     pressRelease.app.appImages.appThumbnailImage = await getFullS3Url(pressRelease.app.appImages.appThumbnailImage);
   }
 
+   if (pressRelease.seoImage) {
+    pressRelease.seoImage = await getFullS3Url(pressRelease.seoImage);
+        }
+
   res.status(200).json({
     success: true,
     message: "News Press Release Data is Fetched Successfully",
@@ -146,12 +158,18 @@ exports.getPressReleaseConfigForUser = catchAsyncErrors(async (req, res, next) =
     advertisementLink = pressRelease.web?.advertisementLink || "";
   }
 
+  const seoImage = pressRelease.seoImage
+          ? await getFullS3Url(pressRelease.seoImage)
+          : null;
+
   // Return simplified data structure with both desk and mob in web
   const formattedData = {
     meta: {
       metatitle: pressRelease.metaTitle,
       metadescription: pressRelease.metaDescription,
       metakeyword: pressRelease.metaKeyword,
+      customCode: pressRelease.customCode || "",
+        seoImage: seoImage,
     },
     web: {
       desk: {

@@ -20,7 +20,7 @@ const createWisdomPodcastEpisodeList = catchAsyncErrors(
       metaTitle,
       metaDescription,
       metaKeywords,
-      customCode_Header,
+      customCode,
       duration,
       web,
       app,
@@ -36,7 +36,7 @@ const createWisdomPodcastEpisodeList = catchAsyncErrors(
 
     let episodeLogoImgURL, bannerImgURL, thumbnailImgURL, seoImgURL, mobBannerImgURL;
     if (req.files) {
-      const { episodeLogo_image, banner_image, thumbnail_image, seo_image, mob_banner_image } = req.files;
+      const { episodeLogo_image, banner_image, thumbnail_image, seoImage, mob_banner_image } = req.files;
 
       if (episodeLogo_image) {
         episodeLogoImgURL = episodeLogo_image[0]?.key;
@@ -47,8 +47,8 @@ const createWisdomPodcastEpisodeList = catchAsyncErrors(
       if (thumbnail_image) {
         thumbnailImgURL = thumbnail_image[0]?.key;
       }
-      if (seo_image) {
-        seoImgURL = seo_image[0]?.key;
+      if (seoImage) {
+        seoImgURL = seoImage[0]?.key;
       }
       if (mob_banner_image) {
         mobBannerImgURL = mob_banner_image[0]?.key;
@@ -80,8 +80,8 @@ const createWisdomPodcastEpisodeList = catchAsyncErrors(
       metaTitle,
       metaDescription,
       metaKeywords,
-      customCode_Header,
-      seo_image: seoImgURL,
+      customCode,
+      seoImage: seoImgURL,
       mob_banner_image: mobBannerImgURL,
       duration: duration && JSON.parse(duration),
       web: web && JSON.parse(web),
@@ -168,7 +168,7 @@ const getSingleWisdomPodcastEpisode = catchAsyncErrors(
       );
     }
 
-    const mediaFields = ["banner_image", "episodeLogo_image", "thumbnail_image", "seo_image", "mob_banner_image"];
+    const mediaFields = ["banner_image", "episodeLogo_image", "thumbnail_image", "seoImage", "mob_banner_image"];
     for (const field of mediaFields) {
       if (existingWisdomPodcastEpisode[field]) {
         existingWisdomPodcastEpisode[field] = await getFullS3Url(existingWisdomPodcastEpisode[field]);
@@ -202,7 +202,7 @@ const updateWisdomPodcastEpisode = catchAsyncErrors(
       metaTitle,
       metaKeywords,
       metaDescription,
-      customCode_Header,
+      customCode,
       duration,
       web,
       app,
@@ -237,14 +237,14 @@ const updateWisdomPodcastEpisode = catchAsyncErrors(
       metaTitle,
       metaDescription,
       metaKeywords,
-      customCode_Header,
+      customCode,
       duration: duration && JSON.parse(duration),
       web: web && JSON.parse(web),
       app: app && JSON.parse(app),
     });
 
     if (req.files) {
-      const { thumbnail_image, banner_image, episodeLogo_image, seo_image, mob_banner_image } = req.files;
+      const { thumbnail_image, banner_image, episodeLogo_image, seoImage, mob_banner_image } = req.files;
       if (thumbnail_image) {
         existingWisdomPodcastEpisode.thumbnail_image = thumbnail_image[0]?.key;
       }
@@ -254,8 +254,8 @@ const updateWisdomPodcastEpisode = catchAsyncErrors(
       if (episodeLogo_image) {
         existingWisdomPodcastEpisode.episodeLogo_image = episodeLogo_image[0]?.key;
       }
-      if (seo_image) {
-        existingWisdomPodcastEpisode.seo_image = seo_image[0]?.key;
+      if (seoImage) {
+        existingWisdomPodcastEpisode.seoImage = seoImage[0]?.key;
       }
       if (mob_banner_image) {
         existingWisdomPodcastEpisode.mob_banner_image = mob_banner_image[0]?.key;

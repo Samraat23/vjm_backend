@@ -12,7 +12,7 @@ const uploadFields = uploadAWS.fields([
     { name: "episodeLogo_image", maxCount: 1 },
     { name: "banner_image", maxCount: 1 },
     { name: "thumbnail_image", maxCount: 1 },
-    { name: "seo_image", maxCount: 1 },
+    { name: "seoImage", maxCount: 1 },
     { name: "mob_banner_image", maxCount: 1 },
 ]);
 

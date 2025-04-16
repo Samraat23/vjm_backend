@@ -101,10 +101,10 @@ const wisdomListSchema = new mongoose.Schema(
     metaKeywords: {
       type: String,
     },
-    customCode_Header:{
+    customCode:{
       type:String
     },
-    seo_image:{
+    seoImage:{
       type:String
     },
     mob_banner_image:{

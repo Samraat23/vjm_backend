@@ -11,7 +11,9 @@ const uploadFields = uploadAWS.fields([]);
 // JeevanSanchetna Book Page Config Routes
 router
   .route("/create-or-update")
-  .post(uploadFields, createOrUpdatePublicationJeevanSanchetnaConfig);
+  .post(uploadAWS.fields([
+    { name: "seoImage", maxCount: 1 }
+  ]), createOrUpdatePublicationJeevanSanchetnaConfig);
 router.route("/get").get(getPublicationJeevanSanchetnaConfig);
 router.route("/user/get").get(getPublicationJeevanSanchetnaConfigForUser);
 

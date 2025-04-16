@@ -8,7 +8,7 @@ const { getFullS3Url } = require("../../utils/generateS3FullURL");
 //create and update the Register page 
 const createOrUpdateRegisterPage = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app , logoImage} = req.body;
+    let { metaTitle, metaDescription, metaKeyword,customCode, web, app ,seoImage, logoImage} = req.body;
 
     // Check if web and app are strings before parsing
     if (typeof web === 'string') {
@@ -29,6 +29,8 @@ const createOrUpdateRegisterPage = catchAsyncErrors(
 
     const cleanedLogoImage = cleanS3Path(logoImage);
 
+    const cleanedSeoImage = cleanS3Path(seoImage);
+
     const registerPage = await RegisterModel.findOneAndUpdate(
       {},
       {
@@ -36,6 +38,8 @@ const createOrUpdateRegisterPage = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode,
+          seoImage: cleanedSeoImage,
           logoImage: cleanedLogoImage,
           web: {
             title: web?.title || {},
@@ -75,6 +79,10 @@ const getRegisterPage = catchAsyncErrors(async (req, res, next) => {
     registerPage.logoImage = await getFullS3Url(registerPage.logoImage);
   }
 
+  if (registerPage.seoImage) {
+    registerPage.seoImage = await getFullS3Url(registerPage.seoImage);
+        }
+
   res.status(200).json({
     success: true,
     message: "Register Page Fetched Successfully",
@@ -99,12 +107,19 @@ const getRegisterPageForUser = catchAsyncErrors(async (req, res, next) => {
     logoImage = await getFullS3Url(registerPage.logoImage);
   }
 
+  let seoImage = null;
+        if (registerPage.seoImage) {
+          seoImage = await getFullS3Url(registerPage.seoImage);
+        }
+
 
   const formattedData = {
     meta: {
       metatitle: registerPage.metaTitle,
       metadescription: registerPage.metaDescription,
       metakeyword: registerPage.metaKeyword,
+      customCode: registerPage.customCode,
+      seoImage: seoImage
     },
     logoImage,
     web: {

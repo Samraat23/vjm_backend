@@ -52,10 +52,10 @@ const wisdomPodcastAlbumList = new mongoose.Schema(
     metaKeywords: {
       type: String,
     },
-    customCode_Header:{
+    customCode:{
       type:String
     },
-    seo_image:{
+    seoImage:{
       type:String
     },
     sequence: {

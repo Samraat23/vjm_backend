@@ -6,7 +6,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 const createOrUpdatePublicationNewsLetterConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword,customCode, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -27,6 +27,12 @@ const createOrUpdatePublicationNewsLetterConfig = catchAsyncErrors(
       app_thumbnail_image: cleanS3Path(app?.app_images?.app_thumbnail_image),
     };
 
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
+
     const publicationNewsLetterConfig =
       await PublicationNewsLetterConfig.findOneAndUpdate(
         {},
@@ -35,6 +41,8 @@ const createOrUpdatePublicationNewsLetterConfig = catchAsyncErrors(
             metaTitle,
             metaDescription,
             metaKeyword,
+            customCode,
+            seoImage:seoImgURL,
             web: {
               web_images: cleanedWebImages,
               advertisement_link: web?.advertisement_link,
@@ -124,6 +132,10 @@ const getPublicationNewsLetterConfig = catchAsyncErrors(
         );
     }
 
+    if (publicationNewsLetter.seoImage) {
+      publicationNewsLetter.seoImage = await getFullS3Url(publicationNewsLetter.seoImage);
+          }
+
     res.status(200).json({
       success: true,
       message: "Publication Config NewsLetter Data is Fetched Successfully",
@@ -170,12 +182,18 @@ const getPublicationNewsLetterConfigForUser = catchAsyncErrors(
       ? await getFullS3Url(publicationNewsLetter.app.app_images.app_thumbnail_image)
       : null;
 
+      const seoImage = publicationNewsLetter.seoImage
+            ? await getFullS3Url(publicationNewsLetter.seoImage)
+            : null;
+
     // Return safely formatted structure
     const formattedData = {
       meta: {
         metatitle: publicationNewsLetter.metaTitle || "",
         metadescription: publicationNewsLetter.metaDescription || "",
         metakeyword: publicationNewsLetter.metaKeyword || "",
+        customCode: publicationNewsLetter.customCode || "",
+        seoImage: seoImage,
       },
       web: {
         desk: {

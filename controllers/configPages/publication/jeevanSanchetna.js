@@ -6,7 +6,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 const createOrUpdatePublicationJeevanSanchetnaConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword,customCode, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -27,6 +27,12 @@ const createOrUpdatePublicationJeevanSanchetnaConfig = catchAsyncErrors(
       app_thumbnail_image: cleanS3Path(app?.app_images?.app_thumbnail_image),
     };
 
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
+
     const publicationJeevanSanchetnaConfig =
       await PublicationJeevanSanchetnaConfig.findOneAndUpdate(
         {},
@@ -35,6 +41,8 @@ const createOrUpdatePublicationJeevanSanchetnaConfig = catchAsyncErrors(
             metaTitle,
             metaDescription,
             metaKeyword,
+            customCode,
+            seoImage:seoImgURL,
             web: {
               web_images: cleanedWebImages,
               advertisement_link: web?.advertisement_link,
@@ -131,6 +139,10 @@ const getPublicationJeevanSanchetnaConfig = catchAsyncErrors(
         );
     }
 
+    if (publicationJeevanSanchetna.seoImage) {
+      publicationJeevanSanchetna.seoImage = await getFullS3Url(publicationJeevanSanchetna.seoImage);
+      }
+
     res.status(200).json({
       success: true,
       message:
@@ -204,11 +216,17 @@ const getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(
         )
       : null;
 
+      const seoImage = publicationJeevanSanchetna.seoImage
+            ? await getFullS3Url(publicationJeevanSanchetna.seoImage)
+            : null;
+
     const formattedData = {
       meta: {
         metatitle: publicationJeevanSanchetna.metaTitle || "",
         metadescription: publicationJeevanSanchetna.metaDescription || "",
         metakeyword: publicationJeevanSanchetna.metaKeyword || "",
+        customCode: publicationJeevanSanchetna.customCode || "",
+        seoImage: seoImage,
       },
       web: {
         desk: {

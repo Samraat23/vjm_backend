@@ -16,7 +16,7 @@ const uploadFields = uploadAWS.fields([
   { name: "mob_banner_image", maxCount: 1 },
   { name: "thumbnail_image", maxCount: 1 },
   { name: "trailer_thumbnail_image", maxCount: 1 },
-  { name: "seo_image", maxCount: 1 },
+  { name: "seoImage", maxCount: 1 },
 ]);
 // Wisdom Podcast Album List Route's
 router.route("/create").post(uploadFields, createWisdomPodcastAlbumList);

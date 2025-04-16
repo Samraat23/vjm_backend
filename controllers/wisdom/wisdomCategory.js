@@ -15,7 +15,7 @@ const createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     tags,
     metaKeywords,
     metaDescription,
-    customCode_Header,
+    customCode,
     web,
     app,
   } = req.body;
@@ -33,12 +33,12 @@ const createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 
   let logoImgURL, bannerImgURL, thumbnailImgURL, seoImgURL, mobBannerImgURL;
   if (req.files) {
-    const { logo_image, banner_image, thumbnail_image, seo_image, mob_banner_image } = req.files;
+    const { logo_image, banner_image, thumbnail_image, seoImage, mob_banner_image } = req.files;
 
     if (logo_image) logoImgURL = logo_image[0]?.key;
     if (banner_image) bannerImgURL = banner_image[0]?.key;
     if (thumbnail_image) thumbnailImgURL = thumbnail_image[0]?.key;
-    if (seo_image) seoImgURL = seo_image[0]?.key;
+    if (seoImage) seoImgURL = seoImage[0]?.key;
     if (mob_banner_image) mobBannerImgURL = mob_banner_image[0]?.key;
   }
 
@@ -58,14 +58,14 @@ const createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     metaTitle,
     metaDescription,
     metaKeywords,
-    customCode_Header,
+    customCode,
     web: web && JSON.parse(web),
     app: app && JSON.parse(app),
     banner_image: bannerImgURL,
     mob_banner_image: mobBannerImgURL,
     logo_image: logoImgURL,
     thumbnail_image: thumbnailImgURL,
-    seo_image: seoImgURL,
+    seoImage: seoImgURL,
     sequence,
   });
 
@@ -118,8 +118,8 @@ const getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     if (wisdomCategory.thumbnail_image) {
       wisdomCategory.thumbnail_image = await getFullS3Url(wisdomCategory.thumbnail_image);
     }
-    if (wisdomCategory.seo_image) {
-      wisdomCategory.seo_image = await getFullS3Url(wisdomCategory.seo_image);
+    if (wisdomCategory.seoImage) {
+      wisdomCategory.seoImage = await getFullS3Url(wisdomCategory.seoImage);
     }
     if (wisdomCategory.mob_banner_image) {
       wisdomCategory.mob_banner_image = await getFullS3Url(wisdomCategory.mob_banner_image);
@@ -152,7 +152,7 @@ const getSingleWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     existingCategory.logo_image && getFullS3Url(existingCategory.logo_image).then(url => existingCategory.logo_image = url),
     existingCategory.banner_image && getFullS3Url(existingCategory.banner_image).then(url => existingCategory.banner_image = url),
     existingCategory.thumbnail_image && getFullS3Url(existingCategory.thumbnail_image).then(url => existingCategory.thumbnail_image = url),
-    existingCategory.seo_image && getFullS3Url(existingCategory.seo_image).then(url => existingCategory.seo_image = url),
+    existingCategory.seoImage && getFullS3Url(existingCategory.seoImage).then(url => existingCategory.seoImage = url),
     existingCategory.mob_banner_image && getFullS3Url(existingCategory.mob_banner_image).then(url => existingCategory.mob_banner_image = url),
   ]);
 
@@ -174,7 +174,7 @@ const updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
     sequence,
     tags,
     metaKeywords,
-    customCode_Header,
+    customCode,
     web,
     app,
     active,
@@ -207,17 +207,17 @@ const updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   if (metaTitle) existingCategory.metaTitle = metaTitle;
   if (metaDescription) existingCategory.metaDescription = metaDescription;
   if (metaKeywords) existingCategory.metaKeywords = metaKeywords;
-  if (customCode_Header) existingCategory.customCode_Header = customCode_Header;
+  if (customCode) existingCategory.customCode = customCode;
   if (sequence) existingCategory.sequence = sequence;
   if (web) existingCategory.web = JSON.parse(web);
   if (app) existingCategory.app = JSON.parse(app);
 
   if (req.files) {
-    const { thumbnail_image, banner_image, logo_image, seo_image, mob_banner_image } = req.files;
+    const { thumbnail_image, banner_image, logo_image, seoImage, mob_banner_image } = req.files;
     if (thumbnail_image) existingCategory.thumbnail_image = thumbnail_image[0]?.key;
     if (banner_image) existingCategory.banner_image = banner_image[0]?.key;
     if (logo_image) existingCategory.logo_image = logo_image[0]?.key;
-    if (seo_image) existingCategory.seo_image = seo_image[0]?.key;
+    if (seoImage) existingCategory.seoImage = seoImage[0]?.key;
     if (mob_banner_image) existingCategory.mob_banner_image = mob_banner_image[0]?.key;
   }
 
@@ -267,8 +267,8 @@ const getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
       thumbnail_image: wisdomCategory.thumbnail_image
         ? await getFullS3Url(wisdomCategory.thumbnail_image)
         : "",
-      seo_image: wisdomCategory.seo_image
-        ? await getFullS3Url(wisdomCategory.seo_image)
+      seoImage: wisdomCategory.seoImage
+        ? await getFullS3Url(wisdomCategory.seoImage)
         : "",
       mob_banner_image: wisdomCategory.mob_banner_image
         ? await getFullS3Url(wisdomCategory.mob_banner_image)
