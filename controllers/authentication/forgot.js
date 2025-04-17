@@ -116,13 +116,13 @@ const getForgotPageForUser = catchAsyncErrors(async (req, res, next) => {
 
 
   const formattedData = {
-    meta: {
-      metatitle: forgotPage.metaTitle,
-      metadescription: forgotPage.metaDescription,
-      metakeyword: forgotPage.metaKeyword,
+  
+      metaTitle: forgotPage.metaTitle,
+      metaDescription: forgotPage.metaDescription,
+      metaKeyword: forgotPage.metaKeyword,
       customCode: forgotPage.customCode,
-      seoImage: seoImage
-    },
+      seoImage: seoImage,
+  
     logoImage,
     web: {
       title: forgotPage.web.title[language],

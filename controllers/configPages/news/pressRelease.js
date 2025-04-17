@@ -164,13 +164,12 @@ exports.getPressReleaseConfigForUser = catchAsyncErrors(async (req, res, next) =
 
   // Return simplified data structure with both desk and mob in web
   const formattedData = {
-    meta: {
-      metatitle: pressRelease.metaTitle,
-      metadescription: pressRelease.metaDescription,
-      metakeyword: pressRelease.metaKeyword,
+   
+      metaTitle: pressRelease.metaTitle,
+      metaDescription: pressRelease.metaDescription,
+      metaKeyword: pressRelease.metaKeyword,
       customCode: pressRelease.customCode || "",
         seoImage: seoImage,
-    },
     web: {
       desk: {
         title: pressRelease.web.desk.title[language],

@@ -345,6 +345,8 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(
           : "",
         metaTitle: existingPressRelease?.metaTitle,
         metaDescription: existingPressRelease?.metaDescription,
+        customCode: existingPressRelease?.customCode,
+        seoImage: existingPressRelease?.seoImage ? await getFullS3Url(existingPressRelease?.seoImage) : "",
         createdAt: existingPressRelease?.createdAt,
         metaKeyword: existingPressRelease?.metaKeyword,
         title: existingPressRelease?.web?.title?.[selectedLanguage] || "",

@@ -162,13 +162,12 @@ exports.getFeaturedStoriesConfigForUser = catchAsyncErrors(async (req, res, next
 
   // Return simplified data structure with both desk and mob in web
   const formattedData = {
-    meta: {
-      metatitle: featuredStories.metaTitle,
-      metadescription: featuredStories.metaDescription,
-      metakeyword: featuredStories.metaKeyword,
+  
+      metaTitle: featuredStories.metaTitle,
+      metaDescription: featuredStories.metaDescription,
+      metaKeyword: featuredStories.metaKeyword,
       customCode: featuredStories.customCode || "",
         seoImage: seoImage,
-    },
     web: {
       desk: {
         title: featuredStories.web.desk.title[language],

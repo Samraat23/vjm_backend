@@ -188,13 +188,13 @@ const getPublicationNewsLetterConfigForUser = catchAsyncErrors(
 
     // Return safely formatted structure
     const formattedData = {
-      meta: {
-        metatitle: publicationNewsLetter.metaTitle || "",
-        metadescription: publicationNewsLetter.metaDescription || "",
-        metakeyword: publicationNewsLetter.metaKeyword || "",
+      
+        metaTitle: publicationNewsLetter.metaTitle || "",
+        metaDescription: publicationNewsLetter.metaDescription || "",
+        metaKeyword: publicationNewsLetter.metaKeyword || "",
         customCode: publicationNewsLetter.customCode || "",
         seoImage: seoImage,
-      },
+     
       web: {
         desk: {
           title:

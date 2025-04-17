@@ -154,6 +154,7 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         metaDescription,
         contentItems,
         readMore,
+        customCode,
         metaKeyword,
         active, } = req.body;
 
@@ -369,6 +370,8 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, 
             thumbnailImage: existingFeaturedStories?.thumbnailImage ? await getFullS3Url(existingFeaturedStories?.thumbnailImage) : '',
             metaTitle: existingFeaturedStories?.metaTitle,
             metaDescription: existingFeaturedStories?.metaDescription,
+            customCode: existingFeaturedStories?.customCode,
+            seoImage: existingFeaturedStories?.seoImage ? await getFullS3Url(existingFeaturedStories?.seoImage) : '',
             createdAt: existingFeaturedStories?.createdAt,
             metaKeyword: existingFeaturedStories?.metaKeyword,
             title: existingFeaturedStories?.web?.title?.[selectedLanguage] || "",
