@@ -330,25 +330,14 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
       updatedData.design3.backgroundSection,
       "backgroundImage"
     );
-    if (Array.isArray(updatedData.design3.logoSection)) {
-      for (let item of updatedData.design3.logoSection) {
-        await processImageField(item, "logoImage");
-      }
-    }
+    await processImageField(updatedData.design3.logoSection, "logoImage");
   }
-
   // Handle design4
   if (designState.design4 && updatedData.design4) {
     await processImageField(
       updatedData.design4.featuredImageSection,
       "featuredImage"
     );
-    if (updatedData?.design4?.detailSection?.buttonActive) {
-      await processImageField(
-        updatedData.design4.detailSection,
-        "buttonLogoImage"
-      );
-    }
   }
 
   // Handle design6
@@ -641,9 +630,6 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     }
     if (designState?.design4 && design4) {
       processImageFieldForClean(design4.featuredImageSection, "featuredImage");
-      if (design4.detailSection.buttonActive) {
-        processImageFieldForClean(design4.detailSection, "buttonLogoImage");
-      }
     }
     if (designState?.design5 && design5) {
       processImageFieldForClean(design5.featuredImageSection, "featuredImage");
@@ -691,7 +677,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     }
 
     if (designState?.design13 && design13) {
-      processImageFieldForClean(design13.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design13.backgroundSection, "bottomImage");
       processImageFieldForClean(design13.detailSection, "detailAlignImage");
       processImageFieldForClean(design13.detailSection, "mainFeaturedImage");
     }
