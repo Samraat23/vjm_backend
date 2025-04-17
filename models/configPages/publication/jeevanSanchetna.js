@@ -11,6 +11,12 @@ const publicationJeevanSanchetnaConfigSchema = new mongoose.Schema({
   metaKeyword: {
     type: String,
   },
+  customCode:{
+    type:String
+  },
+  seoImage:{
+    type:String
+  },
   web: {
     web_images: {
       desk_banner_image: { type: String },

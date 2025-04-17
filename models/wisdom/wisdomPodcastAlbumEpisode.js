@@ -58,6 +58,15 @@ const wisdomPodcastEpisodeListSchema = new mongoose.Schema(
     metaKeywords: {
       type: String,
     },
+    customCode:{
+      type:String
+    },
+    seoImage:{
+      type:String
+    },
+    mob_banner_image:{
+      type:String
+    },
     sequence: {
       type: Number,
     },

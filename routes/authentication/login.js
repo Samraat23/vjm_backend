@@ -7,6 +7,7 @@ const uploadAWS = require("../../middlewares/s3Config");
 
 const uploadFields = uploadAWS.fields([
   { name: "logoImage" },
+  {name: "seoImage", maxCount: 1 }
 ]);
 
 // Login Page routes

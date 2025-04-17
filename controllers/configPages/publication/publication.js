@@ -5,7 +5,7 @@ const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
 const createOrUpdatePublicationPageConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -28,6 +28,12 @@ const createOrUpdatePublicationPageConfig = catchAsyncErrors(
       app_banner_image: cleanS3Path(app?.app_images?.app_banner_image),
     };
 
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
+
     const publicationPageConfig = await PublicationPageConfig.findOneAndUpdate(
       {},
       {
@@ -35,6 +41,8 @@ const createOrUpdatePublicationPageConfig = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode,
+          seoImage: seoImgURL,
           web: {
             web_images: cleanedWebImages,
             advertisement_link: web?.advertisement_link,
@@ -145,6 +153,10 @@ const getPublicationPageConfig = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
+  if (publicationPage.seoImage) {
+    publicationPage.seoImage = await getFullS3Url(publicationPage.seoImage);
+            }
+
   res.status(200).json({
     success: true,
     message: "Publication Config Page Data is Fetched Successfully",
@@ -204,12 +216,18 @@ const getPublicationPageConfigForUser = catchAsyncErrors(
       ? await getFullS3Url(publicationPage.app.app_images.app_banner_image)
       : null;
 
+       const seoImage = publicationPage.seoImage
+                  ? await getFullS3Url(publicationPage.seoImage)
+                  : null;
+
     // Format the response with dynamic language selection
     const formattedData = {
       meta: {
         title: publicationPage.metaTitle,
         description: publicationPage.metaDescription,
         keyword: publicationPage.metaKeyword,
+        customCode: publicationPage.customCode || "",
+        seoImage: seoImage,
       },
       web: {
         desk: {

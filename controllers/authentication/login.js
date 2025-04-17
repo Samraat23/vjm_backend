@@ -8,7 +8,7 @@ const { getFullS3Url } = require("../../utils/generateS3FullURL");
 //create and update the login page 
 const createOrUpdateLoginPage = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, web, app , logoImage} = req.body;
+    let { metaTitle, metaDescription, metaKeyword,customCode, web, app , seoImage, logoImage} = req.body;
 
     // Check if web and app are strings before parsing
     if (typeof web === 'string') {
@@ -29,6 +29,8 @@ const createOrUpdateLoginPage = catchAsyncErrors(
 
     const cleanedLogoImage = cleanS3Path(logoImage);
 
+    const cleanedSeoImage = cleanS3Path(seoImage);
+
     const loginPage = await LoginModel.findOneAndUpdate(
       {},
       {
@@ -36,6 +38,8 @@ const createOrUpdateLoginPage = catchAsyncErrors(
           metaTitle,
           metaDescription,
           metaKeyword,
+          customCode,
+          seoImage: cleanedSeoImage,
           logoImage: cleanedLogoImage,
           web: {
             title: web?.title || {},
@@ -75,6 +79,10 @@ const getLoginPage = catchAsyncErrors(async (req, res, next) => {
     loginPage.logoImage = await getFullS3Url(loginPage.logoImage);
   }
 
+  if (loginPage.seoImage) {
+    loginPage.seoImage = await getFullS3Url(loginPage.seoImage);
+    }
+
   res.status(200).json({
     success: true,
     message: "Login Page Fetched Successfully",
@@ -99,12 +107,19 @@ const getLoginPageForUser = catchAsyncErrors(async (req, res, next) => {
     logoImage = await getFullS3Url(loginPage.logoImage);
   }
 
+  let seoImage = null;
+    if (loginPage.seoImage) {
+      seoImage = await getFullS3Url(loginPage.seoImage);
+    }
+
 
   const formattedData = {
     meta: {
       metatitle: loginPage.metaTitle,
       metadescription: loginPage.metaDescription,
       metakeyword: loginPage.metaKeyword,
+      customCode: loginPage.customCode,
+      seoImage: seoImage
     },
     logoImage,
     web: {

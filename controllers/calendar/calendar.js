@@ -120,7 +120,7 @@ const getSingleCalender = catchAsyncErrors(async (req, res, next) => {
 const getUserCalendar = catchAsyncErrors(async (req, res, next) => {
     const language = req.query.selectedLanguage || "en";
     
-    let existingCalender = await CalenderModel.find().lean();
+    let existingCalender = await CalenderModel.find({active:true}).lean();
 
     if (!existingCalender) {
         return next(new ErrorHandler(

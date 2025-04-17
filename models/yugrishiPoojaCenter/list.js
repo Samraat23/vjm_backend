@@ -44,6 +44,12 @@ const poojaListSchema = new mongoose.Schema(
     metaKeywords: {
       type: String,
     },
+    customCode:{
+      type:String
+    },
+    seoImage:{
+      type:String
+    },
     active: {
       type: Boolean,
       default: false,

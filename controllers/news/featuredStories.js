@@ -15,6 +15,7 @@ const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         contentItems,
         readMore,
         metaKeyword,
+        customCode,
         active,
         web,
         app,
@@ -28,6 +29,11 @@ const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
             thumbnailImgURL = thumbnailImage[0]?.key
         }
     }
+    let seoImgURL;
+    if (req.files) {
+      const { seoImage } = req.files;
+      if (seoImage) seoImgURL = seoImage[0]?.key;
+    }
 
     const featuredStoriesData = await FeaturedStoriesModel.create({
         web: web ? JSON.parse(web) : undefined,
@@ -40,6 +46,8 @@ const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         metaDescription,
         readMore,
         metaKeyword,
+        customCode,
+        seoImage: seoImgURL,
         active,
         thumbnailImage: thumbnailImgURL,
     })
@@ -92,6 +100,9 @@ const getAllFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
         if (featuredStories.thumbnailImage) {
             featuredStories.thumbnailImage = await getFullS3Url(featuredStories.thumbnailImage)
         }
+        if (featuredStories.seoImage) {
+            featuredStories.seoImage = await getFullS3Url(featuredStories.seoImage)
+        }
     }
 
     res.status(200).json({
@@ -120,6 +131,10 @@ const getSingleFeaturedStories = catchAsyncErrors(async (req, res, next) => {
         existingFeaturedStories.thumbnailImage
             ? existingFeaturedStories.thumbnailImage = await getFullS3Url(existingFeaturedStories?.thumbnailImage)
             : existingFeaturedStories?.thumbnailImage;
+
+            existingFeaturedStories.seoImage
+            ? existingFeaturedStories.seoImage = await getFullS3Url(existingFeaturedStories?.seoImage)
+            : existingFeaturedStories?.seoImage;
     }
     
     res.status(200).json({
@@ -157,15 +172,20 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     if (contentItems) existingFeaturedStories.contentItems = JSON.parse(contentItems);
     if (readMore) existingFeaturedStories.readMore = readMore;
     if (metaKeyword) existingFeaturedStories.metaKeyword = metaKeyword;
+    if(customCode) existingFeaturedStories.customCode = customCode;
     if (active) existingFeaturedStories.active = active;
     if (web) existingFeaturedStories.web = JSON.parse(web);
     if (app) existingFeaturedStories.app = JSON.parse(app);
 
     if (req.files) {
-        const { thumbnailImage } = req.files;
+        const { thumbnailImage, seoImage } = req.files;
         if (thumbnailImage) {
             existingFeaturedStories.thumbnailImage = thumbnailImage[0]?.key;
         }
+        if (seoImage) {
+            existingFeaturedStories.seoImage = seoImage[0]?.key;
+            }
+
     }
 
     // Save updated FeaturedStories
@@ -178,8 +198,79 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     });
 });
 
-const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next) => {
+// const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next) => {
 
+//     const page = parseInt(req.query.page) || 1;
+//     const limit = parseInt(req.query.limit) || 4;
+//     const type = req.query.type || "web";
+//     const selectedLanguage = req.query.selectedLanguage || "en";
+//     const skip = (page - 1) * limit;
+//     let query = { active: true, [`${type}.active`]: true };
+
+//     const featuredStoriesList = await FeaturedStoriesModel.find(query).limit(limit)
+//         .skip(skip).sort({ sequence: 1 });
+// console.log('GET API DATA');
+// console.log(featuredStoriesList);
+//     const totalCount = await FeaturedStoriesModel.countDocuments(query);
+
+
+//     // Format response data
+
+//     const formattedStoriesList = await Promise.all(featuredStoriesList.map(async (story) => {
+
+//         const formattedData = {
+//             thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story.thumbnailImage) : '',
+//         };
+
+//         if (type === "web") {
+//             formattedData.title = story?.title;
+//             formattedData.slug = story?.slug;
+//             formattedData.metaTitle = story?.metaTitle;
+//             formattedData.metaDescription = story?.metaDescription;
+//             formattedData.metaKeyword = story?.metaKeyword;
+//             formattedData.readMore = story?.readMore;
+//             if (story?.web?.active) {
+//                 formattedData.web = {
+//                     title: story.web.title?.[selectedLanguage] || "",
+//                     description: story.web.description?.[selectedLanguage] || "",
+//                     shortDescription: story?.web?.shortDescription?.[selectedLanguage] || "",
+//                 };
+//             }
+//         } else if (type === "app") {
+//             formattedData.name = story?.name;
+//             formattedData.mrp = story?.mrp;
+//             formattedData.selling_price = story?.selling_price;
+//             if (story?.app?.active) {
+//                 formattedData.app = {
+//                     title: story.app.title?.[selectedLanguage] || "",
+//                     description: story.app.description?.[selectedLanguage] || "",
+//                     shortDescription: story.app.shortDescription?.[selectedLanguage] || "",
+//                 };
+//             }
+//         }
+
+
+
+//         return formattedData;
+//     }));
+
+
+//     const paginatedList = formattedStoriesList.slice(skip, skip + limit);
+
+//     res.status(200).json({
+//         success: true,
+//         message: "News Featured Stories data fetched successfully",
+//         featuredStoriesList: paginatedList,
+//         currentPage: page,
+//         limit: limit,
+//         skip: skip,
+//         totalPage: Math.ceil(totalCount / limit),
+//         totalFeaturedStories: totalCount,
+//         data: formattedStoriesList || [],
+//     });
+// });
+
+const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 4;
     const type = req.query.type || "web";
@@ -187,22 +278,33 @@ const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next)
     const skip = (page - 1) * limit;
     let query = { active: true, [`${type}.active`]: true };
 
-    const featuredStoriesList = await FeaturedStoriesModel.find(query).limit(limit)
-        .skip(skip).sort({ sequence: 1 });
+    const featuredStoriesList = await FeaturedStoriesModel.find(query)
+        .limit(limit)
+        .skip(skip)
+        .sort({ sequence: 1 });
 
     const totalCount = await FeaturedStoriesModel.countDocuments(query);
 
-
-    // Format response data
-
     const formattedStoriesList = await Promise.all(featuredStoriesList.map(async (story) => {
-
         const formattedData = {
             thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story.thumbnailImage) : '',
+            seoImage: story?.seoImage ? await getFullS3Url(story.seoImage) : '',
+            
+            contentItems: story.contentItems || []
         };
 
-
-
+        if (Array.isArray(formattedData.contentItems) && formattedData.contentItems.length > 0) {
+            formattedData.contentItems = await Promise.all(formattedData.contentItems.map(async (item) => {
+                
+                if (item && item.type && (item.type === "image" || item.type === "video") && item.value) {
+                    return {
+                        type: item.type,
+                        value: await getFullS3Url(item.value)
+                    };
+                }
+                return item;
+            }));
+        }
 
         if (type === "web") {
             formattedData.title = story?.title;
@@ -231,18 +333,13 @@ const getAllFeaturedStoriesListForUser = catchAsyncErrors(async (req, res, next)
             }
         }
 
-
-
         return formattedData;
     }));
-
-
-    const paginatedList = formattedStoriesList.slice(skip, skip + limit);
 
     res.status(200).json({
         success: true,
         message: "News Featured Stories data fetched successfully",
-        featuredStoriesList: paginatedList,
+        featuredStoriesList: formattedStoriesList,
         currentPage: page,
         limit: limit,
         skip: skip,
@@ -308,6 +405,10 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(async (req, 
                     ? await getFullS3Url(formattedVJMLinks.thumbnailImage)
                     : null;
 
+                    formattedVJMLinks.seoImage = formattedVJMLinks.seoImage
+                    ? await getFullS3Url(formattedVJMLinks.seoImage)
+                    : null;
+
 
                 if (type === "web") {
                     delete formattedVJMLinks.app;
@@ -371,6 +472,7 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
             createdAt: story?.createdAt,
             updatedAt: story?.updatedAt,
             thumbnailImage: story?.thumbnailImage ? await getFullS3Url(story.thumbnailImage) : '',
+            seoImage: story?.seoImage ? await getFullS3Url(story.seoImage) : '',
         };
 
         if (type === "web") {
@@ -410,6 +512,7 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(async (req, res, nex
             createdAt: pressRelease?.createdAt,
             updatedAt: pressRelease?.updatedAt,
             thumbnailImage: pressRelease?.thumbnailImage ? await getFullS3Url(pressRelease.thumbnailImage) : '',
+            seoImage: pressRelease?.seoImage ? await getFullS3Url(pressRelease.seoImage) : '',
         };
 
         if (type === "web") {

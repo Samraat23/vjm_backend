@@ -36,10 +36,12 @@ const createBookList = catchAsyncErrors(async (req, res, next) => {
     sequence,
     other_images,
     active,
+    customCode
   } = req.body;
 
   let deskImgURL;
   let mobImgURL;
+  let seoImgURL;
   let featuredImgURL;
   let thumbnailImgURL;
   if (req.files) {
@@ -48,6 +50,7 @@ const createBookList = catchAsyncErrors(async (req, res, next) => {
       mob_banner_image,
       featured_image,
       thumbnail_image,
+      seoImage,
       other_images,
     } = req.files;
     if (desk_banner_image) {
@@ -61,6 +64,9 @@ const createBookList = catchAsyncErrors(async (req, res, next) => {
     }
     if (featured_image) {
       featuredImgURL = featured_image[0]?.key;
+    }
+    if (seoImage) {
+      seoImgURL = seoImage[0]?.key;
     }
   }
 
@@ -86,6 +92,8 @@ const createBookList = catchAsyncErrors(async (req, res, next) => {
     metaTitle,
     metaDescription,
     metaKeywords,
+    customCode,
+    seoImage: seoImgURL,
     web: web ? JSON.parse(web) : undefined,
     app: app ? JSON.parse(app) : undefined,
     spiritual_book: spiritual_book ? JSON.parse(spiritual_book) : undefined,
@@ -159,6 +167,12 @@ const getAllBookList = catchAsyncErrors(async (req, res, next) => {
         publicationBook.featured_image
       );
     }
+
+    if (publicationBook.seoImage) {
+      publicationBook.seoImage = await getFullS3Url(
+        publicationBook.seoImage
+      );
+    }
   }
 
   res.status(200).json({
@@ -217,6 +231,12 @@ const getSingleBookList = catchAsyncErrors(async (req, res, next) => {
           existingBookList?.featured_image
         ))
       : existingBookList?.featured_image;
+
+      existingBookList.seoImage
+      ? (existingBookList.seoImage = await getFullS3Url(
+          existingBookList?.seoImage
+        ))
+      : existingBookList?.seoImage;
   }
 
   if (existingBookList?.other_images) {
@@ -259,6 +279,7 @@ const updateBookList = catchAsyncErrors(async (req, res, next) => {
     metaTitle,
     metaDescription,
     metaKeywords,
+    customCode,
     web,
     app,
     spiritual_book,
@@ -335,6 +356,7 @@ const updateBookList = catchAsyncErrors(async (req, res, next) => {
   if (metaTitle) existingBookList.metaTitle = metaTitle;
   if (metaDescription) existingBookList.metaDescription = metaDescription;
   if (metaKeywords) existingBookList.metaKeywords = metaKeywords;
+  if (customCode) existingBookList.customCode = customCode;
   if (tags) existingBookList.tags = tags;
   if (categories) existingBookList.categories = categories;
   if (sequence) existingBookList.sequence = sequence;
@@ -348,6 +370,7 @@ const updateBookList = catchAsyncErrors(async (req, res, next) => {
       desk_banner_image,
       mob_banner_image,
       featured_image,
+      seoImage
     } = req.files;
 
     if (thumbnail_image) {
@@ -361,6 +384,10 @@ const updateBookList = catchAsyncErrors(async (req, res, next) => {
     }
     if (featured_image) {
       existingBookList.featured_image = featured_image[0]?.key;
+    }
+
+    if (seoImage) {
+      existingBookList.seoImage = seoImage[0]?.key;
     }
   }
 
@@ -514,6 +541,12 @@ const getPublicationBookListForUser = catchAsyncErrors(
           wisdomBookData.featured_image
         );
       }
+
+      if (wisdomBookData.seoImage) {
+        wisdomBookData.seoImage = await getFullS3Url(
+          wisdomBookData.seoImage
+        );
+      }
     }
 
     //  Wisdom Book List End
@@ -660,6 +693,12 @@ const getSingleBookForUserBasedOnSlug = catchAsyncErrors(
             formattedData?.featured_image
           ))
         : formattedData?.featured_image;
+
+        formattedData.seoImage
+        ? (formattedData.seoImage = await getFullS3Url(
+            formattedData?.seoImage
+          ))
+        : formattedData?.seoImage;
       if (formattedData?.other_images) {
         let otherImagesArray = Array.isArray(formattedData.other_images)
           ? formattedData.other_images

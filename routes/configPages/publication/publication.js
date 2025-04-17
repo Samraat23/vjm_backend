@@ -11,7 +11,9 @@ const uploadFields = uploadAWS.fields([]);
 // Main Config Book Page Config Routes
 router
   .route("/create-or-update")
-  .post(uploadFields, createOrUpdatePublicationPageConfig);
+  .post(uploadAWS.fields([
+    { name: "seoImage", maxCount: 1 }
+  ]), createOrUpdatePublicationPageConfig);
 router.route("/get").get(getPublicationPageConfig);
 router.route("/user/get").get(getPublicationPageConfigForUser);
 
