@@ -188,10 +188,9 @@ const updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
     if (thumbnailImage) {
       existingPressRelease.thumbnailImage = thumbnailImage[0]?.key;
     }
-    if(seoImage){
-        existingPressRelease.seoImage = seoImage[0]?.key;
+    if (seoImage) {
+      existingPressRelease.seoImage = seoImage[0]?.key;
     }
-
   }
 
   // Save updated PressRelease
@@ -206,14 +205,11 @@ const updatePressReleaseList = catchAsyncErrors(async (req, res, next) => {
 
 const getAllPressReleaseListForUser = catchAsyncErrors(
   async (req, res, next) => {
-    const url = process.env.SERVER_URL;
     const type = req.query.type || "web";
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 4;
     const selectedLanguage = req.query.selectedLanguage || "en";
-
     const skip = (page - 1) * limit;
-
     const query = { active: true, [`${type}.active`]: true };
 
     const pressReleaseList = await PressReleaseModel.find(query)
@@ -224,15 +220,13 @@ const getAllPressReleaseListForUser = catchAsyncErrors(
     const totalCount = await PressReleaseModel.countDocuments(query);
 
     // Format response data
-    const formattedStoriesList = await Promise.all(
+    const formattedPressList = await Promise.all(
       pressReleaseList.map(async (story) => {
         const formattedData = {
           thumbnailImage: story?.thumbnailImage
             ? await getFullS3Url(story?.thumbnailImage)
             : "",
-            seoImage: story?.seoImage
-            ? await getFullS3Url(story?.seoImage)
-            : "",
+          seoImage: story?.seoImage ? await getFullS3Url(story?.seoImage) : "",
         };
 
         if (type === "web") {
@@ -268,7 +262,7 @@ const getAllPressReleaseListForUser = catchAsyncErrors(
       })
     );
 
-    const paginatedList = formattedStoriesList?.slice(skip, skip + limit);
+    const paginatedList = formattedPressList?.slice(skip, skip + limit);
 
     //VJM Links
     let latestVJMLinks = await PressReleaseModel.find({
@@ -287,20 +281,19 @@ const getAllPressReleaseListForUser = catchAsyncErrors(
             ? await getFullS3Url(formattedVJMLinks.thumbnailImage)
             : null;
 
-            formattedVJMLinks.seoImage = formattedVJMLinks.seoImage
+          formattedVJMLinks.seoImage = formattedVJMLinks.seoImage
             ? await getFullS3Url(formattedVJMLinks.seoImage)
             : null;
 
           if (type === "web") {
             delete formattedVJMLinks.app;
-
             formattedVJMLinks.title =
               formattedVJMLinks.web?.title?.[selectedLanguage] || "";
           }
 
           // Handle app-specific properties
           if (type === "app") {
-            delete formattedArticle.web;
+            delete formattedVJMLinks.web;
 
             formattedVJMLinks.title =
               formattedVJMLinks.title?.[selectedLanguage] || "";
@@ -320,7 +313,7 @@ const getAllPressReleaseListForUser = catchAsyncErrors(
       skip: skip,
       totalPage: Math.ceil(totalCount / limit),
       totalRelease: totalCount,
-      recentRelease: formattedStoriesList || [],
+      recentRelease: formattedPressList || [],
       vjmLinks: formatedVJMLinks || [],
     });
   }
@@ -406,7 +399,7 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(
 
           // Handle app-specific properties
           if (type === "app") {
-            delete formattedArticle.web;
+            delete formattedVJMLinks.web;
 
             formattedVJMLinks.title =
               formattedVJMLinks.title?.[selectedLanguage] || "";

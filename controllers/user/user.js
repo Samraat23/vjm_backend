@@ -227,9 +227,12 @@ const sendForgotPasswordOTP = catchAsyncErrors(async (req, res, next) => {
   if (!user) {
     return res.status(404).json({ success: false, message: "User not Found" });
   }
-  if(user.phone.includes('+91'))
-  {
-    return res.status(400).json({success:false, message:"Access is restricted for Indian users only. Please log in using OTP for verification."});
+  if (user.phone.includes("+91")) {
+    return res.status(400).json({
+      success: false,
+      message:
+        "Access is restricted for Indian users only. Please log in using OTP for verification.",
+    });
   }
 
   user.otp = "1234";
@@ -248,7 +251,6 @@ const resetPassword = catchAsyncErrors(async (req, res, next) => {
   const { token } = req.params;
   const { password, confirmPassword } = req.body;
 
-
   if (!password || !confirmPassword) {
     return res
       .status(400)
@@ -264,7 +266,6 @@ const resetPassword = catchAsyncErrors(async (req, res, next) => {
 
   // Hash the provided token to compare with stored hashed token
   const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
-
 
   // Find user by hashed token and check expiry time
   const user = await User.findOne({
@@ -339,6 +340,82 @@ const googleLogin = catchAsyncErrors(async (req, res, next) => {
   sendUserToken(user, 200, res);
 });
 
+// Controller to check User for Mobile Application
+
+// Check the exists of User with Email
+const checkUserExists = catchAsyncErrors(async (req, res, next) => {
+  const { email } = req.body;
+  let existingUser;
+
+  if (!email || (email && email.trim() === "")) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Email is Required" });
+  }
+
+  if (email && email.trim() !== "") {
+    existingUser = await User.findOne({ email });
+  }
+
+  console.log("existingUser", existingUser);
+
+  if (existingUser) {
+    sendUserToken(existingUser, 200, res, "User is Found Successfully");
+  } else {
+    return res
+      .status(404)
+      .json({ success: false, message: "User doesn't Exists or Found" });
+  }
+});
+
+// Social Google Registration for the Application
+const googleSocailRegistration = catchAsyncErrors(async (req, res, next) => {
+  const { name, email, googleId, picture, email_verified } = req.body;
+
+  if (!name) {
+    return next(new ErrorHandler("Name is Required"), 400);
+  }
+  if (!email) {
+    return next(new ErrorHandler("Email is Required"), 400);
+  }
+  if (!googleId) {
+    return next(new ErrorHandler("GoogleId is Required"), 400);
+  }
+  if (!picture) {
+    return next(new ErrorHandler("Picture is Required"), 400);
+  }
+  if (email_verified === undefined || email_verified === null) {
+    return next(new ErrorHandler("Email_Verified is Required", 400));
+  }
+
+  if (email_verified === false) {
+    return next(new ErrorHandler("User is not verified", 401));
+  }
+
+  let existingUser = await User.findOne({ email: email });
+  if (existingUser) {
+    return next(
+      new ErrorHandler("A User is Already Register with this Email ID")
+    );
+  }
+
+  let user;
+  if (!existingUser) {
+    // Create a new user without requiring a phone
+    user = await User.create({
+      name: name || "Unknown User",
+      email: email,
+      image: picture,
+      googleId: googleId,
+      phone: null,
+      isVerified: email_verified,
+    });
+  }
+
+  // Send token response
+  sendUserToken(user, 200, res);
+});
+
 module.exports = {
   registerUser,
   getUserDetails,
@@ -347,4 +424,6 @@ module.exports = {
   sendForgotPasswordOTP,
   resetPassword,
   googleLogin,
+  checkUserExists,
+  googleSocailRegistration,
 };
