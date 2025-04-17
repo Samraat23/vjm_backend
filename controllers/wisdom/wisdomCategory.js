@@ -240,19 +240,27 @@ const getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
   let wisdomCategoryList = await WisdomCategory.find(query);
   const totalCount = await WisdomCategory.countDocuments(query);
 
+  console.log("ljkasdvnkjlsndfvjn",wisdomCategoryList )
+
   if (!wisdomCategoryList || wisdomCategoryList.length === 0) {
     return next(new ErrorHandler("No Wisdom Categories found.", 400));
   }
 
   const formattedWisdomCategoryList = await Promise.all(wisdomCategoryList.map(async (wisdomCategory) => {
+
+
+    console.log("adcjknskdj",wisdomCategory)
     const localizedData = wisdomCategory[type]
       ? {
         title: wisdomCategory[type].title?.[selectedLanguage] || "",
         description: wisdomCategory[type].description?.[selectedLanguage] || "",
         shortDescription: wisdomCategory[type].shortDescription?.[selectedLanguage] || "",
+        bottomDescription: wisdomCategory[type].bottomDescription?.[selectedLanguage] || "",
         active: wisdomCategory[type]?.active || false,
       }
       : {};
+
+      console.log("localizedDatalocalizedData",localizedData)
 
     const { app, web, ...rest } = wisdomCategory._doc;
     return {
@@ -275,6 +283,9 @@ const getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
         : "",
     };
   }));
+
+
+  console.log("formattedWisdomCategoryListformattedWisdomCategoryList",formattedWisdomCategoryList)
 
   res.status(200).json({
     success: true,

@@ -810,7 +810,7 @@ const getAllWisdomPodcastAlbumList = catchAsyncErrors(
                 "";
               formattedData.web.general_prayer.shortDescription =
                 wisdomData.web.general_prayer.shortDescription?.[
-                  selectedLanguage
+                selectedLanguage
                 ] || "";
             }
             if (wisdomData.web.quotes.text) {
@@ -846,7 +846,7 @@ const getAllWisdomPodcastAlbumList = catchAsyncErrors(
                 "";
               formattedData.app.general_prayer.shortDescription =
                 wisdomData.app.general_prayer.shortDescription?.[
-                  selectedLanguage
+                selectedLanguage
                 ] || "";
             }
             if (wisdomData.app.quotes.text) {
@@ -981,24 +981,29 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
       // Format category data based on type
       const formattedCategory = { ...existingCategory._doc };
       if (type === "web") {
-        delete formattedCategory.app;
-        if (formattedCategory.web) {
-          formattedCategory.web.title =
-            formattedCategory.web.title?.[selectedLanguage] || "";
-          formattedCategory.web.description =
-            formattedCategory.web.description?.[selectedLanguage] || "";
-          formattedCategory.web.shortDescription =
-            formattedCategory.web.shortDescription?.[selectedLanguage] || "";
+        delete formattedData.app;
+        if (formattedData?.web) {
+          formattedData.web.title =
+            formattedData?.web?.title?.[selectedLanguage];
+          formattedData.web.description =
+            formattedData?.web?.description?.[selectedLanguage];
+          formattedData.web.shortDescription =
+            formattedData?.web?.shortDescription?.[selectedLanguage];
+          formattedData.web.bottomDescription =
+            formattedData?.web?.bottomDescription?.[selectedLanguage];
         }
-      } else if (type === "app") {
-        delete formattedCategory.web;
-        if (formattedCategory.app) {
-          formattedCategory.app.title =
-            formattedCategory.app.title?.[selectedLanguage] || "";
-          formattedCategory.app.description =
-            formattedCategory.app.description?.[selectedLanguage] || "";
-          formattedCategory.app.shortDescription =
-            formattedCategory.app.shortDescription?.[selectedLanguage] || "";
+      }
+      if (type === "app") {
+        delete formattedData.web;
+        if (formattedData?.app) {
+          formattedData.app.title =
+            formattedData?.app?.title?.[selectedLanguage];
+          formattedData.app.description =
+            formattedData?.app?.description?.[selectedLanguage];
+          formattedData.app.shortDescription =
+            formattedData?.app?.shortDescription?.[selectedLanguage];
+          formattedData.web.bottomDescription =
+            formattedData?.web?.bottomDescription?.[selectedLanguage];
         }
       }
 
@@ -1096,20 +1101,18 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
       // Format wisdom list data based on type
       const formattedWisdomList = { ...existingWisdomList };
       if (type === "web") {
-        delete formattedWisdomList.app;
-        if (formattedWisdomList.web) {
-          if (formattedWisdomList.web.general_prayer) {
-            formattedWisdomList.web.general_prayer.title =
-              formattedWisdomList.web.general_prayer.title?.[
-                selectedLanguage
+        delete formattedData.app;
+        if (formattedData.web) {
+          if (formattedData.web.general_prayer) {
+            formattedData.web.general_prayer.title =
+              formattedData.web.general_prayer.title?.[selectedLanguage] || "";
+            formattedData.web.general_prayer.description =
+              formattedData.web.general_prayer.description?.[
+              selectedLanguage
               ] || "";
-            formattedWisdomList.web.general_prayer.description =
-              formattedWisdomList.web.general_prayer.description?.[
-                selectedLanguage
-              ] || "";
-            formattedWisdomList.web.general_prayer.shortDescription =
-              formattedWisdomList.web.general_prayer.shortDescription?.[
-                selectedLanguage
+            formattedData.web.general_prayer.shortDescription =
+              formattedData.web.general_prayer.shortDescription?.[
+              selectedLanguage
               ] || "";
           }
           if (formattedWisdomList.web.quotes) {
@@ -1128,21 +1131,20 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
               ] || "";
           }
         }
-      } else if (type === "app") {
-        delete formattedWisdomList.web;
-        if (formattedWisdomList.app) {
-          if (formattedWisdomList.app.general_prayer) {
-            formattedWisdomList.app.general_prayer.title =
-              formattedWisdomList.app.general_prayer.title?.[
-                selectedLanguage
+      }
+      if (type === "app") {
+        delete formattedData.web;
+        if (formattedData.app) {
+          if (formattedData.app.general_prayer) {
+            formattedData.app.general_prayer.title =
+              formattedData.app.general_prayer.title?.[selectedLanguage] || "";
+            formattedData.app.general_prayer.description =
+              formattedData.app.general_prayer.description?.[
+              selectedLanguage
               ] || "";
-            formattedWisdomList.app.general_prayer.description =
-              formattedWisdomList.app.general_prayer.description?.[
-                selectedLanguage
-              ] || "";
-            formattedWisdomList.app.general_prayer.shortDescription =
-              formattedWisdomList.app.general_prayer.shortDescription?.[
-                selectedLanguage
+            formattedData.app.general_prayer.shortDescription =
+              formattedData.app.general_prayer.shortDescription?.[
+              selectedLanguage
               ] || "";
           }
           if (formattedWisdomList.app.quotes) {
