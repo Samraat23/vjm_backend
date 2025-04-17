@@ -18,6 +18,7 @@ const {
 const PoojaCategoryModel = require("../../../models/yugrishiPoojaCenter/category");
 const { PoojaListModel } = require("../../../models/yugrishiPoojaCenter/list");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const list = require("../../../models/yugrishiPoojaCenter/list");
 
 // Main page controller
 const createOrUpdateMainPageConfig = catchAsyncErrors(
@@ -108,7 +109,7 @@ const getMainPageConfig = catchAsyncErrors(async (req, res, next) => {
 
     if (mainPage.seoImage) {
       mainPage.seoImage = await getFullS3Url(mainPage.seoImage);
-        }
+    }
   }
 
   res.status(200).json({
@@ -133,13 +134,12 @@ const getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
 
   // Format the response with Dynamic SelectedLanguage selection
   const formattedData = {
-    meta: {
-      title: mainPage?.metaTitle,
-      description: mainPage?.metaDescription,
-      keyword: mainPage?.metaKeyword,
-      customCode: mainPage?.customCode,
-      seoImage: mainPage?.seoImage
-    },
+    metaTitle: mainPage?.metaTitle,
+    metaDescription: mainPage?.metaDescription,
+    metaKeyword: mainPage?.metaKeyword,
+    customCode: mainPage?.customCode,
+    seoImage: mainPage?.seoImage,
+
     overviewSection: {
       title: mainPage.web.overviewSection.title?.[selectedLanguage],
       shortDescription:
@@ -392,8 +392,15 @@ const getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
 // List page controller
 const createOrUpdateListPageConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, customCode, bannerStatus, web, app } =
-      req.body;
+    let {
+      metaTitle,
+      metaDescription,
+      metaKeyword,
+      customCode,
+      bannerStatus,
+      web,
+      app,
+    } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -495,7 +502,7 @@ const getListPageConfig = catchAsyncErrors(async (req, res, next) => {
 
   if (listPage.seoImage) {
     listPage.seoImage = await getFullS3Url(listPage.seoImage);
-      }
+  }
 
   res.status(200).json({
     success: true,
@@ -525,9 +532,9 @@ const getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
     ? await getFullS3Url(listPage.web.web_images.mob_banner_image)
     : null;
 
-    const seoImage = listPage.seoImage
-          ? await getFullS3Url(listPage.seoImage)
-          : null;
+  const seoImage = listPage.seoImage
+    ? await getFullS3Url(listPage.seoImage)
+    : null;
 
   let advertisement_image = "";
   let advertisement_link = "";
@@ -549,11 +556,13 @@ const getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
 
   if (type === "web") {
     formattedData = {
-      meta: {
-        title: listPage.metaTitle,
-        description: listPage.metaDescription,
-        keyword: listPage.metaKeyword,
-      },
+   
+        metaTitle: listPage.metaTitle,
+        metaDescription: listPage.metaDescription,
+        metaKeyword: listPage.metaKeyword,
+        customCode: listPage.customCode,
+        seoImage: seoImage,
+    
       web: {
         desk: {
           title: listPage.web.desk.title?.[language],

@@ -189,13 +189,13 @@ const getPublicationEbookConfigForUser = catchAsyncErrors(
 
     // Return formatted data
     const formattedData = {
-      meta: {
-        metatitle: publicationEbook.metaTitle || "",
-        metadescription: publicationEbook.metaDescription || "",
-        metakeyword: publicationEbook.metaKeyword || "",
+     
+      metaTitle: publicationEbook.metaTitle || "",
+      metaDescription: publicationEbook.metaDescription || "",
+      metaKeyword: publicationEbook.metaKeyword || "",
         customCode: publicationEbook.customCode || "",
         seoImage: seoImage,
-      },
+   
       web: {
         desk: {
           title: getLangValue(publicationEbook.web?.desk?.title),

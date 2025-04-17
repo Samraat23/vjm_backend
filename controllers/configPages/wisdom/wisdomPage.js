@@ -151,6 +151,10 @@ const getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
     ?  await getFullS3Url(wisdomPage.app.app_images.app_banner_image)
     : null;
 
+    const seoImageURL = wisdomPage.seoImage
+    ?  await getFullS3Url(wisdomPage.seoImage)
+    : null;
+
   // Format the response based on type
   let formattedData = {};
 
@@ -161,6 +165,8 @@ const getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
         title: wisdomPage.metaTitle,
         description: wisdomPage.metaDescription,
         keyword: wisdomPage.metaKeyword,
+        customCode: wisdomPage.customCode,
+        seoImage: seoImageURL
 
       },
       web: {

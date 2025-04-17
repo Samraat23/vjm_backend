@@ -114,13 +114,13 @@ const getLoginPageForUser = catchAsyncErrors(async (req, res, next) => {
 
 
   const formattedData = {
-    meta: {
-      metatitle: loginPage.metaTitle,
-      metadescription: loginPage.metaDescription,
-      metakeyword: loginPage.metaKeyword,
+ 
+      metaTitle: loginPage.metaTitle,
+      metaDescription: loginPage.metaDescription,
+      metaKeyword: loginPage.metaKeyword,
       customCode: loginPage.customCode,
-      seoImage: seoImage
-    },
+      seoImage: seoImage,
+
     logoImage,
     web: {
       title: loginPage.web.title[language],

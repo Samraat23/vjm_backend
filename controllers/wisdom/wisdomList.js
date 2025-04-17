@@ -979,7 +979,8 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
         : null;
 
       // Format category data based on type
-      const formattedCategory = { ...existingCategory._doc };
+      const formattedData = { ...existingCategory._doc };
+      console.log("format",formattedData);
       if (type === "web") {
         delete formattedData.app;
         if (formattedData?.web) {
@@ -1007,7 +1008,7 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
         }
       }
 
-      response = formattedCategory;
+      response = formattedData;
     } else {
       // Check if the slug belongs to a wisdom list
       const existingWisdomList = await WisdomList.findOne({
@@ -1099,7 +1100,7 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
       }
 
       // Format wisdom list data based on type
-      const formattedWisdomList = { ...existingWisdomList };
+      const formattedData = { ...existingWisdomList };
       if (type === "web") {
         delete formattedData.app;
         if (formattedData.web) {
@@ -1115,18 +1116,18 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
               selectedLanguage
               ] || "";
           }
-          if (formattedWisdomList.web.quotes) {
-            formattedWisdomList.web.quotes.text.by =
-              formattedWisdomList.web.quotes.text.by?.[selectedLanguage] || "";
-            formattedWisdomList.web.quotes.text.quote =
-              formattedWisdomList.web.quotes.text.quote?.[selectedLanguage] ||
+          if (formattedData.web.quotes) {
+            formattedData.web.quotes.text.by =
+            formattedData.web.quotes.text.by?.[selectedLanguage] || "";
+            formattedData.web.quotes.text.quote =
+            formattedData.web.quotes.text.quote?.[selectedLanguage] ||
               "";
           }
-          if (formattedWisdomList.web.jaago) {
-            formattedWisdomList.web.jaago.title =
-              formattedWisdomList.web.jaago.title?.[selectedLanguage] || "";
-            formattedWisdomList.web.jaago.shortDescription =
-              formattedWisdomList.web.jaago.shortDescription?.[
+          if (formattedData.web.jaago) {
+            formattedData.web.jaago.title =
+            formattedData.web.jaago.title?.[selectedLanguage] || "";
+            formattedData.web.jaago.shortDescription =
+            formattedData.web.jaago.shortDescription?.[
                 selectedLanguage
               ] || "";
           }
@@ -1147,25 +1148,25 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
               selectedLanguage
               ] || "";
           }
-          if (formattedWisdomList.app.quotes) {
-            formattedWisdomList.app.quotes.text.by =
-              formattedWisdomList.app.quotes.text.by?.[selectedLanguage] || "";
-            formattedWisdomList.app.quotes.text.quote =
-              formattedWisdomList.app.quotes.text.quote?.[selectedLanguage] ||
+          if (formattedData.app.quotes) {
+            formattedData.app.quotes.text.by =
+            formattedData.app.quotes.text.by?.[selectedLanguage] || "";
+            formattedData.app.quotes.text.quote =
+            formattedData.app.quotes.text.quote?.[selectedLanguage] ||
               "";
           }
-          if (formattedWisdomList.app.jaago) {
-            formattedWisdomList.app.jaago.title =
-              formattedWisdomList.app.jaago.title?.[selectedLanguage] || "";
-            formattedWisdomList.app.jaago.shortDescription =
-              formattedWisdomList.app.jaago.shortDescription?.[
+          if (formattedData.app.jaago) {
+            formattedData.app.jaago.title =
+            formattedData.app.jaago.title?.[selectedLanguage] || "";
+            formattedWformattedDataisdomList.app.jaago.shortDescription =
+            formattedData.app.jaago.shortDescription?.[
                 selectedLanguage
               ] || "";
           }
         }
       }
 
-      response = formattedWisdomList;
+      response = formattedData;
     }
 
     res.status(200).json({

@@ -189,13 +189,12 @@ const getPublicationSpiritualConfigForUser = catchAsyncErrors(async (req, res, n
                       ? await getFullS3Url(publicationSpiritual.seoImage)
                       : null;
   const formattedData = {
-    meta: {
-      metatitle: publicationSpiritual.metaTitle || "",
-      metadescription: publicationSpiritual.metaDescription || "",
-      metakeyword: publicationSpiritual.metaKeyword || "",
+   
+      metaTitle: publicationSpiritual.metaTitle || "",
+      metaDescription: publicationSpiritual.metaDescription || "",
+      metaKeyword: publicationSpiritual.metaKeyword || "",
       customCode: publicationSpiritual.customCode || "",
         seoImage: seoImage,
-    },
     web: {
       desk: {
         title: getLangValue(publicationSpiritual.web?.desk?.title),

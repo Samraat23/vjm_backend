@@ -139,6 +139,10 @@ const getWisdomPodcastPageConfigForUser = catchAsyncErrors(
     const appBannerImage = wisdomPodcastPage.app.app_images?.app_banner_image
       ? await getFullS3Url(wisdomPodcastPage.app.app_images.app_banner_image)
       : null;
+
+      const seoImageUrl = wisdomPodcastPage.seoImage
+      ? await getFullS3Url(wisdomPodcastPage.seoImage)
+      : null;
     let advertisement_image = "";
     let advertisement_link = "";
   
@@ -153,11 +157,12 @@ const getWisdomPodcastPageConfigForUser = catchAsyncErrors(
 
     // Construct a simplified and selectedLanguage-specific response
     const formattedData = {
-      meta: {
-        title: wisdomPodcastPage.metaTitle,
-        description: wisdomPodcastPage.metaDescription,
-        keyword: wisdomPodcastPage.metaKeyword,
-      },
+        metaTitle: wisdomPodcastPage.metaTitle,
+        metaDescription: wisdomPodcastPage.metaDescription,
+        metaKeyword: wisdomPodcastPage.metaKeyword,
+        customCode: wisdomPodcastPage.customCode,
+        seoImage: seoImageUrl,
+     
       web: {
         desk: {
           title: wisdomPodcastPage.web.desk.title[selectedLanguage],

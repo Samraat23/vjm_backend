@@ -221,13 +221,12 @@ const getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(
             : null;
 
     const formattedData = {
-      meta: {
-        metatitle: publicationJeevanSanchetna.metaTitle || "",
-        metadescription: publicationJeevanSanchetna.metaDescription || "",
-        metakeyword: publicationJeevanSanchetna.metaKeyword || "",
+  
+      metaTitle: publicationJeevanSanchetna.metaTitle || "",
+      metaDescription: publicationJeevanSanchetna.metaDescription || "",
+      metaKeyword: publicationJeevanSanchetna.metaKeyword || "",
         customCode: publicationJeevanSanchetna.customCode || "",
         seoImage: seoImage,
-      },
       web: {
         desk: {
           title: getLangValue(publicationJeevanSanchetna.web?.desk?.title),

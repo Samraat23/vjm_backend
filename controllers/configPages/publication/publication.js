@@ -222,13 +222,13 @@ const getPublicationPageConfigForUser = catchAsyncErrors(
 
     // Format the response with dynamic language selection
     const formattedData = {
-      meta: {
-        title: publicationPage.metaTitle,
-        description: publicationPage.metaDescription,
-        keyword: publicationPage.metaKeyword,
+
+        metaTitle: publicationPage.metaTitle,
+        metaDescription: publicationPage.metaDescription,
+        metaKeyword: publicationPage.metaKeyword,
         customCode: publicationPage.customCode || "",
         seoImage: seoImage,
-      },
+        
       web: {
         desk: {
           title: publicationPage.web.desk.title?.[language],
