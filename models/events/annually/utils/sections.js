@@ -31,6 +31,7 @@ const designStateSchema = new mongoose.Schema(
     heading3: { type: Boolean, default: false },
     faq1: { type: Boolean, default: false },
     faq2: { type: Boolean, default: false },
+    donation: { type: Boolean, default: false },
     overview: { type: Boolean, default: false },
   },
   { _id: false }
@@ -62,12 +63,12 @@ const buttonConfigSchema = new mongoose.Schema(
       default: "left",
     },
     buttonLabelColor: {
-      type:String,
-      default:"#000000"
+      type: String,
+      default: "#000000"
     },
     buttonBgColor: {
-      type:String,
-      default:"#000000"
+      type: String,
+      default: "#000000"
     },
     buttonLogoImage: { type: String },
     buttonLabel: languageSchema,
@@ -273,12 +274,12 @@ const design7Schema = new mongoose.Schema(
           default: "right",
         },
         buttonLabelColor: {
-          type:String,
-          default:"#000000"
+          type: String,
+          default: "#000000"
         },
         buttonBgColor: {
-          type:String,
-          default:"#000000"
+          type: String,
+          default: "#000000"
         },
         buttonLogoImage: String,
         buttonLabel: languageSchema,
@@ -494,12 +495,12 @@ const design15Schema = new mongoose.Schema(
         enum: ["left", "right", "center"],
       },
       buttonLabelColor: {
-        type:String,
-        default:"#000000"
+        type: String,
+        default: "#000000"
       },
       buttonBgColor: {
-        type:String,
-        default:"#000000"
+        type: String,
+        default: "#000000"
       },
       buttonLogoImage: String,
       buttonLabel: languageSchema,
@@ -533,12 +534,12 @@ const design16Schema = new mongoose.Schema(
         enum: ["left", "right", "center"],
       },
       buttonLabelColor: {
-        type:String,
-        default:"#000000"
+        type: String,
+        default: "#000000"
       },
       buttonBgColor: {
-        type:String,
-        default:"#000000"
+        type: String,
+        default: "#000000"
       },
       buttonLabel: languageSchema,
     },
@@ -595,12 +596,12 @@ const design18Schema = new mongoose.Schema(
         enum: ["left", "right", "center"],
       },
       buttonLabelColor: {
-        type:String,
-        default:"#000000"
+        type: String,
+        default: "#000000"
       },
       buttonBgColor: {
-        type:String,
-        default:"#000000"
+        type: String,
+        default: "#000000"
       },
       buttonLabel: languageSchema,
     },
@@ -620,6 +621,50 @@ const design19Schema = new mongoose.Schema(
       backgroundImage: String,
     },
     cardSection: [cardDetailWithLocationSchema],
+  },
+  { _id: false }
+);
+
+//Design 20
+const design20Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      color: String,
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+    headingSection: {
+      title: languageSchema,
+      belowImage: String,
+    },
+    detailSection: [
+      {
+        cardImage: String,
+        buttonActive: {
+          type: Boolean,
+          default: false,
+        },
+        buttonLink: String,
+        buttonAlignment: {
+          type: String,
+          enum: ["left", "right", "center"],
+        },
+        buttonLabelColor: {
+          type: String,
+          default: "#000000"
+        },
+        buttonBgColor: {
+          type: String,
+          default: "#000000"
+        },
+        buttonLabel: languageSchema,
+        title: languageSchema,
+        description: languageSchema,
+      }
+    ],
   },
   { _id: false }
 );
@@ -662,12 +707,12 @@ const design22Schema = new mongoose.Schema(
         enum: ["left", "right", "center"],
       },
       buttonLabelColor: {
-        type:String,
-        default:"#000000"
+        type: String,
+        default: "#000000"
       },
       buttonBgColor: {
-        type:String,
-        default:"#000000"
+        type: String,
+        default: "#000000"
       },
       buttonLabel: languageSchema,
     },
@@ -770,6 +815,22 @@ const faq2Schema = new mongoose.Schema(
   { _id: false }
 );
 
+
+//Donation Schema
+const donationSchema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+    },
+  },
+  { _id: false }
+);
+
+
 //Overview Schema
 const overviewSchema = new mongoose.Schema(
   {
@@ -823,6 +884,7 @@ const EventSectionSchema = new mongoose.Schema(
     design17: design17Schema,
     design18: design18Schema,
     design19: design19Schema,
+    design20: design20Schema,
     design21: design21Schema,
     design22: design22Schema,
     heading1: heading1Schema,
@@ -830,6 +892,7 @@ const EventSectionSchema = new mongoose.Schema(
     heading3: heading3Schema,
     faq1: faq1Schema,
     faq2: faq2Schema,
+    donation: donationSchema,
     overview: overviewSchema,
   },
   { timestamps: true }
