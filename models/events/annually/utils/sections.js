@@ -64,11 +64,11 @@ const buttonConfigSchema = new mongoose.Schema(
     },
     buttonLabelColor: {
       type: String,
-      default: "#000000"
+      default: "#000000",
     },
     buttonBgColor: {
       type: String,
-      default: "#000000"
+      default: "#000000",
     },
     buttonLogoImage: { type: String },
     buttonLabel: languageSchema,
@@ -275,13 +275,12 @@ const design7Schema = new mongoose.Schema(
         },
         buttonLabelColor: {
           type: String,
-          default: "#000000"
+          default: "#000000",
         },
         buttonBgColor: {
           type: String,
-          default: "#000000"
+          default: "#000000",
         },
-        buttonLogoImage: String,
         buttonLabel: languageSchema,
         title: languageSchema,
         description: languageSchema,
@@ -496,11 +495,11 @@ const design15Schema = new mongoose.Schema(
       },
       buttonLabelColor: {
         type: String,
-        default: "#000000"
+        default: "#000000",
       },
       buttonBgColor: {
         type: String,
-        default: "#000000"
+        default: "#000000",
       },
       buttonLogoImage: String,
       buttonLabel: languageSchema,
@@ -535,11 +534,11 @@ const design16Schema = new mongoose.Schema(
       },
       buttonLabelColor: {
         type: String,
-        default: "#000000"
+        default: "#000000",
       },
       buttonBgColor: {
         type: String,
-        default: "#000000"
+        default: "#000000",
       },
       buttonLabel: languageSchema,
     },
@@ -597,11 +596,11 @@ const design18Schema = new mongoose.Schema(
       },
       buttonLabelColor: {
         type: String,
-        default: "#000000"
+        default: "#000000",
       },
       buttonBgColor: {
         type: String,
-        default: "#000000"
+        default: "#000000",
       },
       buttonLabel: languageSchema,
     },
@@ -654,16 +653,16 @@ const design20Schema = new mongoose.Schema(
         },
         buttonLabelColor: {
           type: String,
-          default: "#000000"
+          default: "#000000",
         },
         buttonBgColor: {
           type: String,
-          default: "#000000"
+          default: "#000000",
         },
         buttonLabel: languageSchema,
         title: languageSchema,
         description: languageSchema,
-      }
+      },
     ],
   },
   { _id: false }
@@ -708,11 +707,11 @@ const design22Schema = new mongoose.Schema(
       },
       buttonLabelColor: {
         type: String,
-        default: "#000000"
+        default: "#000000",
       },
       buttonBgColor: {
         type: String,
-        default: "#000000"
+        default: "#000000",
       },
       buttonLabel: languageSchema,
     },
@@ -815,7 +814,6 @@ const faq2Schema = new mongoose.Schema(
   { _id: false }
 );
 
-
 //Donation Schema
 const donationSchema = new mongoose.Schema(
   {
@@ -829,7 +827,6 @@ const donationSchema = new mongoose.Schema(
   },
   { _id: false }
 );
-
 
 //Overview Schema
 const overviewSchema = new mongoose.Schema(
