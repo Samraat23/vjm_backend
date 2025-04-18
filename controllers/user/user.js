@@ -363,7 +363,7 @@ const checkUserExists = catchAsyncErrors(async (req, res, next) => {
     sendUserToken(existingUser, 200, res, "User is Found Successfully");
   } else {
     return res
-      .status(404)
+      .status(200)
       .json({ success: false, message: "User doesn't Exists or Found" });
   }
 });

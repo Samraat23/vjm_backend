@@ -26,8 +26,7 @@ const userSchema = new mongoose.Schema(
     email: {
       type: String,
       unique: true,
-      index: true,
-      default: undefined,
+      sparse: true,
       validate: [validator.isEmail, "Please Enter a Vaild Email"],
     },
     image: {
