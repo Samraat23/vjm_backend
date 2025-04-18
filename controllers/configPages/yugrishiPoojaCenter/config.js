@@ -132,13 +132,17 @@ const getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   let purnimaList = [];
   const mainPage = await MainPageConfigModel.findOne({});
 
+  const seoImageURL = mainPage.seoImage
+    ? await getFullS3Url(mainPage.seoImage)
+    : null;
+
   // Format the response with Dynamic SelectedLanguage selection
   const formattedData = {
     metaTitle: mainPage?.metaTitle,
     metaDescription: mainPage?.metaDescription,
     metaKeyword: mainPage?.metaKeyword,
     customCode: mainPage?.customCode,
-    seoImage: mainPage?.seoImage,
+    seoImage: seoImageURL,
 
     overviewSection: {
       title: mainPage.web.overviewSection.title?.[selectedLanguage],
@@ -532,7 +536,7 @@ const getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
     ? await getFullS3Url(listPage.web.web_images.mob_banner_image)
     : null;
 
-  const seoImage = listPage.seoImage
+  const seoImageURL = listPage.seoImage
     ? await getFullS3Url(listPage.seoImage)
     : null;
 
@@ -561,7 +565,7 @@ const getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
         metaDescription: listPage.metaDescription,
         metaKeyword: listPage.metaKeyword,
         customCode: listPage.customCode,
-        seoImage: seoImage,
+        seoImage: seoImageURL,
     
       web: {
         desk: {
