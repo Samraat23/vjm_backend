@@ -245,9 +245,12 @@ const getAllPressReleaseListForUser = catchAsyncErrors(
             };
           }
         } else if (type === "app") {
-          formattedData.name = story?.name;
-          formattedData.mrp = story?.mrp;
-          formattedData.selling_price = story?.selling_price;
+          formattedData.title = story?.title;
+          formattedData.slug = story?.slug;
+          formattedData.metaTitle = story?.metaTitle;
+          formattedData.metaDescription = story?.metaDescription;
+          formattedData.metaKeyword = story?.metaKeyword;
+          formattedData.readMore = story?.readMore;
           if (story?.app?.active) {
             formattedData.app = {
               title: story.app.title?.[selectedLanguage] || "",
@@ -346,7 +349,9 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(
         metaTitle: existingPressRelease?.metaTitle,
         metaDescription: existingPressRelease?.metaDescription,
         customCode: existingPressRelease?.customCode,
-        seoImage: existingPressRelease?.seoImage ? await getFullS3Url(existingPressRelease?.seoImage) : "",
+        seoImage: existingPressRelease?.seoImage
+          ? await getFullS3Url(existingPressRelease?.seoImage)
+          : "",
         createdAt: existingPressRelease?.createdAt,
         metaKeyword: existingPressRelease?.metaKeyword,
         title: existingPressRelease?.web?.title?.[selectedLanguage] || "",
@@ -360,16 +365,19 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(
         thumbnailImage: existingPressRelease?.thumbnailImage
           ? await getFullS3Url(existingPressRelease?.thumbnailImage)
           : "",
-        name: existingPressRelease?.name,
-        mrp: existingPressRelease?.mrp,
-        selling_price: existingPressRelease?.selling_price,
-        app: {
-          title: existingPressRelease.app.title?.[selectedLanguage] || "",
-          description:
-            existingPressRelease.app.description?.[selectedLanguage] || "",
-          shortDescription:
-            existingPressRelease.app.shortDescription?.[selectedLanguage] || "",
-        },
+        metaTitle: existingPressRelease?.metaTitle,
+        metaDescription: existingPressRelease?.metaDescription,
+        customCode: existingPressRelease?.customCode,
+        seoImage: existingPressRelease?.seoImage
+          ? await getFullS3Url(existingPressRelease?.seoImage)
+          : "",
+        createdAt: existingPressRelease?.createdAt,
+        metaKeyword: existingPressRelease?.metaKeyword,
+        title: existingPressRelease?.app?.title?.[selectedLanguage] || "",
+        shortDescription:
+          existingPressRelease?.app?.shortDescription?.[selectedLanguage] || "",
+        description:
+          existingPressRelease?.app?.description?.[selectedLanguage] || "",
       };
     }
 
@@ -377,39 +385,36 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(
     let latestVJMLinks = await PressReleaseModel.find({
       active: true,
       [`${type}.active`]: true,
+      _id: { $ne: existingPressRelease._id },
     })
       .sort({ createdAt: -1 })
       .limit(3);
 
-    if (latestVJMLinks.length > 0) {
-      formatedVJMLinks = await Promise.all(
-        latestVJMLinks.map(async (latestLinks) => {
-          let formattedVJMLinks = { ...latestLinks._doc };
-
-          formattedVJMLinks.thumbnailImage = formattedVJMLinks.thumbnailImage
-            ? await getFullS3Url(formattedVJMLinks.thumbnailImage)
-            : null;
-
-          if (type === "web") {
-            delete formattedVJMLinks.app;
-
-            formattedVJMLinks.title =
-              formattedVJMLinks.web?.title?.[selectedLanguage] || "";
-          }
-
-          // Handle app-specific properties
-          if (type === "app") {
-            delete formattedVJMLinks.web;
-
-            formattedVJMLinks.title =
-              formattedVJMLinks.title?.[selectedLanguage] || "";
-          }
-
-          return formattedVJMLinks;
-        })
-      );
-    }
-
+      if (latestVJMLinks.length > 0) {
+        formatedVJMLinks = await Promise.all(
+          latestVJMLinks.map(async (item) => {
+            const formatted = {
+              slug: item.slug || "", // ✅ Include slug
+            };
+      
+            // Set title based on type and selectedLanguage
+            if (type === "web" && item.web?.title?.[selectedLanguage]) {
+              formatted.title = item.web.title[selectedLanguage];
+            } else if (type === "app" && item.app?.title?.[selectedLanguage]) {
+              formatted.title = item.app.title[selectedLanguage];
+            } else {
+              formatted.title = "";
+            }
+      
+            // Set thumbnailImage URL (if exists)
+            formatted.thumbnailImage = item.thumbnailImage
+              ? await getFullS3Url(item.thumbnailImage)
+              : null;
+      
+            return formatted;
+          })
+        );
+      }
     res.status(200).json({
       success: true,
       message: "News press Release is Fetched Successfully",
