@@ -317,22 +317,11 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   };
 
   // Normalize & clean all sections
-  normalizeOverviewList(design1);
-  normalizeOverviewList(design2);
-  normalizeOverviewList(design3);
   normalizeMultiLogoSection(design3);
-  normalizeOverviewList(design4);
-  normalizeOverviewList(design5);
-  normalizeOverviewList(design6);
-  normalizeOverviewList(design7);
   normalizeMultiCardSection(design7);
   normalizeMultiImageVideoSection(design8);
-  normalizeOverviewList(design8);
-  normalizeOverviewList(design9);
   normalizeOverviewList(design10);
-  normalizeExtraDetails(design2);
   normalizeExtraDetails(design10);
-  normalizeExtraDetails(design3);
   normalizeDetailSection(design20);
   normalizeMultiVideoSection(design11); // For design11
   normalizeCardDetailsList(design14); // For Design 14
@@ -854,7 +843,6 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
     if (designState?.design3 && design3) {
       processImageFieldForClean(design3.backgroundSection, "backgroundImage");
-      processImageFieldForClean(design3.detailSection, "buttonLogoImage");
 
       if (Array.isArray(design3.logoSection)) {
         design3.logoSection.forEach((item) =>
@@ -1007,7 +995,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   // Normalize and clean
   normalizeOverviewList(design1);
   normalizeOverviewList(design2);
-  normalizeOverviewList(design3);
+  normalizeMultiLogoSection(design3);
   normalizeOverviewList(design4);
   normalizeOverviewList(design5);
   normalizeOverviewList(design6);
@@ -1016,10 +1004,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   normalizeMultiImageVideoSection(design8);
   normalizeOverviewList(design9);
   normalizeOverviewList(design10);
-  normalizeExtraDetails(design2);
   normalizeExtraDetails(design10);
-  normalizeExtraDetails(design3);
-  normalizeMultiLogoSection(design3);
   normalizeMultiCardSection(design7);
   normalizeMultiVideoSection(design11);
   normalizeCardDetailsList(design14);
