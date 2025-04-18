@@ -369,7 +369,7 @@ const getMainPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
         vrat: purnimaData?.content?.vrat[selectedLanguage] ?? "",
       },
       pooja: {
-        title: purnimaData?.pooja?.[type]?.title[selectedLanguage] ?? "",
+        title: purnimaData?.pooja?.[type]?.title?.[selectedLanguage] ?? "",
         slug: purnimaData?.pooja?.slug,
       },
     }));
@@ -433,7 +433,6 @@ const createOrUpdateListPageConfig = catchAsyncErrors(
           metaKeyword,
           customCode,
           seoImage: seoImgURL,
-
           web: {
             web_images: cleanedWebImages,
             advertisement_link: web?.advertisement_link,
@@ -515,7 +514,7 @@ const getListPageConfig = catchAsyncErrors(async (req, res, next) => {
 const getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   const type = req.query.type || "web";
   const url = process.env.SERVER_URL;
-  const language = req.query.selectedLanguage || "en";
+  const selectedLanguage = req.query.selectedLanguage || "en";
 
   const listPage = await ListPageConfigModel.findOne({});
   if (!listPage) {
@@ -556,21 +555,20 @@ const getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
 
   if (type === "web") {
     formattedData = {
-   
-        metaTitle: listPage.metaTitle,
-        metaDescription: listPage.metaDescription,
-        metaKeyword: listPage.metaKeyword,
-        customCode: listPage.customCode,
-        seoImage: seoImage,
-    
+      metaTitle: listPage.metaTitle,
+      metaDescription: listPage.metaDescription,
+      metaKeyword: listPage.metaKeyword,
+      customCode: listPage.customCode,
+      seoImage: seoImage,
+
       web: {
         desk: {
-          title: listPage.web.desk.title?.[language],
-          description: listPage.web.desk.description?.[language],
+          title: listPage.web.desk.title?.[selectedLanguage],
+          description: listPage.web.desk.description?.[selectedLanguage],
         },
         mob: {
-          title: listPage.web.mob.title?.[language],
-          description: listPage.web.mob.description?.[language],
+          title: listPage.web.mob.title?.[selectedLanguage],
+          description: listPage.web.mob.description?.[selectedLanguage],
         },
         images: {
           deskBannerImage,
@@ -589,8 +587,8 @@ const getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
         keyword: listPage.metaKeyword,
       },
       app: {
-        title: listPage.app.title?.[language],
-        description: listPage.app.description?.[language],
+        title: listPage.app.title?.[selectedLanguage],
+        description: listPage.app.description?.[selectedLanguage],
         images: {
           appBannerImage,
         },
