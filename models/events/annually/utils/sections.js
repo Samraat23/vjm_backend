@@ -61,8 +61,14 @@ const buttonConfigSchema = new mongoose.Schema(
       enum: ["left", "right", "center"],
       default: "left",
     },
-    buttonLabelColor: String,
-    buttonBgColor: String,
+    buttonLabelColor: {
+      type:String,
+      default:"#000000"
+    },
+    buttonBgColor: {
+      type:String,
+      default:"#000000"
+    },
     buttonLogoImage: { type: String },
     buttonLabel: languageSchema,
   },
@@ -266,8 +272,14 @@ const design7Schema = new mongoose.Schema(
           enum: ["left", "right", "center"],
           default: "right",
         },
-        buttonLabelColor: String,
-        buttonBgColor: String,
+        buttonLabelColor: {
+          type:String,
+          default:"#000000"
+        },
+        buttonBgColor: {
+          type:String,
+          default:"#000000"
+        },
         buttonLogoImage: String,
         buttonLabel: languageSchema,
         title: languageSchema,
@@ -481,8 +493,14 @@ const design15Schema = new mongoose.Schema(
         type: String,
         enum: ["left", "right", "center"],
       },
-      buttonLabelColor: String,
-      buttonBgColor: String,
+      buttonLabelColor: {
+        type:String,
+        default:"#000000"
+      },
+      buttonBgColor: {
+        type:String,
+        default:"#000000"
+      },
       buttonLogoImage: String,
       buttonLabel: languageSchema,
     },
@@ -514,8 +532,14 @@ const design16Schema = new mongoose.Schema(
         type: String,
         enum: ["left", "right", "center"],
       },
-      buttonLabelColor: String,
-      buttonBgColor: String,
+      buttonLabelColor: {
+        type:String,
+        default:"#000000"
+      },
+      buttonBgColor: {
+        type:String,
+        default:"#000000"
+      },
       buttonLabel: languageSchema,
     },
   },
@@ -570,8 +594,14 @@ const design18Schema = new mongoose.Schema(
         type: String,
         enum: ["left", "right", "center"],
       },
-      buttonLabelColor: String,
-      buttonBgColor: String,
+      buttonLabelColor: {
+        type:String,
+        default:"#000000"
+      },
+      buttonBgColor: {
+        type:String,
+        default:"#000000"
+      },
       buttonLabel: languageSchema,
     },
   },
@@ -631,8 +661,14 @@ const design22Schema = new mongoose.Schema(
         type: String,
         enum: ["left", "right", "center"],
       },
-      buttonLabelColor: String,
-      buttonBgColor: String,
+      buttonLabelColor: {
+        type:String,
+        default:"#000000"
+      },
+      buttonBgColor: {
+        type:String,
+        default:"#000000"
+      },
       buttonLabel: languageSchema,
     },
   },

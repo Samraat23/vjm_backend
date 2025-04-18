@@ -50,8 +50,14 @@ const featuredImageSectionSchema = new mongoose.Schema(
       enum: ["left", "right", "center"],
       default: "left",
     },
-    buttonLabelColor: String,
-    buttonBgColor: String,
+    buttonLabelColor: {
+      type:String,
+      default:"#000000"
+    },
+    buttonBgColor: {
+      type:String,
+      default:"#000000"
+    },
     buttonLogoImage: { type: String },
     buttonLabel: languageSchema,
   },
@@ -68,7 +74,10 @@ const overviewSectionSchema = new mongoose.Schema(
       default: "left",
     },
     buttonLabelColor: String,
-    buttonBgColor: String,
+    buttonBgColor: {
+      type:String,
+      default:"#000000"
+    },
     buttonLogoImage: { type: String },
     title: languageSchema,
     description: languageSchema,
