@@ -114,6 +114,7 @@ const AboutSpecialEventRoutes = require("./routes/events/special/utils/About");
 const whyJoinSpecialRoutes = require("./routes/events/special/utils/whyJoin");
 const specialGalleryRoutes = require("./routes/events/special/utils/gallery");
 const specialCompetitonRoutes = require("./routes/events/special/utils/competiton");
+const specialCulturalRoutes = require("./routes/events/special/utils/cultural");
 const specailEventRoutes = require("./routes/events/special/list");
 
 // Event Meditation Routes
@@ -263,6 +264,7 @@ app.use("/api/V1/why-join", whyJoinSpecialRoutes);
 app.use("/api/V1/special-event-faq", faqSpecialEventRoutes);
 app.use("/api/V1/special-gallery", specialGalleryRoutes);
 app.use("/api/V1/special-competiton", specialCompetitonRoutes);
+app.use("/api/V1/special-cultural", specialCulturalRoutes);
 app.use("/api/V1/about-events", AboutSpecialEventRoutes);
 app.use("/api/V1/special-event-config", specialEventConfigRoutes);
 app.use("/api/V1/special-events", specailEventRoutes);
