@@ -797,6 +797,13 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       design.logoSection = Object.values(design.logoSection);
     }
   };
+
+  const normalizeDetailSection = (design)=>{
+    if(design?.detailSection && typeof design.detialSection === "object"){
+      design.detailSection = Object.values(design.detailSection);
+    }
+  }
+  
   const normalizeMultiCardSection = (design) => {
     if (
       design?.cardSection &&
