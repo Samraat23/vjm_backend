@@ -249,7 +249,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     //Design 15 Images
     if (designState?.design15 && design15?.backgroundSection) {
       processImageFieldForClean(design15.backgroundSection, "backgroundImage");
-      processImageFieldForClean(design15.detailSection, "buttonLogoImage")
+      processImageFieldForClean(design15.detailSection, "buttonLogoImage");
     }
 
     // For Design 16
@@ -414,7 +414,12 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
       updatedData.design3.backgroundSection,
       "backgroundImage"
     );
-    await processImageField(updatedData.design3.logoSection, "logoImage");
+
+    if (Array.isArray(updatedData.design3.logoSection)) {
+      for (let item of updatedData.design3.logoSection) {
+        await processImageField(item, "logoImage");
+      }
+    }
   }
   // Handle design4
   if (designState.design4 && updatedData.design4) {

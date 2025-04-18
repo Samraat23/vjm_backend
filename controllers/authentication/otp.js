@@ -115,13 +115,13 @@ const getOTPPageForUser = catchAsyncErrors(async (req, res, next) => {
 
 
   const formattedData = {
-    meta: {
-      metatitle: otpPage.metaTitle,
-      metadescription: otpPage.metaDescription,
-      metakeyword: otpPage.metaKeyword,
+
+      metaTitle: otpPage.metaTitle,
+      metaDescription: otpPage.metaDescription,
+      metaKeyword: otpPage.metaKeyword,
       customCode: otpPage.customCode,
-      seoImage: seoImage
-    },
+      seoImage: seoImage,
+ 
     logoImage,
     web: {
       title: otpPage.web.title[language],

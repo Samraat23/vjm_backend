@@ -15,9 +15,8 @@ const userSchema = new mongoose.Schema(
     },
     phone: {
       type: String,
-      unique: true,
-      sparse: true, // Ensures uniqueness only for non-null values
       default: null, // Prevents empty string issues
+      index: true,
     },
     googleId: {
       type: String,
@@ -125,6 +124,7 @@ userSchema.methods.getForgetPasswordToken = function () {
 
 //Creating Index for Better Performance Optimization
 userSchema.index({ email: true }, { unique: true });
+userSchema.index({ phone: true });
 
 const User =
   mongoose.models.User || mongoose.model("User", userSchema, "users");

@@ -247,6 +247,8 @@ const getSingleBookList = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
+  console.log("book", existingBookList)
+
   res.status(200).json({
     success: true,
     message: "Wisdom Publication BookList is Fetched Successfully",

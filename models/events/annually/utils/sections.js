@@ -190,7 +190,7 @@ const design3Schema = new mongoose.Schema(
     },
     logoSection: [
       {
-        logoTitle: languageSchema,
+        title: languageSchema,
         logoImage: String,
       },
     ],

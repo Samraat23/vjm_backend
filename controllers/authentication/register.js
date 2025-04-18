@@ -114,13 +114,13 @@ const getRegisterPageForUser = catchAsyncErrors(async (req, res, next) => {
 
 
   const formattedData = {
-    meta: {
-      metatitle: registerPage.metaTitle,
-      metadescription: registerPage.metaDescription,
-      metakeyword: registerPage.metaKeyword,
+    
+      metaTitle: registerPage.metaTitle,
+      metaDescription: registerPage.metaDescription,
+      metaKeyword: registerPage.metaKeyword,
       customCode: registerPage.customCode,
-      seoImage: seoImage
-    },
+      seoImage: seoImage,
+
     logoImage,
     web: {
       title: registerPage.web.title[language],

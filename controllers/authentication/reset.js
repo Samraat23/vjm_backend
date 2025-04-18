@@ -116,13 +116,13 @@ const getResetPageForUser = catchAsyncErrors(async (req, res, next) => {
 
 
   const formattedData = {
-    meta: {
-      metatitle: resetPage.metaTitle,
-      metadescription: resetPage.metaDescription,
-      metakeyword: resetPage.metaKeyword,
+    
+      metaTitle: resetPage.metaTitle,
+      metaDescription: resetPage.metaDescription,
+      metaKeyword: resetPage.metaKeyword,
       customCode: resetPage.customCode,
-      seoImage: seoImage
-    },
+      seoImage: seoImage,
+
     logoImage,
     web: {
       title: resetPage.web.title[language],
