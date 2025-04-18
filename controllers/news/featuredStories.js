@@ -146,6 +146,30 @@ const getSingleFeaturedStories = catchAsyncErrors(async (req, res, next) => {
       : existingFeaturedStories?.seoImage;
   }
 
+  if (
+    Array.isArray(existingFeaturedStories?.contentItems) &&
+    existingFeaturedStories?.contentItems.length > 0
+  ) {
+    existingFeaturedStories.contentItems = await Promise.all(
+      existingFeaturedStories?.contentItems?.map(async (item) => {
+        if (item && item.type && item.value) {
+          if (item.type === "image") {
+            return {
+              type: item.type,
+              value: await getFullS3Url(item.value),
+            };
+          } else if (item.type === "video") {
+            return {
+              type: item.type,
+              value: item.value,
+            };
+          }
+        }
+        return item;
+      })
+    );
+  }
+
   res.status(200).json({
     success: true,
     message: "News featured stories is Fetched Successfully",
@@ -402,23 +426,22 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(
 
     if (
       Array.isArray(existingFeaturedStories?.contentItems) &&
-      existingFeaturedStories?.length > 0
+      existingFeaturedStories?.contentItems.length > 0
     ) {
       existingFeaturedStories.contentItems = await Promise.all(
         existingFeaturedStories?.contentItems?.map(async (item) => {
-          if (
-            item &&
-            item.type &&
-            (item?.type === "image" || item?.type === "value") &&
-            item.value
-          ) {
-            return {
-              type: item.type,
-              value:
-                item.type === "image"
-                  ? await getFullS3Url(item.value)
-                  : item.value,
-            };
+          if (item && item.type && item.value) {
+            if (item.type === "image") {
+              return {
+                type: item.type,
+                value: await getFullS3Url(item.value),
+              };
+            } else if (item.type === "video") {
+              return {
+                type: item.type,
+                value: item.value,
+              };
+            }
           }
           return item;
         })
@@ -472,7 +495,7 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(
     let latestVJMLinks = await FeaturedStoriesModel.find({
       active: true,
       [`${type}.active`]: true,
-      _id: {$ne: existingFeaturedStories._id}
+      _id: { $ne: existingFeaturedStories._id },
     })
       .sort({ createdAt: -1 })
       .limit(3);

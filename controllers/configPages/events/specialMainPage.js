@@ -10,6 +10,8 @@ const createOrUpdateSpecialMainPageConfig = catchAsyncErrors(
             specialMidSection,
             aboutSpecialEvent,
             competitionSpecialEventSection,
+            specialCulturalSection,
+            specialExtraDetailsSection,
             mainVideoSection,
             whyJoinEventSection,
             gallerySection,
@@ -19,6 +21,8 @@ const createOrUpdateSpecialMainPageConfig = catchAsyncErrors(
         const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
 
         specialMidSection = parseJSON(specialMidSection);
+        specialCulturalSection = parseJSON(specialCulturalSection);
+        specialExtraDetailsSection = parseJSON(specialExtraDetailsSection);
         aboutSpecialEvent = parseJSON(aboutSpecialEvent);
         competitionSpecialEventSection = parseJSON(competitionSpecialEventSection);
         mainVideoSection = parseJSON(mainVideoSection);
@@ -33,6 +37,8 @@ const createOrUpdateSpecialMainPageConfig = catchAsyncErrors(
           $set: {
             eventId,
             specialMidSection,
+            specialExtraDetailsSection,
+            specialCulturalSection,
             aboutSpecialEvent,
             competitionSpecialEventSection,
             mainVideoSection,

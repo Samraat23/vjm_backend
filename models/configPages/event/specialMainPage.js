@@ -23,6 +23,28 @@ const specialEventConfigSchema = new mongoose.Schema(
             hi: String,
         },
     },
+    specialCulturalSection:{
+        active: { type: Boolean, default: false },
+        title: {
+            en: String,
+            hi: String,
+        },
+        shortDescription: {
+            en: String,
+            hi: String,
+        },
+    },
+    specialExtraDetailsSection:{
+        active: { type: Boolean, default: false },
+        title: {
+            en: String,
+            hi: String,
+        },
+        shortDescription: {
+            en: String,
+            hi: String,
+        },
+    },
     competitionSpecialEventSection: {
       active: { type: Boolean, default: false },
     },

@@ -29,6 +29,7 @@ const designStateSchema = new mongoose.Schema(
     heading1: { type: Boolean, default: false },
     heading2: { type: Boolean, default: false },
     heading3: { type: Boolean, default: false },
+    heading4: { type: Boolean, default: false },
     faq1: { type: Boolean, default: false },
     faq2: { type: Boolean, default: false },
     donation: { type: Boolean, default: false },
@@ -780,6 +781,25 @@ const heading3Schema = new mongoose.Schema(
   { _id: false }
 );
 
+//Heading 4 Schema
+const heading4Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+      color: String,
+    },
+    headerSection: {
+      bottomImage: String,
+      title: languageSchema,
+    },
+  },
+  { _id: false }
+);
+
 //FAQ 1 Schema
 const faq1Schema = new mongoose.Schema(
   {
@@ -887,6 +907,7 @@ const EventSectionSchema = new mongoose.Schema(
     heading1: heading1Schema,
     heading2: heading2Schema,
     heading3: heading3Schema,
+    heading4: heading4Schema,
     faq1: faq1Schema,
     faq2: faq2Schema,
     donation: donationSchema,

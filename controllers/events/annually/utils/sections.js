@@ -43,6 +43,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     heading1,
     heading2,
     heading3,
+    heading4,
     faq1,
     faq2,
     donation,
@@ -79,6 +80,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   heading1 = parseJSON(heading1);
   heading2 = parseJSON(heading2);
   heading3 = parseJSON(heading3);
+  heading4=parseJSON(heading4);
   faq1 = parseJSON(faq1);
   faq2 = parseJSON(faq2);
   donation = parseJSON(donation);
@@ -314,6 +316,11 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
       processImageFieldForClean(heading2.headerSection, "rightImage");
       processImageFieldForClean(heading2.headerSection, "bottomImage");
     }
+
+    //Heading 4
+    if (designState?.heading4 && heading4) {
+      processImageFieldForClean(heading4.headerSection, "bottomImage");
+    }
   };
 
   // Normalize & clean all sections
@@ -361,6 +368,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     heading1,
     heading2,
     heading3,
+    heading4,
     faq1,
     faq2,
     donation,
@@ -646,6 +654,11 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
     await processImageField(updatedData.heading2.headerSection, "bottomImage");
   }
 
+   // Heading 4
+   if (designState.heading4 && updatedData.heading4) {
+     await processImageField(updatedData.heading4.headerSection, "bottomImage");
+  }
+
   res.status(200).json({
     success: true,
     message: "Event section fetched successfully",
@@ -722,6 +735,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     heading1,
     heading2,
     heading3,
+    heading4,
     faq1,
     faq2,
     donation,
@@ -759,6 +773,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   heading1 = parseJSON(heading1);
   heading2 = parseJSON(heading2);
   heading3 = parseJSON(heading3);
+  heading4 = parseJSON(heading4);
   faq1 = parseJSON(faq1);
   faq2 = parseJSON(faq2);
   donation = parseJSON(donation);
@@ -868,6 +883,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       processImageFieldForClean(design4.featuredImageSection, "featuredImage");
       processImageFieldForClean(design4.detailSection, "buttonLogoImage");
     }
+    
     if (designState?.design5 && design5) {
       processImageFieldForClean(design5.featuredImageSection, "featuredImage");
     }
@@ -1005,6 +1021,11 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       processImageFieldForClean(heading2.headerSection, "rightImage");
       processImageFieldForClean(heading2.headerSection, "bottomImage");
     }
+
+     //Heading 4
+     if (designState?.heading4 && heading4) {
+      processImageFieldForClean(heading4.headerSection, "bottomImage");
+    }
   };
 
   // Normalize and clean
@@ -1061,6 +1082,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     ...(heading1 && { heading1 }),
     ...(heading2 && { heading2 }),
     ...(heading3 && { heading3 }),
+    ...(heading4 && { heading4 }),
     ...(faq1 && { faq1 }),
     ...(faq2 && { faq2 }),
     ...(donation && { donation }),
@@ -1194,6 +1216,8 @@ const getAnnualEventSectionForUser = catchAsyncErrors(
           selectedDesign = { heading2: filterLanguageFields(section.heading2) };
         } else if (section.designState?.heading3) {
           selectedDesign = { heading3: filterLanguageFields(section.heading3) };
+        } else if (section.designState?.heading4) {
+          selectedDesign = { heading4: filterLanguageFields(section.heading4) };
         } else if (section.designState?.faq1) {
           selectedDesign = { faq1: filterLanguageFields(section.faq1) };
         } else if (section.designState?.faq2) {
