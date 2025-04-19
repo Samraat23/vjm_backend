@@ -119,11 +119,9 @@ const contentItemSchema = new mongoose.Schema(
     type: {
       type: String,
       enum: ["video", "image"],
-      required: true,
     },
     value: {
       type: String,
-      required: true,
     },
   },
   { _id: false }
@@ -221,7 +219,7 @@ const design5Schema = new mongoose.Schema(
       sectionType: {
         type: String,
         enum: ["full", "container"],
-        default: "container",
+        default: "full",
       },
     },
 
@@ -305,7 +303,7 @@ const design8Schema = new mongoose.Schema(
       description: languageSchema,
       detailAlignment: {
         type: String,
-        enum: ["left", "right", "center"],
+        enum: ["left", "right"],
         default: "left",
       },
     },

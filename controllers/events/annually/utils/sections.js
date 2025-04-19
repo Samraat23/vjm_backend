@@ -80,7 +80,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   heading1 = parseJSON(heading1);
   heading2 = parseJSON(heading2);
   heading3 = parseJSON(heading3);
-  heading4=parseJSON(heading4);
+  heading4 = parseJSON(heading4);
   faq1 = parseJSON(faq1);
   faq2 = parseJSON(faq2);
   donation = parseJSON(donation);
@@ -485,6 +485,24 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
       updatedData.design8.backgroundSection,
       "backgroundImage"
     );
+
+    let contentItems =
+      updatedData?.design8?.multipleImageVideoSection?.contentItems;
+
+    if (Array.isArray(contentItems) || contentItems?.length > 0) {
+      updatedData.design8.multipleImageVideoSection.contentItems =
+        await Promise.all(
+          contentItems?.map(async (item) => {
+            if (item && item?.type === "image" && item?.value) {
+              return {
+                type: item?.type,
+                value: await getFullS3Url(item?.value),
+              };
+            }
+            return item;
+          })
+        );
+    }
   }
   // Handle design10
   if (designState.design10 && updatedData.design10) {
@@ -654,9 +672,9 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
     await processImageField(updatedData.heading2.headerSection, "bottomImage");
   }
 
-   // Heading 4
-   if (designState.heading4 && updatedData.heading4) {
-     await processImageField(updatedData.heading4.headerSection, "bottomImage");
+  // Heading 4
+  if (designState.heading4 && updatedData.heading4) {
+    await processImageField(updatedData.heading4.headerSection, "bottomImage");
   }
 
   res.status(200).json({
@@ -883,7 +901,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       processImageFieldForClean(design4.featuredImageSection, "featuredImage");
       processImageFieldForClean(design4.detailSection, "buttonLogoImage");
     }
-    
+
     if (designState?.design5 && design5) {
       processImageFieldForClean(design5.featuredImageSection, "featuredImage");
     }
@@ -1022,21 +1040,15 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
       processImageFieldForClean(heading2.headerSection, "bottomImage");
     }
 
-     //Heading 4
-     if (designState?.heading4 && heading4) {
+    //Heading 4
+    if (designState?.heading4 && heading4) {
       processImageFieldForClean(heading4.headerSection, "bottomImage");
     }
   };
 
   // Normalize and clean
-  normalizeOverviewList(design1);
-  normalizeOverviewList(design2);
   normalizeMultiLogoSection(design3);
-  normalizeOverviewList(design4);
-  normalizeOverviewList(design5);
-  normalizeOverviewList(design6);
-  normalizeOverviewList(design7);
-  normalizeOverviewList(design8);
+  normalizeMultiCardSection(design7);
   normalizeMultiImageVideoSection(design8);
   normalizeOverviewList(design9);
   normalizeOverviewList(design10);

@@ -5,7 +5,9 @@ const {
 const FeaturedStoriesConfig = require("../../../models/configPages/news/featuredStories");
 const { MonthlyEvent } = require("../../../models/events/monthly/list");
 const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
-const { replaceImagePathsWithFullUrl } = require("../../../utils/configUtils/generateFullURL");
+const {
+  replaceImagePathsWithFullUrl,
+} = require("../../../utils/configUtils/generateFullURL");
 const ErrorHandler = require("../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
@@ -103,7 +105,7 @@ const createOrUpdateMonthlyEventPageConfig = catchAsyncErrors(
 
 const getMonthlyEventPageConfig = catchAsyncErrors(async (req, res, next) => {
   const eventId = req.params.eventId;
-  const monthlyEventConfig = await MonthlyEventConfigModel.findOne({
+  let monthlyEventConfig = await MonthlyEventConfigModel.findOne({
     eventId: eventId,
   });
 
@@ -120,6 +122,25 @@ const getMonthlyEventPageConfig = catchAsyncErrors(async (req, res, next) => {
       monthlyEventConfig.overviewSection.backgroundImage = await getFullS3Url(
         monthlyEventConfig.overviewSection?.backgroundImage
       );
+    }
+  }
+
+  if (monthlyEventConfig?.aboutEventMultipleVideoSection) {
+    let contentItems =
+      monthlyEventConfig?.aboutEventMultipleVideoSection?.contentItems;
+    if (Array.isArray(contentItems) && contentItems?.length > 0) {
+      monthlyEventConfig.aboutEventMultipleVideoSection.contentItems =
+        await Promise.all(
+          contentItems?.map(async (item) => {
+            if (item && item?.type === "image" && item?.value) {
+              return {
+                type: item?.type,
+                value: await getFullS3Url(item?.value),
+              };
+            }
+            return item;
+          })
+        );
     }
   }
 
