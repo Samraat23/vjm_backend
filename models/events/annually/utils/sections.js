@@ -54,6 +54,23 @@ const featuredImageSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const featuredDataSchema = new mongoose.Schema(
+  {
+    type: {
+      type: String,
+      enum: ["image", "video"],
+      default: "image",
+    },
+    value: String,
+    alignment: {
+      type: String,
+      enum: ["left", "right"],
+      default: "left",
+    },
+  },
+  { _id: false }
+);
+
 const buttonConfigSchema = new mongoose.Schema(
   {
     buttonActive: { type: Boolean, default: false },
@@ -72,6 +89,29 @@ const buttonConfigSchema = new mongoose.Schema(
       default: "#000000",
     },
     buttonLogoImage: { type: String },
+    buttonLabel: languageSchema,
+  },
+  { _id: false }
+);
+
+// Button Config Without Button LogoImage
+const buttonConfigWithoutLogoSchema = new mongoose.Schema(
+  {
+    buttonActive: { type: Boolean, default: false },
+    buttonLink: String,
+    buttonAlignment: {
+      type: String,
+      enum: ["left", "right", "center"],
+      default: "left",
+    },
+    buttonLabelColor: {
+      type: String,
+      default: "#000000",
+    },
+    buttonBgColor: {
+      type: String,
+      default: "#000000",
+    },
     buttonLabel: languageSchema,
   },
   { _id: false }
@@ -126,6 +166,7 @@ const contentItemSchema = new mongoose.Schema(
   },
   { _id: false }
 );
+
 const detailSectionSchema = new mongoose.Schema(
   {
     title: languageSchema,
@@ -139,6 +180,23 @@ const detailSectionSchema = new mongoose.Schema(
   },
   { _id: false }
 );
+
+// Detail Section Without Button Logo Image
+const detailSectionWithoutLogoSchema = new mongoose.Schema(
+  {
+    title: languageSchema,
+    description: languageSchema,
+    detailAlignment: {
+      type: String,
+      enum: ["left", "right", "top", "bottom"],
+      default: "left",
+    },
+    backgroundColor: String,
+    ...buttonConfigWithoutLogoSchema.obj,
+  },
+  { _id: false }
+);
+
 const design1Schema = new mongoose.Schema(
   {
     backgroundSection: {
@@ -325,7 +383,7 @@ const design10Schema = new mongoose.Schema(
         default: "container",
       },
     },
-    detailSection: detailSectionSchema,
+    detailSection: detailSectionWithoutLogoSchema,
   },
   { _id: false }
 );

@@ -169,7 +169,9 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
   const cleanDesignImages = () => {
     if (designState?.design1 && design1) {
-      processImageFieldForClean(design1.featuredImageSection, "featuredImage");
+      if (design1?.featuredDataSection?.type === "image") {
+        processImageFieldForClean(design1.featuredDataSection, "value");
+      }
       processImageFieldForClean(design1.detailSectionSchema, "buttonLogoImage");
     }
 
@@ -408,10 +410,9 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
 
   // Handle design1
   if (designState.design1 && updatedData.design1) {
-    await processImageField(
-      updatedData.design1.featuredImageSection,
-      "featuredImage"
-    );
+    if (updatedData?.design1?.featuredDataSection?.type === "image") {
+      await processImageField(updatedData.design1.featuredDataSection, "value");
+    }
     await processImageField(
       updatedData.design1.detailSection,
       "buttonLogoImage"
@@ -878,7 +879,9 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   };
   const cleanDesignImages = () => {
     if (designState?.design1 && design1) {
-      processImageFieldForClean(design1.featuredImageSection, "featuredImage");
+      if (design1.featuredDataSection.type === "image") {
+        processImageFieldForClean(design1.featuredDataSection, "value");
+      }
       processImageFieldForClean(design1.detailSection, "buttonLogoImage");
     }
 
