@@ -776,6 +776,22 @@ const design22Schema = new mongoose.Schema(
   { _id: false }
 );
 
+//Design 23 Schema
+const design23Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "container",
+      },
+      backgroundImage: String,
+    },
+  },
+  { _id: false }
+);
+
+
 //Heading 1 Schema
 const heading1Schema = new mongoose.Schema(
   {
@@ -960,6 +976,7 @@ const EventSectionSchema = new mongoose.Schema(
     design20: design20Schema,
     design21: design21Schema,
     design22: design22Schema,
+    design23: design23Schema,
     heading1: heading1Schema,
     heading2: heading2Schema,
     heading3: heading3Schema,
