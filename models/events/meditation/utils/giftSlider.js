@@ -3,7 +3,7 @@ const { languageSchema } = require("../../../../utils/schema");
 
 
 
-const giftSliderEventSchema = new mongoose.Schema({
+const meditationGiftSliderEventSchema = new mongoose.Schema({
     name: {
         type: String,
         require:[true,"Name field is required"]
@@ -23,7 +23,7 @@ const giftSliderEventSchema = new mongoose.Schema({
     
     eventId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "AnnuallyEvent"
+        ref: "MeditationEvent"
     },
     active: {
         type: Boolean,
@@ -33,9 +33,9 @@ const giftSliderEventSchema = new mongoose.Schema({
     timestamps: true
 })
 
-const giftSliderEventModel =
-  mongoose.models.giftSliderEventModel ||
-  mongoose.model("giftSliderEventModel", giftSliderEventSchema, "gift_slider_annually_events_lists");
+const MeditationgiftSliderEventModel =
+  mongoose.models.MeditationgiftSliderEventModel ||
+  mongoose.model("MeditationgiftSliderEventModel", meditationGiftSliderEventSchema, "gift_slider_meditation_events_lists");
 
-module.exports = { giftSliderEventModel };
+module.exports = { MeditationgiftSliderEventModel };
 

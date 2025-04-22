@@ -20,7 +20,7 @@ const meditationHeaderEventSchema = new mongoose.Schema(
     },
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "AnnuallyEvent",
+      ref: "MeditationEvent",
     },
     button: {
       type: Boolean,

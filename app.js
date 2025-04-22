@@ -121,6 +121,10 @@ const specailEventRoutes = require("./routes/events/special/list");
 const meditationEventRoutes = require("./routes/events/meditation/list");
 const faqMeditationEventRoutes = require("./routes/events/meditation/utils/faqEvents");
 const testimonialMeditationEventRoutes = require("./routes/events/meditation/utils/testimonialEvent");
+const headerMeditationEventRoutes = require("./routes/events/meditation/utils/header");
+const overviewMeditationRoutes = require("./routes/events/meditation/utils/overview");
+const giftMeditationRoutes = require("./routes/events/meditation/utils/giftSlider");
+
 
 // Event Annually Routes
 const overviewAnnualRoutes = require("./routes/events/annually/utils/overview");
@@ -131,6 +135,7 @@ const benefitsAnnuallyRoutes = require("./routes/events/annually/utils/benefits"
 // const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
 const annuallyGalleryEventRoutes = require("./routes/events/annually/utils/gallery");
 const annuallySectionEventRoutes = require("./routes/events/annually/utils/sections");
+const annuallytestimonialEventRoutes = require("./routes/events/annually/utils/testimonial");
 const eventUtilRoutes = require("./routes/events/utils/event");
 
 //Setting Routes
@@ -272,10 +277,10 @@ app.use("/api/V1/special-events", specailEventRoutes);
 // Event Meditation Routes
 app.use("/api/V1/meditation-events-list", meditationEventRoutes);
 app.use("/api/V1/meditation-event-faq", faqMeditationEventRoutes);
-app.use(
-  "/api/V1/meditation-event-testimonial",
-  testimonialMeditationEventRoutes
-);
+app.use("/api/V1/meditation-event-testimonial", testimonialMeditationEventRoutes);
+app.use("/api/V1/meditation-events", headerMeditationEventRoutes);
+app.use("/api/V1/overview-meditation", overviewMeditationRoutes);
+app.use("/api/V1/gift-slider-meditation", giftMeditationRoutes);
 
 // Event Annually Routes
 app.use("/api/V1/faq-annually", faqAnnuallyRoutes);
@@ -284,6 +289,7 @@ app.use("/api/V1/annually-event-config", annuallyEventConfig);
 app.use("/api/V1/benefits-slider-annually", benefitsAnnuallyRoutes);
 app.use("/api/V1/annually-gallery-events", annuallyGalleryEventRoutes);
 app.use("/api/V1/annually-section", annuallySectionEventRoutes);
+app.use("/api/V1/annually-event-testimonial", annuallytestimonialEventRoutes);
 
 // contact form
 

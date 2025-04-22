@@ -1,7 +1,7 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 const { AnnuallyEvent } = require("../../../../models/events/annually/list");
 const {
-  EventSectionModel,
+  MeditationEventSectionModel,
 } = require("../../../../models/events/annually/utils/sections");
 const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
 const {
@@ -403,7 +403,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   cleanDesignImages();
 
   // Create new Event Section document
-  const newSection = new EventSectionModel({
+  const newSection = new MeditationEventSectionModel({
     eventId,
     name,
     sequence,
@@ -460,7 +460,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
 const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
   const sectionId = req.params.sectionId;
 
-  const section = await EventSectionModel.findById(sectionId);
+  const section = await MeditationEventSectionModel.findById(sectionId);
 
   if (!section) {
     return res.status(404).json({
@@ -821,12 +821,12 @@ const getAnnuallyEventSectionList = catchAsyncErrors(async (req, res, next) => {
     eventId: eventId,
   };
 
-  let sectionList = await EventSectionModel.find(query)
+  let sectionList = await MeditationEventSectionModel.find(query)
     .limit(limit)
     .skip(skip)
     .sort({ createdAt: -1 });
 
-  let totalCount = await EventSectionModel.find(query).countDocuments();
+  let totalCount = await MeditationEventSectionModel.find(query).countDocuments();
 
   if (!sectionList) {
     return next(new ErrorHandler("No FAQ Entries are Found or Fetched", 400));
@@ -1297,7 +1297,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     ...(overview && { overview }),
   };
 
-  const updatedSection = await EventSectionModel.findByIdAndUpdate(
+  const updatedSection = await MeditationEventSectionModel.findByIdAndUpdate(
     sectionId,
     updatePayload,
     { new: true }
@@ -1340,7 +1340,7 @@ const getAnnualEventSectionForUser = catchAsyncErrors(
       active: true,
     };
 
-    const rawSections = await EventSectionModel.find(query)
+    const rawSections = await MeditationEventSectionModel.find(query)
       .sort({ sequence: 1 })
       .lean();
 
