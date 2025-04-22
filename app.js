@@ -124,6 +124,7 @@ const testimonialMeditationEventRoutes = require("./routes/events/meditation/uti
 const headerMeditationEventRoutes = require("./routes/events/meditation/utils/header");
 const overviewMeditationRoutes = require("./routes/events/meditation/utils/overview");
 const giftMeditationRoutes = require("./routes/events/meditation/utils/giftSlider");
+const meditationMainPage = require("./routes/configPages/events/meditationMainPage")
 
 
 // Event Annually Routes
@@ -281,6 +282,7 @@ app.use("/api/V1/meditation-event-testimonial", testimonialMeditationEventRoutes
 app.use("/api/V1/meditation-events", headerMeditationEventRoutes);
 app.use("/api/V1/overview-meditation", overviewMeditationRoutes);
 app.use("/api/V1/gift-slider-meditation", giftMeditationRoutes);
+app.use("/api/V1/meditation-main-page", meditationMainPage);
 
 // Event Annually Routes
 app.use("/api/V1/faq-annually", faqAnnuallyRoutes);
@@ -290,6 +292,7 @@ app.use("/api/V1/benefits-slider-annually", benefitsAnnuallyRoutes);
 app.use("/api/V1/annually-gallery-events", annuallyGalleryEventRoutes);
 app.use("/api/V1/annually-section", annuallySectionEventRoutes);
 app.use("/api/V1/annually-event-testimonial", annuallytestimonialEventRoutes);
+app.use("/api/V1/getcheckallslug", settingRoutes);
 
 // contact form
 

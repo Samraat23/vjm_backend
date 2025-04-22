@@ -254,6 +254,24 @@ const getHeaderForUser = catchAsyncErrors
 
     });
 
+const getHeaderSlugForUser = catchAsyncErrors(async (req, res, next) => {
+  const slug = req.params.slug;
+  const language = req.query.selectedLanguage || "en";
+
+
+  const existingEvent = await AnnuallyEvent.findOne({ slug: slug });
+  console.log("The event slug value is:", slug, existingEvent);
+  if (!existingEvent) {
+    return next(new ErrorHandler("Event not found", 404));
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Header events fetched successfully",
+  });
+
+  
+})
 
 
 module.exports = {
@@ -261,5 +279,6 @@ module.exports = {
   getAllHeaderList,
   getSingleHeaderList,
   UpdateHeader,
-  getHeaderForUser
+  getHeaderForUser,
+  getHeaderSlugForUser
 };

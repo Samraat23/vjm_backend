@@ -1,4 +1,10 @@
 const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
+const { AnnuallyEventConfigModel } = require("../../models/configPages/event/annuallyMainPage");
+const { MeditationEventConfigSchema } = require("../../models/configPages/event/meditationMainPage");
+const { MonthlyEventConfigModel } = require("../../models/configPages/event/monthlyMainPage");
+const { AnnuallyEvent } = require("../../models/events/annually/list");
+const { headerEventModel } = require("../../models/events/annually/utils/header");
+const { MeditationHeaderEventModel } = require("../../models/events/meditation/utils/header");
 const SettingModel = require("../../models/setting/setting");
 const { cleanS3Path } = require("../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../utils/errorHandler");
@@ -182,8 +188,52 @@ const getSettingForUser = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+
+const getCheckAllSlugForHeader = catchAsyncErrors(async (req, res, next) => {
+  const annuallyHeader = await AnnuallyEventConfigModel.find({ headerType: "self" }).populate("eventId");
+  const medationHeader = await MeditationEventConfigSchema.find({ headerType: "self" });
+
+  let returndata = [];
+
+  // Handle annuallyHeader
+  if (annuallyHeader?.length > 0) {
+    const annuallyPromises = annuallyHeader.map(async (item) => {
+      const headerEvent = await headerEventModel.find({ eventId: item.eventId });
+      return {
+        slug: item.eventId.slug,
+        header: headerEvent,
+      };
+    });
+
+    const annuallyResults = await Promise.all(annuallyPromises);
+    returndata.push(...annuallyResults);
+  }
+
+  // Handle medationHeader
+  if (medationHeader?.length > 0) {
+    const meditationPromises = medationHeader.map(async (item) => {
+      const headerEvent = await MeditationHeaderEventModel.find({ eventId: item?.eventId });
+      return {
+        slug: item?.slug,
+        header: headerEvent,
+      };
+    });
+
+    const meditationResults = await Promise.all(meditationPromises);
+    returndata.push(...meditationResults);
+  }
+
+  res.status(200).json({
+    success: true,
+    returndata,
+  });
+});
+
+
+
 module.exports = {
   createOrUpdateSetting,
   getSetting,
   getSettingForUser,
+  getCheckAllSlugForHeader,
 };

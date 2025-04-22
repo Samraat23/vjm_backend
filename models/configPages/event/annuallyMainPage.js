@@ -6,7 +6,7 @@ const annuallyEventConfigSchema = new mongoose.Schema(
         eventId: {
             type: mongoose.Schema.Types.ObjectId,
             required: true,
-            ref: "AnnualEvent",
+            ref: "AnnuallyEvent",
         },
         mainVideoSection: {
             videoLink: {
