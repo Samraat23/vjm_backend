@@ -1138,8 +1138,8 @@ const MeditationEventSectionSchema = new mongoose.Schema(
 const MeditationEventSectionModel =
   mongoose.models.MeditationEventSectionModel ||
   mongoose.model(
-    "EventSectionModel",
-    EventSectionSchema,
+    "MeditationEventSectionModel",
+    MeditationEventSectionSchema,
     "meditation_section_events_lists"
   );
 

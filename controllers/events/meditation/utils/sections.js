@@ -2,6 +2,7 @@ const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 const { MeditationEvent } =require("../../../../models/events/meditation/list");
 const {
   EventSectionModel,
+  MeditationEventSectionModel,
 } = require("../../../../models/events/meditation/utils/sections");
 const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
 const {
