@@ -1,9 +1,9 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { AnnuallyEventConfigModel } = require("../../../models/configPages/event/annuallyMainPage");
-const { AnnuallyEvent } = require("../../../models/events/annually/list");
-const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
-const { replaceImagePathsWithFullUrl } = require("../../../utils/configUtils/generateFullURL");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { AnnuallyEventConfigModel } = require("@models/configPages/event/annuallyMainPage");
+const { AnnuallyEvent } = require("@models/events/annually/list");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const { replaceImagePathsWithFullUrl } = require("@utils/configUtils/generateFullURL");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 
 const createOrUpdateAnnuallyEventPageConfig = catchAsyncErrors(

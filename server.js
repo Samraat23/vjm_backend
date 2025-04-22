@@ -1,3 +1,4 @@
+require("module-alias/register");
 const app = require("./app");
 const dotenv = require("dotenv");
 const connectToMongoDB = require("./config/connectDB");

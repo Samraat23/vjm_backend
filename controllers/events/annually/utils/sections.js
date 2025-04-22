@@ -47,6 +47,8 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design27,
     design28,
     design29,
+    design30,
+    design31,
     heading1,
     heading2,
     heading3,
@@ -91,6 +93,8 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   design27 = parseJSON(design27);
   design28 = parseJSON(design28);
   design29 = parseJSON(design29);
+  design30 = parseJSON(design30);
+  design31 = parseJSON(design31);
   heading1 = parseJSON(heading1);
   heading2 = parseJSON(heading2);
   heading3 = parseJSON(heading3);
@@ -366,6 +370,17 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
       processImageFieldForClean(design29.featuredImageSection, "featuredImage");
     }
 
+    // Design 30
+    if (designState?.design30 && design30) {
+      processImageFieldForClean(design30.backgroundImage, "backgrondImage");
+    }
+
+    // Design 31
+    if (designState?.design31 && design31) {
+      processImageFieldForClean(design31.backgroundImage, "backgroundImage");
+      processImageFieldForClean(design31.detailSection, "featuredImage");
+    }
+
     //Heading 1
     if (designState?.heading1 && heading1) {
       processImageFieldForClean(heading1.headerSection, "leftImage");
@@ -438,6 +453,8 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
     design27,
     design28,
     design29,
+    design30,
+    design31,
     heading1,
     heading2,
     heading3,
@@ -770,6 +787,26 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
     await processImageField(
       updatedData.design28.featuredImageSection,
       "fifthImage"
+    );
+  }
+
+  // Design 30
+  if (designState.design30 && updatedData.design30) {
+    await processImageField(
+      updatedData.design30.backgroundSection,
+      "backgroundImage"
+    );
+  }
+
+  // Design 31
+  if (designState.design31 && updatedData.design31) {
+    await processImageField(
+      updatedData.design31.backgroundSection,
+      "backgroundImage"
+    );
+    await processImageField(
+      updatedData.design31.detailSection,
+      "featuredImage"
     );
   }
 

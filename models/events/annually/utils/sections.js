@@ -35,6 +35,10 @@ const designStateSchema = new mongoose.Schema(
     design29: { type: Boolean, default: false },
     design30: { type: Boolean, default: false },
     design31: { type: Boolean, default: false },
+    design32: { type: Boolean, default: false },
+    design33: { type: Boolean, default: false },
+    design34: { type: Boolean, default: false },
+    design35: { type: Boolean, default: false },
     heading1: { type: Boolean, default: false },
     heading2: { type: Boolean, default: false },
     heading3: { type: Boolean, default: false },
@@ -931,6 +935,50 @@ const design29Schema = new mongoose.Schema(
   { _id: false }
 );
 
+//Design 30
+const design30Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "full",
+      },
+      backgroundImage: String,
+    },
+    detailSection: {
+      detailAlignment: {
+        type: String,
+        enum: ["left", "right"],
+        default: "left",
+      },
+      title: languageSchema,
+      description: languageSchema,
+    },
+  },
+  { _id: false }
+);
+
+//Design 31
+const design31Schema = new mongoose.Schema(
+  {
+    backgroundSection: {
+      sectionType: {
+        type: String,
+        enum: ["full", "container"],
+        default: "full",
+      },
+      backgroundImage: String,
+    },
+    detailSection: {
+      featuredImage: String,
+      title: languageSchema,
+      description: languageSchema,
+    },
+  },
+  { _id: false }
+);
+
 //Heading 1 Schema
 const heading1Schema = new mongoose.Schema(
   {
@@ -1122,6 +1170,8 @@ const EventSectionSchema = new mongoose.Schema(
     design27: design27Schema,
     design28: design28Schema,
     design29: design29Schema,
+    design30: design30Schema,
+    design31: design31Schema,
     heading1: heading1Schema,
     heading2: heading2Schema,
     heading3: heading3Schema,

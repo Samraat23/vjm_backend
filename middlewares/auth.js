@@ -1,6 +1,6 @@
-const Employee = require("../models/employeeModel");
-const User = require("../models/user/user");
-const ErrorHandler = require("../utils/errorHandler");
+const Employee = require("@models/employeeModel");
+const User = require("@models/user/user");
+const ErrorHandler = require("@utils/errorHandler");
 const catchAsyncErrors = require("./catchAsyncErrors");
 const jwt = require("jsonwebtoken");
 

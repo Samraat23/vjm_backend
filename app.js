@@ -152,11 +152,14 @@ const privacyPolicyRoutes = require("./routes/pages/privacyPolicy");
 const orderRoutes = require("./routes/order/order");
 
 //authentication
-const loginRoutes = require("./routes/authentication/login");
-const registerRoutes = require("./routes/authentication/register");
-const otpRoutes = require("./routes/authentication/otp");
-const forgotRoutes = require("./routes/authentication/forgot");
-const resetRoutes = require("./routes/authentication/reset");
+// const loginRoutes = require("./routes/authentication/login");
+// const registerRoutes = require("./routes/authentication/register");
+// const otpRoutes = require("./routes/authentication/otp");
+// const forgotRoutes = require("./routes/authentication/forgot");
+// const resetRoutes = require("./routes/authentication/reset");
+
+// Authentication
+const authConfigRoutes = require("./routes/authentication/route");
 
 //contactform
 const contactFormRoutes = require("./routes/forms/jeevanSanchetna");
@@ -224,11 +227,14 @@ app.use("/api/V1/pooja-slider", poojaPageSliderRoutes);
 app.use("/api/V1/pooja-config", poojaConfigPageRoutes);
 
 //authentication
-app.use("/api/V1/login", loginRoutes);
-app.use("/api/V1/register", registerRoutes);
-app.use("/api/V1/otp", otpRoutes);
-app.use("/api/V1/forgot-password", forgotRoutes);
-app.use("/api/V1/reset-password", resetRoutes);
+// app.use("/api/V1/login", loginRoutes);
+// app.use("/api/V1/register", registerRoutes);
+// app.use("/api/V1/otp", otpRoutes);
+// app.use("/api/V1/forgot-password", forgotRoutes);
+// app.use("/api/V1/reset-password", resetRoutes);
+
+// Authentication
+app.use("/api/V1/auth-config", authConfigRoutes);
 
 app.use("/api/V1/setting", settingRoutes);
 

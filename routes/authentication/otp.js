@@ -1,10 +1,7 @@
 const express = require("express");
-const uploadAWS = require("../../middlewares/s3Config");
-const { createOrUpdateOTPPage, getOTPPage, getOTPPageForUser } = require("../../controllers/authentication/otp");
+const uploadAWS = require("@middlewares/s3Config");
+const { createOrUpdateOTPPage, getOTPPage, getOTPPageForUser } = require("@controllers/authentication/otp");
 const router = express.Router();
-
-
-
 
 const uploadFields = uploadAWS.fields([
   { name: "logoImage" },
