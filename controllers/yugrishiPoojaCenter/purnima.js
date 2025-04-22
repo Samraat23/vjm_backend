@@ -1,6 +1,6 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const PoojaPurnimaModel = require("../../models/yugrishiPoojaCenter/purnima");
-const ErrorHandler = require("../../utils/errorHandler");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const PoojaPurnimaModel = require("@models/yugrishiPoojaCenter/purnima");
+const ErrorHandler = require("@utils/errorHandler");
 
 // Create Yugrishi Pooja Purnima List Controller
 const createPurnimaList = catchAsyncErrors(async (req, res, next) => {

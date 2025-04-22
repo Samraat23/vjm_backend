@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const poojaCategorySchema = new mongoose.Schema(
   {

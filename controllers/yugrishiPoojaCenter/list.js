@@ -1,13 +1,13 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const PoojaCategoryModel = require("../../models/yugrishiPoojaCenter/category");
-const PoojaEventModel = require("../../models/yugrishiPoojaCenter/event");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const PoojaCategoryModel = require("@models/yugrishiPoojaCenter/category");
+const PoojaEventModel = require("@models/yugrishiPoojaCenter/event");
 const {
   PoojaListModel,
   PoojaListFAQModel,
-} = require("../../models/yugrishiPoojaCenter/list");
-const { getMatchingTagIds } = require("../../utils/configUtils/matchingTags");
-const ErrorHandler = require("../../utils/errorHandler");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
+} = require("@models/yugrishiPoojaCenter/list");
+const { getMatchingTagIds } = require("@utils/configUtils/matchingTags");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 // Create Yugrishi Pooja List Controller
 const createPoojaList = catchAsyncErrors(async (req, res, next) => {
@@ -56,7 +56,8 @@ const createPoojaList = catchAsyncErrors(async (req, res, next) => {
   let thumbnailImgURL;
   let seoImgURL;
   if (req.files) {
-    const { desk_banner_image, mob_banner_image, thumbnail_image, seoImage } = req.files;
+    const { desk_banner_image, mob_banner_image, thumbnail_image, seoImage } =
+      req.files;
 
     if (desk_banner_image) {
       deskBannerImgURL = desk_banner_image[0]?.key;
@@ -248,7 +249,7 @@ const getSingleYugrishiPoojaList = catchAsyncErrors(async (req, res, next) => {
         ))
       : existingPoojaList?.thumbnail_image;
 
-      existingPoojaList.seoImage
+    existingPoojaList.seoImage
       ? (existingPoojaList.seoImage = await getFullS3Url(
           existingPoojaList?.seoImage
         ))
@@ -327,7 +328,8 @@ const updatePoojaList = catchAsyncErrors(async (req, res, next) => {
   if (app) existingPoojaList.app = JSON.parse(app);
 
   if (req.files) {
-    const { thumbnail_image, desk_banner_image, mob_banner_image, seoImage } = req.files;
+    const { thumbnail_image, desk_banner_image, mob_banner_image, seoImage } =
+      req.files;
     if (thumbnail_image) {
       existingPoojaList.thumbnail_image = thumbnail_image[0]?.key;
     }
@@ -781,7 +783,7 @@ const getSinglePoojaDetailsForUser = catchAsyncErrors(
         ? await getFullS3Url(formattedData.thumbnail_image)
         : formattedData.thumbnail_image;
 
-        formattedData.seoImage = formattedData.seoImage
+      formattedData.seoImage = formattedData.seoImage
         ? await getFullS3Url(formattedData.seoImage)
         : formattedData.seoImage;
 

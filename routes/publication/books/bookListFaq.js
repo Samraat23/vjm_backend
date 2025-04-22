@@ -6,8 +6,8 @@ const {
   updateBookListFaq,
   getSingleBookListFaq,
   getBookListFAQForUser,
-} = require("../../../controllers/publication/books/bookListFaq");
-const uploadAWS = require("../../../middlewares/s3Config");
+} = require("@controllers/publication/books/bookListFaq");
+const uploadAWS = require("@middlewares/s3Config");
 
 // Book List FAQ
 router.route("/create").post(uploadAWS.fields([]), createBookListFaq);

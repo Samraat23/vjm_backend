@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const poojaListSchema = new mongoose.Schema(
   {
@@ -44,11 +44,11 @@ const poojaListSchema = new mongoose.Schema(
     metaKeywords: {
       type: String,
     },
-    customCode:{
-      type:String
+    customCode: {
+      type: String,
     },
-    seoImage:{
-      type:String
+    seoImage: {
+      type: String,
     },
     active: {
       type: Boolean,

@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const contactForm = new mongoose.Schema(
   {

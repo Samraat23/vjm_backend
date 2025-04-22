@@ -1,16 +1,18 @@
 const express = require("express");
-const { createCommonSubEvent, getCommonSubEventList, updateCommonSubEvent, getSingleCommonSubEvent, getUserCommonSubEvent } = require("../../../../controllers/events/monthly/utils/commonSubEvent");
-const uploadAWS = require("../../../../middlewares/s3Config");
-
-
-
+const {
+  createCommonSubEvent,
+  getCommonSubEventList,
+  updateCommonSubEvent,
+  getSingleCommonSubEvent,
+  getUserCommonSubEvent,
+} = require("@controllers/events/monthly/utils/commonSubEvent");
+const uploadAWS = require("@middlewares/s3Config");
 
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([
-    { name: "thumbnailImage", maxCount: 5 }
+  { name: "thumbnailImage", maxCount: 5 },
 ]);
-
 
 // Common Sub Event List routes
 router.route("/create").post(uploadFields, createCommonSubEvent);

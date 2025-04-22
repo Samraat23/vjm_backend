@@ -2,7 +2,7 @@ const express = require("express");
 const {
   getMainEventTypeBasedOnSlug,
   getSubEventTypeBasedOnSlug,
-} = require("../../../controllers/events/utils/event");
+} = require("@controllers/events/utils/event");
 const router = express.Router();
 
 router.route("/event-type/:slug").get(getMainEventTypeBasedOnSlug);

@@ -1,8 +1,8 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const PressReleaseModel = require("../../models/news/pressRelease");
-const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
-const ErrorHandler = require("../../utils/errorHandler");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const PressReleaseModel = require("@models/news/pressRelease");
+const { generateImageUrl } = require("@utils/configUtils/generateFullURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createPressReleaseList = catchAsyncErrors(async (req, res, next) => {
   let {
@@ -390,31 +390,31 @@ const getSinglePressReleaseForUserBasedOnSlug = catchAsyncErrors(
       .sort({ createdAt: -1 })
       .limit(3);
 
-      if (latestVJMLinks.length > 0) {
-        formatedVJMLinks = await Promise.all(
-          latestVJMLinks.map(async (item) => {
-            const formatted = {
-              slug: item.slug || "", // ✅ Include slug
-            };
-      
-            // Set title based on type and selectedLanguage
-            if (type === "web" && item.web?.title?.[selectedLanguage]) {
-              formatted.title = item.web.title[selectedLanguage];
-            } else if (type === "app" && item.app?.title?.[selectedLanguage]) {
-              formatted.title = item.app.title[selectedLanguage];
-            } else {
-              formatted.title = "";
-            }
-      
-            // Set thumbnailImage URL (if exists)
-            formatted.thumbnailImage = item.thumbnailImage
-              ? await getFullS3Url(item.thumbnailImage)
-              : null;
-      
-            return formatted;
-          })
-        );
-      }
+    if (latestVJMLinks.length > 0) {
+      formatedVJMLinks = await Promise.all(
+        latestVJMLinks.map(async (item) => {
+          const formatted = {
+            slug: item.slug || "", // ✅ Include slug
+          };
+
+          // Set title based on type and selectedLanguage
+          if (type === "web" && item.web?.title?.[selectedLanguage]) {
+            formatted.title = item.web.title[selectedLanguage];
+          } else if (type === "app" && item.app?.title?.[selectedLanguage]) {
+            formatted.title = item.app.title[selectedLanguage];
+          } else {
+            formatted.title = "";
+          }
+
+          // Set thumbnailImage URL (if exists)
+          formatted.thumbnailImage = item.thumbnailImage
+            ? await getFullS3Url(item.thumbnailImage)
+            : null;
+
+          return formatted;
+        })
+      );
+    }
     res.status(200).json({
       success: true,
       message: "News press Release is Fetched Successfully",

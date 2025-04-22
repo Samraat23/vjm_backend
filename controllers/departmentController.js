@@ -1,9 +1,9 @@
-const ErrorHandler = require("../utils/errorHandler");
-const catchAsyncErros = require("../middlewares/catchAsyncErrors");
-const Department = require("../models/departmentModel");
-const Module = require("../models/moduleModel");
-const DepartmentPermission = require("../models/departmentPermissionModel");
-const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
+const ErrorHandler = require("@utils/errorHandler");
+const catchAsyncErros = require("@middlewares/catchAsyncErrors");
+const Department = require("@models/departmentModel");
+const Module = require("@models/moduleModel");
+const DepartmentPermission = require("@models/departmentPermissionModel");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
 
 // Create Department
 exports.createDepartment = catchAsyncErros(async (req, res, next) => {

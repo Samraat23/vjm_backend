@@ -1,20 +1,20 @@
 const express = require("express");
-const upload = require("../middlewares/multerConfig");
+const upload = require("@middlewares/multerConfig");
 const {
   createOrUpdateTermConditions,
   getTermConditions,
   getTermConditionsForUser,
-} = require("../controllers/pages/termConditions");
+} = require("@controllers/pages/termConditions");
 const {
   createOrUpdatePrivacyPolicys,
   getPrivacyPolicys,
   getPrivacyPolicysForUser,
-} = require("../controllers/pages/privacyPolicy");
+} = require("@controllers/pages/privacyPolicy");
 const {
   createOrUpdateBanner,
   getBanner,
   getBannerForUser,
-} = require("../controllers/pages/sections/banner");
+} = require("@controllers/pages/sections/banner");
 const router = express.Router();
 
 // Bnner Page

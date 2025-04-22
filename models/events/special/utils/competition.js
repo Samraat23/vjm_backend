@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const competitionSchema = new mongoose.Schema(
   {
@@ -18,23 +18,23 @@ const competitionSchema = new mongoose.Schema(
     iconImage: {
       type: String,
     },
-    competitionImage:{
-      type:String
+    competitionImage: {
+      type: String,
     },
     content: {
-      title:languageSchema,
+      title: languageSchema,
       competitonTitle: languageSchema,
       competitonDesciption: languageSchema,
       topic: languageSchema,
       topicDesciption: languageSchema,
-      buttonText:languageSchema,
+      buttonText: languageSchema,
     },
-    links:{
-      type:String,
+    links: {
+      type: String,
     },
-    buttonStatus:{
-      type:Boolean,
-      default:false
+    buttonStatus: {
+      type: Boolean,
+      default: false,
     },
     eventId: {
       type: mongoose.Schema.Types.ObjectId,

@@ -1,37 +1,41 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { SpecialEventConfigModel } = require("../../../models/configPages/event/specialMainPage");
-const { SpecialEvent } = require("../../../models/events/special/list");
-const { replaceImagePathsWithFullUrl } = require("../../../utils/configUtils/generateFullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const {
+  SpecialEventConfigModel,
+} = require("@models/configPages/event/specialMainPage");
+const { SpecialEvent } = require("@models/events/special/list");
+const {
+  replaceImagePathsWithFullUrl,
+} = require("@utils/configUtils/generateFullURL");
 
 const createOrUpdateSpecialMainPageConfig = catchAsyncErrors(
-    async (req, res, next) => {
-        const eventId = req.params.eventId;
-        let {
-            specialMidSection,
-            aboutSpecialEvent,
-            competitionSpecialEventSection,
-            specialCulturalSection,
-            specialExtraDetailsSection,
-            mainVideoSection,
-            whyJoinEventSection,
-            gallerySection,
-            faqSection,
-        } = req.body
+  async (req, res, next) => {
+    const eventId = req.params.eventId;
+    let {
+      specialMidSection,
+      aboutSpecialEvent,
+      competitionSpecialEventSection,
+      specialCulturalSection,
+      specialExtraDetailsSection,
+      mainVideoSection,
+      whyJoinEventSection,
+      gallerySection,
+      faqSection,
+    } = req.body;
 
-        const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
+    const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
 
-        specialMidSection = parseJSON(specialMidSection);
-        specialCulturalSection = parseJSON(specialCulturalSection);
-        specialExtraDetailsSection = parseJSON(specialExtraDetailsSection);
-        aboutSpecialEvent = parseJSON(aboutSpecialEvent);
-        competitionSpecialEventSection = parseJSON(competitionSpecialEventSection);
-        mainVideoSection = parseJSON(mainVideoSection);
-        whyJoinEventSection = parseJSON(whyJoinEventSection);
-        gallerySection = parseJSON(gallerySection);
-        faqSection = parseJSON(faqSection);
+    specialMidSection = parseJSON(specialMidSection);
+    specialCulturalSection = parseJSON(specialCulturalSection);
+    specialExtraDetailsSection = parseJSON(specialExtraDetailsSection);
+    aboutSpecialEvent = parseJSON(aboutSpecialEvent);
+    competitionSpecialEventSection = parseJSON(competitionSpecialEventSection);
+    mainVideoSection = parseJSON(mainVideoSection);
+    whyJoinEventSection = parseJSON(whyJoinEventSection);
+    gallerySection = parseJSON(gallerySection);
+    faqSection = parseJSON(faqSection);
 
-
-        const specialEventPageDetail = await SpecialEventConfigModel.findOneAndUpdate(
+    const specialEventPageDetail =
+      await SpecialEventConfigModel.findOneAndUpdate(
         { eventId: eventId },
         {
           $set: {
@@ -55,10 +59,10 @@ const createOrUpdateSpecialMainPageConfig = catchAsyncErrors(
       message: "Special Event Page Details Updated Successfully",
       data: specialEventPageDetail,
     });
-    }
-)
+  }
+);
 
-// Get  
+// Get
 const getSpecialEventPageConfig = catchAsyncErrors(async (req, res, next) => {
   const eventId = req.params.eventId;
   const specialEventConfig = await SpecialEventConfigModel.findOne({
@@ -73,14 +77,12 @@ const getSpecialEventPageConfig = catchAsyncErrors(async (req, res, next) => {
     });
   }
 
-  
   res.status(200).json({
     success: true,
     message: "Special Event Config is Fetched Successfully",
     data: specialEventConfig || {},
   });
 });
-
 
 // Get Special Page Config For the User
 const getSpecialEventConfigBasedOnSlugForUser = catchAsyncErrors(
@@ -152,10 +154,8 @@ const getSpecialEventConfigBasedOnSlugForUser = catchAsyncErrors(
   }
 );
 
-
-
 module.exports = {
-    createOrUpdateSpecialMainPageConfig,
-    getSpecialEventPageConfig,
-    getSpecialEventConfigBasedOnSlugForUser
+  createOrUpdateSpecialMainPageConfig,
+  getSpecialEventPageConfig,
+  getSpecialEventConfigBasedOnSlugForUser,
 };

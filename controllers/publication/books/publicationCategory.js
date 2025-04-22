@@ -1,7 +1,7 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const PublicationCategory = require("../../../models/publication/books/publicationCategory");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const PublicationCategory = require("@models/publication/books/publicationCategory");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createPublicationCategory = catchAsyncErrors(async (req, res, next) => {
   let {
@@ -133,9 +133,7 @@ const getSinglePublicationCategory = catchAsyncErrors(
       .populate("tags");
 
     if (!existingCategory) {
-      return next(
-        new ErrorHandler("Publication Category not found", 404)
-      );
+      return next(new ErrorHandler("Publication Category not found", 404));
     }
 
     existingCategory.logo_image = existingCategory.logo_image
@@ -246,9 +244,7 @@ const getPublicationCategoryForUser = catchAsyncErrors(
     });
 
     if (!publicationCategoryList.length) {
-      return next(
-        new ErrorHandler("No Publication Categories found", 400)
-      );
+      return next(new ErrorHandler("No Publication Categories found", 400));
     }
 
     const formattedPublicationCategoryList = await Promise.all(
@@ -256,7 +252,8 @@ const getPublicationCategoryForUser = catchAsyncErrors(
         const localizedData = category[type]
           ? {
               title: category[type]?.title?.[selectedLanguage] || "",
-              description: category[type]?.description?.[selectedLanguage] || "",
+              description:
+                category[type]?.description?.[selectedLanguage] || "",
               shortDescription:
                 category[type]?.shortDescription?.[selectedLanguage] || "",
               active: category[type]?.active,
@@ -293,11 +290,10 @@ const getPublicationCategoryForUser = catchAsyncErrors(
   }
 );
 
-
 module.exports = {
   createPublicationCategory,
   getPublicationCategory,
   getSinglePublicationCategory,
   updatePublicationCategory,
   getPublicationCategoryForUser,
-}
+};

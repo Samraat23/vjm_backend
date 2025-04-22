@@ -1,36 +1,41 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../utils/schema")
+const { languageSchema } = require("@utils/schema");
 
-const resetSchema = new mongoose.Schema({
+const resetSchema = new mongoose.Schema(
+  {
     metaTitle: {
-        type: String,
+      type: String,
     },
     metaDescription: {
-        type: String,
+      type: String,
     },
     metaKeyword: {
-        type: String,
+      type: String,
     },
-    customCode:{
-        type:String
-      },
-      seoImage:{
-        type:String
-      },
-    logoImage:{
-        type:String,
+    customCode: {
+      type: String,
+    },
+    seoImage: {
+      type: String,
+    },
+    logoImage: {
+      type: String,
     },
     web: {
-        title: languageSchema,
-        description: languageSchema,
+      title: languageSchema,
+      description: languageSchema,
     },
     app: {
-        title: languageSchema,
-        description: languageSchema,
+      title: languageSchema,
+      description: languageSchema,
     },
-}, {
+  },
+  {
     timestamps: true,
-});
+  }
+);
 
-const ResetModel = mongoose.models.ResetModel || mongoose.model("ResetModel", resetSchema, "reset_configs");
+const ResetModel =
+  mongoose.models.ResetModel ||
+  mongoose.model("ResetModel", resetSchema, "reset_configs");
 module.exports = ResetModel;

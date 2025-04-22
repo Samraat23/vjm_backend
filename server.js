@@ -1,7 +1,7 @@
 require("module-alias/register");
 const app = require("./app");
 const dotenv = require("dotenv");
-const connectToMongoDB = require("./config/connectDB");
+const connectToMongoDB = require("@config/connectDB");
 dotenv.config({ path: "config/config.env" });
 
 // Handling UnCaught Exceptions

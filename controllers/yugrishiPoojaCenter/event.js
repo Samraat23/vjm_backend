@@ -1,8 +1,8 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const PoojaEventModel = require("../../models/yugrishiPoojaCenter/event");
-const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
-const ErrorHandler = require("../../utils/errorHandler");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const PoojaEventModel = require("@models/yugrishiPoojaCenter/event");
+const { generateImageUrl } = require("@utils/configUtils/generateFullURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 // Yugrishi Pooja Event Controller Section
 const createPoojaEvent = catchAsyncErrors(async (req, res, next) => {

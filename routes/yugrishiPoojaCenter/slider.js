@@ -1,5 +1,5 @@
 const express = require("express");
-const uploadAWS = require("../../middlewares/s3Config");
+const uploadAWS = require("@middlewares/s3Config");
 const {
   createSliderActivity,
   getAllSliderActivityList,
@@ -16,7 +16,7 @@ const {
   getSingleHeroSlider,
   getAllHeroSliderListForUser,
   updateHeroSlider,
-} = require("../../controllers/yugrishiPoojaCenter/slider");
+} = require("@controllers/yugrishiPoojaCenter/slider");
 const router = express.Router();
 
 // Yugrishi Pooja Slider Activity

@@ -3,7 +3,7 @@ const app = express();
 const cookieParser = require("cookie-parser");
 const compression = require("compression");
 const cors = require("cors");
-const errorMiddleware = require("./middlewares/error");
+const errorMiddleware = require("@middlewares/error");
 const path = require("path");
 
 // Middleware to parse JSON and URL-encoded data
@@ -34,148 +34,147 @@ app.use(
 );
 
 // Routes Import
-const employeeRoutes = require("./routes/employeeRoutes");
-const departmentRoutes = require("./routes/departmentRoutes");
-const moduleRoutes = require("./routes/moduleRoutes");
-const courseRoutes = require("./routes/courseRoutes");
-const eventRoutes = require("./routes/eventRoutes");
-const wallpaperRoutes = require("./routes/wallpaperRoutes");
-// const wisdomRoutes = require("./routes/wisdomRoutes");
-const tagsRoutes = require("./routes/tagsRoutes");
-const uploadFileRoutes = require("./routes/uploadFileRoutes");
-// const configRoutes = require("./routes/configRoutes");
-// const settingRoutes = require("./routes/settingRoutes");
-// const publicationRoutes = require("./routes/publicationRoutes");
-const pagesRoutes = require("./routes/pagesRoutes");
-// const newsRoutes = require("./routes/newsRoutes");
-const cartRoutes = require("./routes/cartRoutes");
-// const yugrishiPoojaRoutes = require("./routes/yugrishiPoojaRoutes");
-const featuredStoriesRoutes = require("./routes/news/featuredStories");
-const pressReleaseRoutes = require("./routes/news/pressRelease");
-const wisdomCategoryRoutes = require("./routes/wisdom/wisdomCategory");
-const wisdomListRoutes = require("./routes/wisdom/wisdomList");
-const youtubeShortRoutes = require("./routes/wisdom/youtubeShorts");
-const podcastAlbumRoutes = require("./routes/wisdom/wisdomPodcastAlbum");
-const podcastEpisodeRoutes = require("./routes/wisdom/wisdomPodcastAlbumEpisode");
-const awsRoutes = require("./routes/awsRoutes");
-const wisdomPodcastPageRoutes = require("./routes/configPages/wisdom/wisdomPodcastPage");
-const wisdomPrayerRoutes = require("./routes/configPages/wisdom/wisdomPrayer");
-const wisdomPageRoutes = require("./routes/configPages/wisdom/wisdomPage");
-const wisdomDetailRoutes = require("./routes/configPages/wisdom/wisdomDetail");
-const wisdomCategoryPageRoutes = require("./routes/configPages/wisdom/wisdomCategory");
-const publicationAuthorRoutes = require("./routes/publication/books/author");
-const publicationCategoryRoutes = require("./routes/publication/books/publicationCategory");
-const publicationPublisherRoutes = require("./routes/publication/books/publisher");
-const publicationBookRoutes = require("./routes/publication/books/bookList");
-const publicationBookListFAQRoutes = require("./routes/publication/books/bookListFaq");
-const publicationEbookPageRotues = require("./routes/configPages/publication/ebook");
-const publicationSpiritualPageRotues = require("./routes/configPages/publication/spiritual");
-const publicationJeevanPageRotues = require("./routes/configPages/publication/jeevanSanchetna");
-const publicationNewsLetterPageRotues = require("./routes/configPages/publication/newsLetter");
-const publicationMainPageRoutes = require("./routes/configPages/publication/publication");
-const jeevanSanchetnaListRoutes = require("./routes/publication/jeevanSanchetnaList/jeevanSanchetna");
-const publicationEnewsListRoutes = require("./routes/publication/enews/enewsList");
+const employeeRoutes = require("@routes/employeeRoutes");
+const departmentRoutes = require("@routes/departmentRoutes");
+const moduleRoutes = require("@routes/moduleRoutes");
+const courseRoutes = require("@routes/courseRoutes");
+const eventRoutes = require("@routes/eventRoutes");
+const wallpaperRoutes = require("@routes/wallpaperRoutes");
+// const wisdomRoutes = require("@routes/wisdomRoutes");
+const tagsRoutes = require("@routes/tagsRoutes");
+const uploadFileRoutes = require("@routes/uploadFileRoutes");
+// const configRoutes = require("@routes/configRoutes");
+// const settingRoutes = require("@routes/settingRoutes");
+// const publicationRoutes = require("@routes/publicationRoutes");
+const pagesRoutes = require("@routes/pagesRoutes");
+// const newsRoutes = require("@routes/newsRoutes");
+const cartRoutes = require("@routes/cartRoutes");
+// const yugrishiPoojaRoutes = require("@routes/yugrishiPoojaRoutes");
+const featuredStoriesRoutes = require("@routes/news/featuredStories");
+const pressReleaseRoutes = require("@routes/news/pressRelease");
+const wisdomCategoryRoutes = require("@routes/wisdom/wisdomCategory");
+const wisdomListRoutes = require("@routes/wisdom/wisdomList");
+const youtubeShortRoutes = require("@routes/wisdom/youtubeShorts");
+const podcastAlbumRoutes = require("@routes/wisdom/wisdomPodcastAlbum");
+const podcastEpisodeRoutes = require("@routes/wisdom/wisdomPodcastAlbumEpisode");
+const awsRoutes = require("@routes/awsRoutes");
+const wisdomPodcastPageRoutes = require("@routes/configPages/wisdom/wisdomPodcastPage");
+const wisdomPrayerRoutes = require("@routes/configPages/wisdom/wisdomPrayer");
+const wisdomPageRoutes = require("@routes/configPages/wisdom/wisdomPage");
+const wisdomDetailRoutes = require("@routes/configPages/wisdom/wisdomDetail");
+const wisdomCategoryPageRoutes = require("@routes/configPages/wisdom/wisdomCategory");
+const publicationAuthorRoutes = require("@routes/publication/books/author");
+const publicationCategoryRoutes = require("@routes/publication/books/publicationCategory");
+const publicationPublisherRoutes = require("@routes/publication/books/publisher");
+const publicationBookRoutes = require("@routes/publication/books/bookList");
+const publicationBookListFAQRoutes = require("@routes/publication/books/bookListFaq");
+const publicationEbookPageRotues = require("@routes/configPages/publication/ebook");
+const publicationSpiritualPageRotues = require("@routes/configPages/publication/spiritual");
+const publicationJeevanPageRotues = require("@routes/configPages/publication/jeevanSanchetna");
+const publicationNewsLetterPageRotues = require("@routes/configPages/publication/newsLetter");
+const publicationMainPageRoutes = require("@routes/configPages/publication/publication");
+const jeevanSanchetnaListRoutes = require("@routes/publication/jeevanSanchetnaList/jeevanSanchetna");
+const publicationEnewsListRoutes = require("@routes/publication/enews/enewsList");
 
 //Yugrishi Pooja Center Routes
-const poojaCategoryRoutes = require("./routes/yugrishiPoojaCenter/category");
-const poojaItemRoutes = require("./routes/yugrishiPoojaCenter/items");
-const poojaListRoutes = require("./routes/yugrishiPoojaCenter/list");
-const poojaEventRoutes = require("./routes/yugrishiPoojaCenter/event");
-const poojaPurnimaRoutes = require("./routes/yugrishiPoojaCenter/purnima");
-const poojaFAQRoutes = require("./routes/yugrishiPoojaCenter/faq");
-const poojaPageSliderRoutes = require("./routes/yugrishiPoojaCenter/slider");
-const poojaConfigPageRoutes = require("./routes/configPages/yugrishiPoojaCenter/config");
+const poojaCategoryRoutes = require("@routes/yugrishiPoojaCenter/category");
+const poojaItemRoutes = require("@routes/yugrishiPoojaCenter/items");
+const poojaListRoutes = require("@routes/yugrishiPoojaCenter/list");
+const poojaEventRoutes = require("@routes/yugrishiPoojaCenter/event");
+const poojaPurnimaRoutes = require("@routes/yugrishiPoojaCenter/purnima");
+const poojaFAQRoutes = require("@routes/yugrishiPoojaCenter/faq");
+const poojaPageSliderRoutes = require("@routes/yugrishiPoojaCenter/slider");
+const poojaConfigPageRoutes = require("@routes/configPages/yugrishiPoojaCenter/config");
 
 //calendar Route
-const calendarRoutes = require("./routes/calendar/calendar");
+const calendarRoutes = require("@routes/calendar/calendar");
 
 //Event Monthly Routes
-const monthlyEventRoutes = require("./routes/events/monthly/list");
-const monthlySubEventRoutes = require("./routes/events/monthly/monthlySubEvent");
-const subEventSliderRoutes = require("./routes/events/monthly/utils/subEventSlider");
-const eventScheduleRoutes = require("./routes/events/monthly/utils/subEventSchedule");
-const eventSpeakingRoutes = require("./routes/events/monthly/utils/eventSpeaking");
-const eventSubGalleryRoutes = require("./routes/events/monthly/utils/subGallery");
-const annuallyEventRoutes = require("./routes/events/annually/list");
-const upcomingProgramRoutes = require("./routes/events/monthly/utils/upcomingProgram");
-const sliderEventRoutes = require("./routes/events/monthly/utils/slider");
-const commonSubEventRoutes = require("./routes/events/monthly/utils/commonSubEvent");
-const faqEventRoutes = require("./routes/events/monthly/utils/faqEvent");
-const testimonialEventRoutes = require("./routes/events/monthly/utils/testimonialEvent");
-const socialImpactRoutes = require("./routes/events/monthly/utils/socialImpact");
-const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
-const monthlyEventConfigRoutes = require("./routes/configPages/events/monthlyMainPage");
+const monthlyEventRoutes = require("@routes/events/monthly/list");
+const monthlySubEventRoutes = require("@routes/events/monthly/monthlySubEvent");
+const subEventSliderRoutes = require("@routes/events/monthly/utils/subEventSlider");
+const eventScheduleRoutes = require("@routes/events/monthly/utils/subEventSchedule");
+const eventSpeakingRoutes = require("@routes/events/monthly/utils/eventSpeaking");
+const eventSubGalleryRoutes = require("@routes/events/monthly/utils/subGallery");
+const annuallyEventRoutes = require("@routes/events/annually/list");
+const upcomingProgramRoutes = require("@routes/events/monthly/utils/upcomingProgram");
+const sliderEventRoutes = require("@routes/events/monthly/utils/slider");
+const commonSubEventRoutes = require("@routes/events/monthly/utils/commonSubEvent");
+const faqEventRoutes = require("@routes/events/monthly/utils/faqEvent");
+const testimonialEventRoutes = require("@routes/events/monthly/utils/testimonialEvent");
+const socialImpactRoutes = require("@routes/events/monthly/utils/socialImpact");
+const galleyEventRoutes = require("@routes/events/monthly/utils/gallery");
+const monthlyEventConfigRoutes = require("@routes/configPages/events/monthlyMainPage");
 
 // Event Special Routes
-const faqSpecialEventRoutes = require("./routes/events/special/utils/faqEvent");
-const specialEventConfigRoutes = require("./routes/configPages/events/specialMainPage");
-const homeSliderEventRoutes = require("./routes/events/special/utils/homeSlider");
-const AboutSpecialEventRoutes = require("./routes/events/special/utils/About");
-const whyJoinSpecialRoutes = require("./routes/events/special/utils/whyJoin");
-const specialGalleryRoutes = require("./routes/events/special/utils/gallery");
-const specialCompetitonRoutes = require("./routes/events/special/utils/competiton");
-const specialCulturalRoutes = require("./routes/events/special/utils/cultural");
-const specailEventRoutes = require("./routes/events/special/list");
+const faqSpecialEventRoutes = require("@routes/events/special/utils/faqEvent");
+const specialEventConfigRoutes = require("@routes/configPages/events/specialMainPage");
+const homeSliderEventRoutes = require("@routes/events/special/utils/homeSlider");
+const AboutSpecialEventRoutes = require("@routes/events/special/utils/About");
+const whyJoinSpecialRoutes = require("@routes/events/special/utils/whyJoin");
+const specialGalleryRoutes = require("@routes/events/special/utils/gallery");
+const specialCompetitonRoutes = require("@routes/events/special/utils/competiton");
+const specialCulturalRoutes = require("@routes/events/special/utils/cultural");
+const specailEventRoutes = require("@routes/events/special/list");
 
 // Event Meditation Routes
-const meditationEventRoutes = require("./routes/events/meditation/list");
-const faqMeditationEventRoutes = require("./routes/events/meditation/utils/faqEvents");
-const testimonialMeditationEventRoutes = require("./routes/events/meditation/utils/testimonialEvent");
-const headerMeditationEventRoutes = require("./routes/events/meditation/utils/header");
-const overviewMeditationRoutes = require("./routes/events/meditation/utils/overview");
-const giftMeditationRoutes = require("./routes/events/meditation/utils/giftSlider");
-
+const meditationEventRoutes = require("@routes/events/meditation/list");
+const faqMeditationEventRoutes = require("@routes/events/meditation/utils/faqEvents");
+const testimonialMeditationEventRoutes = require("@routes/events/meditation/utils/testimonialEvent");
+const headerMeditationEventRoutes = require("@routes/events/meditation/utils/header");
+const overviewMeditationRoutes = require("@routes/events/meditation/utils/overview");
+const giftMeditationRoutes = require("@routes/events/meditation/utils/giftSlider");
 
 // Event Annually Routes
-const overviewAnnualRoutes = require("./routes/events/annually/utils/overview");
-const faqAnnuallyRoutes = require("./routes/events/annually/utils/faq");
-const annuallyEventConfig = require("./routes/configPages/events/annuallyMainPage");
-const giftAnnuallyRoutes = require("./routes/events/annually/utils/giftSlider");
-const benefitsAnnuallyRoutes = require("./routes/events/annually/utils/benefits");
-// const galleyEventRoutes = require("./routes/events/monthly/utils/gallery");
-const annuallyGalleryEventRoutes = require("./routes/events/annually/utils/gallery");
-const annuallySectionEventRoutes = require("./routes/events/annually/utils/sections");
-const annuallytestimonialEventRoutes = require("./routes/events/annually/utils/testimonial");
-const eventUtilRoutes = require("./routes/events/utils/event");
+const overviewAnnualRoutes = require("@routes/events/annually/utils/overview");
+const faqAnnuallyRoutes = require("@routes/events/annually/utils/faq");
+const annuallyEventConfig = require("@routes/configPages/events/annuallyMainPage");
+const giftAnnuallyRoutes = require("@routes/events/annually/utils/giftSlider");
+const benefitsAnnuallyRoutes = require("@routes/events/annually/utils/benefits");
+// const galleyEventRoutes = require("@routes/events/monthly/utils/gallery");
+const annuallyGalleryEventRoutes = require("@routes/events/annually/utils/gallery");
+const annuallySectionEventRoutes = require("@routes/events/annually/utils/sections");
+const annuallytestimonialEventRoutes = require("@routes/events/annually/utils/testimonial");
+const eventUtilRoutes = require("@routes/events/utils/event");
 
 //Setting Routes
-const settingRoutes = require("./routes/setting/setting");
+const settingRoutes = require("@routes/setting/setting");
 
 // User Routes
-const userRoutes = require("./routes/user/user");
+const userRoutes = require("@routes/user/user");
 
 //Banner Routes
-const bannerRoutes = require("./routes/pages/sections/banner");
+const bannerRoutes = require("@routes/pages/sections/banner");
 
 //Terms and Conditions
-const termsConditionRoutes = require("./routes/pages/termConditions");
+const termsConditionRoutes = require("@routes/pages/termConditions");
 
 //privacy policy
-const privacyPolicyRoutes = require("./routes/pages/privacyPolicy");
+const privacyPolicyRoutes = require("@routes/pages/privacyPolicy");
 
 // Order Routes
-const orderRoutes = require("./routes/order/order");
+const orderRoutes = require("@routes/order/order");
 
 //authentication
-// const loginRoutes = require("./routes/authentication/login");
-// const registerRoutes = require("./routes/authentication/register");
-// const otpRoutes = require("./routes/authentication/otp");
-// const forgotRoutes = require("./routes/authentication/forgot");
-// const resetRoutes = require("./routes/authentication/reset");
+// const loginRoutes = require("@routes/authentication/login");
+// const registerRoutes = require("@routes/authentication/register");
+// const otpRoutes = require("@routes/authentication/otp");
+// const forgotRoutes = require("@routes/authentication/forgot");
+// const resetRoutes = require("@routes/authentication/reset");
 
 // Authentication
-const authConfigRoutes = require("./routes/authentication/route");
+const authConfigRoutes = require("@routes/authentication/route");
 
 //contactform
-const contactFormRoutes = require("./routes/forms/jeevanSanchetna");
-const yugrishiOnlineRoutes = require("./routes/forms/yugrishiPooja/onlinePooja");
-const yugrishiOfflineRoutes = require("./routes/forms/yugrishiPooja/offlinePooja");
-const yougrishiYourPanditRoutes = require("./routes/forms/yugrishiPooja/consultyourpandit");
-const newsLetterRoutes = require("./routes/forms/newsLetter/featuredStoriesJoin");
-const specialEventFormRoutes = require("./routes/forms/specialEvent/nari");
-const meditationEventFormRoutes = require("./routes/forms/meditation/manali");
-const annuallyEventFormRoutes = require("./routes/forms/annually/ganesh");
-const introScreenRoutes = require("./routes/setting/introScreen");
+const contactFormRoutes = require("@routes/forms/jeevanSanchetna");
+const yugrishiOnlineRoutes = require("@routes/forms/yugrishiPooja/onlinePooja");
+const yugrishiOfflineRoutes = require("@routes/forms/yugrishiPooja/offlinePooja");
+const yougrishiYourPanditRoutes = require("@routes/forms/yugrishiPooja/consultyourpandit");
+const newsLetterRoutes = require("@routes/forms/newsLetter/featuredStoriesJoin");
+const specialEventFormRoutes = require("@routes/forms/specialEvent/nari");
+const meditationEventFormRoutes = require("@routes/forms/meditation/manali");
+const annuallyEventFormRoutes = require("@routes/forms/annually/ganesh");
+const introScreenRoutes = require("@routes/setting/introScreen");
 
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
@@ -283,7 +282,10 @@ app.use("/api/V1/special-events", specailEventRoutes);
 // Event Meditation Routes
 app.use("/api/V1/meditation-events-list", meditationEventRoutes);
 app.use("/api/V1/meditation-event-faq", faqMeditationEventRoutes);
-app.use("/api/V1/meditation-event-testimonial", testimonialMeditationEventRoutes);
+app.use(
+  "/api/V1/meditation-event-testimonial",
+  testimonialMeditationEventRoutes
+);
 app.use("/api/V1/meditation-events", headerMeditationEventRoutes);
 app.use("/api/V1/overview-meditation", overviewMeditationRoutes);
 app.use("/api/V1/gift-slider-meditation", giftMeditationRoutes);

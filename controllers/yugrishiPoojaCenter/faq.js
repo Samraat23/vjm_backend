@@ -1,6 +1,6 @@
-const YugrishiPoojaFAQ = require("../../models/yugrishiPoojaCenter/faq");
-const ErrorHandler = require("../../utils/errorHandler");
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
+const YugrishiPoojaFAQ = require("@models/yugrishiPoojaCenter/faq");
+const ErrorHandler = require("@utils/errorHandler");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
 
 const createYugrishiPoojaFaq = catchAsyncErrors(async (req, res, next) => {
   try {

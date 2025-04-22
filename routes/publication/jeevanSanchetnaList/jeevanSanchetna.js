@@ -1,6 +1,12 @@
 const express = require("express");
-const uploadAWS = require("../../../middlewares/s3Config");
-const { createJeevanSanchetnaList, getAllJeevanSanchetnaList, updateJeevanSanchetnaList, getSingleJeevanSanchetna, getSingleJeevanSanchetnaForUser } = require("../../../controllers/publication/jeevanSanchetnaList/jeevanSanchetna");
+const uploadAWS = require("@middlewares/s3Config");
+const {
+  createJeevanSanchetnaList,
+  getAllJeevanSanchetnaList,
+  updateJeevanSanchetnaList,
+  getSingleJeevanSanchetna,
+  getSingleJeevanSanchetnaForUser,
+} = require("@controllers/publication/jeevanSanchetnaList/jeevanSanchetna");
 
 const router = express.Router();
 

@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const meditationHeaderEventSchema = new mongoose.Schema(
   {
@@ -48,6 +48,10 @@ const meditationHeaderEventSchema = new mongoose.Schema(
 
 const MeditationHeaderEventModel =
   mongoose.models.MeditationHeaderEventModel ||
-  mongoose.model("MeditationHeaderEventModel", meditationHeaderEventSchema, "meditation_header_events_lists");
+  mongoose.model(
+    "MeditationHeaderEventModel",
+    meditationHeaderEventSchema,
+    "meditation_header_events_lists"
+  );
 
 module.exports = { MeditationHeaderEventModel };

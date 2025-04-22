@@ -1,10 +1,10 @@
 const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const FeaturedStoriesModel = require("../../models/news/featuredStories");
-const PressReleaseModel = require("../../models/news/pressRelease");
-const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
-const ErrorHandler = require("../../utils/errorHandler");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const FeaturedStoriesModel = require("@models/news/featuredStories");
+const PressReleaseModel = require("@models/news/pressRelease");
+const { generateImageUrl } = require("@utils/configUtils/generateFullURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
   let {

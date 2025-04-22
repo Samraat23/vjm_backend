@@ -9,8 +9,8 @@ const {
   googleLogin,
   checkUserExists,
   googleSocailRegistration,
-} = require("../../controllers/user/user");
-const { isAuthenticatedUser } = require("../../middlewares/auth");
+} = require("@controllers/user/user");
+const { isAuthenticatedUser } = require("@middlewares/auth");
 const router = express.Router();
 
 router.route("/register").post(registerUser);

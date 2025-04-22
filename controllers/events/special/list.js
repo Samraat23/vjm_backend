@@ -1,14 +1,13 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { SpecialEvent : SpecialEvent } = require("../../../models/events/special/list");
-const { AboutEventModel } = require("../../../models/events/special/utils/About");
-const { HomeEventModel } = require("../../../models/events/special/utils/homeSlider");
-const { SpecialWhyJoinModel } = require("../../../models/events/special/utils/whyJoin");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { SpecialEvent: SpecialEvent } = require("@models/events/special/list");
+const { AboutEventModel } = require("@models/events/special/utils/About");
+const { HomeEventModel } = require("@models/events/special/utils/homeSlider");
+const { SpecialWhyJoinModel } = require("@models/events/special/utils/whyJoin");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 //Controller to Create the special Event List
 const createSpecialEvent = catchAsyncErrors(async (req, res, next) => {
-
   const {
     title,
     slug,
@@ -28,13 +27,17 @@ const createSpecialEvent = catchAsyncErrors(async (req, res, next) => {
 
   if (existingspecialEvent) {
     return next(
-      new ErrorHandler("special Event already exists with the provided name or slug")
+      new ErrorHandler(
+        "special Event already exists with the provided name or slug"
+      )
     );
   }
 
   const parsedTitle = typeof title === "string" ? JSON.parse(title) : title;
   const parsedEventLocation =
-    typeof shortDescription === "string" ? JSON.parse(shortDescription) : shortDescription;
+    typeof shortDescription === "string"
+      ? JSON.parse(shortDescription)
+      : shortDescription;
 
   const newspecialEvent = await SpecialEvent.create({
     title: parsedTitle,
@@ -57,7 +60,6 @@ const createSpecialEvent = catchAsyncErrors(async (req, res, next) => {
     message: "special Event created successfully",
   });
 });
-
 
 // Controller To Get Monthy Event List
 const getSpecialEventList = catchAsyncErrors(async (req, res, next) => {
@@ -88,8 +90,6 @@ const getSpecialEventList = catchAsyncErrors(async (req, res, next) => {
   }
   const totalCount = await SpecialEvent.find(query).countDocuments();
 
-
-  
   if (!specialEventList) {
     return next(
       new ErrorHandler("No special Event List are Found or Fetched", 400)
@@ -157,8 +157,7 @@ const updateSpecialEvent = catchAsyncErrors(async (req, res, next) => {
   if (title)
     existingspecialEvent.title =
       typeof title === "string" ? JSON.parse(title) : title;
-  if (links)
-    existingspecialEvent.links = links;
+  if (links) existingspecialEvent.links = links;
   if (active !== null && active !== undefined)
     existingspecialEvent.active = active;
   if (slug) existingspecialEvent.slug = slug;
@@ -166,7 +165,8 @@ const updateSpecialEvent = catchAsyncErrors(async (req, res, next) => {
   if (metaDescription) existingspecialEvent.metaDescription = metaDescription;
   if (metaKeywords) existingspecialEvent.metaKeywords = metaKeywords;
   if (sequence) existingspecialEvent.sequence = sequence;
-  if (fullDescription) existingspecialEvent.fullDescription = JSON.parse(fullDescription);
+  if (fullDescription)
+    existingspecialEvent.fullDescription = JSON.parse(fullDescription);
   if (shortDescription)
     existingspecialEvent.shortDescription =
       typeof shortDescription === "string"
@@ -184,71 +184,59 @@ const updateSpecialEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
-
 //For User End
-const getSpecialEventListForUser = catchAsyncErrors(
-  async (req, res, next) => {
-    const url = process.env.SERVER_URL;
-    const language = req.query.selectedLanguage || "en";
+const getSpecialEventListForUser = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
+  const language = req.query.selectedLanguage || "en";
 
-    const query = { active: true };
+  const query = { active: true };
 
-    const specialEventList = await SpecialEvent.find(query).sort({sequence: 1});
+  const specialEventList = await SpecialEvent.find(query).sort({ sequence: 1 });
 
-    if (!specialEventList) {
-      return next(
-        new ErrorHandler("NO special Events is Found or Fetched", 404)
-      );
-    }
-
-    const formattedData = specialEventList.map((event) => {
-      return {
-        ...event._doc,
-        title: event?.title?.[language] || "",
-        shortDescription: event?.shortDescription?.[language] || "",
-      };
-    });
-    
-   
-
-    res.status(200).json({
-      success: true,
-      message: "All special Event List is Fetched Successfully",
-      data: formattedData,
-    });
+  if (!specialEventList) {
+    return next(new ErrorHandler("NO special Events is Found or Fetched", 404));
   }
-);
 
+  const formattedData = specialEventList.map((event) => {
+    return {
+      ...event._doc,
+      title: event?.title?.[language] || "",
+      shortDescription: event?.shortDescription?.[language] || "",
+    };
+  });
 
-
+  res.status(200).json({
+    success: true,
+    message: "All special Event List is Fetched Successfully",
+    data: formattedData,
+  });
+});
 
 const getSingleSpecialEventForUser = catchAsyncErrors(
   async (req, res, next) => {
     const selectedLanguage = req.query.selectedLanguage || "en";
     const slug = req.params.slug;
 
-
     // Special Event Main
-    const specialEvent = await SpecialEvent.findOne({slug})
+    const specialEvent = await SpecialEvent.findOne({ slug });
 
     const existingSpecialEventData = {
       ...specialEvent._doc,
-      title: specialEvent?.title && 
-        specialEvent.title?.[selectedLanguage]
+      title:
+        specialEvent?.title && specialEvent.title?.[selectedLanguage]
           ? specialEvent.title?.[selectedLanguage]
           : "",
       shortDescription:
         specialEvent?.shortDescription &&
-          specialEvent.shortDescription?.[selectedLanguage]
+        specialEvent.shortDescription?.[selectedLanguage]
           ? specialEvent.shortDescription?.[selectedLanguage]
           : "",
       fullDescription:
         specialEvent?.fullDescription &&
-          specialEvent.fullDescription?.[selectedLanguage]
+        specialEvent.fullDescription?.[selectedLanguage]
           ? specialEvent.fullDescription?.[selectedLanguage]
           : "",
-    }
+    };
 
     if (!existingSpecialEventData) {
       return next(
@@ -260,13 +248,9 @@ const getSingleSpecialEventForUser = catchAsyncErrors(
       success: true,
       message: "All special Event List is Fetched Successfully",
       data: existingSpecialEventData,
-
     });
   }
 );
-
-
-
 
 module.exports = {
   createSpecialEvent,
@@ -274,5 +258,5 @@ module.exports = {
   getSingleSpecialEventList,
   updateSpecialEvent,
   getSpecialEventListForUser,
-  getSingleSpecialEventForUser
+  getSingleSpecialEventForUser,
 };

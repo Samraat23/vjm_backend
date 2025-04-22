@@ -1,11 +1,12 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const WisdomPodcastPageConfig = require("../../../models/configPages/wisdom/wisdomPodcastPage");
-const { cleanS3Path} = require("../../../utils/configUtils/cleanPathURL");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const WisdomPodcastPageConfig = require("@models/configPages/wisdom/wisdomPodcastPage");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword,customCode, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } =
+      req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -47,12 +48,12 @@ const createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
               desk: {
                 title: web?.desk?.title,
                 description: web?.desk?.description,
-                fulldescription: web?.desk?.fulldescription
+                fulldescription: web?.desk?.fulldescription,
               },
               mob: {
                 title: web?.mob?.title,
                 description: web?.mob?.description,
-                fulldescription: web?.mob?.fulldescription
+                fulldescription: web?.mob?.fulldescription,
               },
             },
             app: {
@@ -73,47 +74,50 @@ const createOrUpdateWisdomPodcastPageConfig = catchAsyncErrors(
   }
 );
 
-const getWisdomPodcastPageConfig = catchAsyncErrors(
-  async (req, res, next) => {
-    const url = process.env.SERVER_URL;
+const getWisdomPodcastPageConfig = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
 
-    const wisdomPodcastPage = await WisdomPodcastPageConfig.findOne({});
-    if (!wisdomPodcastPage) {
-      return next(
-        new ErrorHandler(
-          "NO Wisdom Podcast Page Config is Found or Fetched",
-          404
-        )
+  const wisdomPodcastPage = await WisdomPodcastPageConfig.findOne({});
+  if (!wisdomPodcastPage) {
+    return next(
+      new ErrorHandler("NO Wisdom Podcast Page Config is Found or Fetched", 404)
+    );
+  }
+
+  if (wisdomPodcastPage.web.web_images) {
+    if (wisdomPodcastPage.web.web_images.desk_banner_image) {
+      wisdomPodcastPage.web.web_images.desk_banner_image = await getFullS3Url(
+        wisdomPodcastPage.web.web_images.desk_banner_image
       );
     }
-
-    if (wisdomPodcastPage.web.web_images) {
-      if (wisdomPodcastPage.web.web_images.desk_banner_image) {
-        wisdomPodcastPage.web.web_images.desk_banner_image = await getFullS3Url(wisdomPodcastPage.web.web_images.desk_banner_image);
-      }
-      if (wisdomPodcastPage.web.web_images.mob_banner_image) {
-        wisdomPodcastPage.web.web_images.mob_banner_image = await getFullS3Url(wisdomPodcastPage.web.web_images.mob_banner_image);
-      }
-      if (wisdomPodcastPage.web.web_images.advertisement_image) {
-        wisdomPodcastPage.web.web_images.advertisement_image = await getFullS3Url(wisdomPodcastPage.web.web_images.advertisement_image);
-      }
+    if (wisdomPodcastPage.web.web_images.mob_banner_image) {
+      wisdomPodcastPage.web.web_images.mob_banner_image = await getFullS3Url(
+        wisdomPodcastPage.web.web_images.mob_banner_image
+      );
     }
-
-    if (wisdomPodcastPage.app.app_images.app_banner_image) {
-      wisdomPodcastPage.app.app_images.app_banner_image = await getFullS3Url(wisdomPodcastPage.app.app_images.app_banner_image);
+    if (wisdomPodcastPage.web.web_images.advertisement_image) {
+      wisdomPodcastPage.web.web_images.advertisement_image = await getFullS3Url(
+        wisdomPodcastPage.web.web_images.advertisement_image
+      );
     }
-
-    if (wisdomPodcastPage.seoImage) {
-      wisdomPodcastPage.seoImage = await getFullS3Url(wisdomPodcastPage.seoImage);
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Wisdom Podcast Config Page Data is Fetched Successfully",
-      wisdomPodcastPageData: wisdomPodcastPage,
-    });
   }
-);
+
+  if (wisdomPodcastPage.app.app_images.app_banner_image) {
+    wisdomPodcastPage.app.app_images.app_banner_image = await getFullS3Url(
+      wisdomPodcastPage.app.app_images.app_banner_image
+    );
+  }
+
+  if (wisdomPodcastPage.seoImage) {
+    wisdomPodcastPage.seoImage = await getFullS3Url(wisdomPodcastPage.seoImage);
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Wisdom Podcast Config Page Data is Fetched Successfully",
+    wisdomPodcastPageData: wisdomPodcastPage,
+  });
+});
 
 const getWisdomPodcastPageConfigForUser = catchAsyncErrors(
   async (req, res, next) => {
@@ -140,39 +144,43 @@ const getWisdomPodcastPageConfigForUser = catchAsyncErrors(
       ? await getFullS3Url(wisdomPodcastPage.app.app_images.app_banner_image)
       : null;
 
-      const seoImageUrl = wisdomPodcastPage.seoImage
+    const seoImageUrl = wisdomPodcastPage.seoImage
       ? await getFullS3Url(wisdomPodcastPage.seoImage)
       : null;
     let advertisement_image = "";
     let advertisement_link = "";
-  
-    if (wisdomPodcastPage.web.advertisement_status){
-      
-      advertisement_image = wisdomPodcastPage.web.web_images?.advertisement_image
-      ? await getFullS3Url(wisdomPodcastPage.web?.web_images?.advertisement_image)
-      : null;
-  
+
+    if (wisdomPodcastPage.web.advertisement_status) {
+      advertisement_image = wisdomPodcastPage.web.web_images
+        ?.advertisement_image
+        ? await getFullS3Url(
+            wisdomPodcastPage.web?.web_images?.advertisement_image
+          )
+        : null;
+
       advertisement_link = wisdomPodcastPage.web?.advertisement_link || "";
     }
 
     // Construct a simplified and selectedLanguage-specific response
     const formattedData = {
-        metaTitle: wisdomPodcastPage.metaTitle,
-        metaDescription: wisdomPodcastPage.metaDescription,
-        metaKeyword: wisdomPodcastPage.metaKeyword,
-        customCode: wisdomPodcastPage.customCode,
-        seoImage: seoImageUrl,
-     
+      metaTitle: wisdomPodcastPage.metaTitle,
+      metaDescription: wisdomPodcastPage.metaDescription,
+      metaKeyword: wisdomPodcastPage.metaKeyword,
+      customCode: wisdomPodcastPage.customCode,
+      seoImage: seoImageUrl,
+
       web: {
         desk: {
           title: wisdomPodcastPage.web.desk.title[selectedLanguage],
           description: wisdomPodcastPage.web.desk.description[selectedLanguage],
-          fulldescription: wisdomPodcastPage.web.desk.fulldescription[selectedLanguage],
+          fulldescription:
+            wisdomPodcastPage.web.desk.fulldescription[selectedLanguage],
         },
         mob: {
           title: wisdomPodcastPage.web.mob.title[selectedLanguage],
           description: wisdomPodcastPage.web.mob.description[selectedLanguage],
-          fulldescription: wisdomPodcastPage.web.mob.fulldescription[selectedLanguage],
+          fulldescription:
+            wisdomPodcastPage.web.mob.fulldescription[selectedLanguage],
         },
         images: {
           deskBannerImage,
@@ -198,9 +206,8 @@ const getWisdomPodcastPageConfigForUser = catchAsyncErrors(
   }
 );
 
-
 module.exports = {
-  createOrUpdateWisdomPodcastPageConfig, 
-  getWisdomPodcastPageConfig, 
-  getWisdomPodcastPageConfigForUser, 
-}
+  createOrUpdateWisdomPodcastPageConfig,
+  getWisdomPodcastPageConfig,
+  getWisdomPodcastPageConfigForUser,
+};

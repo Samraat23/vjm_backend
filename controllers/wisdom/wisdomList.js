@@ -1,11 +1,11 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const WisdomCategory = require("../../models/wisdom/wisdomCategory");
-const WisdomList = require("../../models/wisdom/wisdomList");
-const WisdomPodcastAlbumList = require("../../models/wisdom/wisdomPodcastAlbum");
-const { cleanS3Path } = require("../../utils/configUtils/cleanPathURL");
-const ErrorHandler = require("../../utils/errorHandler");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
-const { wisdomReserveKeywords } = require("../../utils/reserveKeywords");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const WisdomCategory = require("@models/wisdom/wisdomCategory");
+const WisdomList = require("@models/wisdom/wisdomList");
+const WisdomPodcastAlbumList = require("@models/wisdom/wisdomPodcastAlbum");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
+const { wisdomReserveKeywords } = require("@utils/reserveKeywords");
 
 // Wisdom List API's
 const createWisdomList = catchAsyncErrors(async (req, res, next) => {
@@ -248,11 +248,13 @@ const getWisdomList = catchAsyncErrors(async (req, res, next) => {
         wisdomData.thumbnail_image
       );
     }
-    if(wisdomData?.seoImage){
+    if (wisdomData?.seoImage) {
       wisdomData.seoImage = await getFullS3Url(wisdomData.seo_imag);
     }
-    if(wisdomData?.mob_banner_image){
-      wisdomData.mob_banner_image = await getFullS3Url(wisdomData.mob_banner_imag);
+    if (wisdomData?.mob_banner_image) {
+      wisdomData.mob_banner_image = await getFullS3Url(
+        wisdomData.mob_banner_imag
+      );
     }
   }
 
@@ -347,46 +349,46 @@ const getSingleWisdomList = catchAsyncErrors(async (req, res, next) => {
 
   // Process jaago_content
   if (existingWisdomList.jaago_content) {
-    existingWisdomList.jaago_content.banner_image =
-      existingWisdomList.jaago_content.banner_image
-        ? await getFullS3Url(existingWisdomList.jaago_content.banner_image)
-        : null;
+    existingWisdomList.jaago_content.banner_image = existingWisdomList
+      .jaago_content.banner_image
+      ? await getFullS3Url(existingWisdomList.jaago_content.banner_image)
+      : null;
 
-    existingWisdomList.jaago_content.thumbnail_image =
-      existingWisdomList.jaago_content.thumbnail_image
-        ? await getFullS3Url(existingWisdomList.jaago_content.thumbnail_image)
-        : null;
+    existingWisdomList.jaago_content.thumbnail_image = existingWisdomList
+      .jaago_content.thumbnail_image
+      ? await getFullS3Url(existingWisdomList.jaago_content.thumbnail_image)
+      : null;
 
-    existingWisdomList.jaago_content.jaago_link =
-      existingWisdomList.jaago_content.jaago_link
-        ? await getFullS3Url(existingWisdomList.jaago_content.jaago_link)
-        : null;
+    existingWisdomList.jaago_content.jaago_link = existingWisdomList
+      .jaago_content.jaago_link
+      ? await getFullS3Url(existingWisdomList.jaago_content.jaago_link)
+      : null;
   }
 
   // Process web quotes
   if (existingWisdomList.web?.quotes?.quote_image) {
-    existingWisdomList.web.quotes.quote_image.en =
-      existingWisdomList.web.quotes.quote_image.en
-        ? await getFullS3Url(existingWisdomList.web.quotes.quote_image.en)
-        : null;
+    existingWisdomList.web.quotes.quote_image.en = existingWisdomList.web.quotes
+      .quote_image.en
+      ? await getFullS3Url(existingWisdomList.web.quotes.quote_image.en)
+      : null;
 
-    existingWisdomList.web.quotes.quote_image.hi =
-      existingWisdomList.web.quotes.quote_image.hi
-        ? await getFullS3Url(existingWisdomList.web.quotes.quote_image.hi)
-        : null;
+    existingWisdomList.web.quotes.quote_image.hi = existingWisdomList.web.quotes
+      .quote_image.hi
+      ? await getFullS3Url(existingWisdomList.web.quotes.quote_image.hi)
+      : null;
   }
 
   // Process app quotes
   if (existingWisdomList.app?.quotes?.quote_image) {
-    existingWisdomList.app.quotes.quote_image.en =
-      existingWisdomList.app.quotes.quote_image.en
-        ? await getFullS3Url(existingWisdomList.app.quotes.quote_image.en)
-        : null;
+    existingWisdomList.app.quotes.quote_image.en = existingWisdomList.app.quotes
+      .quote_image.en
+      ? await getFullS3Url(existingWisdomList.app.quotes.quote_image.en)
+      : null;
 
-    existingWisdomList.app.quotes.quote_image.hi =
-      existingWisdomList.app.quotes.quote_image.hi
-        ? await getFullS3Url(existingWisdomList.app.quotes.quote_image.hi)
-        : null;
+    existingWisdomList.app.quotes.quote_image.hi = existingWisdomList.app.quotes
+      .quote_image.hi
+      ? await getFullS3Url(existingWisdomList.app.quotes.quote_image.hi)
+      : null;
   }
 
   res.status(200).json({
@@ -549,19 +551,14 @@ const updateWisdomList = catchAsyncErrors(async (req, res, next) => {
   if (metaTitle) existingWisdomList.metaTitle = metaTitle;
   if (metaDescription) existingWisdomList.metaDescription = metaDescription;
   if (metaKeywords) existingWisdomList.metaKeywords = metaKeywords;
-  if (customCode)
-    existingWisdomList.customCode = customCode;
+  if (customCode) existingWisdomList.customCode = customCode;
   if (sequence) existingWisdomList.sequence = sequence;
   if (web) existingWisdomList.web = web;
   if (app) existingWisdomList.app = app;
 
   if (req.files) {
-    const {
-      thumbnail_image,
-      banner_image,
-      seoImage,
-      mob_banner_image,
-    } = req.files;
+    const { thumbnail_image, banner_image, seoImage, mob_banner_image } =
+      req.files;
     if (thumbnail_image) {
       existingWisdomList.thumbnail_image = thumbnail_image[0]?.key;
     }
@@ -810,7 +807,7 @@ const getAllWisdomPodcastAlbumList = catchAsyncErrors(
                 "";
               formattedData.web.general_prayer.shortDescription =
                 wisdomData.web.general_prayer.shortDescription?.[
-                selectedLanguage
+                  selectedLanguage
                 ] || "";
             }
             if (wisdomData.web.quotes.text) {
@@ -846,7 +843,7 @@ const getAllWisdomPodcastAlbumList = catchAsyncErrors(
                 "";
               formattedData.app.general_prayer.shortDescription =
                 wisdomData.app.general_prayer.shortDescription?.[
-                selectedLanguage
+                  selectedLanguage
                 ] || "";
             }
             if (wisdomData.app.quotes.text) {
@@ -980,7 +977,7 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
 
       // Format category data based on type
       const formattedData = { ...existingCategory._doc };
-      console.log("format",formattedData);
+      console.log("format", formattedData);
       if (type === "web") {
         delete formattedData.app;
         if (formattedData?.web) {
@@ -1083,20 +1080,18 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
 
       // Process jaago_content
       if (existingWisdomList.jaago_content) {
-        existingWisdomList.jaago_content.banner_image =
-          existingWisdomList.jaago_content.banner_image
-            ? await getFullS3Url(existingWisdomList.jaago_content.banner_image)
-            : null;
-        existingWisdomList.jaago_content.thumbnail_image =
-          existingWisdomList.jaago_content.thumbnail_image
-            ? await getFullS3Url(
-                existingWisdomList.jaago_content.thumbnail_image
-              )
-            : null;
-        existingWisdomList.jaago_content.jaago_link =
-          existingWisdomList.jaago_content.jaago_link
-            ? await getFullS3Url(existingWisdomList.jaago_content.jaago_link)
-            : null;
+        existingWisdomList.jaago_content.banner_image = existingWisdomList
+          .jaago_content.banner_image
+          ? await getFullS3Url(existingWisdomList.jaago_content.banner_image)
+          : null;
+        existingWisdomList.jaago_content.thumbnail_image = existingWisdomList
+          .jaago_content.thumbnail_image
+          ? await getFullS3Url(existingWisdomList.jaago_content.thumbnail_image)
+          : null;
+        existingWisdomList.jaago_content.jaago_link = existingWisdomList
+          .jaago_content.jaago_link
+          ? await getFullS3Url(existingWisdomList.jaago_content.jaago_link)
+          : null;
       }
 
       // Format wisdom list data based on type
@@ -1109,27 +1104,25 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
               formattedData.web.general_prayer.title?.[selectedLanguage] || "";
             formattedData.web.general_prayer.description =
               formattedData.web.general_prayer.description?.[
-              selectedLanguage
+                selectedLanguage
               ] || "";
             formattedData.web.general_prayer.shortDescription =
               formattedData.web.general_prayer.shortDescription?.[
-              selectedLanguage
+                selectedLanguage
               ] || "";
           }
           if (formattedData.web.quotes) {
             formattedData.web.quotes.text.by =
-            formattedData.web.quotes.text.by?.[selectedLanguage] || "";
+              formattedData.web.quotes.text.by?.[selectedLanguage] || "";
             formattedData.web.quotes.text.quote =
-            formattedData.web.quotes.text.quote?.[selectedLanguage] ||
-              "";
+              formattedData.web.quotes.text.quote?.[selectedLanguage] || "";
           }
           if (formattedData.web.jaago) {
             formattedData.web.jaago.title =
-            formattedData.web.jaago.title?.[selectedLanguage] || "";
+              formattedData.web.jaago.title?.[selectedLanguage] || "";
             formattedData.web.jaago.shortDescription =
-            formattedData.web.jaago.shortDescription?.[
-                selectedLanguage
-              ] || "";
+              formattedData.web.jaago.shortDescription?.[selectedLanguage] ||
+              "";
           }
         }
       }
@@ -1141,27 +1134,25 @@ const getSingleWisdomListBasedOnSlug = catchAsyncErrors(
               formattedData.app.general_prayer.title?.[selectedLanguage] || "";
             formattedData.app.general_prayer.description =
               formattedData.app.general_prayer.description?.[
-              selectedLanguage
+                selectedLanguage
               ] || "";
             formattedData.app.general_prayer.shortDescription =
               formattedData.app.general_prayer.shortDescription?.[
-              selectedLanguage
+                selectedLanguage
               ] || "";
           }
           if (formattedData.app.quotes) {
             formattedData.app.quotes.text.by =
-            formattedData.app.quotes.text.by?.[selectedLanguage] || "";
+              formattedData.app.quotes.text.by?.[selectedLanguage] || "";
             formattedData.app.quotes.text.quote =
-            formattedData.app.quotes.text.quote?.[selectedLanguage] ||
-              "";
+              formattedData.app.quotes.text.quote?.[selectedLanguage] || "";
           }
           if (formattedData.app.jaago) {
             formattedData.app.jaago.title =
-            formattedData.app.jaago.title?.[selectedLanguage] || "";
+              formattedData.app.jaago.title?.[selectedLanguage] || "";
             formattedWformattedDataisdomList.app.jaago.shortDescription =
-            formattedData.app.jaago.shortDescription?.[
-                selectedLanguage
-              ] || "";
+              formattedData.app.jaago.shortDescription?.[selectedLanguage] ||
+              "";
           }
         }
       }

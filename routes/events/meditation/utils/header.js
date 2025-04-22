@@ -1,6 +1,12 @@
 const express = require("express");
-const uploadAWS = require("../../../../middlewares/s3Config");
-const { createHeaderEvent, getAllHeaderList, getSingleHeaderList, UpdateHeader, getHeaderForUser } = require("../../../../controllers/events/meditation/utils/header");
+const uploadAWS = require("@middlewares/s3Config");
+const {
+  createHeaderEvent,
+  getAllHeaderList,
+  getSingleHeaderList,
+  UpdateHeader,
+  getHeaderForUser,
+} = require("@controllers/events/meditation/utils/header");
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([]);

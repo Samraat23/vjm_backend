@@ -1,7 +1,6 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { MeditationEvent } = require("../../../models/events/meditation/list");
-const ErrorHandler = require("../../../utils/errorHandler");
-
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { MeditationEvent } = require("@models/events/meditation/list");
+const ErrorHandler = require("@utils/errorHandler");
 
 //Controller to Create the Meditation Event List
 const createMeditationEvent = catchAsyncErrors(async (req, res, next) => {
@@ -28,15 +27,16 @@ const createMeditationEvent = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-  const parsedContent = typeof content === "string" ? JSON.parse(content) : content;
-  
+  const parsedContent =
+    typeof content === "string" ? JSON.parse(content) : content;
+
   const meditationEvent = await MeditationEvent.create({
     name: name,
     slug: slug,
-    sequence:sequence,
-    metaTitle:metaTitle,
-    metaDescription:metaDescription,
-    metaKeywords:metaKeywords,
+    sequence: sequence,
+    metaTitle: metaTitle,
+    metaDescription: metaDescription,
+    metaKeywords: metaKeywords,
     content: parsedContent,
   });
 
@@ -46,9 +46,6 @@ const createMeditationEvent = catchAsyncErrors(async (req, res, next) => {
     message: "Meditation Event List is Created Successfully",
   });
 });
-
-
-
 
 // Controller To Get meditation Event List
 const getMeditationEventList = catchAsyncErrors(async (req, res, next) => {
@@ -70,7 +67,9 @@ const getMeditationEventList = catchAsyncErrors(async (req, res, next) => {
 
   let meditationEventList;
   if (req.query.exportData === "true") {
-    meditationEventList = await MeditationEvent.find(query).sort({ createdAt: -1 });
+    meditationEventList = await MeditationEvent.find(query).sort({
+      createdAt: -1,
+    });
   } else {
     meditationEventList = await MeditationEvent.find(query)
       .limit(limit)
@@ -79,8 +78,6 @@ const getMeditationEventList = catchAsyncErrors(async (req, res, next) => {
   }
   const totalCount = await MeditationEvent.find(query).countDocuments();
 
-
-  
   if (!meditationEventList) {
     return next(
       new ErrorHandler("No Meditation Event List are Found or Fetched", 400)
@@ -100,25 +97,29 @@ const getMeditationEventList = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Controller To Get Single meditation Pooja Event List
-const getSingleMeditationEventList = catchAsyncErrors(async (req, res, next) => {
-  const url = req.protocol + "://" + req.get("host");
-  const eventId = req.params.eventId;
+const getSingleMeditationEventList = catchAsyncErrors(
+  async (req, res, next) => {
+    const url = req.protocol + "://" + req.get("host");
+    const eventId = req.params.eventId;
 
-  let existingMeditationEvent = await MeditationEvent.findById(eventId).lean();
+    let existingMeditationEvent = await MeditationEvent.findById(
+      eventId
+    ).lean();
 
-  if (!existingMeditationEvent) {
-    return new ErrorHandler(
-      "Meditation Event List Doesn't Existing or Found",
-      404
-    );
+    if (!existingMeditationEvent) {
+      return new ErrorHandler(
+        "Meditation Event List Doesn't Existing or Found",
+        404
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Meditation Event List is Fetched Successfully",
+      meditationEventData: existingMeditationEvent,
+    });
   }
-
-  res.status(200).json({
-    success: true,
-    message: "Meditation Event List is Fetched Successfully",
-    meditationEventData: existingMeditationEvent,
-  });
-});
+);
 
 //Controller To Update Yugrishi Pooja List
 const updateMeditationEvent = catchAsyncErrors(async (req, res, next) => {
@@ -146,7 +147,8 @@ const updateMeditationEvent = catchAsyncErrors(async (req, res, next) => {
   if (sequence) existingMeditationEvent.sequence = sequence;
   if (content) existingMeditationEvent.content = JSON.parse(content);
   if (metaTitle) existingMeditationEvent.metaTitle = metaTitle;
-  if (metaDescription) existingMeditationEvent.metaDescription = metaDescription;
+  if (metaDescription)
+    existingMeditationEvent.metaDescription = metaDescription;
   if (metaKeywords) existingMeditationEvent.metaKeywords = metaKeywords;
   if (active !== null && active !== undefined)
     existingMeditationEvent.active = active;
@@ -160,7 +162,6 @@ const updateMeditationEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 //For User End
 const getMeditationEventListForUser = catchAsyncErrors(
   async (req, res, next) => {
@@ -169,7 +170,9 @@ const getMeditationEventListForUser = catchAsyncErrors(
 
     const query = { active: true };
 
-    const meditationEventList = await MeditationEvent.find(query).sort({sequence: 1});
+    const meditationEventList = await MeditationEvent.find(query).sort({
+      sequence: 1,
+    });
 
     if (!meditationEventList) {
       return next(
@@ -184,7 +187,6 @@ const getMeditationEventListForUser = catchAsyncErrors(
         eventLocation: event.eventLocation[language],
       };
     });
-   
 
     res.status(200).json({
       success: true,
@@ -193,10 +195,6 @@ const getMeditationEventListForUser = catchAsyncErrors(
     });
   }
 );
-
-
-
-
 
 module.exports = {
   createMeditationEvent,

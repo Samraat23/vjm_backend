@@ -1,9 +1,9 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const WisdomCategory = require("../../models/wisdom/wisdomCategory");
-const WisdomList = require("../../models/wisdom/wisdomList");
-const ErrorHandler = require("../../utils/errorHandler");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
-const { wisdomReserveKeywords } = require("../../utils/reserveKeywords");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const WisdomCategory = require("@models/wisdom/wisdomCategory");
+const WisdomList = require("@models/wisdom/wisdomList");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
+const { wisdomReserveKeywords } = require("@utils/reserveKeywords");
 
 // Wisdom Category API's
 const createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
@@ -22,18 +22,31 @@ const createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 
   // Check if the Slug is a Reserved Keyword
   if (wisdomReserveKeywords.includes(slug.toLowerCase())) {
-    return next(new ErrorHandler("This slug is reserved and cannot be used.", 400));
+    return next(
+      new ErrorHandler("This slug is reserved and cannot be used.", 400)
+    );
   }
 
   // Check if the Slug Already Exists in the WisdomList
   const existingSlugs = await WisdomList.findOne({ slug });
   if (existingSlugs) {
-    return next(new ErrorHandler("This slug already exists in WisdomList. Please choose another.", 400));
+    return next(
+      new ErrorHandler(
+        "This slug already exists in WisdomList. Please choose another.",
+        400
+      )
+    );
   }
 
   let logoImgURL, bannerImgURL, thumbnailImgURL, seoImgURL, mobBannerImgURL;
   if (req.files) {
-    const { logo_image, banner_image, thumbnail_image, seoImage, mob_banner_image } = req.files;
+    const {
+      logo_image,
+      banner_image,
+      thumbnail_image,
+      seoImage,
+      mob_banner_image,
+    } = req.files;
 
     if (logo_image) logoImgURL = logo_image[0]?.key;
     if (banner_image) bannerImgURL = banner_image[0]?.key;
@@ -48,7 +61,12 @@ const createWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 
   const existingWisdomCategory = await WisdomCategory.findOne({ name, slug });
   if (existingWisdomCategory) {
-    return next(new ErrorHandler("Wisdom Category already exists with the provided name or slug.", 400));
+    return next(
+      new ErrorHandler(
+        "Wisdom Category already exists with the provided name or slug.",
+        400
+      )
+    );
   }
 
   const wisdomCategory = await WisdomCategory.create({
@@ -110,19 +128,25 @@ const getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 
   for (let wisdomCategory of wisdomCategoryList) {
     if (wisdomCategory.banner_image) {
-      wisdomCategory.banner_image = await getFullS3Url(wisdomCategory.banner_image);
+      wisdomCategory.banner_image = await getFullS3Url(
+        wisdomCategory.banner_image
+      );
     }
     if (wisdomCategory.logo_image) {
       wisdomCategory.logo_image = await getFullS3Url(wisdomCategory.logo_image);
     }
     if (wisdomCategory.thumbnail_image) {
-      wisdomCategory.thumbnail_image = await getFullS3Url(wisdomCategory.thumbnail_image);
+      wisdomCategory.thumbnail_image = await getFullS3Url(
+        wisdomCategory.thumbnail_image
+      );
     }
     if (wisdomCategory.seoImage) {
       wisdomCategory.seoImage = await getFullS3Url(wisdomCategory.seoImage);
     }
     if (wisdomCategory.mob_banner_image) {
-      wisdomCategory.mob_banner_image = await getFullS3Url(wisdomCategory.mob_banner_image);
+      wisdomCategory.mob_banner_image = await getFullS3Url(
+        wisdomCategory.mob_banner_image
+      );
     }
   }
 
@@ -142,18 +166,35 @@ const getWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 const getSingleWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   const categoryId = req.params.categoryId;
 
-  const existingCategory = await WisdomCategory.findById(categoryId).lean().populate({ path: "tags" });
+  const existingCategory = await WisdomCategory.findById(categoryId)
+    .lean()
+    .populate({ path: "tags" });
 
   if (!existingCategory) {
     return next(new ErrorHandler("Wisdom Category not found.", 404));
   }
 
   await Promise.all([
-    existingCategory.logo_image && getFullS3Url(existingCategory.logo_image).then(url => existingCategory.logo_image = url),
-    existingCategory.banner_image && getFullS3Url(existingCategory.banner_image).then(url => existingCategory.banner_image = url),
-    existingCategory.thumbnail_image && getFullS3Url(existingCategory.thumbnail_image).then(url => existingCategory.thumbnail_image = url),
-    existingCategory.seoImage && getFullS3Url(existingCategory.seoImage).then(url => existingCategory.seoImage = url),
-    existingCategory.mob_banner_image && getFullS3Url(existingCategory.mob_banner_image).then(url => existingCategory.mob_banner_image = url),
+    existingCategory.logo_image &&
+      getFullS3Url(existingCategory.logo_image).then(
+        (url) => (existingCategory.logo_image = url)
+      ),
+    existingCategory.banner_image &&
+      getFullS3Url(existingCategory.banner_image).then(
+        (url) => (existingCategory.banner_image = url)
+      ),
+    existingCategory.thumbnail_image &&
+      getFullS3Url(existingCategory.thumbnail_image).then(
+        (url) => (existingCategory.thumbnail_image = url)
+      ),
+    existingCategory.seoImage &&
+      getFullS3Url(existingCategory.seoImage).then(
+        (url) => (existingCategory.seoImage = url)
+      ),
+    existingCategory.mob_banner_image &&
+      getFullS3Url(existingCategory.mob_banner_image).then(
+        (url) => (existingCategory.mob_banner_image = url)
+      ),
   ]);
 
   res.status(200).json({
@@ -187,13 +228,20 @@ const updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
 
   // Check if the Slug is a Reserved Keyword
   if (wisdomReserveKeywords.includes(slug.toLowerCase())) {
-    return next(new ErrorHandler("This slug is reserved and cannot be used.", 400));
+    return next(
+      new ErrorHandler("This slug is reserved and cannot be used.", 400)
+    );
   }
 
   // Check if the Slug Already Exists in the WisdomList
   const existingSlugs = await WisdomList.findOne({ slug });
   if (existingSlugs) {
-    return next(new ErrorHandler("This slug already exists in WisdomList. Please choose another.", 400));
+    return next(
+      new ErrorHandler(
+        "This slug already exists in WisdomList. Please choose another.",
+        400
+      )
+    );
   }
 
   if (tags !== undefined) {
@@ -213,12 +261,20 @@ const updateWisdomCategory = catchAsyncErrors(async (req, res, next) => {
   if (app) existingCategory.app = JSON.parse(app);
 
   if (req.files) {
-    const { thumbnail_image, banner_image, logo_image, seoImage, mob_banner_image } = req.files;
-    if (thumbnail_image) existingCategory.thumbnail_image = thumbnail_image[0]?.key;
+    const {
+      thumbnail_image,
+      banner_image,
+      logo_image,
+      seoImage,
+      mob_banner_image,
+    } = req.files;
+    if (thumbnail_image)
+      existingCategory.thumbnail_image = thumbnail_image[0]?.key;
     if (banner_image) existingCategory.banner_image = banner_image[0]?.key;
     if (logo_image) existingCategory.logo_image = logo_image[0]?.key;
     if (seoImage) existingCategory.seoImage = seoImage[0]?.key;
-    if (mob_banner_image) existingCategory.mob_banner_image = mob_banner_image[0]?.key;
+    if (mob_banner_image)
+      existingCategory.mob_banner_image = mob_banner_image[0]?.key;
   }
 
   await existingCategory.save();
@@ -240,52 +296,57 @@ const getWisdomCategoryForUser = catchAsyncErrors(async (req, res, next) => {
   let wisdomCategoryList = await WisdomCategory.find(query);
   const totalCount = await WisdomCategory.countDocuments(query);
 
-  console.log("ljkasdvnkjlsndfvjn",wisdomCategoryList )
+  console.log("ljkasdvnkjlsndfvjn", wisdomCategoryList);
 
   if (!wisdomCategoryList || wisdomCategoryList.length === 0) {
     return next(new ErrorHandler("No Wisdom Categories found.", 400));
   }
 
-  const formattedWisdomCategoryList = await Promise.all(wisdomCategoryList.map(async (wisdomCategory) => {
+  const formattedWisdomCategoryList = await Promise.all(
+    wisdomCategoryList.map(async (wisdomCategory) => {
+      console.log("adcjknskdj", wisdomCategory);
+      const localizedData = wisdomCategory[type]
+        ? {
+            title: wisdomCategory[type].title?.[selectedLanguage] || "",
+            description:
+              wisdomCategory[type].description?.[selectedLanguage] || "",
+            shortDescription:
+              wisdomCategory[type].shortDescription?.[selectedLanguage] || "",
+            bottomDescription:
+              wisdomCategory[type].bottomDescription?.[selectedLanguage] || "",
+            active: wisdomCategory[type]?.active || false,
+          }
+        : {};
 
+      console.log("localizedDatalocalizedData", localizedData);
 
-    console.log("adcjknskdj",wisdomCategory)
-    const localizedData = wisdomCategory[type]
-      ? {
-        title: wisdomCategory[type].title?.[selectedLanguage] || "",
-        description: wisdomCategory[type].description?.[selectedLanguage] || "",
-        shortDescription: wisdomCategory[type].shortDescription?.[selectedLanguage] || "",
-        bottomDescription: wisdomCategory[type].bottomDescription?.[selectedLanguage] || "",
-        active: wisdomCategory[type]?.active || false,
-      }
-      : {};
+      const { app, web, ...rest } = wisdomCategory._doc;
+      return {
+        ...rest,
+        [type]: localizedData,
+        banner_image: wisdomCategory.banner_image
+          ? await getFullS3Url(wisdomCategory.banner_image)
+          : "",
+        logo_image: wisdomCategory.logo_image
+          ? await getFullS3Url(wisdomCategory.logo_image)
+          : "",
+        thumbnail_image: wisdomCategory.thumbnail_image
+          ? await getFullS3Url(wisdomCategory.thumbnail_image)
+          : "",
+        seoImage: wisdomCategory.seoImage
+          ? await getFullS3Url(wisdomCategory.seoImage)
+          : "",
+        mob_banner_image: wisdomCategory.mob_banner_image
+          ? await getFullS3Url(wisdomCategory.mob_banner_image)
+          : "",
+      };
+    })
+  );
 
-      console.log("localizedDatalocalizedData",localizedData)
-
-    const { app, web, ...rest } = wisdomCategory._doc;
-    return {
-      ...rest,
-      [type]: localizedData,
-      banner_image: wisdomCategory.banner_image
-        ? await getFullS3Url(wisdomCategory.banner_image)
-        : "",
-      logo_image: wisdomCategory.logo_image
-        ? await getFullS3Url(wisdomCategory.logo_image)
-        : "",
-      thumbnail_image: wisdomCategory.thumbnail_image
-        ? await getFullS3Url(wisdomCategory.thumbnail_image)
-        : "",
-      seoImage: wisdomCategory.seoImage
-        ? await getFullS3Url(wisdomCategory.seoImage)
-        : "",
-      mob_banner_image: wisdomCategory.mob_banner_image
-        ? await getFullS3Url(wisdomCategory.mob_banner_image)
-        : "",
-    };
-  }));
-
-
-  console.log("formattedWisdomCategoryListformattedWisdomCategoryList",formattedWisdomCategoryList)
+  console.log(
+    "formattedWisdomCategoryListformattedWisdomCategoryList",
+    formattedWisdomCategoryList
+  );
 
   res.status(200).json({
     success: true,
@@ -301,5 +362,4 @@ module.exports = {
   getSingleWisdomCategory,
   updateWisdomCategory,
   getWisdomCategoryForUser,
-}
-
+};

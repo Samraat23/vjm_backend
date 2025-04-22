@@ -1,7 +1,7 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const JeevanSanchetnaModel = require("../../../models/publication/jeeveanSanchetna/jeevenSanchetna");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const JeevanSanchetnaModel = require("@models/publication/jeeveanSanchetna/jeevenSanchetna");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createJeevanSanchetnaList = catchAsyncErrors(async (req, res, next) => {
   let { web, app, name, mrp, selling_price, active } = req.body;

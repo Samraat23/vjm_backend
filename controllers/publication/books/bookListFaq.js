@@ -1,6 +1,6 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const BookListFAQ = require("../../../models/publication/books/bookListFaq");
-const ErrorHandler = require("../../../utils/errorHandler");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const BookListFAQ = require("@models/publication/books/bookListFaq");
+const ErrorHandler = require("@utils/errorHandler");
 
 const createBookListFaq = catchAsyncErrors(async (req, res, next) => {
   try {
