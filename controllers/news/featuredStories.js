@@ -1,9 +1,10 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const FeaturedStoriesModel = require("../../models/news/featuredStories");
-const PressReleaseModel = require("../../models/news/pressRelease");
-const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
-const ErrorHandler = require("../../utils/errorHandler");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const FeaturedStoriesModel = require("@models/news/featuredStories");
+const PressReleaseModel = require("@models/news/pressRelease");
+const { generateImageUrl } = require("@utils/configUtils/generateFullURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
   let {
@@ -194,6 +195,22 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     active,
   } = req.body;
 
+  if (typeof contentItems === "string") {
+    contentItems = JSON.parse(contentItems);
+  }
+
+  if (Array.isArray(contentItems) && contentItems?.length > 0) {
+    contentItems = contentItems?.map((item) => {
+      if (item?.type === "image") {
+        return {
+          ...item,
+          value: cleanS3Path(item?.value),
+        };
+      }
+      return item;
+    });
+  }
+
   const existingFeaturedStories = await FeaturedStoriesModel.findById(storyId);
   if (!existingFeaturedStories) {
     return next(new ErrorHandler("News featured stories is Not Found", 400));
@@ -206,8 +223,7 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
   if (metaTitle) existingFeaturedStories.metaTitle = metaTitle;
   if (metaDescription)
     existingFeaturedStories.metaDescription = metaDescription;
-  if (contentItems)
-    existingFeaturedStories.contentItems = JSON.parse(contentItems);
+  if (contentItems) existingFeaturedStories.contentItems = contentItems;
   if (readMore) existingFeaturedStories.readMore = readMore;
   if (metaKeyword) existingFeaturedStories.metaKeyword = metaKeyword;
   if (customCode) existingFeaturedStories.customCode = customCode;

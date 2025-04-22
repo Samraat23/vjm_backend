@@ -1,11 +1,9 @@
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const ErrorHandler = require("../../../../utils/errorHandler");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const ErrorHandler = require("@utils/errorHandler");
 const {
-  headerEventModel,
-} = require("../../../../models/events/annually/utils/header");
-const { AnnuallyEvent } = require("../../../../models/events/annually/list");
-
-
+  MeditationHeaderEventModel,
+} = require("@models/events/meditation/utils/header");
+const { MeditationEvent } = require("@models/events/meditation/list");
 
 const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
   let {
@@ -23,7 +21,7 @@ const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
     active,
   } = req.body;
 
-  const existingButton = await headerEventModel.findOne({
+  const existingButton = await MeditationHeaderEventModel.findOne({
     eventId: eventId,
   });
 
@@ -34,9 +32,7 @@ const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
     });
   }
 
-
-
-  const newHeaderEvent = await headerEventModel.create({
+  const newHeaderEvent = await MeditationHeaderEventModel.create({
     title: title && JSON.parse(title),
     sequence,
     parent: parent,
@@ -58,17 +54,16 @@ const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 const getAllHeaderList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
-  const eventId = req.params.eventId
+  const eventId = req.params.eventId;
 
   const skip = (page - 1) * limit;
 
   let query = {
-    eventId: eventId
+    eventId: eventId,
   };
 
   if (req.query.field && req.query.text) {
@@ -80,13 +75,14 @@ const getAllHeaderList = catchAsyncErrors(async (req, res, next) => {
     query.active = req.query.active === "true";
   }
 
-  let HeaderList = await headerEventModel
-    .find(query)
+  let HeaderList = await MeditationHeaderEventModel.find(query)
     .limit(limit)
     .skip(skip)
     .sort({ createdAt: -1 });
 
-  const totalCount = await headerEventModel.find(query).countDocuments();
+  const totalCount = await MeditationHeaderEventModel.find(
+    query
+  ).countDocuments();
 
   if (!HeaderList) {
     return next(new ErrorHandler("No Header List are Found or Fetched", 400));
@@ -108,7 +104,9 @@ const getSingleHeaderList = catchAsyncErrors(async (req, res, next) => {
   const url = req.protocol + "://" + req.get("host");
   const eventId = req.params.entityId;
 
-  let existingHeader = await headerEventModel.findById(eventId).lean();
+  let existingHeader = await MeditationHeaderEventModel.findById(
+    eventId
+  ).lean();
 
   if (!existingHeader) {
     return new ErrorHandler("Header List Doesn't Existing or Found", 404);
@@ -138,7 +136,7 @@ const UpdateHeader = catchAsyncErrors(async (req, res, next) => {
     active,
   } = req.body;
 
-  const existingHeader = await headerEventModel.findById(headerId);
+  const existingHeader = await MeditationHeaderEventModel.findById(headerId);
   if (!existingHeader) {
     return next(new ErrorHandler("Existing Header is Not Found", 400));
   }
@@ -146,8 +144,7 @@ const UpdateHeader = catchAsyncErrors(async (req, res, next) => {
   if (title)
     existingHeader.title =
       typeof title === "string" ? JSON.parse(title) : title;
-  if (active !== null && active !== undefined)
-    existingHeader.active = active;
+  if (active !== null && active !== undefined) existingHeader.active = active;
   if (parent) existingHeader.parent = parent;
   if (sectionId) existingHeader.sectionId = sectionId;
   if (parentId) existingHeader.parentId = parentId;
@@ -157,9 +154,7 @@ const UpdateHeader = catchAsyncErrors(async (req, res, next) => {
   if (sequence) existingHeader.sequence = sequence;
   if (buttonText)
     existingHeader.buttonText =
-      typeof buttonText === "string"
-        ? JSON.parse(buttonText)
-        : buttonText;
+      typeof buttonText === "string" ? JSON.parse(buttonText) : buttonText;
   if (buttonBgColor) existingHeader.buttonBgColor = buttonBgColor;
   if (buttonTextColor) existingHeader.buttonTextColor = buttonTextColor;
 
@@ -172,94 +167,90 @@ const UpdateHeader = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-const getHeaderForUser = catchAsyncErrors
-  (
-    async (req, res, next) => {
-      const url = process.env.SERVER_URL;
-      const slug = req.params.slug;
-      const language = req.query.selectedLanguage || "en";
+const getHeaderForUser = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
+  const slug = req.params.slug;
+  const language = req.query.selectedLanguage || "en";
 
+  const existingEvent = await MeditationEvent.findOne({ slug: slug });
+  console.log("The event slug value is:", slug, existingEvent);
+  if (!existingEvent) {
+    return next(new ErrorHandler("Event not found", 404));
+  }
 
-      const existingEvent = await AnnuallyEvent.findOne({ slug: slug });
-      console.log("The event slug value is:", slug, existingEvent);
-      if (!existingEvent) {
-        return next(new ErrorHandler("Event not found", 404));
+  const query = {
+    active: true,
+    eventId: existingEvent._id,
+  };
+
+  const headerList = await MeditationHeaderEventModel.find(query).sort({
+    sequence: 1,
+  });
+
+  if (!headerList || headerList.length === 0) {
+    return next(new ErrorHandler("No header found ", 404));
+  }
+
+  const parentHeadings = headerList.filter((item) => !item.parent);
+  const subHeadingsMap = {};
+
+  headerList.forEach((item) => {
+    if (item.parent && item.parentId) {
+      const parentId = item.parentId.toString();
+      if (!subHeadingsMap[parentId]) {
+        subHeadingsMap[parentId] = [];
       }
 
-      const query = {
-        active: true,
-        eventId: existingEvent._id,
-      };
-
-      const headerList = await headerEventModel.find(query).sort({ sequence: 1 });
-
-      if (!headerList || headerList.length === 0) {
-        return next(new ErrorHandler("No header found ", 404));
-      }
-
-      const parentHeadings = headerList.filter((item) => !item.parent);
-      const subHeadingsMap = {};
-
-      headerList.forEach((item) => {
-        if (item.parent && item.parentId) {
-          const parentId = item.parentId.toString();
-          if (!subHeadingsMap[parentId]) {
-            subHeadingsMap[parentId] = [];
-          }
-
-          subHeadingsMap[parentId].push({
-            ...item._doc,
-            title: item.title?.[language],
-            buttonText: item.buttonText?.[language],
-          });
-        }
+      subHeadingsMap[parentId].push({
+        ...item._doc,
+        title: item.title?.[language],
+        buttonText: item.buttonText?.[language],
       });
+    }
+  });
 
-      const formattedData = parentHeadings.map((item) => {
-        const itemId = item._id.toString();
-        delete item.buttonTextColor
-        delete item.buttonBgColor
-        delete item.buttonText
-        return {
-          _id: item._id,
-          title: item.title?.[language],
-          sectionId: item.sectionId,
-          sequence: item.sequence,
-          parent: item.parent,
-          parentId: item.parentId,
-          eventId: item.eventId,
-          active: item.active,
-          subHeading: subHeadingsMap[itemId] || [],
-        };
-      });
+  const formattedData = parentHeadings.map((item) => {
+    const itemId = item._id.toString();
+    delete item.buttonTextColor;
+    delete item.buttonBgColor;
+    delete item.buttonText;
+    return {
+      _id: item._id,
+      title: item.title?.[language],
+      sectionId: item.sectionId,
+      sequence: item.sequence,
+      parent: item.parent,
+      parentId: item.parentId,
+      eventId: item.eventId,
+      active: item.active,
+      subHeading: subHeadingsMap[itemId] || [],
+    };
+  });
 
-      const formattedButtonData = parentHeadings.map((item) => {
-        const itemId = item._id.toString();
-        return {
-          button: item.button,
-          buttonTextColor: item.buttonTextColor,
-          buttonBgColor: item.buttonBgColor,
-          buttonText: item.buttonText?.[language],
-        };
-      });
+  const formattedButtonData = parentHeadings.map((item) => {
+    const itemId = item._id.toString();
+    return {
+      button: item.button,
+      buttonTextColor: item.buttonTextColor,
+      buttonBgColor: item.buttonBgColor,
+      buttonText: item.buttonText?.[language],
+    };
+  });
 
-      console.log("this is header button data", formattedData)
+  console.log("this is header button data", formattedData);
 
-      res.status(200).json({
-        success: true,
-        message: "Header events fetched successfully",
-        data: formattedData,
-        buttonData:formattedButtonData
-      });
-
-    });
-
-
+  res.status(200).json({
+    success: true,
+    message: "Header events fetched successfully",
+    data: formattedData,
+    buttonData: formattedButtonData,
+  });
+});
 
 module.exports = {
   createHeaderEvent,
   getAllHeaderList,
   getSingleHeaderList,
   UpdateHeader,
-  getHeaderForUser
+  getHeaderForUser,
 };

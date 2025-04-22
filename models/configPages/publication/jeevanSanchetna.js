@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const publicationJeevanSanchetnaConfigSchema = new mongoose.Schema({
   metaTitle: {
@@ -11,11 +11,11 @@ const publicationJeevanSanchetnaConfigSchema = new mongoose.Schema({
   metaKeyword: {
     type: String,
   },
-  customCode:{
-    type:String
+  customCode: {
+    type: String,
   },
-  seoImage:{
-    type:String
+  seoImage: {
+    type: String,
   },
   web: {
     web_images: {

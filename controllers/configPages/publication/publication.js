@@ -1,11 +1,12 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const PublicationPageConfig = require("../../../models/configPages/publication/publication");
-const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const PublicationPageConfig = require("@models/configPages/publication/publication");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdatePublicationPageConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } =
+      req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -155,7 +156,7 @@ const getPublicationPageConfig = catchAsyncErrors(async (req, res, next) => {
 
   if (publicationPage.seoImage) {
     publicationPage.seoImage = await getFullS3Url(publicationPage.seoImage);
-            }
+  }
 
   res.status(200).json({
     success: true,
@@ -216,19 +217,18 @@ const getPublicationPageConfigForUser = catchAsyncErrors(
       ? await getFullS3Url(publicationPage.app.app_images.app_banner_image)
       : null;
 
-       const seoImage = publicationPage.seoImage
-                  ? await getFullS3Url(publicationPage.seoImage)
-                  : null;
+    const seoImage = publicationPage.seoImage
+      ? await getFullS3Url(publicationPage.seoImage)
+      : null;
 
     // Format the response with dynamic language selection
     const formattedData = {
+      metaTitle: publicationPage.metaTitle,
+      metaDescription: publicationPage.metaDescription,
+      metaKeyword: publicationPage.metaKeyword,
+      customCode: publicationPage.customCode || "",
+      seoImage: seoImage,
 
-        metaTitle: publicationPage.metaTitle,
-        metaDescription: publicationPage.metaDescription,
-        metaKeyword: publicationPage.metaKeyword,
-        customCode: publicationPage.customCode || "",
-        seoImage: seoImage,
-        
       web: {
         desk: {
           title: publicationPage.web.desk.title?.[language],

@@ -6,10 +6,7 @@ const { createBenefitsSliderEvent, getBenefitsSliderEventList, getSingleBenefits
 
 const router = express.Router();
 
-const uploadFields = uploadAWS.fields([
-    { name: "logoImage", maxCount: 5 }
-]);
-
+const uploadFields = uploadAWS.fields([{ name: "logoImage", maxCount: 5 }]);
 
 // Benefits Slider Event List routes
 router.route("/create").post(uploadFields, createBenefitsSliderEvent);
@@ -18,9 +15,4 @@ router.route("/get/:sliderId").get(getSingleBenefitsSliderEvent);
 router.route("/update/:sliderId").put(uploadFields, updateBenefitsSliderEvent);
 router.route("/user/get/:slug").get(getUserBenefitsSliderEvent);
 
-
-
-
 module.exports = router;
-
-

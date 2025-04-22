@@ -1,6 +1,6 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const TermConditions = require("../../models/pages/termConditions");
-const ErrorHandler = require("../../utils/errorHandler");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const TermConditions = require("@models/pages/termConditions");
+const ErrorHandler = require("@utils/errorHandler");
 
 const createOrUpdateTermConditions = catchAsyncErrors(
   async (req, res, next) => {
@@ -37,11 +37,8 @@ const getTermConditions = catchAsyncErrors(async (req, res, next) => {
 
   const termConditions = await TermConditions.findOne({});
   if (!termConditions) {
-    return next(
-      new ErrorHandler("NO termConditions is Found or Fetched", 404)
-    );
+    return next(new ErrorHandler("NO termConditions is Found or Fetched", 404));
   }
-
 
   res.status(200).json({
     success: true,
@@ -55,12 +52,8 @@ const getTermConditionsForUser = catchAsyncErrors(async (req, res, next) => {
   const language = req.query.selectedLanguage || "en";
   const termConditions = await TermConditions.findOne({});
   if (!termConditions) {
-    return next(
-      new ErrorHandler("NO termConditions is Found or Fetched", 404)
-    );
+    return next(new ErrorHandler("NO termConditions is Found or Fetched", 404));
   }
-
-
 
   // Return simplified data structure with both desk and mob in web
   const formattedData = {
@@ -78,5 +71,5 @@ const getTermConditionsForUser = catchAsyncErrors(async (req, res, next) => {
 module.exports = {
   createOrUpdateTermConditions,
   getTermConditions,
-  getTermConditionsForUser
-}
+  getTermConditionsForUser,
+};

@@ -1,7 +1,6 @@
-
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const Tags = require("../../models/tags/tagsModel");
-const ErrorHandler = require("../../utils/errorHandler");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const Tags = require("@models/tags/tagsModel");
+const ErrorHandler = require("@utils/errorHandler");
 
 exports.createTag = catchAsyncErrors(async (req, res, next) => {
   const { name, slug, title } = req.body;
@@ -86,7 +85,7 @@ exports.updateTag = catchAsyncErrors(async (req, res, next) => {
   if (name) existingTag.name = name;
   if (slug) existingTag.slug = slug;
   if (active !== null && active !== undefined) existingTag.active = active;
-  if (title) existingTag.title = JSON.parse(title)
+  if (title) existingTag.title = JSON.parse(title);
 
   await existingTag.save();
   res.status(201).json({
@@ -110,18 +109,18 @@ exports.deleteTag = catchAsyncErrors(async (req, res, next) => {
 
 // Get All Active Tags Based on the Selected Language
 exports.getAllTagsForUser = catchAsyncErrors(async (req, res, next) => {
-  let query = { active: true }
+  let query = { active: true };
   const selectedLanguage = req.query.selectedLanguage ?? "en";
   const tagsList = await Tags.find(query);
 
   let formattedData = [];
   formattedData = tagsList.map((tag) => ({
     ...tag._doc,
-    title: tag?.title?.[selectedLanguage] || ''
+    title: tag?.title?.[selectedLanguage] || "",
   }));
   res.status(200).json({
     success: true,
     message: "Tags are Fetched Successfully",
-    tagsData: formattedData
-  })
-})
+    tagsData: formattedData,
+  });
+});

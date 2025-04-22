@@ -1,12 +1,12 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const ErrorHandler = require("../../utils/errorHandler");
-const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const ErrorHandler = require("@utils/errorHandler");
+const { generateImageUrl } = require("@utils/configUtils/generateFullURL");
 const {
   SliderActivityModel,
   SliderIconModel,
   HeroSlider,
-} = require("../../models/yugrishiPoojaCenter/slider");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
+} = require("@models/yugrishiPoojaCenter/slider");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 //Create controller for Activity
 const createSliderActivity = catchAsyncErrors(async (req, res, next) => {

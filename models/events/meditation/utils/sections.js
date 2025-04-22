@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 // Reusable Schemas
 const designStateSchema = new mongoose.Schema(
@@ -1074,7 +1074,7 @@ const overviewSchema = new mongoose.Schema(
 );
 
 // Final Event Section Schema
-const EventSectionSchema = new mongoose.Schema(
+const MeditationEventSectionSchema = new mongoose.Schema(
   {
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -1135,12 +1135,12 @@ const EventSectionSchema = new mongoose.Schema(
 );
 
 // Model
-const EventSectionModel =
-  mongoose.models.EventSectionModel ||
+const MeditationEventSectionModel =
+  mongoose.models.MeditationEventSectionModel ||
   mongoose.model(
     "EventSectionModel",
     EventSectionSchema,
     "meditation_section_events_lists"
   );
 
-module.exports = { EventSectionModel };
+module.exports = { MeditationEventSectionModel };

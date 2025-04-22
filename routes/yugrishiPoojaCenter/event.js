@@ -1,11 +1,11 @@
 const express = require("express");
-const uploadAWS = require("../../middlewares/s3Config");
+const uploadAWS = require("@middlewares/s3Config");
 const {
   createPoojaEvent,
   getPoojaEventList,
   updatePoojaEvent,
   getSinglePoojaEvent,
-} = require("../../controllers/yugrishiPoojaCenter/event");
+} = require("@controllers/yugrishiPoojaCenter/event");
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([

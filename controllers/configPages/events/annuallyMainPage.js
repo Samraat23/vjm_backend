@@ -1,48 +1,31 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { AnnuallyEventConfigModel } = require("../../../models/configPages/event/annuallyMainPage");
-const { AnnuallyEvent } = require("../../../models/events/annually/list");
-const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
-const { replaceImagePathsWithFullUrl } = require("../../../utils/configUtils/generateFullURL");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { AnnuallyEventConfigModel } = require("@models/configPages/event/annuallyMainPage");
+const { AnnuallyEvent } = require("@models/events/annually/list");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const { replaceImagePathsWithFullUrl } = require("@utils/configUtils/generateFullURL");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 
 const createOrUpdateAnnuallyEventPageConfig = catchAsyncErrors(
   async (req, res, next) => {
     const eventId = req.params.eventId;
-    let { faqSection,
-          giftSection,
-          benefitsSection,
-          mainVideoSection
+    let { 
+          mainVideoSection,
+          headerType
 
      } = req.body;
 
     const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
 
-    faqSection = parseJSON(faqSection);
-    giftSection = parseJSON(giftSection);
-    benefitsSection=parseJSON(benefitsSection);
+  
     mainVideoSection = parseJSON(mainVideoSection);
-
-    if (giftSection?.leftImage) {
-      giftSection.logoImage = cleanS3Path(giftSection?.logoImage);
-    }
-
-    if (giftSection?.rightImage) {
-      giftSection.rightImage = cleanS3Path(giftSection?.rightImage);
-    }
-
-    if (giftSection?.bottomImage) {
-      giftSection.bottomImage = cleanS3Path(giftSection?.bottomImage);
-    }
 
     const annuallyEventPageDetail =
       await AnnuallyEventConfigModel.findOneAndUpdate(
         { eventId: eventId },
         {
           $set: {
-            faqSection,
-            giftSection,
-            benefitsSection,
+            headerType,
             mainVideoSection
           },
         },
@@ -60,6 +43,7 @@ const createOrUpdateAnnuallyEventPageConfig = catchAsyncErrors(
 
 const getAnnuallyEventPageConfig = catchAsyncErrors(async (req, res, next) => {
   const eventId = req.params.eventId;
+  console.log("eventid", eventId)
   const annuallyEventConfig = await AnnuallyEventConfigModel.findOne({
     eventId: eventId,
   });
@@ -71,30 +55,6 @@ const getAnnuallyEventPageConfig = catchAsyncErrors(async (req, res, next) => {
       data: {},
     });
   }
-
-  if (annuallyEventConfig?.giftSection) {
-      if (annuallyEventConfig.giftSection?.leftImage) {
-        annuallyEventConfig.giftSection.leftImage = await getFullS3Url(
-          annuallyEventConfig.giftSection?.leftImage
-        );
-      }
-    }
-
-    if (annuallyEventConfig?.giftSection) {
-      if (annuallyEventConfig.giftSection?.rightImage) {
-        annuallyEventConfig.giftSection.rightImage = await getFullS3Url(
-          annuallyEventConfig.giftSection?.rightImage
-        );
-      }
-    }
-
-    if (annuallyEventConfig?.giftSection) {
-      if (annuallyEventConfig.giftSection?.bottomImage) {
-        annuallyEventConfig.giftSection.bottomImage = await getFullS3Url(
-          annuallyEventConfig.giftSection?.bottomImage
-        );
-      }
-    }
 
   res.status(200).json({
     success: true,

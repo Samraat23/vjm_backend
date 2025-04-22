@@ -1,8 +1,8 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const SettingModel = require("../../models/setting/setting");
-const { cleanS3Path } = require("../../utils/configUtils/cleanPathURL");
-const ErrorHandler = require("../../utils/errorHandler");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const SettingModel = require("@models/setting/setting");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
   let { img, general, app, social_links, seo, contactUs } = req.body;

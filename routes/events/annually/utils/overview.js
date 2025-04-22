@@ -1,6 +1,10 @@
 const express = require("express");
-const uploadAWS = require("../../../../middlewares/s3Config");
-const { createOrUpdateAnnualOverviewData, getAnnualOverviewData, getAnnualOverviewDataBasedOnSlugForUser } = require("../../../../controllers/events/annually/utils/overview");
+const uploadAWS = require("@middlewares/s3Config");
+const {
+  createOrUpdateAnnualOverviewData,
+  getAnnualOverviewData,
+  getAnnualOverviewDataBasedOnSlugForUser,
+} = require("@controllers/events/annually/utils/overview");
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([]);

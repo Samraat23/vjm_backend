@@ -1,13 +1,13 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const WisdomDetailsConfig = require("../../../models/configPages/wisdom/wisdomDetail");
-const { cleanS3Path} = require("../../../utils/configUtils/cleanPathURL");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
-
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const WisdomDetailsConfig = require("@models/configPages/wisdom/wisdomDetail");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 exports.createOrUpdateWisdomDetailsConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } =
+      req.body;
 
     console.log("body", req.body);
 
@@ -63,7 +63,7 @@ exports.createOrUpdateWisdomDetailsConfig = catchAsyncErrors(
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
 
-    console.log("wisdomdata",wisdomDetailsConfig);
+    console.log("wisdomdata", wisdomDetailsConfig);
 
     res.status(200).json({
       success: true,
@@ -85,20 +85,26 @@ exports.getWisdomDetailsConfig = catchAsyncErrors(async (req, res, next) => {
 
   if (wisdomDetails.web.web_images) {
     if (wisdomDetails.web.web_images.desk_banner_image) {
-      wisdomDetails.web.web_images.desk_banner_image = await getFullS3Url(wisdomDetails.web.web_images.desk_banner_image);
+      wisdomDetails.web.web_images.desk_banner_image = await getFullS3Url(
+        wisdomDetails.web.web_images.desk_banner_image
+      );
     }
     if (wisdomDetails.web.web_images.mob_banner_image) {
-      wisdomDetails.web.web_images.mob_banner_image = await getFullS3Url(wisdomDetails.web.web_images.mob_banner_image);
+      wisdomDetails.web.web_images.mob_banner_image = await getFullS3Url(
+        wisdomDetails.web.web_images.mob_banner_image
+      );
     }
   }
 
   if (wisdomDetails.app.app_images.app_banner_image) {
-    wisdomDetails.app.app_images.app_banner_image = await getFullS3Url(wisdomDetails.app.app_images.app_banner_image);
+    wisdomDetails.app.app_images.app_banner_image = await getFullS3Url(
+      wisdomDetails.app.app_images.app_banner_image
+    );
   }
 
   if (wisdomDetails.seoImage) {
-      wisdomDetails.seoImage = await getFullS3Url(wisdomDetails.seoImage);
-    }
+    wisdomDetails.seoImage = await getFullS3Url(wisdomDetails.seoImage);
+  }
 
   res.status(200).json({
     success: true,

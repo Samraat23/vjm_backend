@@ -1,10 +1,10 @@
 // const express = require("express");
-// const upload = require("../middlewares/multerConfig");
-// const { createWisdomCategory, getWisdomCategory, updateWisdomCategory, getSingleWisdomCategory, getWisdomCategoryForUser } = require("../controllers/wisdom/wisdomCategory");
-// const { createWisdomList, getWisdomList, updateWisdomList, getSingleWisdomList, getAllWisdomPodcastAlbumList, getSingleWisdomListBasedOnSlug, getSingleWisdomCategoryTypeData } = require("../controllers/wisdom/wisdomList");
-// const { createWisdomPodcastAlbumList, getWisdomPodcastAlbumList, updateWisdomPodcastAlbum, getSingleWisdomPodcastAlbum, getWisdomPodcastAlbumListForUser, getSinglePodcastAlbumBasedOnSlug, getSingleAlbumEpisodeBasedOnSlug } = require("../controllers/wisdom/wisdomPodcastAlbum");
-// const { getSingleWisdomPodcastEpisode, updateWisdomPodcastEpisode, getWisdomPodcastEpisodeList, createWisdomPodcastEpisodeList } = require("../controllers/wisdom/wisdomPodcastAlbumEpisode");
-// const { createYoutubeShortsList, getYoutubeShorts, getSingleYoutubeShorts, updateYoutubeShorts, getAllYoutubeShortsListForUser } = require("../controllers/wisdom/youtubeShorts");
+// const upload = require("@middlewares/multerConfig");
+// const { createWisdomCategory, getWisdomCategory, updateWisdomCategory, getSingleWisdomCategory, getWisdomCategoryForUser } = require("@controllers/wisdom/wisdomCategory");
+// const { createWisdomList, getWisdomList, updateWisdomList, getSingleWisdomList, getAllWisdomPodcastAlbumList, getSingleWisdomListBasedOnSlug, getSingleWisdomCategoryTypeData } = require("@controllers/wisdom/wisdomList");
+// const { createWisdomPodcastAlbumList, getWisdomPodcastAlbumList, updateWisdomPodcastAlbum, getSingleWisdomPodcastAlbum, getWisdomPodcastAlbumListForUser, getSinglePodcastAlbumBasedOnSlug, getSingleAlbumEpisodeBasedOnSlug } = require("@controllers/wisdom/wisdomPodcastAlbum");
+// const { getSingleWisdomPodcastEpisode, updateWisdomPodcastEpisode, getWisdomPodcastEpisodeList, createWisdomPodcastEpisodeList } = require("@controllers/wisdom/wisdomPodcastAlbumEpisode");
+// const { createYoutubeShortsList, getYoutubeShorts, getSingleYoutubeShorts, updateYoutubeShorts, getAllYoutubeShortsListForUser } = require("@controllers/wisdom/youtubeShorts");
 // const router = express.Router();
 
 // // Wisdom Category Route's
@@ -93,8 +93,6 @@
 //   .route("/podcast/album/list/get/:episodeId")
 //   .get(getSingleWisdomPodcastEpisode);
 
-
-
 // // Author Route
 // router.route("/youtubeShorts/create").post(
 //   upload.fields([
@@ -112,9 +110,6 @@
 // )
 
 // router.route("/youtubeShorts/get/:youtubeShortsId").get(getSingleYoutubeShorts)
-
-
-
 
 // // Routes for the User End
 // router.route("/all").get(getAllWisdomPodcastAlbumList);

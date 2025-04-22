@@ -1,6 +1,12 @@
 const express = require("express");
-const uploadAWS = require("../../../middlewares/s3Config");
-const { createEnewsList, getAllEnewsList, updateEnewsList, getSingleEnewsList, getAllEnewsListForUser } = require("../../../controllers/publication/enews/enewsList");
+const uploadAWS = require("@middlewares/s3Config");
+const {
+  createEnewsList,
+  getAllEnewsList,
+  updateEnewsList,
+  getSingleEnewsList,
+  getAllEnewsListForUser,
+} = require("@controllers/publication/enews/enewsList");
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([

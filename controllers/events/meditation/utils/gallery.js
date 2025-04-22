@@ -5,19 +5,11 @@ const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 const { MeditationEvent } =require("../../../../models/events/meditation/list");
 
 
-// Controller to Create the Gallery 
+// Controller to Create the Gallery
 const createGallery = catchAsyncErrors(async (req, res, next) => {
-   
-    let {
-        name,
-        sequence,
-        type,
-        value,
-        eventId,
-        active,
-    } = req.body;
+  let { name, sequence, type, value, eventId, active } = req.body;
 
-    let galleryImageURL;
+  let galleryImageURL;
 
     const existingGallery = await meditationGalleryModel.findOne({
         name: name,
@@ -40,34 +32,33 @@ const createGallery = catchAsyncErrors(async (req, res, next) => {
         active: active,
     });
 
-    res.status(200).json({
-        success: true,
-        gallery,
-        message: "Gallery is Created Successfully",
-    });
+  res.status(200).json({
+    success: true,
+    gallery,
+    message: "Gallery is Created Successfully",
+  });
 });
-
 
 // Controller To Get Gallery List
 const getGalleryList = catchAsyncErrors(async (req, res, next) => {
-    const url = process.env.SERVER_URL;
-    const eventId = req.params.eventId
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 5;
+  const url = process.env.SERVER_URL;
+  const eventId = req.params.eventId;
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 5;
 
-    const skip = (page - 1) * limit;
+  const skip = (page - 1) * limit;
 
-    let query = {
-        eventId : eventId
-    };
-    if (req.query.field && req.query.text) {
-        const field = req.query.field;
-        query[field] = { $regex: req.query.text, $options: "i" };
-    }
+  let query = {
+    eventId: eventId,
+  };
+  if (req.query.field && req.query.text) {
+    const field = req.query.field;
+    query[field] = { $regex: req.query.text, $options: "i" };
+  }
 
-    if (req.query.active) {
-        query.active = req.query.active === "true";
-    }
+  if (req.query.active) {
+    query.active = req.query.active === "true";
+  }
 
     let galleryList;
     if (req.query.exportData === "true") {
@@ -80,30 +71,27 @@ const getGalleryList = catchAsyncErrors(async (req, res, next) => {
     }
     const totalCount = await meditationGalleryModel.find(query).countDocuments();
 
-    if (!galleryList) {
-        return next(
-            new ErrorHandler("No Gallery List are Found or Fetched", 400)
-        );
-    }
+  if (!galleryList) {
+    return next(new ErrorHandler("No Gallery List are Found or Fetched", 400));
+  }
 
-    for (let galleryData of galleryList) {
-        if (galleryData?.galleryImage) {
-            galleryData.galleryImage = await getFullS3Url(galleryData.galleryImage);
-        }
+  for (let galleryData of galleryList) {
+    if (galleryData?.galleryImage) {
+      galleryData.galleryImage = await getFullS3Url(galleryData.galleryImage);
     }
+  }
 
-    res.status(200).json({
-        success: true,
-        message: "All Gallery List is Fetched Successfully",
-        galleryList: galleryList,
-        currentPage: page,
-        limit: limit,
-        skip: skip,
-        totalPage: Math.ceil(totalCount / limit),
-        totalGalleries: totalCount,
-    });
+  res.status(200).json({
+    success: true,
+    message: "All Gallery List is Fetched Successfully",
+    galleryList: galleryList,
+    currentPage: page,
+    limit: limit,
+    skip: skip,
+    totalPage: Math.ceil(totalCount / limit),
+    totalGalleries: totalCount,
+  });
 });
-
 
 // Controller To Get Single Gallery
 const getSingleGallery = catchAsyncErrors(async (req, res, next) => {
@@ -119,17 +107,16 @@ const getSingleGallery = catchAsyncErrors(async (req, res, next) => {
       ));
     }
 
-    if (existingGallery?.value) {
-        existingGallery.value = await getFullS3Url(existingGallery.value);
-    }
-  
-    res.status(200).json({
-      success: true,
-      message: "Gallery is Fetched Successfully",
-      galleryData: existingGallery,
-    });
+  if (existingGallery?.value) {
+    existingGallery.value = await getFullS3Url(existingGallery.value);
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Gallery is Fetched Successfully",
+    galleryData: existingGallery,
+  });
 });
-  
 
 // Controller To Update Gallery
 const updateGallery = catchAsyncErrors(async (req, res, next) => {
@@ -149,30 +136,26 @@ const updateGallery = catchAsyncErrors(async (req, res, next) => {
     }
   
 
-    // Update Gallery Details
-    if (name) existingGallery.name = name;
-    if (sequence) existingGallery.sequence = sequence;
-    if (type) existingGallery.type = type;
-    if (value) existingGallery.value = value;
-    if (eventId) existingGallery.eventId = eventId;
-    if (active !== null && active !== undefined)
-      existingGallery.active = active;
-  
-  
-    await existingGallery.save();
-  
-    res.status(200).json({
-      success: true,
-      message: "Gallery is Updated Successfully",
-      gallery: existingGallery,
-    });
+  // Update Gallery Details
+  if (name) existingGallery.name = name;
+  if (sequence) existingGallery.sequence = sequence;
+  if (type) existingGallery.type = type;
+  if (value) existingGallery.value = value;
+  if (eventId) existingGallery.eventId = eventId;
+  if (active !== null && active !== undefined) existingGallery.active = active;
+
+  await existingGallery.save();
+
+  res.status(200).json({
+    success: true,
+    message: "Gallery is Updated Successfully",
+    gallery: existingGallery,
+  });
 });
 
 //Controller For User of Gallery Events
 const getUserGallery = catchAsyncErrors(async (req, res, next) => {
-
-
-    const slug = req.params.slug;
+  const slug = req.params.slug;
 
     const existingMeditationEvent = await MeditationEvent.findOne({slug: slug});
 
@@ -180,8 +163,8 @@ const getUserGallery = catchAsyncErrors(async (req, res, next) => {
         return next(new ErrorHandler("No Monthly Event is Found with the Provided slug"), 404);
     }
 
-    const selectedLanguage = req.query.selectedLanguage || "en";
-    // const evendId = "67ecc794d5397fca82dad310"
+  const selectedLanguage = req.query.selectedLanguage || "en";
+  // const evendId = "67ecc794d5397fca82dad310"
 
     const query = {
         eventId: existingMeditationEvent?._id,
@@ -191,33 +174,36 @@ const getUserGallery = catchAsyncErrors(async (req, res, next) => {
     const galleries = await meditationGalleryModel.find(query).lean();
 
 
-    if (!galleries) {
-        return next(
-            new ErrorHandler("NO Galleries Events is Found or Fetched", 404)
-        );
-    }
+  if (!galleries) {
+    return next(
+      new ErrorHandler("NO Galleries Events is Found or Fetched", 404)
+    );
+  }
 
-    const formattedGalleryEvent = await Promise.all(galleries?.map(async (Gallery) => {
-       
-        const formattedData = {
-            ...Gallery,
-            name:Gallery?.name,
-            galleryImage: Gallery?.value ? await getFullS3Url(Gallery?.value) : undefined,
-        }
-        return formattedData;
-    }));
-
-    res.status(200).json({
-        success: true,
-        message: "Gallery Events fetched for User Succesfully",
-        GalleryEventUserData: formattedGalleryEvent
+  const formattedGalleryEvent = await Promise.all(
+    galleries?.map(async (Gallery) => {
+      const formattedData = {
+        ...Gallery,
+        name: Gallery?.name,
+        galleryImage: Gallery?.value
+          ? await getFullS3Url(Gallery?.value)
+          : undefined,
+      };
+      return formattedData;
     })
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Gallery Events fetched for User Succesfully",
+    GalleryEventUserData: formattedGalleryEvent,
+  });
 });
-  
+
 module.exports = {
-    createGallery,
-    getGalleryList,
-    getSingleGallery,
-    updateGallery,
-    getUserGallery
+  createGallery,
+  getGalleryList,
+  getSingleGallery,
+  updateGallery,
+  getUserGallery,
 };

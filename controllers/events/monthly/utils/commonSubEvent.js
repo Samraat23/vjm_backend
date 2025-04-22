@@ -1,15 +1,14 @@
 const {
   commonSubEventModel,
-} = require("../../../../models/events/monthly/utils/commonSubEvent");
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const ErrorHandler = require("../../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
-const { MonthlyEvent } = require("../../../../models/events/monthly/list");
+} = require("@models/events/monthly/utils/commonSubEvent");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
+const { MonthlyEvent } = require("@models/events/monthly/list");
 
 //Controller to Create the Common Sub Event
 const createCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
   let { name, sequence, eventId, active, content } = req.body;
- 
 
   let thumbnailImageURL;
 
@@ -56,7 +55,7 @@ const getCommonSubEventList = catchAsyncErrors(async (req, res, next) => {
   const skip = (page - 1) * limit;
 
   let query = {
-    eventId: eventId
+    eventId: eventId,
   };
   if (req.query.field && req.query.text) {
     const field = req.query.field;
@@ -197,7 +196,6 @@ const getUserCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
   };
 
   const subEvents = await commonSubEventModel.find(query).lean();
-
 
   if (!subEvents) {
     return next(new ErrorHandler("NO sub Events is Found or Fetched", 404));

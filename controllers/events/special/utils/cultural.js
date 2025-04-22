@@ -1,32 +1,28 @@
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { SpecialEvent } = require("../../../../models/events/special/list");
-const { SpecialCulturalModel } = require("../../../../models/events/special/utils/cultural");
-const ErrorHandler = require("../../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
-
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { SpecialEvent } = require("@models/events/special/list");
+const {
+  SpecialCulturalModel,
+} = require("@models/events/special/utils/cultural");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 // Create Special
 const createSpecialCultural = catchAsyncErrors(async (req, res, next) => {
-  console.log("req.body", req.body)
-  let { 
-    name, 
-    sequence, 
-    content, 
-    eventId 
-  } = req.body;
+  console.log("req.body", req.body);
+  let { name, sequence, content, eventId } = req.body;
 
   let culturalImageURL;
 
   if (req.files) {
     const { culturalImage } = req.files;
     if (culturalImage) {
-        culturalImageURL = culturalImage[0]?.key;
+      culturalImageURL = culturalImage[0]?.key;
     }
   }
   if (req.files) {
     const { culturalImage } = req.files;
     if (culturalImage) {
-        culturalImageURL = culturalImage[0]?.key;
+      culturalImageURL = culturalImage[0]?.key;
     }
   }
 
@@ -35,9 +31,7 @@ const createSpecialCultural = catchAsyncErrors(async (req, res, next) => {
   });
   if (existingSpecialCultural) {
     return next(
-      new ErrorHandler(
-        "Cultural is Already Exists with Provided Name"
-      )
+      new ErrorHandler("Cultural is Already Exists with Provided Name")
     );
   }
 
@@ -66,7 +60,7 @@ const getSpecialCulturalList = catchAsyncErrors(async (req, res, next) => {
   const skip = (page - 1) * limit;
 
   let query = {
-    eventId: eventId
+    eventId: eventId,
   };
   if (req.query.field && req.query.text) {
     const field = req.query.field;
@@ -83,20 +77,16 @@ const getSpecialCulturalList = catchAsyncErrors(async (req, res, next) => {
       createdAt: -1,
     });
   } else {
-    culturalList = await SpecialCulturalModel
-      .find(query)
+    culturalList = await SpecialCulturalModel.find(query)
       .limit(limit)
       .skip(skip)
       .sort({ createdAt: -1 });
   }
 
-
   const totalCount = await SpecialCulturalModel.countDocuments(query);
 
   if (!culturalList) {
-    return next(
-      new ErrorHandler("No Special Culturals Found or Fetched", 400)
-    );
+    return next(new ErrorHandler("No Special Culturals Found or Fetched", 400));
   }
 
   res.status(200).json({
@@ -111,22 +101,15 @@ const getSpecialCulturalList = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
-
 // Get Single
 const getSingleSpecialCultural = catchAsyncErrors(async (req, res, next) => {
   const culturalId = req.params.culturalId;
 
-  let existingCultural = await SpecialCulturalModel
-    .findById(culturalId)
-    .lean();
+  let existingCultural = await SpecialCulturalModel.findById(culturalId).lean();
 
   if (!existingCultural) {
     return next(
-      new ErrorHandler(
-        "Special Cultural doesn't exist or was not found",
-        404
-      )
+      new ErrorHandler("Special Cultural doesn't exist or was not found", 404)
     );
   }
 
@@ -148,22 +131,11 @@ const getSingleSpecialCultural = catchAsyncErrors(async (req, res, next) => {
 const updateSpecialCultural = catchAsyncErrors(async (req, res, next) => {
   const culturalId = req.params.culturalId;
 
-  let { 
-    name, 
-    sequence, 
-    content,
-    active,
-    eventId 
-  } =
-    req.body;
+  let { name, sequence, content, active, eventId } = req.body;
 
-  const existingCultural = await SpecialCulturalModel.findById(
-    culturalId
-  );
+  const existingCultural = await SpecialCulturalModel.findById(culturalId);
   if (!existingCultural) {
-    return next(
-      new ErrorHandler("Existing Special Cultural not found", 400)
-    );
+    return next(new ErrorHandler("Existing Special Cultural not found", 400));
   }
 
   // Update base fields
@@ -176,7 +148,7 @@ const updateSpecialCultural = catchAsyncErrors(async (req, res, next) => {
   if (req.files) {
     const { culturalImage } = req.files;
     if (culturalImage) {
-      existingCultural.culturalImage = culturalImage[0]?.key
+      existingCultural.culturalImage = culturalImage[0]?.key;
     }
   }
 
@@ -189,12 +161,11 @@ const updateSpecialCultural = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 // User Special
 const getForUSerSpecialCultural = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
   const selectedLanguage = req.query.selectedLanguage || "en";
-  console.log("slug",slug)
+  console.log("slug", slug);
 
   const existingSpecialEvent = await SpecialEvent.findOne({ slug: slug });
 
@@ -214,10 +185,7 @@ const getForUSerSpecialCultural = catchAsyncErrors(async (req, res, next) => {
 
   if (!existingCultural) {
     return next(
-      new ErrorHandler(
-        "Special Cultural doesn't exist or was not found",
-        404
-      )
+      new ErrorHandler("Special Cultural doesn't exist or was not found", 404)
     );
   }
 
@@ -229,19 +197,17 @@ const getForUSerSpecialCultural = catchAsyncErrors(async (req, res, next) => {
           ? await getFullS3Url(cultural?.culturalImage)
           : undefined,
         title: cultural?.content?.title?.[selectedLanguage] || "",
-        shortDescription: cultural?.content?.shortDescription?.[selectedLanguage] || "",
-        fullDescription: cultural?.content?.fullDescription?.[selectedLanguage] || "",
+        shortDescription:
+          cultural?.content?.shortDescription?.[selectedLanguage] || "",
+        fullDescription:
+          cultural?.content?.fullDescription?.[selectedLanguage] || "",
       };
-      delete formattedData.content
+      delete formattedData.content;
       return formattedData;
     })
   );
 
-
-  console.log("formattedCultural",formattedCultural)
-  
-  
-
+  console.log("formattedCultural", formattedCultural);
 
   res.status(200).json({
     success: true,
@@ -250,16 +216,10 @@ const getForUSerSpecialCultural = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
-
-
-
-
-
 module.exports = {
   createSpecialCultural,
   getSpecialCulturalList,
   getSingleSpecialCultural,
   updateSpecialCultural,
-  getForUSerSpecialCultural
+  getForUSerSpecialCultural,
 };

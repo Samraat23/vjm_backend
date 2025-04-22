@@ -1,7 +1,7 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const EnewsList = require("../../../models/publication/enews/enewsList");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const EnewsList = require("@models/publication/enews/enewsList");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createEnewsList = catchAsyncErrors(async (req, res, next) => {
   let { web, app, name, sequence, active } = req.body;

@@ -1,8 +1,11 @@
 const express = require("express");
-const { createContact, getContacts, getContactById } = require("../../controllers/forms/jeevanSanchetna");
+const {
+  createContact,
+  getContacts,
+  getContactById,
+} = require("@controllers/forms/jeevanSanchetna");
 
 const router = express.Router();
-
 
 router.post("/create", createContact);
 router.get("/all", getContacts);

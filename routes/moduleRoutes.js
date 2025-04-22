@@ -1,12 +1,12 @@
 const express = require("express");
-const { isAuthenticatedEmployee } = require("../middlewares/auth");
+const { isAuthenticatedEmployee } = require("@middlewares/auth");
 const {
   createModule,
   deleteModule,
   getAllModule,
   updateModule,
   getSingleModule,
-} = require("../controllers/moduleController");
+} = require("@controllers/moduleController");
 const router = express.Router();
 
 // Route for Create a Module

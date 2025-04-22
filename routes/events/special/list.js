@@ -1,5 +1,5 @@
 const express = require("express");
-const uploadAWS = require("../../../middlewares/s3Config");
+const uploadAWS = require("@middlewares/s3Config");
 const {
   createSpecialEvent,
   getSpecialEventList,
@@ -7,8 +7,7 @@ const {
   getSingleSpecialEventList,
   getSpecialEventListForUser,
   getSingleSpecialEventForUser,
-} = require("../../../controllers/events/special/list");
-
+} = require("@controllers/events/special/list");
 
 const router = express.Router();
 
@@ -21,7 +20,5 @@ router.route("/update/:eventId").put(uploadFields, updateSpecialEvent);
 router.route("/get/:eventId").get(getSingleSpecialEventList);
 router.route("/user/get").get(getSpecialEventListForUser);
 router.route("/user/get/:slug").get(getSingleSpecialEventForUser);
-
-
 
 module.exports = router;

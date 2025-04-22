@@ -1,24 +1,22 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const PoojaEventModel = require("../../../models/yugrishiPoojaCenter/event");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const PoojaEventModel = require("@models/yugrishiPoojaCenter/event");
 const {
   MainPageConfigModel,
   ListPageConfigModel,
-} = require("../../../models/configPages/yugrishiPoojaCenter/config");
-const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
-const {
-  generateImageUrl,
-} = require("../../../utils/configUtils/generateFullURL");
-const ErrorHandler = require("../../../utils/errorHandler");
-const PoojaPurnimaModel = require("../../../models/yugrishiPoojaCenter/purnima");
+} = require("@models/configPages/yugrishiPoojaCenter/config");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const { generateImageUrl } = require("@utils/configUtils/generateFullURL");
+const ErrorHandler = require("@utils/errorHandler");
+const PoojaPurnimaModel = require("@models/yugrishiPoojaCenter/purnima");
 const {
   SliderActivityModel,
   HeroSlider,
   SliderIconModel,
-} = require("../../../models/yugrishiPoojaCenter/slider");
-const PoojaCategoryModel = require("../../../models/yugrishiPoojaCenter/category");
-const { PoojaListModel } = require("../../../models/yugrishiPoojaCenter/list");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
-const list = require("../../../models/yugrishiPoojaCenter/list");
+} = require("@models/yugrishiPoojaCenter/slider");
+const PoojaCategoryModel = require("@models/yugrishiPoojaCenter/category");
+const { PoojaListModel } = require("@models/yugrishiPoojaCenter/list");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
+const list = require("@models/yugrishiPoojaCenter/list");
 
 // Main page controller
 const createOrUpdateMainPageConfig = catchAsyncErrors(
@@ -559,13 +557,12 @@ const getListPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
 
   if (type === "web") {
     formattedData = {
-   
-        metaTitle: listPage.metaTitle,
-        metaDescription: listPage.metaDescription,
-        metaKeyword: listPage.metaKeyword,
-        customCode: listPage.customCode,
-        seoImage: seoImageURL,
-    
+      metaTitle: listPage.metaTitle,
+      metaDescription: listPage.metaDescription,
+      metaKeyword: listPage.metaKeyword,
+      customCode: listPage.customCode,
+      seoImage: seoImageURL,
+
       web: {
         desk: {
           title: listPage.web.desk.title?.[selectedLanguage],

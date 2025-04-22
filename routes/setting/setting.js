@@ -1,6 +1,10 @@
 const express = require("express");
-const uploadAWS = require("../../middlewares/s3Config");
-const { createOrUpdateSetting, getSetting, getSettingForUser } = require("../../controllers/setting/setting");
+const uploadAWS = require("@middlewares/s3Config");
+const {
+  createOrUpdateSetting,
+  getSetting,
+  getSettingForUser,
+} = require("@controllers/setting/setting");
 
 const router = express.Router();
 

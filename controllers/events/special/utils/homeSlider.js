@@ -1,12 +1,22 @@
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { SpecialEvent: SpecialEvent }= require("../../../../models/events/special/list")
-const { HomeEventModel } = require("../../../../models/events/special/utils/homeSlider");
-const ErrorHandler = require("../../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { SpecialEvent: SpecialEvent } = require("@models/events/special/list");
+const { HomeEventModel } = require("@models/events/special/utils/homeSlider");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 //Controller to Create the Slider Event List
 const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
-  let { name, sequence, active, title, description, date, location, time, eventId } = req.body;
+  let {
+    name,
+    sequence,
+    active,
+    title,
+    description,
+    date,
+    location,
+    time,
+    eventId,
+  } = req.body;
 
   let sliderImageURL;
 
@@ -52,7 +62,9 @@ const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
 
   const existingSliderEvent = await HomeEventModel.findOne({ name });
   if (existingSliderEvent) {
-    return next(new ErrorHandler("Slider Event already exists with provided name"));
+    return next(
+      new ErrorHandler("Slider Event already exists with provided name")
+    );
   }
 
   const sliderEvent = await HomeEventModel.create({
@@ -75,7 +87,6 @@ const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 // Controller To Get Slider Event List
 const getSliderEventList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
@@ -86,7 +97,7 @@ const getSliderEventList = catchAsyncErrors(async (req, res, next) => {
   const skip = (page - 1) * limit;
 
   let query = {
-    eventId: eventId
+    eventId: eventId,
   };
   if (req.query.field && req.query.text) {
     const field = req.query.field;
@@ -161,14 +172,22 @@ const getSingleSliderEvent = catchAsyncErrors(async (req, res, next) => {
 //Controller To Update Slider Event
 const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
   const sliderId = req.params.sliderId;
-  let { name, sequence, eventId, active, title, description, date, location, time } = req.body;
+  let {
+    name,
+    sequence,
+    eventId,
+    active,
+    title,
+    description,
+    date,
+    location,
+    time,
+  } = req.body;
 
   const existingSliderEvent = await HomeEventModel.findById(sliderId);
   if (!existingSliderEvent) {
     return next(new ErrorHandler("Existing Slider Event is Not Found", 400));
   }
-
-  
 
   if (name) existingSliderEvent.name = name;
   if (sequence) existingSliderEvent.sequence = sequence;
@@ -176,11 +195,10 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
   if (active !== null && active !== undefined)
     existingSliderEvent.active = active;
 
-
   if (req.files) {
     const { sliderImage } = req.files;
     if (sliderImage) {
-      existingSliderEvent.sliderImage = sliderImage[0]?.key
+      existingSliderEvent.sliderImage = sliderImage[0]?.key;
     }
   }
 

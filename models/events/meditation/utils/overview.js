@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const overviewListItemSchema = new mongoose.Schema(
   {
@@ -51,12 +51,12 @@ const featuredImageSectionSchema = new mongoose.Schema(
       default: "left",
     },
     buttonLabelColor: {
-      type:String,
-      default:"#000000"
+      type: String,
+      default: "#000000",
     },
     buttonBgColor: {
-      type:String,
-      default:"#000000"
+      type: String,
+      default: "#000000",
     },
     buttonLogoImage: { type: String },
     buttonLabel: languageSchema,
@@ -75,8 +75,8 @@ const overviewSectionSchema = new mongoose.Schema(
     },
     buttonLabelColor: String,
     buttonBgColor: {
-      type:String,
-      default:"#000000"
+      type: String,
+      default: "#000000",
     },
     buttonLogoImage: { type: String },
     title: languageSchema,
@@ -136,7 +136,7 @@ const design3Schema = new mongoose.Schema(
   { _id: false }
 );
 
-const AnnualOverviewSchema = new mongoose.Schema(
+const MeditationOverviewSchema = new mongoose.Schema(
   {
     eventId: { type: String },
     designState: {
@@ -151,12 +151,12 @@ const AnnualOverviewSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const AnnualOverviewModel =
-  mongoose.models.AnnualOverviewModel ||
+const MeditationOverviewModel =
+  mongoose.models.MeditationOverviewModel ||
   mongoose.model(
-    "AnnualOverviewModel",
-    AnnualOverviewSchema,
-    "annual_overview_lists"
+    "MeditationOverviewModel",
+    MeditationOverviewSchema,
+    "meditation_overview_lists"
   );
 
-module.exports = { AnnualOverviewModel };
+module.exports = { MeditationOverviewModel };

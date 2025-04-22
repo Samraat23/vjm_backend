@@ -1,6 +1,6 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { MonthlyEvent } = require("../../../models/events/monthly/list");
-const ErrorHandler = require("../../../utils/errorHandler");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { MonthlyEvent } = require("@models/events/monthly/list");
+const ErrorHandler = require("@utils/errorHandler");
 
 //Controller to Create the Monthly Event List
 const createMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
@@ -18,9 +18,6 @@ const createMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
     eventLocation,
   } = req.body;
 
-
-  
-
   const existingMonthlyEvent = await MonthlyEvent.findOne({
     name: name,
     slug: slug,
@@ -32,7 +29,7 @@ const createMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
       )
     );
   }
-  
+
   const monthlyEvent = await MonthlyEvent.create({
     title: title && JSON.parse(title),
     slug: slug,
@@ -83,8 +80,6 @@ const getMonthlyEventList = catchAsyncErrors(async (req, res, next) => {
   }
   const totalCount = await MonthlyEvent.find(query).countDocuments();
 
-
-  
   if (!monthlyEventList) {
     return next(
       new ErrorHandler("No Monthly Event List are Found or Fetched", 400)
@@ -174,39 +169,33 @@ const updateMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 //For User End
-const getMonthlyEventListForUser = catchAsyncErrors(
-  async (req, res, next) => {
-    const url = process.env.SERVER_URL;
-    const language = req.query.selectedLanguage || "en";
+const getMonthlyEventListForUser = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
+  const language = req.query.selectedLanguage || "en";
 
-    const query = { active: true };
+  const query = { active: true };
 
-    const monthlyEventList = await MonthlyEvent.find(query).sort({sequence: 1});
+  const monthlyEventList = await MonthlyEvent.find(query).sort({ sequence: 1 });
 
-    if (!monthlyEventList) {
-      return next(
-        new ErrorHandler("NO Monthly Events is Found or Fetched", 404)
-      );
-    }
-
-    const formattedData = monthlyEventList.map((event) => {
-      return {
-        ...event._doc,
-        title: event.title[language],
-        eventLocation: event.eventLocation[language],
-      };
-    });
-   
-
-    res.status(200).json({
-      success: true,
-      message: "All Monthly Event List is Fetched Successfully",
-      data: formattedData,
-    });
+  if (!monthlyEventList) {
+    return next(new ErrorHandler("NO Monthly Events is Found or Fetched", 404));
   }
-);
+
+  const formattedData = monthlyEventList.map((event) => {
+    return {
+      ...event._doc,
+      title: event.title[language],
+      eventLocation: event.eventLocation[language],
+    };
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "All Monthly Event List is Fetched Successfully",
+    data: formattedData,
+  });
+});
 
 module.exports = {
   createMonthlyEvent,

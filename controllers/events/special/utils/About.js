@@ -1,12 +1,24 @@
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { SpecialEvent: SpecialEvent }= require("../../../../models/events/special/list")
-const { AboutEventModel } = require("../../../../models/events/special/utils/About");
-const ErrorHandler = require("../../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { SpecialEvent: SpecialEvent } = require("@models/events/special/list");
+const { AboutEventModel } = require("@models/events/special/utils/About");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 //Controller to Create the About Event List
 const createAboutEvent = catchAsyncErrors(async (req, res, next) => {
-  let { name, sequence, active, title, subTitle, description, quotes, imageAlignment, isCenterAligned, positon, eventId } = req.body;
+  let {
+    name,
+    sequence,
+    active,
+    title,
+    subTitle,
+    description,
+    quotes,
+    imageAlignment,
+    isCenterAligned,
+    positon,
+    eventId,
+  } = req.body;
 
   let sideImageURL;
 
@@ -67,7 +79,7 @@ const createAboutEvent = catchAsyncErrors(async (req, res, next) => {
     quotes,
     imageAlignment,
     isCenterAligned,
-    positon
+    positon,
   });
 
   res.status(200).json({
@@ -76,7 +88,6 @@ const createAboutEvent = catchAsyncErrors(async (req, res, next) => {
     message: "About Section List is Created Successfully",
   });
 });
-
 
 // Controller To Get About Event List
 const getAboutEventList = catchAsyncErrors(async (req, res, next) => {
@@ -88,10 +99,10 @@ const getAboutEventList = catchAsyncErrors(async (req, res, next) => {
   const skip = (page - 1) * limit;
 
   let query = {
-    eventId: eventId
+    eventId: eventId,
   };
 
-  console.log("query data",query)
+  console.log("query data", query);
   if (req.query.field && req.query.text) {
     const field = req.query.field;
     query[field] = { $regex: req.query.text, $options: "i" };
@@ -176,16 +187,13 @@ const updateAboutEvent = catchAsyncErrors(async (req, res, next) => {
     quotes,
     imageAlignment,
     isCenterAligned,
-    position
+    position,
   } = req.body;
-  
 
   const existingAboutEvent = await AboutEventModel.findById(aboutId);
   if (!existingAboutEvent) {
     return next(new ErrorHandler("Existing About Event is Not Found", 400));
   }
-
-  
 
   if (name) existingAboutEvent.name = name;
   if (sequence) existingAboutEvent.sequence = sequence;
@@ -210,21 +218,20 @@ const updateAboutEvent = catchAsyncErrors(async (req, res, next) => {
     existingAboutEvent.quotes =
       typeof quotes === "string" ? JSON.parse(quotes) : quotes;
   }
-  if(imageAlignment){
+  if (imageAlignment) {
     existingAboutEvent.imageAlignment = imageAlignment;
   }
-  if(isCenterAligned){
+  if (isCenterAligned) {
     existingAboutEvent.isCenterAligned = isCenterAligned;
   }
-  if(position){
+  if (position) {
     existingAboutEvent.position = position;
   }
-
 
   if (req.files) {
     const { sideImage } = req.files;
     if (sideImage) {
-      existingAboutEvent.sideImage = sideImage[0]?.key
+      existingAboutEvent.sideImage = sideImage[0]?.key;
     }
   }
 
@@ -274,14 +281,12 @@ const getUserAboutEvent = catchAsyncErrors(async (req, res, next) => {
         description: about?.description[selectedLanguage] || "",
         subTitle: about?.subTitle[selectedLanguage] || "",
         quotes: about?.quotes[selectedLanguage] || "",
-        
       };
       return formattedData;
     })
   );
 
-
-  console.log("aksjchakbdsh",formattedAbout)
+  console.log("aksjchakbdsh", formattedAbout);
 
   res.status(200).json({
     success: true,

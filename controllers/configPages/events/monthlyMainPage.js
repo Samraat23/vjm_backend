@@ -1,15 +1,15 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
 const {
   MonthlyEventConfigModel,
-} = require("../../../models/configPages/event/monthlyMainPage");
-const FeaturedStoriesConfig = require("../../../models/configPages/news/featuredStories");
-const { MonthlyEvent } = require("../../../models/events/monthly/list");
-const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
+} = require("@models/configPages/event/monthlyMainPage");
+const FeaturedStoriesConfig = require("@models/configPages/news/featuredStories");
+const { MonthlyEvent } = require("@models/events/monthly/list");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
 const {
   replaceImagePathsWithFullUrl,
-} = require("../../../utils/configUtils/generateFullURL");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+} = require("@utils/configUtils/generateFullURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdateMonthlyEventPageConfig = catchAsyncErrors(
   async (req, res, next) => {

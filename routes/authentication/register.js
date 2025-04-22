@@ -1,6 +1,6 @@
 const express = require("express");
-const uploadAWS = require("../../middlewares/s3Config");
-const { createOrUpdateRegisterPage, getRegisterPage, getRegisterPageForUser } = require("../../controllers/authentication/register");
+const uploadAWS = require("@middlewares/s3Config");
+const { createOrUpdateRegisterPage, getRegisterPage, getRegisterPageForUser } = require("@controllers/authentication/register");
 const router = express.Router();
 
 

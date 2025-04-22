@@ -1,7 +1,7 @@
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const SubEventScheduleModel = require("../../../../models/events/monthly/utils/subEventSchedule");
-const ErrorHandler = require("../../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const SubEventScheduleModel = require("@models/events/monthly/utils/subEventSchedule");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 //Controller to Create the Monthly Sub Event List
 const createSubEventSchedule = catchAsyncErrors(async (req, res, next) => {
@@ -47,7 +47,6 @@ const getSubEventScheduleList = catchAsyncErrors(async (req, res, next) => {
   const limit = parseInt(req.query.limit) || 5;
   const skip = (page - 1) * limit;
   const subEventId = req.params.subEventId;
-
 
   const query = {
     subEventId: subEventId,
@@ -103,7 +102,6 @@ const getSingleSubEventScheduleList = catchAsyncErrors(
       );
     }
 
-
     if (existingSubEventSchedule?.logoImage) {
       existingSubEventSchedule.logoImage = await getFullS3Url(
         existingSubEventSchedule.logoImage
@@ -146,7 +144,7 @@ const updateSubEventSchedule = catchAsyncErrors(async (req, res, next) => {
   if (req.files) {
     const { logoImage } = req.files;
     if (logoImage) {
-      existingSubEventSchedule.logoImage = logoImage[0]?.key
+      existingSubEventSchedule.logoImage = logoImage[0]?.key;
     }
   }
 

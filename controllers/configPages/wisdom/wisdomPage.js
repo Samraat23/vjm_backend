@@ -1,12 +1,19 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const WisdomPageConfig = require("../../../models/configPages/wisdom/wisdomPage");
-const { cleanS3Path} = require("../../../utils/configUtils/cleanPathURL");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
-
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const WisdomPageConfig = require("@models/configPages/wisdom/wisdomPage");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdateWisdomPageConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword,customCode, bannerStatus, web, app } = req.body;
+    let {
+      metaTitle,
+      metaDescription,
+      metaKeyword,
+      customCode,
+      bannerStatus,
+      web,
+      app,
+    } = req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -25,7 +32,6 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
       app_banner_image: cleanS3Path(app?.app_images?.app_banner_image),
     };
 
-
     let seoImgURL;
     if (req.files) {
       const { seoImage } = req.files;
@@ -41,7 +47,7 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
           metaKeyword,
           customCode,
           seoImage: seoImgURL,
-          
+
           web: {
             web_images: cleanedWebImages,
             advertisement_link: web?.advertisement_link,
@@ -49,7 +55,6 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
             desk: {
               title: web?.desk?.title,
               description: web?.desk?.description,
-              
             },
             mob: {
               title: web?.mob?.title,
@@ -85,21 +90,28 @@ const getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-
   if (wisdomPage.web.web_images) {
     if (wisdomPage.web.web_images.desk_banner_image) {
-      wisdomPage.web.web_images.desk_banner_image =  await getFullS3Url(wisdomPage.web.web_images.desk_banner_image);
+      wisdomPage.web.web_images.desk_banner_image = await getFullS3Url(
+        wisdomPage.web.web_images.desk_banner_image
+      );
     }
     if (wisdomPage.web.web_images.mob_banner_image) {
-      wisdomPage.web.web_images.mob_banner_image =  await getFullS3Url(wisdomPage.web.web_images.mob_banner_image);
+      wisdomPage.web.web_images.mob_banner_image = await getFullS3Url(
+        wisdomPage.web.web_images.mob_banner_image
+      );
     }
     if (wisdomPage.web.web_images.advertisement_image) {
-      wisdomPage.web.web_images.advertisement_image =  await getFullS3Url(wisdomPage.web.web_images.advertisement_image);
+      wisdomPage.web.web_images.advertisement_image = await getFullS3Url(
+        wisdomPage.web.web_images.advertisement_image
+      );
     }
   }
 
   if (wisdomPage.app.app_images.app_banner_image) {
-    wisdomPage.app.app_images.app_banner_image =  await getFullS3Url(wisdomPage.app.app_images.app_banner_image);
+    wisdomPage.app.app_images.app_banner_image = await getFullS3Url(
+      wisdomPage.app.app_images.app_banner_image
+    );
   }
 
   if (wisdomPage.seoImage) {
@@ -113,67 +125,61 @@ const getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 const getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
-  
-  const type = req.query.type || "web"; 
+  const type = req.query.type || "web";
   const url = process.env.SERVER_URL;
   const language = req.query.selectedLanguage || "en";
-  
+
   const wisdomPage = await WisdomPageConfig.findOne({});
   if (!wisdomPage) {
-    return next(new ErrorHandler("NO Wisdom Page Config is Found or Fetched", 404));
+    return next(
+      new ErrorHandler("NO Wisdom Page Config is Found or Fetched", 404)
+    );
   }
 
   const deskBannerImage = wisdomPage.web.web_images?.desk_banner_image
-    ?  await getFullS3Url(wisdomPage.web.web_images.desk_banner_image)
+    ? await getFullS3Url(wisdomPage.web.web_images.desk_banner_image)
     : null;
 
   const mobBannerImage = wisdomPage.web.web_images?.mob_banner_image
-    ?  await getFullS3Url(wisdomPage.web.web_images.mob_banner_image)
+    ? await getFullS3Url(wisdomPage.web.web_images.mob_banner_image)
     : null;
 
   let advertisement_image = "";
   let advertisement_link = "";
 
-  if (wisdomPage.web.advertisement_status){
-    
+  if (wisdomPage.web.advertisement_status) {
     advertisement_image = wisdomPage.web.web_images?.advertisement_image
-    ?  await getFullS3Url(wisdomPage.web?.web_images?.advertisement_image)
-    : null;
+      ? await getFullS3Url(wisdomPage.web?.web_images?.advertisement_image)
+      : null;
 
     advertisement_link = wisdomPage.web?.advertisement_link || "";
   }
 
-  
-
   const appBannerImage = wisdomPage.app.app_images?.app_banner_image
-    ?  await getFullS3Url(wisdomPage.app.app_images.app_banner_image)
+    ? await getFullS3Url(wisdomPage.app.app_images.app_banner_image)
     : null;
 
-    const seoImageURL = wisdomPage.seoImage
-    ?  await getFullS3Url(wisdomPage.seoImage)
+  const seoImageURL = wisdomPage.seoImage
+    ? await getFullS3Url(wisdomPage.seoImage)
     : null;
 
   // Format the response based on type
   let formattedData = {};
 
-  if (type === "web" ) {
+  if (type === "web") {
     formattedData = {
-      
       meta: {
         title: wisdomPage.metaTitle,
         description: wisdomPage.metaDescription,
         keyword: wisdomPage.metaKeyword,
         customCode: wisdomPage.customCode,
-        seoImage: seoImageURL
-
+        seoImage: seoImageURL,
       },
       web: {
         desk: {
           title: wisdomPage.web.desk.title?.[language],
           description: wisdomPage.web.desk.description?.[language],
-          
         },
         mob: {
           title: wisdomPage.web.mob.title?.[language],
@@ -185,7 +191,7 @@ const getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
           ...(advertisement_image && { advertisement_image }),
         },
         ...(advertisement_link && { links: advertisement_link }),
-        bannerStatus: wisdomPage?.web?.bannerStatus
+        bannerStatus: wisdomPage?.web?.bannerStatus,
       },
     };
   } else if (type === "app") {
@@ -212,8 +218,8 @@ const getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-module.exports={
+module.exports = {
   createOrUpdateWisdomPageConfig,
   getWisdomPageConfig,
-  getWisdomPageConfigForUser
-}
+  getWisdomPageConfigForUser,
+};

@@ -1,7 +1,11 @@
 const express = require("express");
 
-const uploadAWS = require("../../../middlewares/s3Config");
-const { createOrUpdateWisdomPageConfig, getWisdomPageConfig, getWisdomPageConfigForUser } = require("../../../controllers/configPages/wisdom/wisdomPage");
+const uploadAWS = require("@middlewares/s3Config");
+const {
+  createOrUpdateWisdomPageConfig,
+  getWisdomPageConfig,
+  getWisdomPageConfigForUser,
+} = require("@controllers/configPages/wisdom/wisdomPage");
 
 const router = express.Router();
 

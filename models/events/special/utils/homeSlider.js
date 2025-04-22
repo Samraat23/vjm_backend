@@ -1,9 +1,9 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const homeEventSchema = new mongoose.Schema(
   {
-    name:{
+    name: {
       type: String,
       required: true,
     },

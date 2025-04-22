@@ -3,8 +3,8 @@
 //   createOrUpdateSetting,
 //   getSetting,
 //   getSettingForUser,
-// } = require("../controllers/setting/setting");
-// const uploadAWS = require("../middlewares/s3Config");
+// } = require("@controllers/setting/setting");
+// const uploadAWS = require("@middlewares/s3Config");
 // const router = express.Router();
 
 // const uploadFields = uploadAWS.fields([]);
