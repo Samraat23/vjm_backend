@@ -1,14 +1,14 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { AnnuallyEvent } = require("../../../../models/events/annually/list");
+const { MeditationEvent } = require("../../../../models/events/meditation/list");
 const {
-  AnnualOverviewModel,
-} = require("../../../../models/events/annually/utils/overview");
+  MeditationOverviewModel,
+} = require("../../../../models/events/meditation/utils/overview");
 const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
 const ErrorHandler = require("../../../../utils/errorHandler");
 const { replaceImagePathsWithFullUrl } = require("../../../../utils/configUtils/generateFullURL");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
-const createOrUpdateAnnualOverviewData = catchAsyncErrors(
+const createOrUpdateMeditationOverviewData = catchAsyncErrors(
   async (req, res, next) => {
     const eventId = req.params.eventId;
     let { designState, design1, design2, design3 } = req.body;
@@ -98,7 +98,7 @@ const createOrUpdateAnnualOverviewData = catchAsyncErrors(
 
     cleanDesignImages();
 
-    const annualOverviewData = await AnnualOverviewModel.findOneAndUpdate(
+    const meditationOverviewData = await MeditationOverviewModel.findOneAndUpdate(
       { eventId },
       {
         $set: {
@@ -113,25 +113,25 @@ const createOrUpdateAnnualOverviewData = catchAsyncErrors(
 
     res.status(200).json({
       success: true,
-      message: "Annual Overview Details Updated Successfully",
-      data: annualOverviewData,
+      message: "Meditation Overview Details Updated Successfully",
+      data: meditationOverviewData,
     });
   }
 );
 
-const getAnnualOverviewData = catchAsyncErrors(async (req, res, next) => {
+const getMeditationOverviewData = catchAsyncErrors(async (req, res, next) => {
   const eventId = req.params.eventId;
-  const annualOverviewData = await AnnualOverviewModel.findOne({ eventId });
+  const meditationOverviewData = await MeditationOverviewModel.findOne({ eventId });
 
-  if (!annualOverviewData) {
+  if (!meditationOverviewData) {
     return res.status(200).json({
       success: true,
-      message: "No Annual Overview Event Data Found",
+      message: "No Meditation Overview Event Data Found",
       data: {},
     });
   }
 
-  const updatedData = annualOverviewData.toObject();
+  const updatedData = meditationOverviewData.toObject();
 
   const processImageField = async (obj, field) => {
     if (obj?.[field]) {
@@ -197,13 +197,13 @@ const getAnnualOverviewData = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// Get Annual Page Config For the User
-const getAnnualOverviewDataBasedOnSlugForUser = catchAsyncErrors(
+// Get Meditation Page Config For the User
+const getMeditationOverviewDataBasedOnSlugForUser = catchAsyncErrors(
   async (req, res, next) => {
     const selectedLanguage = req.query.selectedLanguage ?? "en";
     const eventSlug = req.params.eventSlug;
 
-    const existingEvent = await AnnuallyEvent.findOne({
+    const existingEvent = await MeditationEvent.findOne({
       slug: eventSlug,
       active: true,
     });
@@ -212,11 +212,11 @@ const getAnnualOverviewDataBasedOnSlugForUser = catchAsyncErrors(
       return next(new ErrorHandler("No Event is Found with Provided Slug"));
     }
 
-    const annualOverviewData = await AnnualOverviewModel.findOne({
+    const meditationOverviewData = await MeditationOverviewModel.findOne({
       eventId: existingEvent?._id,
     });
 
-    if (!annualOverviewData) {
+    if (!meditationOverviewData) {
       return next(new ErrorHandler("No Overview Data Found for This Event"));
     }
 
@@ -250,7 +250,7 @@ const getAnnualOverviewDataBasedOnSlugForUser = catchAsyncErrors(
     };
 
     const { designState, design1, design2, design3 } =
-      annualOverviewData.toObject();
+      meditationOverviewData.toObject();
 
     let selectedDesign = {};
 
@@ -272,14 +272,14 @@ const getAnnualOverviewDataBasedOnSlugForUser = catchAsyncErrors(
 
     return res.status(200).json({
       success: true,
-      message: "Annual Overview Data is Fetched Successfully",
+      message: "Meditation Overview Data is Fetched Successfully",
       data: finalData,
     });
   }
 );
 
 module.exports = {
-  createOrUpdateAnnualOverviewData,
-  getAnnualOverviewData,
-  getAnnualOverviewDataBasedOnSlugForUser,
+  createOrUpdateMeditationOverviewData,
+  getMeditationOverviewData,
+  getMeditationOverviewDataBasedOnSlugForUser,
 };

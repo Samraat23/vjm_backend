@@ -1,9 +1,9 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 const ErrorHandler = require("../../../../utils/errorHandler");
 const {
-  headerEventModel,
-} = require("../../../../models/events/annually/utils/header");
-const { AnnuallyEvent } = require("../../../../models/events/annually/list");
+  MeditationHeaderEventModel,
+} = require("../../../../models/events/meditation/utils/header");
+const { MeditationEvent } = require("../../../../models/events/meditation/list");
 
 
 
@@ -23,7 +23,7 @@ const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
     active,
   } = req.body;
 
-  const existingButton = await headerEventModel.findOne({
+  const existingButton = await MeditationHeaderEventModel.findOne({
     eventId: eventId,
   });
 
@@ -36,7 +36,7 @@ const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
 
 
 
-  const newHeaderEvent = await headerEventModel.create({
+  const newHeaderEvent = await MeditationHeaderEventModel.create({
     title: title && JSON.parse(title),
     sequence,
     parent: parent,
@@ -80,13 +80,13 @@ const getAllHeaderList = catchAsyncErrors(async (req, res, next) => {
     query.active = req.query.active === "true";
   }
 
-  let HeaderList = await headerEventModel
+  let HeaderList = await MeditationHeaderEventModel
     .find(query)
     .limit(limit)
     .skip(skip)
     .sort({ createdAt: -1 });
 
-  const totalCount = await headerEventModel.find(query).countDocuments();
+  const totalCount = await MeditationHeaderEventModel.find(query).countDocuments();
 
   if (!HeaderList) {
     return next(new ErrorHandler("No Header List are Found or Fetched", 400));
@@ -108,7 +108,7 @@ const getSingleHeaderList = catchAsyncErrors(async (req, res, next) => {
   const url = req.protocol + "://" + req.get("host");
   const eventId = req.params.entityId;
 
-  let existingHeader = await headerEventModel.findById(eventId).lean();
+  let existingHeader = await MeditationHeaderEventModel.findById(eventId).lean();
 
   if (!existingHeader) {
     return new ErrorHandler("Header List Doesn't Existing or Found", 404);
@@ -138,7 +138,7 @@ const UpdateHeader = catchAsyncErrors(async (req, res, next) => {
     active,
   } = req.body;
 
-  const existingHeader = await headerEventModel.findById(headerId);
+  const existingHeader = await MeditationHeaderEventModel.findById(headerId);
   if (!existingHeader) {
     return next(new ErrorHandler("Existing Header is Not Found", 400));
   }
@@ -180,7 +180,7 @@ const getHeaderForUser = catchAsyncErrors
       const language = req.query.selectedLanguage || "en";
 
 
-      const existingEvent = await AnnuallyEvent.findOne({ slug: slug });
+      const existingEvent = await MeditationEvent.findOne({ slug: slug });
       console.log("The event slug value is:", slug, existingEvent);
       if (!existingEvent) {
         return next(new ErrorHandler("Event not found", 404));
@@ -191,7 +191,7 @@ const getHeaderForUser = catchAsyncErrors
         eventId: existingEvent._id,
       };
 
-      const headerList = await headerEventModel.find(query).sort({ sequence: 1 });
+      const headerList = await MeditationHeaderEventModel.find(query).sort({ sequence: 1 });
 
       if (!headerList || headerList.length === 0) {
         return next(new ErrorHandler("No header found ", 404));

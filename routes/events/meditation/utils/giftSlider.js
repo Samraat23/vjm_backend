@@ -1,6 +1,6 @@
 const express = require("express");
 const uploadAWS = require("../../../../middlewares/s3Config");
-const { createGiftSliderEvent, getGiftSliderEventList, getSingleGiftSliderEvent, updateGiftSliderEvent, getUserGiftSliderEvent } = require("../../../../controllers/events/annually/utils/giftSlider");
+const { createGiftSliderEvent, getGiftSliderEventList, getSingleGiftSliderEvent, updateGiftSliderEvent, getUserGiftSliderEvent } = require("../../../../controllers/events/meditation/utils/giftSlider");
 
 
 

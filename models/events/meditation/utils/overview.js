@@ -136,7 +136,7 @@ const design3Schema = new mongoose.Schema(
   { _id: false }
 );
 
-const AnnualOverviewSchema = new mongoose.Schema(
+const MeditationOverviewSchema = new mongoose.Schema(
   {
     eventId: { type: String },
     designState: {
@@ -151,12 +151,12 @@ const AnnualOverviewSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const AnnualOverviewModel =
-  mongoose.models.AnnualOverviewModel ||
+const MeditationOverviewModel =
+  mongoose.models.MeditationOverviewModel ||
   mongoose.model(
-    "AnnualOverviewModel",
-    AnnualOverviewSchema,
-    "annual_overview_lists"
+    "MeditationOverviewModel",
+    MeditationOverviewSchema,
+    "meditation_overview_lists"
   );
 
-module.exports = { AnnualOverviewModel };
+module.exports = { MeditationOverviewModel };

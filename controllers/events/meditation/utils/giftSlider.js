@@ -1,8 +1,8 @@
-const { AnnuallyEvent } = require("../../../../models/events/annually/list")
+const { MeditationEvent } = require("../../../../models/events/meditation/list")
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 const ErrorHandler = require("../../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
-const { giftSliderEventModel } = require("../../../../models/events/annually/utils/giftSlider");
+const { MeditationgiftSliderEventModel } = require("../../../../models/events/meditation/utils/giftSlider");
 
 //Controller to Create the Gift Slider Event List
 const createGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
@@ -24,7 +24,7 @@ const createGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
         }
     }
 
-    const existingGiftSliderEvent = await giftSliderEventModel.findOne({
+    const existingGiftSliderEvent = await MeditationgiftSliderEventModel.findOne({
         name: name,
     });
     
@@ -36,7 +36,7 @@ const createGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
         );
     }
 
-    const giftSliderEvent = await giftSliderEventModel.create({
+    const giftSliderEvent = await MeditationgiftSliderEventModel.create({
         name: name,
         sliderImage: sliderImageURL,
         sequence: sequence,
@@ -74,14 +74,14 @@ const getGiftSliderEventList = catchAsyncErrors(async (req, res, next) => {
 
     let giftSliderEventList;
     if (req.query.exportData === "true") {
-        giftSliderEventList = await giftSliderEventModel.find(query).sort({ createdAt: -1 });
+        giftSliderEventList = await MeditationgiftSliderEventModel.find(query).sort({ createdAt: -1 });
     } else {
-        giftSliderEventList = await giftSliderEventModel.find(query)
+        giftSliderEventList = await MeditationgiftSliderEventModel.find(query)
             .limit(limit)
             .skip(skip)
             .sort({ createdAt: -1 });
     }
-    const totalCount = await giftSliderEventModel.find(query).countDocuments();
+    const totalCount = await MeditationgiftSliderEventModel.find(query).countDocuments();
 
     if (!giftSliderEventList) {
         return next(
@@ -112,7 +112,7 @@ const getSingleGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
     const sliderId = req.params.sliderId;
    
 
-    let existingGiftSliderEvent = await giftSliderEventModel.findById(sliderId).lean();
+    let existingGiftSliderEvent = await MeditationgiftSliderEventModel.findById(sliderId).lean();
 
     if (!existingGiftSliderEvent) {
         return next(new ErrorHandler(
@@ -143,7 +143,7 @@ const updateGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
         content
     } = req.body;
 
-    const existingGiftSliderEvent = await giftSliderEventModel.findById(sliderId);
+    const existingGiftSliderEvent = await MeditationgiftSliderEventModel.findById(sliderId);
     if (!existingGiftSliderEvent) {
         return next(new ErrorHandler("Existing Gift Slider Event is Not Found", 400));
     }
@@ -175,20 +175,20 @@ const updateGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
 const getUserGiftSliderEvent = catchAsyncErrors(async (req, res, next) => {
     const slug = req.params.slug;
 
-    const existingAnnuallyEvent = await AnnuallyEvent.findOne({slug: slug});
+    const existingMeditationEvent = await MeditationEvent.findOne({slug: slug});
 
-    if(!existingAnnuallyEvent){
-        return next(new ErrorHandler("No Annually Event is Found with the Provided slug", 404));
+    if(!existingMeditationEvent){
+        return next(new ErrorHandler("No Meditation Event is Found with the Provided slug", 404));
     }
 
     const selectedLanguage = req.query.selectedLanguage || "en";
 
     const query = {
-        eventId: existingAnnuallyEvent?._id,
+        eventId: existingMeditationEvent?._id,
         active: true,
     }
 
-    const sliders = await giftSliderEventModel.find(query).lean();
+    const sliders = await MeditationgiftSliderEventModel.find(query).lean();
 
     if (!sliders || sliders.length === 0) {
         return next(
