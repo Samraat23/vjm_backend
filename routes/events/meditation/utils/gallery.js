@@ -1,6 +1,6 @@
 const express = require("express");
 // const { createGallery, getGalleryList, updateGallery, getSingleGallery, getUserGallery } = require("../../../../controllers/events/monthly/utils/gallery");
-const {createGallery , getGalleryList , updateGallery, getSingleGallery,getUserGallery } = require("../../../../controllers/events/annually/utils/gallery")
+const {createGallery , getGalleryList , updateGallery, getSingleGallery,getUserGallery } = require("../../../../controllers/events/meditation/utils/gallery")
 const uploadAWS = require("../../../../middlewares/s3Config");
 
 

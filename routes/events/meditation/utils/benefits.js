@@ -1,6 +1,6 @@
 const express = require("express");
 const uploadAWS = require("../../../../middlewares/s3Config");
-const { createBenefitsSliderEvent, getBenefitsSliderEventList, getSingleBenefitsSliderEvent, updateBenefitsSliderEvent, getUserBenefitsSliderEvent } = require("../../../../controllers/events/annually/utils/benefits");
+const { createBenefitsSliderEvent, getBenefitsSliderEventList, getSingleBenefitsSliderEvent, updateBenefitsSliderEvent, getUserBenefitsSliderEvent } = require("../../../../controllers/events/meditation/utils/benefits");
 
 
 
@@ -15,7 +15,7 @@ const uploadFields = uploadAWS.fields([
 router.route("/create").post(uploadFields, createBenefitsSliderEvent);
 router.route("/all/:eventId").get(getBenefitsSliderEventList);
 router.route("/get/:sliderId").get(getSingleBenefitsSliderEvent);
-router.route("/update/:sliderId").put(uploadFields,updateBenefitsSliderEvent);
+router.route("/update/:sliderId").put(uploadFields, updateBenefitsSliderEvent);
 router.route("/user/get/:slug").get(getUserBenefitsSliderEvent);
 
 

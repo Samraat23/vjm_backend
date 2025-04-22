@@ -1,8 +1,8 @@
-const { AnnuallyEvent } = require("../../../../models/events/annually/list");
+const { MeditationEvent } =require("../../../../models/events/meditation/list");
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 const ErrorHandler = require("../../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
-const { BenefitsSliderEventModel } = require("../../../../models/events/annually/utils/benefits");
+const { MeditationBenefitsSliderEventModel } = require("../../../../models/events/meditation/utils/benefits");
 
 // Controller to Create the Benefits Slider Event List
 const createBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
@@ -24,7 +24,7 @@ const createBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
         }
     }
 
-    const existingBenefitsSliderEvent = await BenefitsSliderEventModel.findOne({
+    const existingBenefitsSliderEvent = await MeditationBenefitsSliderEventModel.findOne({
         name: name,
     });
     
@@ -36,7 +36,7 @@ const createBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
         );
     }
 
-    const benefitsSliderEvent = await BenefitsSliderEventModel.create({
+    const benefitsSliderEvent = await MeditationBenefitsSliderEventModel.create({
         name: name,
         logoImage: logoImageURL,
         sequence: sequence,
@@ -74,14 +74,14 @@ const getBenefitsSliderEventList = catchAsyncErrors(async (req, res, next) => {
 
     let benefitsSliderEventList;
     if (req.query.exportData === "true") {
-        benefitsSliderEventList = await BenefitsSliderEventModel.find(query).sort({ createdAt: -1 });
+        benefitsSliderEventList = await MeditationBenefitsSliderEventModel.find(query).sort({ createdAt: -1 });
     } else {
-        benefitsSliderEventList = await BenefitsSliderEventModel.find(query)
+        benefitsSliderEventList = await MeditationBenefitsSliderEventModel.find(query)
             .limit(limit)
             .skip(skip)
             .sort({ createdAt: -1 });
     }
-    const totalCount = await BenefitsSliderEventModel.find(query).countDocuments();
+    const totalCount = await MeditationBenefitsSliderEventModel.find(query).countDocuments();
 
     if (!benefitsSliderEventList) {
         return next(
@@ -111,7 +111,7 @@ const getBenefitsSliderEventList = catchAsyncErrors(async (req, res, next) => {
 const getSingleBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
     const sliderId = req.params.sliderId;
 
-    let existingBenefitsSliderEvent = await BenefitsSliderEventModel.findById(sliderId).lean();
+    let existingBenefitsSliderEvent = await MeditationBenefitsSliderEventModel.findById(sliderId).lean();
 
     if (!existingBenefitsSliderEvent) {
         return next(new ErrorHandler(
@@ -142,7 +142,7 @@ const updateBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
         content
     } = req.body;
 
-    const existingBenefitsSliderEvent = await BenefitsSliderEventModel.findById(sliderId);
+    const existingBenefitsSliderEvent = await MeditationBenefitsSliderEventModel.findById(sliderId);
     if (!existingBenefitsSliderEvent) {
         return next(new ErrorHandler("Existing Benefits Slider Event is Not Found", 400));
     }
@@ -174,20 +174,20 @@ const updateBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
 const getUserBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
     const slug = req.params.slug;
 
-    const existingAnnuallyEvent = await AnnuallyEvent.findOne({slug: slug});
+    const existingMeditationEvent = await MeditationEvent.findOne({slug: slug});
 
-    if(!existingAnnuallyEvent){
-        return next(new ErrorHandler("No Annually Event is Found with the Provided slug", 404));
+    if(!existingMeditationEvent){
+        return next(new ErrorHandler("No  Event is Found with the Provided slug", 404));
     }
 
     const selectedLanguage = req.query.selectedLanguage || "en";
 
     const query = {
-        eventId: existingAnnuallyEvent?._id,
+        eventId: existingMeditationEvent?._id,
         active: true,
     }
 
-    const sliders = await BenefitsSliderEventModel.find(query).lean();
+    const sliders = await MeditationBenefitsSliderEventModel.find(query).lean();
 
     if (!sliders || sliders.length === 0) {
         return next(

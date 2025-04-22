@@ -1,11 +1,8 @@
-
-// const { galleryModel } = require("../../../../models/events/monthly/utils/gallery");
-const {galleryModel} = require("../../../../models/events/annually/utils/gallery")
+const {meditationGalleryModel} = require("../../../../models/events/meditation/utils/gallery")
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 const ErrorHandler = require("../../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
-// const { MonthlyEvent } = require("../../../../models/events/monthly/list");
-const {AnnuallyEvent} = require("../../../../models/events/annually/list")
+const { MeditationEvent } =require("../../../../models/events/meditation/list");
 
 
 // Controller to Create the Gallery 
@@ -22,7 +19,7 @@ const createGallery = catchAsyncErrors(async (req, res, next) => {
 
     let galleryImageURL;
 
-    const existingGallery = await galleryModel.findOne({
+    const existingGallery = await meditationGalleryModel.findOne({
         name: name,
     });
     if (existingGallery) {
@@ -33,7 +30,7 @@ const createGallery = catchAsyncErrors(async (req, res, next) => {
         );
     }
 
-    const gallery = await galleryModel.create({
+    const gallery = await meditationGalleryModel.create({
         name: name,
         galleryImage: galleryImageURL,
         sequence: sequence,
@@ -74,14 +71,14 @@ const getGalleryList = catchAsyncErrors(async (req, res, next) => {
 
     let galleryList;
     if (req.query.exportData === "true") {
-        galleryList = await galleryModel.find(query).sort({ createdAt: -1 });
+        galleryList = await meditationGalleryModel.find(query).sort({ createdAt: -1 });
     } else {
-        galleryList = await galleryModel.find(query)
+        galleryList = await meditationGalleryModel.find(query)
             .limit(limit)
             .skip(skip)
             .sort({ createdAt: -1 });
     }
-    const totalCount = await galleryModel.find(query).countDocuments();
+    const totalCount = await meditationGalleryModel.find(query).countDocuments();
 
     if (!galleryList) {
         return next(
@@ -113,7 +110,7 @@ const getSingleGallery = catchAsyncErrors(async (req, res, next) => {
     const url = req.protocol + "://" + req.get("host");
     const galleryId = req.params.galleryId;
   
-    let existingGallery = await galleryModel.findById(galleryId).lean();
+    let existingGallery = await meditationGalleryModel.findById(galleryId).lean();
   
     if (!existingGallery) {
       return next(new ErrorHandler(
@@ -146,7 +143,7 @@ const updateGallery = catchAsyncErrors(async (req, res, next) => {
       active,
     } = req.body;
   
-    const existingGallery = await galleryModel.findById(galleryId);
+    const existingGallery = await meditationGalleryModel.findById(galleryId);
     if (!existingGallery) {
       return next(new ErrorHandler("Existing Gallery is Not Found", 400));
     }
@@ -177,9 +174,9 @@ const getUserGallery = catchAsyncErrors(async (req, res, next) => {
 
     const slug = req.params.slug;
 
-    const existingAnnuallyEvent = await AnnuallyEvent.findOne({slug: slug});
+    const existingMeditationEvent = await MeditationEvent.findOne({slug: slug});
 
-    if(!existingAnnuallyEvent){
+    if(!existingMeditationEvent){
         return next(new ErrorHandler("No Monthly Event is Found with the Provided slug"), 404);
     }
 
@@ -187,11 +184,11 @@ const getUserGallery = catchAsyncErrors(async (req, res, next) => {
     // const evendId = "67ecc794d5397fca82dad310"
 
     const query = {
-        eventId: existingAnnuallyEvent?._id,
+        eventId: existingMeditationEvent?._id,
         active: true,
     }
 
-    const galleries = await galleryModel.find(query).lean();
+    const galleries = await meditationGalleryModel.find(query).lean();
 
 
     if (!galleries) {

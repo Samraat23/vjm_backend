@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 
-const gallerySchema = new mongoose.Schema({
+const meditationGallerySchema = new mongoose.Schema({
     name: {
         type: String,
         require: [true, "Name field is required"]
@@ -20,7 +20,7 @@ const gallerySchema = new mongoose.Schema({
     },
     eventId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "MonthlyEvent"
+        ref: "MeditationEvent"
     },
     active: {
         type: Boolean,
@@ -30,8 +30,8 @@ const gallerySchema = new mongoose.Schema({
     timestamps: true
 })
 
-const galleryModel =
-    mongoose.models.annuallyGalleryModel ||
-    mongoose.model("annuallyGalleryModel", gallerySchema, "annually_gallery_event_list");
+const meditationGalleryModel =
+    mongoose.models.meditationGalleryModel ||
+    mongoose.model("meditationGalleryModel", meditationGallerySchema, "meditation_gallery_event_list");
 
-module.exports = { galleryModel };
+module.exports = { meditationGalleryModel };

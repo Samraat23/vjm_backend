@@ -1140,7 +1140,7 @@ const EventSectionModel =
   mongoose.model(
     "EventSectionModel",
     EventSectionSchema,
-    "annually_section_events_lists"
+    "meditation_section_events_lists"
   );
 
 module.exports = { EventSectionModel };

@@ -1,8 +1,8 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { AnnuallyEvent } = require("../../../../models/events/annually/list");
+const { MeditationEvent } =require("../../../../models/events/meditation/list");
 const {
   EventSectionModel,
-} = require("../../../../models/events/annually/utils/sections");
+} = require("../../../../models/events/meditation/utils/sections");
 const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
 const {
   replaceImagePathsWithFullUrl,
@@ -11,7 +11,7 @@ const ErrorHandler = require("../../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
 
 // Create a new event section
-const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
+const createMeditationEventSection = catchAsyncErrors(async (req, res) => {
   let {
     eventId,
     name,
@@ -457,7 +457,7 @@ const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
   });
 });
 
-const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
+const getMeditationEventSection = catchAsyncErrors(async (req, res) => {
   const sectionId = req.params.sectionId;
 
   const section = await EventSectionModel.findById(sectionId);
@@ -810,7 +810,7 @@ const getAnnualEventSection = catchAsyncErrors(async (req, res) => {
 });
 
 // Get an event section by ID
-const getAnnuallyEventSectionList = catchAsyncErrors(async (req, res, next) => {
+const getMeditationEventSectionList = catchAsyncErrors(async (req, res, next) => {
   const eventId = req.params.eventId;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
@@ -844,8 +844,8 @@ const getAnnuallyEventSectionList = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-// Update Annual Event Section
-const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
+// Update Meditation Event Section
+const updateMeditationEventSection = catchAsyncErrors(async (req, res) => {
   const sectionId = req.params.sectionId;
   let {
     designState,
@@ -1028,10 +1028,12 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   };
   const cleanDesignImages = () => {
     if (designState?.design1 && design1) {
-      if (design1.featuredDataSection.type === "image") {
+      if (design1.featuredDataSection && design1.featuredDataSection.type === "image") {
         processImageFieldForClean(design1.featuredDataSection, "value");
       }
-      processImageFieldForClean(design1.detailSection, "buttonLogoImage");
+      if (design1.detailSection) {
+        processImageFieldForClean(design1.detailSection, "buttonLogoImage");
+      }
     }
 
     if (designState?.design2 && design2) {
@@ -1316,27 +1318,27 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
   });
 });
 
-// Get the Sections List Based on the Annual Event Section
-const getAnnualEventSectionForUser = catchAsyncErrors(
+// Get the Sections List Based on the Meditation Event Section
+const getMeditationEventSectionForUser = catchAsyncErrors(
   async (req, res, next) => {
     const slug = req.params.slug;
     const selectedLanguage = req.query.selectedLanguage ?? "en";
 
-    const existingAnnualEvent = await AnnuallyEvent.findOne({
+    const existingMeditationEvent = await MeditationEvent.findOne({
       slug: slug,
       active: true,
     })
       .sort({ sequence: 1 })
       .lean();
 
-    if (!existingAnnualEvent) {
+    if (!existingMeditationEvent) {
       return next(
-        new ErrorHandler("No Annual Event Found with Provided Slug", 404)
+        new ErrorHandler("No Meditation Event Found with Provided Slug", 404)
       );
     }
 
     const query = {
-      eventId: existingAnnualEvent._id,
+      eventId: existingMeditationEvent._id,
       active: true,
     };
 
@@ -1474,9 +1476,9 @@ const getAnnualEventSectionForUser = catchAsyncErrors(
 );
 
 module.exports = {
-  createAnnualEventSection,
-  getAnnualEventSection,
-  updateAnnualEventSection,
-  getAnnuallyEventSectionList,
-  getAnnualEventSectionForUser,
+  createMeditationEventSection,
+  getMeditationEventSection,
+  updateMeditationEventSection,
+  getMeditationEventSectionList,
+  getMeditationEventSectionForUser,
 };
