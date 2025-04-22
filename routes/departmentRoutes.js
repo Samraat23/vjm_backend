@@ -1,12 +1,12 @@
 const express = require("express");
-const { isAuthenticatedEmployee } = require("../middlewares/auth");
+const { isAuthenticatedEmployee } = require("@middlewares/auth");
 const {
   createDepartment,
   getAllDepartment,
   updateDepartment,
   deleteDepartment,
   getSingleDepartment,
-} = require("../controllers/departmentController");
+} = require("@controllers/departmentController");
 const router = express.Router();
 
 // Route For Create Department

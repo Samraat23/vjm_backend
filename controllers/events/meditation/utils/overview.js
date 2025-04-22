@@ -1,12 +1,14 @@
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { MeditationEvent } = require("../../../../models/events/meditation/list");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { MeditationEvent } = require("@models/events/meditation/list");
 const {
   MeditationOverviewModel,
-} = require("../../../../models/events/meditation/utils/overview");
-const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
-const ErrorHandler = require("../../../../utils/errorHandler");
-const { replaceImagePathsWithFullUrl } = require("../../../../utils/configUtils/generateFullURL");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+} = require("@models/events/meditation/utils/overview");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const ErrorHandler = require("@utils/errorHandler");
+const {
+  replaceImagePathsWithFullUrl,
+} = require("@utils/configUtils/generateFullURL");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdateMeditationOverviewData = catchAsyncErrors(
   async (req, res, next) => {
@@ -80,7 +82,6 @@ const createOrUpdateMeditationOverviewData = catchAsyncErrors(
           "featuredImage"
         );
         processImageFieldForClean(design2.overviewSection, "buttonLogoImage");
-
       }
 
       // Design 3
@@ -98,18 +99,19 @@ const createOrUpdateMeditationOverviewData = catchAsyncErrors(
 
     cleanDesignImages();
 
-    const meditationOverviewData = await MeditationOverviewModel.findOneAndUpdate(
-      { eventId },
-      {
-        $set: {
-          designState,
-          design1,
-          design2,
-          design3,
+    const meditationOverviewData =
+      await MeditationOverviewModel.findOneAndUpdate(
+        { eventId },
+        {
+          $set: {
+            designState,
+            design1,
+            design2,
+            design3,
+          },
         },
-      },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
-    );
+        { new: true, upsert: true, setDefaultsOnInsert: true }
+      );
 
     res.status(200).json({
       success: true,
@@ -121,7 +123,9 @@ const createOrUpdateMeditationOverviewData = catchAsyncErrors(
 
 const getMeditationOverviewData = catchAsyncErrors(async (req, res, next) => {
   const eventId = req.params.eventId;
-  const meditationOverviewData = await MeditationOverviewModel.findOne({ eventId });
+  const meditationOverviewData = await MeditationOverviewModel.findOne({
+    eventId,
+  });
 
   if (!meditationOverviewData) {
     return res.status(200).json({
@@ -165,7 +169,6 @@ const getMeditationOverviewData = catchAsyncErrors(async (req, res, next) => {
       updatedData.design2.overviewSection,
       "buttonLogoImage"
     );
-
   }
 
   // Design 3

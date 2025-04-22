@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const culturalSchema = new mongoose.Schema(
   {
@@ -15,14 +15,13 @@ const culturalSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    culturalImage:{
-      type:String
+    culturalImage: {
+      type: String,
     },
     content: {
-      title:languageSchema,
-      fullDescription:languageSchema,
-      shortDescription:languageSchema,
-      
+      title: languageSchema,
+      fullDescription: languageSchema,
+      shortDescription: languageSchema,
     },
     eventId: {
       type: mongoose.Schema.Types.ObjectId,

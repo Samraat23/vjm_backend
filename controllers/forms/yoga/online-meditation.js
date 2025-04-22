@@ -1,10 +1,11 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { ContactForm } = require("../../../models/forms/yoga/online-meditation");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { ContactForm } = require("@models/forms/yoga/online-meditation");
 
 const createContact = catchAsyncErrors(async (req, res, next) => {
   console.log("req.body", req.body);
 
-  const { firstName, lastName, email, phoneNumber, country, yogaEventId } = req.body;
+  const { firstName, lastName, email, phoneNumber, country, yogaEventId } =
+    req.body;
 
   // Basic validation
   if (!firstName) {

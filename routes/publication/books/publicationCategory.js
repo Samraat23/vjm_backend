@@ -1,12 +1,12 @@
 const express = require("express");
-const uploadAWS = require("../../../middlewares/s3Config");
+const uploadAWS = require("@middlewares/s3Config");
 const {
   createPublicationCategory,
   getPublicationCategory,
   updatePublicationCategory,
   getSinglePublicationCategory,
   getPublicationCategoryForUser,
-} = require("../../../controllers/publication/books/publicationCategory");
+} = require("@controllers/publication/books/publicationCategory");
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([

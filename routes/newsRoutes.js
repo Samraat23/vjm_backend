@@ -1,9 +1,9 @@
 // const express = require("express");
-// const upload = require("../middlewares/multerConfig");
-// const { createFeaturedStoriesList, getAllFeaturedStoriesList, updateFeaturedStoriesList, getSingleFeaturedStories, getAllFeaturedStoriesListForUser, getSingleFeaturedStoriesForUserBasedOnSlug } = require("../controllers/news/featuredStories");
-// const { createOrUpdateFeaturedStoriesConfig, getFeaturedStoriesConfig, getFeaturedStoriesConfigForUser } = require("../controllers/configPages/news/featuredStories");
-// const { createPressReleaseList, getAllPressReleaseList, updatePressReleaseList, getSinglePressRelease, getAllPressReleaseListForUser, getSinglePressReleaseForUserBasedOnSlug } = require("../controllers/news/pressRelease");
-// const { createOrUpdatePressReleaseConfig, getPressReleaseConfig, getPressReleaseConfigForUser } = require("../controllers/configPages/news/pressRelease");
+// const upload = require("@middlewares/multerConfig");
+// const { createFeaturedStoriesList, getAllFeaturedStoriesList, updateFeaturedStoriesList, getSingleFeaturedStories, getAllFeaturedStoriesListForUser, getSingleFeaturedStoriesForUserBasedOnSlug } = require("@controllers/news/featuredStories");
+// const { createOrUpdateFeaturedStoriesConfig, getFeaturedStoriesConfig, getFeaturedStoriesConfigForUser } = require("@controllers/configPages/news/featuredStories");
+// const { createPressReleaseList, getAllPressReleaseList, updatePressReleaseList, getSinglePressRelease, getAllPressReleaseListForUser, getSinglePressReleaseForUserBasedOnSlug } = require("@controllers/news/pressRelease");
+// const { createOrUpdatePressReleaseConfig, getPressReleaseConfig, getPressReleaseConfigForUser } = require("@controllers/configPages/news/pressRelease");
 // const router = express.Router();
 
 // // ----------------------------------------------------------config ----------------------------------
@@ -20,8 +20,6 @@
 // );
 // router.route("/news/featuredstories/config/get").get(getFeaturedStoriesConfig);
 // router.route("/news/featuredstories/config/getforuser").get(getFeaturedStoriesConfigForUser);
-
-
 
 // // Press Release
 // router.route("/news/pressrelease/config/createorupdate").post(
@@ -40,7 +38,7 @@
 // // ----------------------------------------------------Pages----------------------------------------------
 
 // // featuredstories
-// router.route("/news/featuredstories/create").post(upload.fields([ 
+// router.route("/news/featuredstories/create").post(upload.fields([
 //     { name: "thumbnail_image", maxCount: 5 },
 // ]), createFeaturedStoriesList);
 // router.route("/news/featuredstories/all").get(getAllFeaturedStoriesList);
@@ -59,10 +57,8 @@
 //     .route("/news/featuredstories/getforuser/:storyId")
 //     .get(getSingleFeaturedStoriesForUserBasedOnSlug);
 
-
-
 // // // pressRelease
-// router.route("/news/pressrelease/create").post(upload.fields([ 
+// router.route("/news/pressrelease/create").post(upload.fields([
 //     { name: "thumbnail_image", maxCount: 5 },
 // ]), createPressReleaseList);
 // router.route("/news/pressrelease/all").get(getAllPressReleaseList);

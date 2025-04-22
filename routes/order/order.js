@@ -1,14 +1,11 @@
 const express = require("express");
 const router = express.Router();
-const {
-  createOrder,
-  updateOrderStatus,
-} = require("../../controllers/order/order");
-const { isAuthenticatedUser } = require("../../middlewares/auth");
+const { createOrder, updateOrderStatus } = require("@controllers/order/order");
+const { isAuthenticatedUser } = require("@middlewares/auth");
 const {
   initiatePayment,
   verifyPayment,
-} = require("../../utils/paymentGateway/gateway");
+} = require("@utils/paymentGateway/gateway");
 
 router.route("/create").post(isAuthenticatedUser(true), createOrder);
 router

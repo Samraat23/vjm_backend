@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 // Schema for contentItems array
 const contentItemSchema = new mongoose.Schema(
@@ -40,7 +40,7 @@ const monthlyEventConfigSchema = new mongoose.Schema(
     },
 
     timerCountdownSection: {
-      dateTime: {type:String},
+      dateTime: { type: String },
       buttonActive: { type: Boolean, default: false },
       active: { type: Boolean, default: false },
       title: { type: languageSchema, default: {} },

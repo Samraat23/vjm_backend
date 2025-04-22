@@ -1,12 +1,13 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const PublicationJeevanSanchetnaConfig = require("../../../models/configPages/publication/jeevanSanchetna");
-const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const PublicationJeevanSanchetnaConfig = require("@models/configPages/publication/jeevanSanchetna");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdatePublicationJeevanSanchetnaConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword,customCode, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } =
+      req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -42,7 +43,7 @@ const createOrUpdatePublicationJeevanSanchetnaConfig = catchAsyncErrors(
             metaDescription,
             metaKeyword,
             customCode,
-            seoImage:seoImgURL,
+            seoImage: seoImgURL,
             web: {
               web_images: cleanedWebImages,
               advertisement_link: web?.advertisement_link,
@@ -140,8 +141,10 @@ const getPublicationJeevanSanchetnaConfig = catchAsyncErrors(
     }
 
     if (publicationJeevanSanchetna.seoImage) {
-      publicationJeevanSanchetna.seoImage = await getFullS3Url(publicationJeevanSanchetna.seoImage);
-      }
+      publicationJeevanSanchetna.seoImage = await getFullS3Url(
+        publicationJeevanSanchetna.seoImage
+      );
+    }
 
     res.status(200).json({
       success: true,
@@ -216,17 +219,16 @@ const getPublicationJeevanSanchetnaConfigForUser = catchAsyncErrors(
         )
       : null;
 
-      const seoImage = publicationJeevanSanchetna.seoImage
-            ? await getFullS3Url(publicationJeevanSanchetna.seoImage)
-            : null;
+    const seoImage = publicationJeevanSanchetna.seoImage
+      ? await getFullS3Url(publicationJeevanSanchetna.seoImage)
+      : null;
 
     const formattedData = {
-  
       metaTitle: publicationJeevanSanchetna.metaTitle || "",
       metaDescription: publicationJeevanSanchetna.metaDescription || "",
       metaKeyword: publicationJeevanSanchetna.metaKeyword || "",
-        customCode: publicationJeevanSanchetna.customCode || "",
-        seoImage: seoImage,
+      customCode: publicationJeevanSanchetna.customCode || "",
+      seoImage: seoImage,
       web: {
         desk: {
           title: getLangValue(publicationJeevanSanchetna.web?.desk?.title),

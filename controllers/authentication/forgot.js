@@ -1,71 +1,74 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const ForgotModel = require("../../models/authentication/forgot");
-const { cleanS3Path } = require("../../utils/configUtils/cleanPathURL");
-const ErrorHandler = require("../../utils/errorHandler");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const ForgotModel = require("@models/authentication/forgot");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
+//create and update the Forgot page
+const createOrUpdateForgotPage = catchAsyncErrors(async (req, res, next) => {
+  let {
+    metaTitle,
+    metaDescription,
+    metaKeyword,
+    customCode,
+    web,
+    app,
+    seoImage,
+    logoImage,
+  } = req.body;
 
-
-//create and update the Forgot page 
-const createOrUpdateForgotPage = catchAsyncErrors(
-  async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, customCode, web, app ,seoImage, logoImage} = req.body;
-
-    // Check if web and app are strings before parsing
-    if (typeof web === 'string') {
-      try {
-        web = JSON.parse(web);
-      } catch (error) {
-        return next(new ErrorHandler("Invalid web data format", 400));
-      }
+  // Check if web and app are strings before parsing
+  if (typeof web === "string") {
+    try {
+      web = JSON.parse(web);
+    } catch (error) {
+      return next(new ErrorHandler("Invalid web data format", 400));
     }
+  }
 
-    if (typeof app === 'string') {
-      try {
-        app = JSON.parse(app);
-      } catch (error) {
-        return next(new ErrorHandler("Invalid app data format", 400));
-      }
+  if (typeof app === "string") {
+    try {
+      app = JSON.parse(app);
+    } catch (error) {
+      return next(new ErrorHandler("Invalid app data format", 400));
     }
+  }
 
-    const cleanedLogoImage = cleanS3Path(logoImage);
-    const cleanedSeoImage = cleanS3Path(seoImage);
+  const cleanedLogoImage = cleanS3Path(logoImage);
+  const cleanedSeoImage = cleanS3Path(seoImage);
 
-    const forgotPage = await ForgotModel.findOneAndUpdate(
-      {},
-      {
-        $set: {
-          metaTitle,
-          metaDescription,
-          metaKeyword,
-          customCode,
-          seoImage: cleanedSeoImage,
-          logoImage: cleanedLogoImage,
-          web: {
-            title: web?.title || {},
-            description: web?.description || {},
-          },
-          app: {
-            title: app?.title || {},
-            description: app?.description || {},
-          },
+  const forgotPage = await ForgotModel.findOneAndUpdate(
+    {},
+    {
+      $set: {
+        metaTitle,
+        metaDescription,
+        metaKeyword,
+        customCode,
+        seoImage: cleanedSeoImage,
+        logoImage: cleanedLogoImage,
+        web: {
+          title: web?.title || {},
+          description: web?.description || {},
+        },
+        app: {
+          title: app?.title || {},
+          description: app?.description || {},
         },
       },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
-    );
+    },
+    { new: true, upsert: true, setDefaultsOnInsert: true }
+  );
 
-    res.status(200).json({
-      success: true,
-      message: "Forgot Page Data Updated Successfully",
-      data: forgotPage,
-    });
-  }
-);
-
+  res.status(200).json({
+    success: true,
+    message: "Forgot Page Data Updated Successfully",
+    data: forgotPage,
+  });
+});
 
 //get Forgot page data
 const getForgotPage = catchAsyncErrors(async (req, res, next) => {
-
   const forgotPage = await ForgotModel.findOne({});
 
   if (!forgotPage) {
@@ -91,7 +94,6 @@ const getForgotPage = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 // For User End (frontend) Forgot page
 const getForgotPageForUser = catchAsyncErrors(async (req, res, next) => {
   const language = req.query.selectedLanguage || "en";
@@ -103,7 +105,6 @@ const getForgotPageForUser = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-
   let logoImage = null;
   if (forgotPage.logoImage) {
     logoImage = await getFullS3Url(forgotPage.logoImage);
@@ -114,15 +115,13 @@ const getForgotPageForUser = catchAsyncErrors(async (req, res, next) => {
     seoImage = await getFullS3Url(forgotPage.seoImage);
   }
 
-
   const formattedData = {
-  
-      metaTitle: forgotPage.metaTitle,
-      metaDescription: forgotPage.metaDescription,
-      metaKeyword: forgotPage.metaKeyword,
-      customCode: forgotPage.customCode,
-      seoImage: seoImage,
-  
+    metaTitle: forgotPage.metaTitle,
+    metaDescription: forgotPage.metaDescription,
+    metaKeyword: forgotPage.metaKeyword,
+    customCode: forgotPage.customCode,
+    seoImage: seoImage,
+
     logoImage,
     web: {
       title: forgotPage.web.title[language],
@@ -141,10 +140,9 @@ const getForgotPageForUser = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 //export the controllers for Forgot page
 module.exports = {
-    createOrUpdateForgotPage,
-    getForgotPage,
-    getForgotPageForUser
-}
+  createOrUpdateForgotPage,
+  getForgotPage,
+  getForgotPageForUser,
+};

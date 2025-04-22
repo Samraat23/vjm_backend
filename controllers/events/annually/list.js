@@ -1,11 +1,9 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { AnnuallyEvent } = require("../../../models/events/annually/list");
-const ErrorHandler = require("../../../utils/errorHandler");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { AnnuallyEvent } = require("@models/events/annually/list");
+const ErrorHandler = require("@utils/errorHandler");
 
 //Controller to Create the Annually Event List
 const createAnnuallyEvent = catchAsyncErrors(async (req, res, next) => {
-
-
   const {
     title,
     slug,
@@ -24,13 +22,17 @@ const createAnnuallyEvent = catchAsyncErrors(async (req, res, next) => {
 
   if (existingAnnuallyEvent) {
     return next(
-      new ErrorHandler("Annually Event already exists with the provided name or slug")
+      new ErrorHandler(
+        "Annually Event already exists with the provided name or slug"
+      )
     );
   }
 
   const parsedTitle = typeof title === "string" ? JSON.parse(title) : title;
   const parsedEventLocation =
-    typeof eventLocation === "string" ? JSON.parse(eventLocation) : eventLocation;
+    typeof eventLocation === "string"
+      ? JSON.parse(eventLocation)
+      : eventLocation;
 
   const newAnnuallyEvent = await AnnuallyEvent.create({
     title: parsedTitle,
@@ -52,7 +54,6 @@ const createAnnuallyEvent = catchAsyncErrors(async (req, res, next) => {
     message: "Annually Event created successfully",
   });
 });
-
 
 // Controller To Get Monthy Event List
 const getAnnuallyEventList = catchAsyncErrors(async (req, res, next) => {
@@ -83,8 +84,6 @@ const getAnnuallyEventList = catchAsyncErrors(async (req, res, next) => {
   }
   const totalCount = await AnnuallyEvent.find(query).countDocuments();
 
-
-  
   if (!AnnuallyEventList) {
     return next(
       new ErrorHandler("No Annually Event List are Found or Fetched", 400)
@@ -177,40 +176,37 @@ const updateAnnuallyEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
-
 //For User End
-const getAnnuallyEventListForUser = catchAsyncErrors(
-  async (req, res, next) => {
-    const url = process.env.SERVER_URL;
-    const language = req.query.selectedLanguage || "en";
+const getAnnuallyEventListForUser = catchAsyncErrors(async (req, res, next) => {
+  const url = process.env.SERVER_URL;
+  const language = req.query.selectedLanguage || "en";
 
-    const query = { active: true };
+  const query = { active: true };
 
-    const AnnuallyEventList = await AnnuallyEvent.find(query).sort({sequence: 1});
+  const AnnuallyEventList = await AnnuallyEvent.find(query).sort({
+    sequence: 1,
+  });
 
-    if (!AnnuallyEventList) {
-      return next(
-        new ErrorHandler("NO Annually Events is Found or Fetched", 404)
-      );
-    }
-
-    const formattedData = AnnuallyEventList.map((event) => {
-      return {
-        ...event._doc,
-        title: event.title[language],
-        eventLocation: event.eventLocation[language],
-      };
-    });
-   
-
-    res.status(200).json({
-      success: true,
-      message: "All Annually Event List is Fetched Successfully",
-      data: formattedData,
-    });
+  if (!AnnuallyEventList) {
+    return next(
+      new ErrorHandler("NO Annually Events is Found or Fetched", 404)
+    );
   }
-);
+
+  const formattedData = AnnuallyEventList.map((event) => {
+    return {
+      ...event._doc,
+      title: event.title[language],
+      eventLocation: event.eventLocation[language],
+    };
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "All Annually Event List is Fetched Successfully",
+    data: formattedData,
+  });
+});
 
 module.exports = {
   createAnnuallyEvent,

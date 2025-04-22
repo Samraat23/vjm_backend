@@ -1,12 +1,14 @@
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { AnnuallyEvent } = require("../../../../models/events/annually/list");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { AnnuallyEvent } = require("@models/events/annually/list");
 const {
   AnnualOverviewModel,
-} = require("../../../../models/events/annually/utils/overview");
-const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
-const ErrorHandler = require("../../../../utils/errorHandler");
-const { replaceImagePathsWithFullUrl } = require("../../../../utils/configUtils/generateFullURL");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+} = require("@models/events/annually/utils/overview");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const ErrorHandler = require("@utils/errorHandler");
+const {
+  replaceImagePathsWithFullUrl,
+} = require("@utils/configUtils/generateFullURL");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdateAnnualOverviewData = catchAsyncErrors(
   async (req, res, next) => {
@@ -80,7 +82,6 @@ const createOrUpdateAnnualOverviewData = catchAsyncErrors(
           "featuredImage"
         );
         processImageFieldForClean(design2.overviewSection, "buttonLogoImage");
-
       }
 
       // Design 3
@@ -165,7 +166,6 @@ const getAnnualOverviewData = catchAsyncErrors(async (req, res, next) => {
       updatedData.design2.overviewSection,
       "buttonLogoImage"
     );
-
   }
 
   // Design 3

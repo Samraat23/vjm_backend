@@ -5,7 +5,7 @@ const {
   updatePoojaCategory,
   getSinglePoojaCategory,
   getPoojaCategoryForUser,
-} = require("../../controllers/yugrishiPoojaCenter/category");
+} = require("@controllers/yugrishiPoojaCenter/category");
 const router = express.Router();
 
 // Yugrishi Pooja Category Routes

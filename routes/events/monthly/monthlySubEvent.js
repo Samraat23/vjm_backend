@@ -1,5 +1,5 @@
 const express = require("express");
-const uploadAWS = require("../../../middlewares/s3Config");
+const uploadAWS = require("@middlewares/s3Config");
 const {
   createMonthlySubEvent,
   getMonthlySubEventList,
@@ -7,7 +7,7 @@ const {
   getSingleMonthlySubEventList,
   getMonthlySubEventListBasedOnEventId,
   getSingleSubEventCompleteDataForUser,
-} = require("../../../controllers/events/monthly/subEventList");
+} = require("@controllers/events/monthly/subEventList");
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([]);

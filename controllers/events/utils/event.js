@@ -1,11 +1,11 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { AnnuallyEvent } = require("../../../models/events/annually/list");
-const { MeditationEvent } = require("../../../models/events/meditation/list");
-const { MonthlyEvent } = require("../../../models/events/monthly/list");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { AnnuallyEvent } = require("@models/events/annually/list");
+const { MeditationEvent } = require("@models/events/meditation/list");
+const { MonthlyEvent } = require("@models/events/monthly/list");
 const {
   MonthlySubEventListModel,
-} = require("../../../models/events/monthly/subEventList");
-const { SpecialEvent } = require("../../../models/events/special/list");
+} = require("@models/events/monthly/subEventList");
+const { SpecialEvent } = require("@models/events/special/list");
 
 // Controller to Get the Main Event Type Based on the Slug
 const getMainEventTypeBasedOnSlug = catchAsyncErrors(async (req, res, next) => {

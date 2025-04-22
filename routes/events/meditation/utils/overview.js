@@ -1,6 +1,10 @@
 const express = require("express");
-const uploadAWS = require("../../../../middlewares/s3Config");
-const { createOrUpdateMeditationOverviewData, getMeditationOverviewData, getMeditationOverviewDataBasedOnSlugForUser } = require("../../../../controllers/events/meditation/utils/overview");
+const uploadAWS = require("@middlewares/s3Config");
+const {
+  createOrUpdateMeditationOverviewData,
+  getMeditationOverviewData,
+  getMeditationOverviewDataBasedOnSlugForUser,
+} = require("@controllers/events/meditation/utils/overview");
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([]);

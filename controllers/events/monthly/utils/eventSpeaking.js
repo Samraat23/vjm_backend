@@ -1,7 +1,7 @@
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const EventSpeakingModel = require("../../../../models/events/monthly/utils/eventSpeaking");
-const ErrorHandler = require("../../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const EventSpeakingModel = require("@models/events/monthly/utils/eventSpeaking");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 //Controller to Create the Monthly Event List
 const createEventSpeaking = catchAsyncErrors(async (req, res, next) => {
@@ -86,35 +86,32 @@ const getEventSpeakingList = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Controller To Get Single Montly Pooja Event List
-const getSingleEventSpeakingList = catchAsyncErrors(
-  async (req, res, next) => {
-    const speakingId = req.params.speakingId;
+const getSingleEventSpeakingList = catchAsyncErrors(async (req, res, next) => {
+  const speakingId = req.params.speakingId;
 
-    let existingEventSpeaking = await EventSpeakingModel.findById(
-      speakingId
-    ).lean();
+  let existingEventSpeaking = await EventSpeakingModel.findById(
+    speakingId
+  ).lean();
 
-    if (!existingEventSpeaking) {
-      return new ErrorHandler(
-        "Monthly  Event Speaking List Doesn't Existing or Found",
-        404
-      );
-    }
-
-
-    if (existingEventSpeaking?.logoImage) {
-      existingEventSpeaking.logoImage = await getFullS3Url(
-        existingEventSpeaking.logoImage
-      );
-    }
-
-    res.status(200).json({
-      success: true,
-      message: "Monthly  Event Speaking List is Fetched Successfully",
-      eventSpeakingtData: existingEventSpeaking,
-    });
+  if (!existingEventSpeaking) {
+    return new ErrorHandler(
+      "Monthly  Event Speaking List Doesn't Existing or Found",
+      404
+    );
   }
-);
+
+  if (existingEventSpeaking?.logoImage) {
+    existingEventSpeaking.logoImage = await getFullS3Url(
+      existingEventSpeaking.logoImage
+    );
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Monthly  Event Speaking List is Fetched Successfully",
+    eventSpeakingtData: existingEventSpeaking,
+  });
+});
 
 //Controller To Update Monthly  Events
 const updateEventSpeaking = catchAsyncErrors(async (req, res, next) => {
@@ -122,17 +119,13 @@ const updateEventSpeaking = catchAsyncErrors(async (req, res, next) => {
   let { name, sequence, content, eventId, active, subEventId } = req.body;
 
   // Fetch the existing Pooja List
-  const existingEventSpeaking = await EventSpeakingModel.findById(
-    speakingId
-  );
+  const existingEventSpeaking = await EventSpeakingModel.findById(speakingId);
 
   if (!existingEventSpeaking) {
     return next(
       new ErrorHandler("Existing Monthly  Event Speaking is Not Found", 400)
     );
   }
-
- 
 
   // Update Pooja List Details
   if (name) existingEventSpeaking.name = name;
@@ -141,11 +134,11 @@ const updateEventSpeaking = catchAsyncErrors(async (req, res, next) => {
   if (active) existingEventSpeaking.active = active;
   if (eventId) existingEventSpeaking.eventId = eventId;
   if (subEventId) existingEventSpeaking.subEventId = subEventId;
-   // Handle file upload if exists
-   if (req.files) {
+  // Handle file upload if exists
+  if (req.files) {
     const { logoImage } = req.files;
     if (logoImage) {
-      existingEventSpeaking.logoImage = logoImage[0]?.key
+      existingEventSpeaking.logoImage = logoImage[0]?.key;
     }
   }
 

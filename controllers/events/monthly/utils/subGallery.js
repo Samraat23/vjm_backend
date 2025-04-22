@@ -1,9 +1,9 @@
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
 const {
   SubGalleryModel,
-} = require("../../../../models/events/monthly/utils/subGalleryEvent");
-const ErrorHandler = require("../../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+} = require("@models/events/monthly/utils/subGalleryEvent");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 // Controller to Create the SubGallery
 const createSubGallery = catchAsyncErrors(async (req, res, next) => {
@@ -113,7 +113,6 @@ const updateSubGallery = catchAsyncErrors(async (req, res, next) => {
   }
 
   // Handle file upload if exists
-  
 
   // Update SubGallery Details
   if (name) existingSubGallery.name = name;

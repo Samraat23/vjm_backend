@@ -1,8 +1,9 @@
-
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { SliderSubEventModel } = require("../../../../models/events/monthly/utils/subEventSlider");
-const ErrorHandler = require("../../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const {
+  SliderSubEventModel,
+} = require("@models/events/monthly/utils/subEventSlider");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 //Controller to Create the Slider Sub Event List
 const createSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
@@ -51,7 +52,7 @@ const getSliderSubEventList = catchAsyncErrors(async (req, res, next) => {
   const subEventId = req.params.subEventId;
   const query = {
     subEventId: subEventId,
-  }
+  };
 
   let sliderSubEventList = await SliderSubEventModel.find(query)
     .limit(limit)
@@ -130,7 +131,7 @@ const updateSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
   if (req.files) {
     const { sliderImage } = req.files;
     if (sliderImage) {
-      existingSliderSubEvent.sliderImage = sliderImage[0]?.key
+      existingSliderSubEvent.sliderImage = sliderImage[0]?.key;
     }
   }
 

@@ -1,39 +1,42 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
-
-
-const socialImpactSchema = new mongoose.Schema({
+const socialImpactSchema = new mongoose.Schema(
+  {
     name: {
-        type: String,
-        require: [true, "Name field is required"]
-
+      type: String,
+      require: [true, "Name field is required"],
     },
     thumbnailImage: {
-        type: String,
+      type: String,
     },
     sequence: {
-        type: Number,
-        default: 0
+      type: Number,
+      default: 0,
     },
     content: {
-        title: languageSchema,
+      title: languageSchema,
     },
     eventId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "MonthlyEvent"
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "MonthlyEvent",
     },
     active: {
-        type: Boolean,
-        default: false,
-    }
-}, {
-    timestamps: true
-})
+      type: Boolean,
+      default: false,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
 
 const socialImpactModel =
-    mongoose.models.socialImpactModel ||
-    mongoose.model("socialImpactModel", socialImpactSchema, "social_impact_event_list");
+  mongoose.models.socialImpactModel ||
+  mongoose.model(
+    "socialImpactModel",
+    socialImpactSchema,
+    "social_impact_event_list"
+  );
 
 module.exports = { socialImpactModel };
-

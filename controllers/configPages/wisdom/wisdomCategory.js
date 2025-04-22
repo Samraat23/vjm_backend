@@ -1,19 +1,13 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const WisdomCategoryConfig = require("../../../models/configPages/wisdom/wisdomCategory");
-const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const WisdomCategoryConfig = require("@models/configPages/wisdom/wisdomCategory");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let {
-      metaTitle,
-      metaDescription,
-      metaKeyword,
-      customCode,
-      web,
-      app,
-    } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } =
+      req.body;
     if (web) {
       web = JSON.parse(web);
     }
@@ -32,8 +26,6 @@ exports.createOrUpdateWisdomCategoryConfig = catchAsyncErrors(
       const { seoImage } = req.files;
       if (seoImage) seoImgURL = seoImage[0]?.key;
     }
-
-    
 
     const cleanedAppImage = {
       app_banner_image: cleanS3Path(app?.app_images?.app_banner_image),
@@ -88,8 +80,6 @@ exports.getWisdomCategoryConfig = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-  
-
   if (wisdomCategory.web.web_images) {
     if (wisdomCategory.web.web_images.desk_banner_image) {
       wisdomCategory.web.web_images.desk_banner_image = await getFullS3Url(
@@ -117,7 +107,6 @@ exports.getWisdomCategoryConfig = catchAsyncErrors(async (req, res, next) => {
   if (wisdomCategory.seoImage) {
     wisdomCategory.seoImage = await getFullS3Url(wisdomCategory.seoImage);
   }
-
 
   res.status(200).json({
     success: true,

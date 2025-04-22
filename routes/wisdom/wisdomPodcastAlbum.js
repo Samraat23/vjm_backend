@@ -1,5 +1,5 @@
 const express = require("express");
-const uploadAWS = require("../../middlewares/s3Config");
+const uploadAWS = require("@middlewares/s3Config");
 const {
   createWisdomPodcastAlbumList,
   getWisdomPodcastAlbumList,
@@ -8,7 +8,7 @@ const {
   getWisdomPodcastAlbumListForUser,
   getSinglePodcastAlbumBasedOnSlug,
   getSingleAlbumEpisodeBasedOnSlug,
-} = require("../../controllers/wisdom/wisdomPodcastAlbum");
+} = require("@controllers/wisdom/wisdomPodcastAlbum");
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([
@@ -29,6 +29,8 @@ router.route("/get/:podcastAlbumId").get(getSingleWisdomPodcastAlbum);
 // Podcast Album List Routes for the User End
 router.route("/user/all").get(getWisdomPodcastAlbumListForUser);
 router.route("/user/:podcastAlbumSlug").get(getSinglePodcastAlbumBasedOnSlug);
-router.route("/user/:parentSlug/:episodeSlug").get(getSingleAlbumEpisodeBasedOnSlug);
+router
+  .route("/user/:parentSlug/:episodeSlug")
+  .get(getSingleAlbumEpisodeBasedOnSlug);
 
 module.exports = router;

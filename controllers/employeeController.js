@@ -1,12 +1,12 @@
-const Employee = require("../models/employeeModel");
-const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
-const ErrorHandler = require("../utils/errorHandler");
-const { sendEmployeeToken } = require("../utils/jwtToken");
+const Employee = require("@models/employeeModel");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const ErrorHandler = require("@utils/errorHandler");
+const { sendEmployeeToken } = require("@utils/jwtToken");
 const crypto = require("crypto");
-const EmployeePermission = require("../models/employePermissionModel");
+const EmployeePermission = require("@models/employePermissionModel");
 const { permission } = require("process");
-const Module = require("../models/moduleModel");
-const DepartmentPermission = require("../models/departmentPermissionModel");
+const Module = require("@models/moduleModel");
+const DepartmentPermission = require("@models/departmentPermissionModel");
 
 // Create a Employee
 exports.createEmployee = catchAsyncErrors(async (req, res, next) => {

@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const wisdomPrayerConfigSchema = new mongoose.Schema({
   metaTitle: {
@@ -11,20 +11,20 @@ const wisdomPrayerConfigSchema = new mongoose.Schema({
   metaKeyword: {
     type: String,
   },
-  customCode:{
-    type:String
+  customCode: {
+    type: String,
   },
-  seoImage:{
-    type:String
+  seoImage: {
+    type: String,
   },
   web: {
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
-      advertisement_image: { type: String},
+      advertisement_image: { type: String },
     },
-    advertisement_link: { type: String},
-    advertisement_status: { type: Boolean},
+    advertisement_link: { type: String },
+    advertisement_status: { type: Boolean },
     desk: {
       title: languageSchema,
       description: languageSchema,
@@ -47,5 +47,9 @@ const wisdomPrayerConfigSchema = new mongoose.Schema({
 
 const WisdomPrayerConfig =
   mongoose.models.WisdomPrayerConfig ||
-  mongoose.model("WisdomPrayerConfig", wisdomPrayerConfigSchema,"wisdom_prayer_page_configs");
+  mongoose.model(
+    "WisdomPrayerConfig",
+    wisdomPrayerConfigSchema,
+    "wisdom_prayer_page_configs"
+  );
 module.exports = WisdomPrayerConfig;

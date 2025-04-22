@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const {languageSchema} = require("../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const wisdomPodcastConfigPageSchema = new mongoose.Schema({
   metaTitle: {
@@ -11,20 +11,20 @@ const wisdomPodcastConfigPageSchema = new mongoose.Schema({
   metaKeyword: {
     type: String,
   },
-  customCode:{
-    type:String
+  customCode: {
+    type: String,
   },
-  seoImage:{
-    type:String
+  seoImage: {
+    type: String,
   },
   web: {
     web_images: {
       desk_banner_image: { type: String },
       mob_banner_image: { type: String },
-      advertisement_image: { type: String},
+      advertisement_image: { type: String },
     },
-    advertisement_link: { type: String},
-    advertisement_status: { type: Boolean},
+    advertisement_link: { type: String },
+    advertisement_status: { type: Boolean },
     desk: {
       title: languageSchema,
       description: languageSchema,
@@ -45,8 +45,11 @@ const wisdomPodcastConfigPageSchema = new mongoose.Schema({
   },
 });
 
-
 const WisdomPodcastPageConfig =
-    mongoose.models.WisdomPodcastPageConfig ||
-    mongoose.model("WisdomPodcastPageConfig", wisdomPodcastConfigPageSchema, "wisdom_podcast_page_configs" );
+  mongoose.models.WisdomPodcastPageConfig ||
+  mongoose.model(
+    "WisdomPodcastPageConfig",
+    wisdomPodcastConfigPageSchema,
+    "wisdom_podcast_page_configs"
+  );
 module.exports = WisdomPodcastPageConfig;

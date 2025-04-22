@@ -1,12 +1,12 @@
 const express = require("express");
-const uploadAWS = require("../../../../middlewares/s3Config");
+const uploadAWS = require("@middlewares/s3Config");
 const {
   createAnnualEventSection,
   updateAnnualEventSection,
   getAnnualEventSection,
   getAnnuallyEventSectionList,
   getAnnualEventSectionForUser,
-} = require("../../../../controllers/events/annually/utils/sections");
+} = require("@controllers/events/annually/utils/sections");
 
 const router = express.Router();
 

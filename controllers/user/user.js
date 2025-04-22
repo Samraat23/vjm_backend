@@ -1,8 +1,8 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const User = require("../../models/user/user");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const User = require("@models/user/user");
 const crypto = require("crypto");
-const ErrorHandler = require("../../utils/errorHandler");
-const { sendUserToken } = require("../../utils/jwtToken");
+const ErrorHandler = require("@utils/errorHandler");
+const { sendUserToken } = require("@utils/jwtToken");
 const { OAuth2Client } = require("google-auth-library");
 const client = new OAuth2Client(process.env.GOOGLE_ID);
 

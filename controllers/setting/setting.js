@@ -1,14 +1,14 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
 const { AnnuallyEventConfigModel } = require("../../models/configPages/event/annuallyMainPage");
 const { MeditationEventConfigSchema } = require("../../models/configPages/event/meditationMainPage");
 const { MonthlyEventConfigModel } = require("../../models/configPages/event/monthlyMainPage");
 const { AnnuallyEvent } = require("../../models/events/annually/list");
 const { headerEventModel } = require("../../models/events/annually/utils/header");
 const { MeditationHeaderEventModel } = require("../../models/events/meditation/utils/header");
-const SettingModel = require("../../models/setting/setting");
-const { cleanS3Path } = require("../../utils/configUtils/cleanPathURL");
-const ErrorHandler = require("../../utils/errorHandler");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
+const SettingModel = require("@models/setting/setting");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
   let { img, general, app, social_links, seo, contactUs } = req.body;

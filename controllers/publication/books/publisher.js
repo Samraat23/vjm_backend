@@ -1,6 +1,6 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const Publishers = require("../../../models/publication/books/publisher");
-const ErrorHandler = require("../../../utils/errorHandler");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const Publishers = require("@models/publication/books/publisher");
+const ErrorHandler = require("@utils/errorHandler");
 
 const createPublisher = catchAsyncErrors(async (req, res, next) => {
   const { name, slug, title } = req.body;

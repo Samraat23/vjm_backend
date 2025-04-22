@@ -1,7 +1,14 @@
 const express = require("express");
 const router = express.Router();
-const uploadAWS = require("../../../middlewares/s3Config");
-const { createBookList, getAllBookList, updateBookList, getSingleBookList, getPublicationBookListForUser, getSingleBookForUserBasedOnSlug } = require("../../../controllers/publication/books/bookList");
+const uploadAWS = require("@middlewares/s3Config");
+const {
+  createBookList,
+  getAllBookList,
+  updateBookList,
+  getSingleBookList,
+  getPublicationBookListForUser,
+  getSingleBookForUserBasedOnSlug,
+} = require("@controllers/publication/books/bookList");
 
 const uploadFields = uploadAWS.fields([
   { name: "desk_banner_image", maxCount: 5 },

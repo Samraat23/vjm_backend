@@ -1,18 +1,20 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors.js");
-const { Order } = require("../../models/order/order.js");
-const BookList = require("../../models/publication/books/bookList.js");
-const User = require("../../models/user/user.js");
-const { PoojaListModel } = require("../../models/yugrishiPoojaCenter/list.js");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors.js");
+const { Order } = require("@models/order/order.js");
+const BookList = require("@models/publication/books/bookList.js");
+const User = require("@models/user/user.js");
+const { PoojaListModel } = require("@models/yugrishiPoojaCenter/list.js");
 const {
   initiatePayment,
   verifyPayment,
-} = require("../../utils/paymentGateway/gateway.js");
+} = require("@utils/paymentGateway/gateway.js");
 
 // Create Order Controller
 const createOrder = catchAsyncErrors(async (req, res, next) => {
   try {
     let { user } = req;
     const { order } = req.body;
+
+    console.log("The order value is:", order);
 
     if (!order) {
       return res.status(400).json({ message: "Invalid request data" });
@@ -65,9 +67,7 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
       }
     }
 
-
     let cartAmount = 0;
-
 
     // 🔹 Calculate cart total amount
     for (const product of products) {
@@ -95,7 +95,6 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
         });
       }
     }
-
 
     // 🔹 Fetch last order to generate order ID
     const lastOrder = await Order.findOne().sort({ createdAt: -1 });
@@ -154,7 +153,6 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
             email: user?.email || guestUser?.email,
           },
         });
-
 
         // Save payment initiation response in `gatewayDetails`
         newOrder.gatewayDetails.intitatePaymentRespone = paymentResponse;

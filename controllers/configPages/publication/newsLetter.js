@@ -1,12 +1,13 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const PublicationNewsLetterConfig = require("../../../models/configPages/publication/newsLetter");
-const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const PublicationNewsLetterConfig = require("@models/configPages/publication/newsLetter");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdatePublicationNewsLetterConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword,customCode, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } =
+      req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -42,7 +43,7 @@ const createOrUpdatePublicationNewsLetterConfig = catchAsyncErrors(
             metaDescription,
             metaKeyword,
             customCode,
-            seoImage:seoImgURL,
+            seoImage: seoImgURL,
             web: {
               web_images: cleanedWebImages,
               advertisement_link: web?.advertisement_link,
@@ -133,8 +134,10 @@ const getPublicationNewsLetterConfig = catchAsyncErrors(
     }
 
     if (publicationNewsLetter.seoImage) {
-      publicationNewsLetter.seoImage = await getFullS3Url(publicationNewsLetter.seoImage);
-          }
+      publicationNewsLetter.seoImage = await getFullS3Url(
+        publicationNewsLetter.seoImage
+      );
+    }
 
     res.status(200).json({
       success: true,
@@ -162,39 +165,54 @@ const getPublicationNewsLetterConfigForUser = catchAsyncErrors(
     }
 
     // Format image URLs safely
-    const deskBannerImage = publicationNewsLetter.web?.web_images?.desk_banner_image
-      ? await getFullS3Url(publicationNewsLetter.web.web_images.desk_banner_image)
+    const deskBannerImage = publicationNewsLetter.web?.web_images
+      ?.desk_banner_image
+      ? await getFullS3Url(
+          publicationNewsLetter.web.web_images.desk_banner_image
+        )
       : null;
-    const mobBannerImage = publicationNewsLetter.web?.web_images?.mob_banner_image
-      ? await getFullS3Url(publicationNewsLetter.web.web_images.mob_banner_image)
+    const mobBannerImage = publicationNewsLetter.web?.web_images
+      ?.mob_banner_image
+      ? await getFullS3Url(
+          publicationNewsLetter.web.web_images.mob_banner_image
+        )
       : null;
-    const thumbnailImage = publicationNewsLetter.web?.web_images?.thumbnail_image
+    const thumbnailImage = publicationNewsLetter.web?.web_images
+      ?.thumbnail_image
       ? await getFullS3Url(publicationNewsLetter.web.web_images.thumbnail_image)
       : null;
-    const advertisement_image = publicationNewsLetter.web?.web_images?.advertisement_image
-      ? await getFullS3Url(publicationNewsLetter.web.web_images.advertisement_image)
+    const advertisement_image = publicationNewsLetter.web?.web_images
+      ?.advertisement_image
+      ? await getFullS3Url(
+          publicationNewsLetter.web.web_images.advertisement_image
+        )
       : null;
 
-    const appBannerImage = publicationNewsLetter.app?.app_images?.app_banner_image
-      ? await getFullS3Url(publicationNewsLetter.app.app_images.app_banner_image)
+    const appBannerImage = publicationNewsLetter.app?.app_images
+      ?.app_banner_image
+      ? await getFullS3Url(
+          publicationNewsLetter.app.app_images.app_banner_image
+        )
       : null;
-    const appThumbnailImage = publicationNewsLetter.app?.app_images?.app_thumbnail_image
-      ? await getFullS3Url(publicationNewsLetter.app.app_images.app_thumbnail_image)
+    const appThumbnailImage = publicationNewsLetter.app?.app_images
+      ?.app_thumbnail_image
+      ? await getFullS3Url(
+          publicationNewsLetter.app.app_images.app_thumbnail_image
+        )
       : null;
 
-      const seoImage = publicationNewsLetter.seoImage
-            ? await getFullS3Url(publicationNewsLetter.seoImage)
-            : null;
+    const seoImage = publicationNewsLetter.seoImage
+      ? await getFullS3Url(publicationNewsLetter.seoImage)
+      : null;
 
     // Return safely formatted structure
     const formattedData = {
-      
-        metaTitle: publicationNewsLetter.metaTitle || "",
-        metaDescription: publicationNewsLetter.metaDescription || "",
-        metaKeyword: publicationNewsLetter.metaKeyword || "",
-        customCode: publicationNewsLetter.customCode || "",
-        seoImage: seoImage,
-     
+      metaTitle: publicationNewsLetter.metaTitle || "",
+      metaDescription: publicationNewsLetter.metaDescription || "",
+      metaKeyword: publicationNewsLetter.metaKeyword || "",
+      customCode: publicationNewsLetter.customCode || "",
+      seoImage: seoImage,
+
       web: {
         desk: {
           title:
@@ -210,8 +228,12 @@ const getPublicationNewsLetterConfigForUser = catchAsyncErrors(
             publicationNewsLetter.web?.desk?.fulldescription?.[fallbackLang] ||
             "",
           configCardDescription:
-            publicationNewsLetter.web?.desk?.configCardDescription?.[language] ||
-            publicationNewsLetter.web?.desk?.configCardDescription?.[fallbackLang] ||
+            publicationNewsLetter.web?.desk?.configCardDescription?.[
+              language
+            ] ||
+            publicationNewsLetter.web?.desk?.configCardDescription?.[
+              fallbackLang
+            ] ||
             "",
         },
         mob: {
@@ -229,7 +251,9 @@ const getPublicationNewsLetterConfigForUser = catchAsyncErrors(
             "",
           configCardDescription:
             publicationNewsLetter.web?.mob?.configCardDescription?.[language] ||
-            publicationNewsLetter.web?.mob?.configCardDescription?.[fallbackLang] ||
+            publicationNewsLetter.web?.mob?.configCardDescription?.[
+              fallbackLang
+            ] ||
             "",
         },
         images: {
@@ -263,7 +287,6 @@ const getPublicationNewsLetterConfigForUser = catchAsyncErrors(
     });
   }
 );
-
 
 module.exports = {
   createOrUpdatePublicationNewsLetterConfig,

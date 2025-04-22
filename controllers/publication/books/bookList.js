@@ -1,11 +1,9 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const BookList = require("../../../models/publication/books/bookList");
-const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
-const {
-  getMatchingTagIds,
-} = require("../../../utils/configUtils/matchingTags");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const BookList = require("@models/publication/books/bookList");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const { getMatchingTagIds } = require("@utils/configUtils/matchingTags");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createBookList = catchAsyncErrors(async (req, res, next) => {
   let {
@@ -36,7 +34,7 @@ const createBookList = catchAsyncErrors(async (req, res, next) => {
     sequence,
     other_images,
     active,
-    customCode
+    customCode,
   } = req.body;
 
   let deskImgURL;
@@ -169,9 +167,7 @@ const getAllBookList = catchAsyncErrors(async (req, res, next) => {
     }
 
     if (publicationBook.seoImage) {
-      publicationBook.seoImage = await getFullS3Url(
-        publicationBook.seoImage
-      );
+      publicationBook.seoImage = await getFullS3Url(publicationBook.seoImage);
     }
   }
 
@@ -232,7 +228,7 @@ const getSingleBookList = catchAsyncErrors(async (req, res, next) => {
         ))
       : existingBookList?.featured_image;
 
-      existingBookList.seoImage
+    existingBookList.seoImage
       ? (existingBookList.seoImage = await getFullS3Url(
           existingBookList?.seoImage
         ))
@@ -247,7 +243,7 @@ const getSingleBookList = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-  console.log("book", existingBookList)
+  console.log("book", existingBookList);
 
   res.status(200).json({
     success: true,
@@ -372,7 +368,7 @@ const updateBookList = catchAsyncErrors(async (req, res, next) => {
       desk_banner_image,
       mob_banner_image,
       featured_image,
-      seoImage
+      seoImage,
     } = req.files;
 
     if (thumbnail_image) {
@@ -545,9 +541,7 @@ const getPublicationBookListForUser = catchAsyncErrors(
       }
 
       if (wisdomBookData.seoImage) {
-        wisdomBookData.seoImage = await getFullS3Url(
-          wisdomBookData.seoImage
-        );
+        wisdomBookData.seoImage = await getFullS3Url(wisdomBookData.seoImage);
       }
     }
 
@@ -696,10 +690,8 @@ const getSingleBookForUserBasedOnSlug = catchAsyncErrors(
           ))
         : formattedData?.featured_image;
 
-        formattedData.seoImage
-        ? (formattedData.seoImage = await getFullS3Url(
-            formattedData?.seoImage
-          ))
+      formattedData.seoImage
+        ? (formattedData.seoImage = await getFullS3Url(formattedData?.seoImage))
         : formattedData?.seoImage;
       if (formattedData?.other_images) {
         let otherImagesArray = Array.isArray(formattedData.other_images)

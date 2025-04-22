@@ -1,30 +1,24 @@
-const { AnnuallyEvent } = require("../../../../models/events/annually/list");
+const { MeditationEvent } =require("../../../../models/events/meditation/list");
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
 const ErrorHandler = require("../../../../utils/errorHandler");
 const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
-const { BenefitsSliderEventModel } = require("../../../../models/events/annually/utils/benefits");
+const { MeditationBenefitsSliderEventModel } = require("../../../../models/events/meditation/utils/benefits");
 
 // Controller to Create the Benefits Slider Event List
 const createBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
-    let {
-        name,
-        sequence,
-        eventId,
-        active,
-        content
-    } = req.body;
+  let { name, sequence, eventId, active, content } = req.body;
 
-    let logoImageURL;
+  let logoImageURL;
 
-    if (req.files) {
-        const { logoImage } = req.files;
+  if (req.files) {
+    const { logoImage } = req.files;
 
-        if (logoImage) {
-            logoImageURL = logoImage[0]?.key;
-        }
+    if (logoImage) {
+      logoImageURL = logoImage[0]?.key;
     }
+  }
 
-    const existingBenefitsSliderEvent = await BenefitsSliderEventModel.findOne({
+    const existingBenefitsSliderEvent = await MeditationBenefitsSliderEventModel.findOne({
         name: name,
     });
     
@@ -36,7 +30,7 @@ const createBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
         );
     }
 
-    const benefitsSliderEvent = await BenefitsSliderEventModel.create({
+    const benefitsSliderEvent = await MeditationBenefitsSliderEventModel.create({
         name: name,
         logoImage: logoImageURL,
         sequence: sequence,
@@ -45,177 +39,179 @@ const createBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
         content: content && JSON.parse(content)
     });
 
-    res.status(200).json({
-        success: true,
-        benefitsSliderEvent,
-        message: "Benefits Slider Event List is Created Successfully",
-    });
+  res.status(200).json({
+    success: true,
+    benefitsSliderEvent,
+    message: "Benefits Slider Event List is Created Successfully",
+  });
 });
 
 // Controller To Get Benefits Slider Event List
 const getBenefitsSliderEventList = catchAsyncErrors(async (req, res, next) => {
-    const eventId = req.params.eventId
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 5;
+  const eventId = req.params.eventId;
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 5;
 
-    const skip = (page - 1) * limit;
+  const skip = (page - 1) * limit;
 
-    let query = {
-        eventId: eventId
-    };
-    if (req.query.field && req.query.text) {
-        const field = req.query.field;
-        query[field] = { $regex: req.query.text, $options: "i" };
-    }
+  let query = {
+    eventId: eventId,
+  };
+  if (req.query.field && req.query.text) {
+    const field = req.query.field;
+    query[field] = { $regex: req.query.text, $options: "i" };
+  }
 
-    if (req.query.active) {
-        query.active = req.query.active === "true";
-    }
+  if (req.query.active) {
+    query.active = req.query.active === "true";
+  }
 
     let benefitsSliderEventList;
     if (req.query.exportData === "true") {
-        benefitsSliderEventList = await BenefitsSliderEventModel.find(query).sort({ createdAt: -1 });
+        benefitsSliderEventList = await MeditationBenefitsSliderEventModel.find(query).sort({ createdAt: -1 });
     } else {
-        benefitsSliderEventList = await BenefitsSliderEventModel.find(query)
+        benefitsSliderEventList = await MeditationBenefitsSliderEventModel.find(query)
             .limit(limit)
             .skip(skip)
             .sort({ createdAt: -1 });
     }
-    const totalCount = await BenefitsSliderEventModel.find(query).countDocuments();
+    const totalCount = await MeditationBenefitsSliderEventModel.find(query).countDocuments();
 
-    if (!benefitsSliderEventList) {
-        return next(
-            new ErrorHandler("No Benefits Slider Event List are Found or Fetched", 400)
-        );
+  if (!benefitsSliderEventList) {
+    return next(
+      new ErrorHandler(
+        "No Benefits Slider Event List are Found or Fetched",
+        400
+      )
+    );
+  }
+
+  for (let sliderData of benefitsSliderEventList) {
+    if (sliderData?.logoImage) {
+      sliderData.logoImage = await getFullS3Url(sliderData.logoImage);
     }
+  }
 
-    for (let sliderData of benefitsSliderEventList) {
-        if (sliderData?.logoImage) {
-            sliderData.logoImage = await getFullS3Url(sliderData.logoImage);
-        }
-    }
-
-    res.status(200).json({
-        success: true,
-        message: "All Benefits Slider Event List is Fetched Successfully",
-        benefitsSliderEventList: benefitsSliderEventList,
-        currentPage: page,
-        limit: limit,
-        skip: skip,
-        totalPage: Math.ceil(totalCount / limit),
-        totalBenefitsSliderEvents: totalCount,
-    });
+  res.status(200).json({
+    success: true,
+    message: "All Benefits Slider Event List is Fetched Successfully",
+    benefitsSliderEventList: benefitsSliderEventList,
+    currentPage: page,
+    limit: limit,
+    skip: skip,
+    totalPage: Math.ceil(totalCount / limit),
+    totalBenefitsSliderEvents: totalCount,
+  });
 });
 
 // Controller To Get Single Benefits Slider Event
-const getSingleBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
+const getSingleBenefitsSliderEvent = catchAsyncErrors(
+  async (req, res, next) => {
     const sliderId = req.params.sliderId;
 
-    let existingBenefitsSliderEvent = await BenefitsSliderEventModel.findById(sliderId).lean();
+    let existingBenefitsSliderEvent = await MeditationBenefitsSliderEventModel.findById(sliderId).lean();
 
     if (!existingBenefitsSliderEvent) {
-        return next(new ErrorHandler(
-            "Benefits Slider Event Doesn't Exist or Found",
-            404
-        ));
+      return next(
+        new ErrorHandler("Benefits Slider Event Doesn't Exist or Found", 404)
+      );
     }
 
     if (existingBenefitsSliderEvent?.logoImage) {
-        existingBenefitsSliderEvent.logoImage = await getFullS3Url(existingBenefitsSliderEvent.logoImage);
+      existingBenefitsSliderEvent.logoImage = await getFullS3Url(
+        existingBenefitsSliderEvent.logoImage
+      );
     }
 
     res.status(200).json({
-        success: true,
-        message: "Benefits Slider Event is Fetched Successfully",
-        benefitsSliderEventData: existingBenefitsSliderEvent,
+      success: true,
+      message: "Benefits Slider Event is Fetched Successfully",
+      benefitsSliderEventData: existingBenefitsSliderEvent,
     });
-});
+  }
+);
 
 // Controller To Update Benefits Slider Event
 const updateBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
-    const sliderId = req.params.sliderId;
-    let {
-        name,
-        sequence,
-        eventId,
-        active,
-        content
-    } = req.body;
+  const sliderId = req.params.sliderId;
+  let { name, sequence, eventId, active, content } = req.body;
 
-    const existingBenefitsSliderEvent = await BenefitsSliderEventModel.findById(sliderId);
+    const existingBenefitsSliderEvent = await MeditationBenefitsSliderEventModel.findById(sliderId);
     if (!existingBenefitsSliderEvent) {
         return next(new ErrorHandler("Existing Benefits Slider Event is Not Found", 400));
     }
 
-    // Handle file upload if exists
-    let logoImageURL = existingBenefitsSliderEvent.logoImage;
-    if (req.files && req.files.length > 0) {
-        logoImageURL = req.files[0]?.key;
-    }
+  // Handle file upload if exists
+  let logoImageURL = existingBenefitsSliderEvent.logoImage;
+  if (req.files && req.files.length > 0) {
+    logoImageURL = req.files[0]?.key;
+  }
 
-    // Update Benefits Slider Event Details
-    if (name) existingBenefitsSliderEvent.name = name;
-    if (sequence) existingBenefitsSliderEvent.sequence = sequence;
-    if (eventId) existingBenefitsSliderEvent.eventId = eventId;
-    if (active !== null && active !== undefined)
-        existingBenefitsSliderEvent.active = active;
-    if (logoImageURL) existingBenefitsSliderEvent.logoImage = logoImageURL;
-    if (content) existingBenefitsSliderEvent.content = JSON.parse(content);
+  // Update Benefits Slider Event Details
+  if (name) existingBenefitsSliderEvent.name = name;
+  if (sequence) existingBenefitsSliderEvent.sequence = sequence;
+  if (eventId) existingBenefitsSliderEvent.eventId = eventId;
+  if (active !== null && active !== undefined)
+    existingBenefitsSliderEvent.active = active;
+  if (logoImageURL) existingBenefitsSliderEvent.logoImage = logoImageURL;
+  if (content) existingBenefitsSliderEvent.content = JSON.parse(content);
 
-    await existingBenefitsSliderEvent.save();
+  await existingBenefitsSliderEvent.save();
 
-    res.status(200).json({
-        success: true,
-        message: "Benefits Slider Event is Updated Successfully",
-        benefitsSliderEvent: existingBenefitsSliderEvent,
-    });
+  res.status(200).json({
+    success: true,
+    message: "Benefits Slider Event is Updated Successfully",
+    benefitsSliderEvent: existingBenefitsSliderEvent,
+  });
 });
 
 const getUserBenefitsSliderEvent = catchAsyncErrors(async (req, res, next) => {
-    const slug = req.params.slug;
+  const slug = req.params.slug;
 
-    const existingAnnuallyEvent = await AnnuallyEvent.findOne({slug: slug});
+    const existingMeditationEvent = await MeditationEvent.findOne({slug: slug});
 
-    if(!existingAnnuallyEvent){
-        return next(new ErrorHandler("No Annually Event is Found with the Provided slug", 404));
+    if(!existingMeditationEvent){
+        return next(new ErrorHandler("No  Event is Found with the Provided slug", 404));
     }
 
-    const selectedLanguage = req.query.selectedLanguage || "en";
+  const selectedLanguage = req.query.selectedLanguage || "en";
 
     const query = {
-        eventId: existingAnnuallyEvent?._id,
+        eventId: existingMeditationEvent?._id,
         active: true,
     }
 
-    const sliders = await BenefitsSliderEventModel.find(query).lean();
+    const sliders = await MeditationBenefitsSliderEventModel.find(query).lean();
 
-    if (!sliders || sliders.length === 0) {
-        return next(
-            new ErrorHandler("No Benefits Sliders Found or Fetched", 404)
-        );
-    }
+  if (!sliders || sliders.length === 0) {
+    return next(new ErrorHandler("No Benefits Sliders Found or Fetched", 404));
+  }
 
-    const formattedSlider = await Promise.all((sliders?.map(async (slider) => {
-        const formattedData = {
-            ...slider,
-            logoImage: slider?.logoImage ? await getFullS3Url(slider?.logoImage) : undefined,
-            title: slider?.content?.title?.[selectedLanguage] || "",
-            description: slider?.content?.description?.[selectedLanguage] || ""
-        }
-        return formattedData;
-    })))
-
-    res.status(200).json({
-        success: true,
-        message: "Benefits Sliders fetched for User Successfully",
-        benefitsSliders: formattedSlider
+  const formattedSlider = await Promise.all(
+    sliders?.map(async (slider) => {
+      const formattedData = {
+        ...slider,
+        logoImage: slider?.logoImage
+          ? await getFullS3Url(slider?.logoImage)
+          : undefined,
+        title: slider?.content?.title?.[selectedLanguage] || "",
+        description: slider?.content?.description?.[selectedLanguage] || "",
+      };
+      return formattedData;
     })
+  );
+
+  res.status(200).json({
+    success: true,
+    message: "Benefits Sliders fetched for User Successfully",
+    benefitsSliders: formattedSlider,
+  });
 });
 
 module.exports = {
-    createBenefitsSliderEvent,
-    getBenefitsSliderEventList,
-    getSingleBenefitsSliderEvent,
-    updateBenefitsSliderEvent,
-    getUserBenefitsSliderEvent
+  createBenefitsSliderEvent,
+  getBenefitsSliderEventList,
+  getSingleBenefitsSliderEvent,
+  updateBenefitsSliderEvent,
+  getUserBenefitsSliderEvent,
 };

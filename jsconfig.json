@@ -1,0 +1,15 @@
+{
+    "compilerOptions" : {
+      "baseUrl": ".",
+      "paths": {
+        "@controllers/*": ["controllers/*"],
+        "@models/*": ["models/*"],
+        "@middlewares/*": ["middlewares/*"],
+        "@routes/*": ["routes/*"],
+        "@utils/*": ["utils/*"],
+        "@config/*": ["config/*"]
+      }
+    },
+    "include": ["**/*.js"]
+  }
+  

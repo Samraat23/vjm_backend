@@ -1,5 +1,5 @@
 const express = require("express");
-const uploadAWS = require("../../middlewares/s3Config");
+const uploadAWS = require("@middlewares/s3Config");
 const {
   createPoojaList,
   getYugrishiPoojaList,
@@ -11,16 +11,15 @@ const {
   getPoojaSpecificFAQList,
   updatePoojaSpecificFaq,
   getSinglePoojaSpecificFaq,
-} = require("../../controllers/yugrishiPoojaCenter/list");
+} = require("@controllers/yugrishiPoojaCenter/list");
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([
   { name: "desk_banner_image", maxCount: 1 },
   { name: "mob_banner_image", maxCount: 1 },
   { name: "thumbnail_image", maxCount: 1 },
-  { name: "seoImage", maxCount: 1 }
+  { name: "seoImage", maxCount: 1 },
 ]);
-
 
 // Yugrishi Pooja List
 router.route("/create").post(uploadFields, createPoojaList);

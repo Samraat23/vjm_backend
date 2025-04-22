@@ -1,5 +1,15 @@
 const express = require("express");
-const { createPoojaMainItems, getPoojaMainItemsList, updatePoojaMainItem, getSinglePoojaMainItem, createPoojaSubItems, getPoojaSubItemsList, updatePoojaSubItem, getSinglePoojaSubItem, getSubItemsBasedOnMainItems } = require("../../controllers/yugrishiPoojaCenter/items");
+const {
+  createPoojaMainItems,
+  getPoojaMainItemsList,
+  updatePoojaMainItem,
+  getSinglePoojaMainItem,
+  createPoojaSubItems,
+  getPoojaSubItemsList,
+  updatePoojaSubItem,
+  getSinglePoojaSubItem,
+  getSubItemsBasedOnMainItems,
+} = require("@controllers/yugrishiPoojaCenter/items");
 const router = express.Router();
 
 // Yugrishi Pooja Main Items Routes
