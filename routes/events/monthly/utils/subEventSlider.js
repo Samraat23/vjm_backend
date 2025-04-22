@@ -4,8 +4,8 @@ const {
   getSliderSubEventList,
   getSingleSliderSubEvent,
   updateSliderSubEvent,
-} = require("../../../../controllers/events/monthly/utils/subEventSlider");
-const uploadAWS = require("../../../../middlewares/s3Config");
+} = require("@controllers/events/monthly/utils/subEventSlider");
+const uploadAWS = require("@middlewares/s3Config");
 
 const router = express.Router();
 

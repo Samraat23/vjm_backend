@@ -1,14 +1,14 @@
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { AnnuallyEvent } = require("../../../../models/events/annually/list");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { AnnuallyEvent } = require("@models/events/annually/list");
 const {
   MeditationEventSectionModel,
-} = require("../../../../models/events/annually/utils/sections");
-const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
+} = require("@models/events/annually/utils/sections");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
 const {
   replaceImagePathsWithFullUrl,
-} = require("../../../../utils/configUtils/generateFullURL");
-const ErrorHandler = require("../../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+} = require("@utils/configUtils/generateFullURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 // Create a new event section
 const createAnnualEventSection = catchAsyncErrors(async (req, res) => {
@@ -826,7 +826,9 @@ const getAnnuallyEventSectionList = catchAsyncErrors(async (req, res, next) => {
     .skip(skip)
     .sort({ createdAt: -1 });
 
-  let totalCount = await MeditationEventSectionModel.find(query).countDocuments();
+  let totalCount = await MeditationEventSectionModel.find(
+    query
+  ).countDocuments();
 
   if (!sectionList) {
     return next(new ErrorHandler("No FAQ Entries are Found or Fetched", 400));

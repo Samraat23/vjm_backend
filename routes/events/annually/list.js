@@ -1,14 +1,20 @@
 const express = require("express");
-const uploadAWS = require("../../../middlewares/s3Config");
+const uploadAWS = require("@middlewares/s3Config");
 const {
   createAnnuallyEvent,
   getAnnuallyEventList,
   updateAnnuallyEvent,
   getSingleAnnuallyEventList,
   getAnnuallyEventListForUser,
-} = require("../../../controllers/events/annually/list");
+} = require("@controllers/events/annually/list");
 
-const {createHeaderEvent, getAllHeaderList, getSingleHeaderList, UpdateHeader, getHeaderForUser } = require("../../../controllers/events/annually/utils/header");
+const {
+  createHeaderEvent,
+  getAllHeaderList,
+  getSingleHeaderList,
+  UpdateHeader,
+  getHeaderForUser,
+} = require("@controllers/events/annually/utils/header");
 
 const router = express.Router();
 
@@ -20,7 +26,6 @@ router.route("/all").get(getAnnuallyEventList);
 router.route("/update/:eventId").put(uploadFields, updateAnnuallyEvent);
 router.route("/get/:eventId").get(getSingleAnnuallyEventList);
 router.route("/user/get").get(getAnnuallyEventListForUser);
-
 
 // Header List
 router.route("/header/create").post(uploadFields, createHeaderEvent);

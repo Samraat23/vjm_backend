@@ -1,11 +1,11 @@
 const express = require("express");
-const uploadAWS = require("../../../../middlewares/s3Config");
+const uploadAWS = require("@middlewares/s3Config");
 const {
   createEventSpeaking,
   getEventSpeakingList,
   updateEventSpeaking,
   getSingleEventSpeakingList,
-} = require("../../../../controllers/events/monthly/utils/eventSpeaking");
+} = require("@controllers/events/monthly/utils/eventSpeaking");
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([{ name: "logoImage", maxCount: 5 }]);

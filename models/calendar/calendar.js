@@ -1,39 +1,37 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
-
-const calenderSchema = new mongoose.Schema({
+const calenderSchema = new mongoose.Schema(
+  {
     name: {
-        type: String,
-        require:[true,"Name field is required"]
-        
+      type: String,
+      require: [true, "Name field is required"],
     },
-    startDateTime:{
-        type:Date,
-        required:true,
+    startDateTime: {
+      type: Date,
+      required: true,
     },
-    endDateTime:{
-        type:Date,
-        required:true,
+    endDateTime: {
+      type: Date,
+      required: true,
     },
-    content:{
-        title:languageSchema,
-        shortDescription:languageSchema,
+    content: {
+      title: languageSchema,
+      shortDescription: languageSchema,
     },
-   
+
     active: {
-        type: Boolean,
-        default: false,
-    }
-}, {
-    timestamps: true
-})
+      type: Boolean,
+      default: false,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
 
 const CalenderModel =
   mongoose.models.CalenderModel ||
   mongoose.model("CalenderModel", calenderSchema, "calender_events_lists");
 
 module.exports = { CalenderModel };
-
-
-

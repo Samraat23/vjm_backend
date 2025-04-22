@@ -1,7 +1,11 @@
 const express = require("express");
 
-const uploadAWS = require("../../../middlewares/s3Config");
-const { createOrUpdateSpecialMainPageConfig, getSpecialEventPageConfig, getSpecialEventConfigBasedOnSlugForUser } = require("../../../controllers/configPages/events/specialMainPage");
+const uploadAWS = require("@middlewares/s3Config");
+const {
+  createOrUpdateSpecialMainPageConfig,
+  getSpecialEventPageConfig,
+  getSpecialEventConfigBasedOnSlugForUser,
+} = require("@controllers/configPages/events/specialMainPage");
 const router = express.Router();
 
 // File upload configuration

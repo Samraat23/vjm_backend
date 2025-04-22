@@ -1,6 +1,6 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const PoojaCategoryModel = require("../../models/yugrishiPoojaCenter/category");
-const ErrorHandler = require("../../utils/errorHandler");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const PoojaCategoryModel = require("@models/yugrishiPoojaCenter/category");
+const ErrorHandler = require("@utils/errorHandler");
 
 // Yugrishi Pooja Category API's
 const createPoojaCategory = catchAsyncErrors(async (req, res, next) => {

@@ -1,8 +1,8 @@
-const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { SpecialEvent } = require("../../../../models/events/special/list");
-const { SpecialWhyJoinModel } = require("../../../../models/events/special/utils/whyJoin");
-const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
-const { getFullS3Url } = require("../../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { SpecialEvent } = require("@models/events/special/list");
+const { SpecialWhyJoinModel } = require("@models/events/special/utils/whyJoin");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdateSpecialWhyJoin = catchAsyncErrors(
   async (req, res, next) => {
@@ -28,24 +28,23 @@ const createOrUpdateSpecialWhyJoin = catchAsyncErrors(
     description = parseJSON(description);
     buttionTitle = parseJSON(buttionTitle);
 
-    const specialWhyJoinDetail =
-      await SpecialWhyJoinModel.findOneAndUpdate(
-        { eventId: eventId },
-        {
-          $set: {
-            name,
-            type,
-            value,
-            description,
-            eventId,
-            buttionStatus,
-            buttionTitle,
-            buttonColor,
-            buttonText,
-          },
+    const specialWhyJoinDetail = await SpecialWhyJoinModel.findOneAndUpdate(
+      { eventId: eventId },
+      {
+        $set: {
+          name,
+          type,
+          value,
+          description,
+          eventId,
+          buttionStatus,
+          buttionTitle,
+          buttonColor,
+          buttonText,
         },
-        { new: true, upsert: true, setDefaultsOnInsert: true }
-      );
+      },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
 
     res.status(200).json({
       success: true,
@@ -55,14 +54,12 @@ const createOrUpdateSpecialWhyJoin = catchAsyncErrors(
   }
 );
 
-
-
 const getSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
   const eventId = req.params.eventId;
   const specialWhyJoinDetail = await SpecialWhyJoinModel.findOne({
     eventId: eventId,
   });
-  console.log("id specialWhyJoinDetail", specialWhyJoinDetail)
+  console.log("id specialWhyJoinDetail", specialWhyJoinDetail);
 
   if (specialWhyJoinDetail?.type === "image") {
     specialWhyJoinDetail.value = await getFullS3Url(
@@ -70,10 +67,7 @@ const getSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
-  console.log("specialWhyJoinDetail", specialWhyJoinDetail)
-
-
-
+  console.log("specialWhyJoinDetail", specialWhyJoinDetail);
 
   if (!specialWhyJoinDetail) {
     return res.status(200).json({
@@ -90,52 +84,48 @@ const getSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
-
-
 const getForUSerSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slugId;
   const language = req.query.selectedLanguage || "en"; // default to 'en'
 
-
-  const specialEventId = await SpecialEvent.findOne({ slug })
+  const specialEventId = await SpecialEvent.findOne({ slug });
 
   const query = {
-    eventId: specialEventId?._id
-  }
+    eventId: specialEventId?._id,
+  };
 
   const specialWhyJoinDetail = await SpecialWhyJoinModel.find(query);
 
-  const formattedData = await Promise.all(specialWhyJoinDetail?.map(async (event) => {
-    const baseData = {
-      ...event._doc,
-      description: event?.description[language] || "",
-    };
-    console.log("iSIHSB", baseData)
+  const formattedData = await Promise.all(
+    specialWhyJoinDetail?.map(async (event) => {
+      const baseData = {
+        ...event._doc,
+        description: event?.description[language] || "",
+      };
+      console.log("iSIHSB", baseData);
 
-    // Handling the "image" type condition properly
-    if (baseData?.type === "image") {
-      console.log("skcajsn")
-      baseData.value = await getFullS3Url(baseData?.value);
-      console.log("base.value", baseData.value)
-    }
+      // Handling the "image" type condition properly
+      if (baseData?.type === "image") {
+        console.log("skcajsn");
+        baseData.value = await getFullS3Url(baseData?.value);
+        console.log("base.value", baseData.value);
+      }
 
-    // Check for buttonStatus and remove/modify button-related data accordingly
-    if (!baseData.buttionStatus) {
-      delete baseData.buttionTitle;
-      delete baseData.buttonColor;
-      delete baseData.buttonText;
-    } else {
-      baseData.buttionTitle = event?.buttionTitle?.[language] || "";
-    }
+      // Check for buttonStatus and remove/modify button-related data accordingly
+      if (!baseData.buttionStatus) {
+        delete baseData.buttionTitle;
+        delete baseData.buttonColor;
+        delete baseData.buttonText;
+      } else {
+        baseData.buttionTitle = event?.buttionTitle?.[language] || "";
+      }
 
-    // Return the formatted baseData
-    return baseData;
-  }));
+      // Return the formatted baseData
+      return baseData;
+    })
+  );
 
-  console.log("formcnaskjdnattedData", formattedData)
-
-
+  console.log("formcnaskjdnattedData", formattedData);
 
   res.status(200).json({
     success: true,
@@ -144,9 +134,8 @@ const getForUSerSpecialWhyJoin = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-
 module.exports = {
   createOrUpdateSpecialWhyJoin,
   getSpecialWhyJoin,
-  getForUSerSpecialWhyJoin
+  getForUSerSpecialWhyJoin,
 };

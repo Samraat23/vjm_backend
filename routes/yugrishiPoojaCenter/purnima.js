@@ -1,11 +1,11 @@
 const express = require("express");
-const uploadAWS = require("../../middlewares/s3Config");
+const uploadAWS = require("@middlewares/s3Config");
 const {
   createPurnimaList,
   getPurnimaList,
   updatePurnimaList,
   getSinglePurnimaList,
-} = require("../../controllers/yugrishiPoojaCenter/purnima");
+} = require("@controllers/yugrishiPoojaCenter/purnima");
 const router = express.Router();
 
 const uploadFields = uploadAWS.fields([]);

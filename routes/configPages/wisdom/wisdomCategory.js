@@ -1,6 +1,10 @@
 const express = require("express");
-const uploadAWS = require("../../../middlewares/s3Config");
-const { createOrUpdateWisdomCategoryConfig, getWisdomCategoryConfig, getWisdomCategoryConfigForUser } = require("../../../controllers/configPages/wisdom/wisdomCategory");
+const uploadAWS = require("@middlewares/s3Config");
+const {
+  createOrUpdateWisdomCategoryConfig,
+  getWisdomCategoryConfig,
+  getWisdomCategoryConfigForUser,
+} = require("@controllers/configPages/wisdom/wisdomCategory");
 const router = express.Router();
 
 // Wisdom Prayer Config Page Routes

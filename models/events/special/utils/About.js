@@ -1,9 +1,9 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const aboutEventSchema = new mongoose.Schema(
   {
-    name:{
+    name: {
       type: String,
       required: true,
     },
@@ -24,17 +24,17 @@ const aboutEventSchema = new mongoose.Schema(
     },
     imageAlignment: {
       type: String,
-      enum: ['left', 'right', 'center'],
-      default: 'right',
+      enum: ["left", "right", "center"],
+      default: "right",
     },
     isCenterAligned: {
       type: Boolean,
     },
     position: {
       type: String,
-      enum: ['top', 'bottom'],
-      default: 'bottom',
-    },    
+      enum: ["top", "bottom"],
+      default: "bottom",
+    },
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "SpecialEvent",

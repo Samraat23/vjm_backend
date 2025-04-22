@@ -1,9 +1,9 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors");
-const WisdomPodcastAlbumList = require("../../models/wisdom/wisdomPodcastAlbum");
-const WisdomPodcastEpisodeList = require("../../models/wisdom/wisdomPodcastAlbumEpisode");
-const { generateImageUrl } = require("../../utils/configUtils/generateFullURL");
-const ErrorHandler = require("../../utils/errorHandler");
-const { getFullS3Url } = require("../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const WisdomPodcastAlbumList = require("@models/wisdom/wisdomPodcastAlbum");
+const WisdomPodcastEpisodeList = require("@models/wisdom/wisdomPodcastAlbumEpisode");
+const { generateImageUrl } = require("@utils/configUtils/generateFullURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 // Wisdom Podcast Album API's
 const createWisdomPodcastAlbumList = catchAsyncErrors(
@@ -52,7 +52,7 @@ const createWisdomPodcastAlbumList = catchAsyncErrors(
         mob_banner_image,
         thumbnail_image,
         trailer_thumbnail_image,
-        seoImage
+        seoImage,
       } = req.files;
 
       if (desk_banner_image) {
@@ -319,7 +319,7 @@ const updateWisdomPodcastAlbum = catchAsyncErrors(async (req, res, next) => {
       desk_banner_image,
       mob_banner_image,
       trailer_thumbnail_image,
-      seoImage
+      seoImage,
     } = req.files;
     if (thumbnail_image) {
       existingWisdomPodcastAlbum.thumbnail_image = thumbnail_image[0]?.key;
@@ -617,7 +617,6 @@ const getSinglePodcastAlbumBasedOnSlug = catchAsyncErrors(
             formattedEpisode.seoImage = await getFullS3Url(
               formattedEpisode.seoImage
             );
-            
 
             if (formattedEpisode.episodeContent?.audio?.audiofile) {
               formattedEpisode.episodeContent.audio.audiofile =
@@ -847,7 +846,6 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
         }
       }
       if (type === "app") {
-
         delete formattedData.web;
         if (formattedData.app) {
           formattedData.app.title =
@@ -874,18 +872,15 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
           ))
         : formattedData?.thumbnail_image;
 
-        formattedData.mob_banner_image
+      formattedData.mob_banner_image
         ? (formattedData.mob_banner_image = await getFullS3Url(
             formattedData?.mob_banner_image
           ))
         : formattedData?.mob_banner_image;
 
-        formattedData.seoImage
-        ? (formattedData.seoImage = await getFullS3Url(
-            formattedData?.seoImage
-          ))
+      formattedData.seoImage
+        ? (formattedData.seoImage = await getFullS3Url(formattedData?.seoImage))
         : formattedData?.seoImage;
-
 
       // Generated the URL for the Episode Content Audio File
       if (formattedData?.episodeContent) {
@@ -924,7 +919,6 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
       .select(`title slug active ${type} thumbnail_image`)
       .limit(4);
 
-
     if (existingPodcastLikeThis) {
       morePodcastLikeList = await Promise.all(
         existingPodcastLikeThis.map(async (podcastAlbum) => {
@@ -941,7 +935,6 @@ const getSingleAlbumEpisodeBasedOnSlug = catchAsyncErrors(
             }
           }
           if (type === "app") {
-
             if (formattedData.app) {
               formattedData.app.title =
                 formattedData.app.title?.[selectedLanguage] || "";

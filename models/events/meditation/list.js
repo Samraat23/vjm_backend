@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
 const meditationEventSchema = new mongoose.Schema({
   name: {
@@ -22,7 +22,7 @@ const meditationEventSchema = new mongoose.Schema({
   metaKeywords: {
     type: String,
   },
-  content:{
+  content: {
     title: languageSchema,
     eventLocation: languageSchema,
   },
@@ -37,6 +37,10 @@ meditationEventSchema.index({ slug: true }, { unique: true });
 
 const MeditationEvent =
   mongoose.models.MeditationEvent ||
-  mongoose.model("MeditationEvent", meditationEventSchema, "meditation_events_lists");
+  mongoose.model(
+    "MeditationEvent",
+    meditationEventSchema,
+    "meditation_events_lists"
+  );
 
 module.exports = { MeditationEvent };

@@ -1,7 +1,5 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const {
-  ContactForm,
-} = require("../../../models/forms/newsLetter/featuredStoriesJoin");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { ContactForm } = require("@models/forms/newsLetter/featuredStoriesJoin");
 
 const createContact = catchAsyncErrors(async (req, res, next) => {
   console.log("req.body", req.body);

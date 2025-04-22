@@ -1,12 +1,13 @@
-const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const PublicationEbookConfig = require("../../../models/configPages/publication/ebook");
-const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
-const ErrorHandler = require("../../../utils/errorHandler");
-const { getFullS3Url } = require("../../../utils/generateS3FullURL");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const PublicationEbookConfig = require("@models/configPages/publication/ebook");
+const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
+const ErrorHandler = require("@utils/errorHandler");
+const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdatePublicationEbookConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } =
+      req.body;
 
     if (web) {
       web = JSON.parse(web);
@@ -42,7 +43,7 @@ const createOrUpdatePublicationEbookConfig = catchAsyncErrors(
             metaDescription,
             metaKeyword,
             customCode,
-            seoImage:seoImgURL,
+            seoImage: seoImgURL,
             web: {
               web_images: cleanedWebImages,
               advertisement_link: web?.advertisement_link,
@@ -129,7 +130,7 @@ const getPublicationEbookConfig = catchAsyncErrors(async (req, res, next) => {
 
   if (publicationEbook.seoImage) {
     publicationEbook.seoImage = await getFullS3Url(publicationEbook.seoImage);
-    }
+  }
 
   res.status(200).json({
     success: true,
@@ -183,19 +184,18 @@ const getPublicationEbookConfigForUser = catchAsyncErrors(
       ? await getFullS3Url(publicationEbook.app.app_images.app_thumbnail_image)
       : null;
 
-      const seoImage = publicationEbook.seoImage
+    const seoImage = publicationEbook.seoImage
       ? await getFullS3Url(publicationEbook.seoImage)
       : null;
 
     // Return formatted data
     const formattedData = {
-     
       metaTitle: publicationEbook.metaTitle || "",
       metaDescription: publicationEbook.metaDescription || "",
       metaKeyword: publicationEbook.metaKeyword || "",
-        customCode: publicationEbook.customCode || "",
-        seoImage: seoImage,
-   
+      customCode: publicationEbook.customCode || "",
+      seoImage: seoImage,
+
       web: {
         desk: {
           title: getLangValue(publicationEbook.web?.desk?.title),

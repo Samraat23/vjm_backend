@@ -1,7 +1,7 @@
-const catchAsyncErrors = require("../middlewares/catchAsyncErrors");
-const Employee = require("../models/employeeModel");
-const Module = require("../models/moduleModel");
-const ErrorHandler = require("../utils/errorHandler");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const Employee = require("@models/employeeModel");
+const Module = require("@models/moduleModel");
+const ErrorHandler = require("@utils/errorHandler");
 
 // For Create the Module
 exports.createModule = catchAsyncErrors(async (req, res, next) => {
@@ -18,7 +18,6 @@ exports.createModule = catchAsyncErrors(async (req, res, next) => {
   const module = await Module.create({
     name: name,
   });
-
 
   res.status(201).json({
     success: true,
@@ -82,7 +81,7 @@ exports.updateModule = catchAsyncErrors(async (req, res, next) => {
   }
 
   if (name) existingModule.name = name;
-  if (active !== null && active !== undefined) existingModule.active = active; 
+  if (active !== null && active !== undefined) existingModule.active = active;
 
   await existingModule.save();
   res.status(200).json({

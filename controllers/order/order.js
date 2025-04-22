@@ -1,12 +1,12 @@
-const catchAsyncErrors = require("../../middlewares/catchAsyncErrors.js");
-const { Order } = require("../../models/order/order.js");
-const BookList = require("../../models/publication/books/bookList.js");
-const User = require("../../models/user/user.js");
-const { PoojaListModel } = require("../../models/yugrishiPoojaCenter/list.js");
+const catchAsyncErrors = require("@middlewares/catchAsyncErrors.js");
+const { Order } = require("@models/order/order.js");
+const BookList = require("@models/publication/books/bookList.js");
+const User = require("@models/user/user.js");
+const { PoojaListModel } = require("@models/yugrishiPoojaCenter/list.js");
 const {
   initiatePayment,
   verifyPayment,
-} = require("../../utils/paymentGateway/gateway.js");
+} = require("@utils/paymentGateway/gateway.js");
 
 // Create Order Controller
 const createOrder = catchAsyncErrors(async (req, res, next) => {

@@ -1,39 +1,41 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
-
-const faqSpecialEventSchema = new mongoose.Schema({
+const faqSpecialEventSchema = new mongoose.Schema(
+  {
     name: {
-        type: String,
-        require:[true,"Name field is required"]
-        
+      type: String,
+      require: [true, "Name field is required"],
     },
     sequence: {
-        type: Number,
-        default:0
+      type: Number,
+      default: 0,
     },
-    content:{
-        question:languageSchema,
-        answer:languageSchema,
+    content: {
+      question: languageSchema,
+      answer: languageSchema,
     },
-   
-     eventId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "SpecialEvent"
+
+    eventId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "SpecialEvent",
     },
     active: {
-        type: Boolean,
-        default: false,
-    }
-}, {
-    timestamps: true
-})
+      type: Boolean,
+      default: false,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
 
 const FAQSpecialEventModel =
   mongoose.models.FAQSpecialEventModel ||
-  mongoose.model("FAQSpecialEventModel", faqSpecialEventSchema, "faq_special_event_lists");
+  mongoose.model(
+    "FAQSpecialEventModel",
+    faqSpecialEventSchema,
+    "faq_special_event_lists"
+  );
 
 module.exports = { FAQSpecialEventModel };
-
-
-

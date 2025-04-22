@@ -1,6 +1,10 @@
 const express = require("express");
-const uploadAWS = require("../../../middlewares/s3Config");
-const { createOrUpdateAnnuallyEventPageConfig, getAnnuallyEventPageConfig, getAnnuallyEventConfigBasedOnSlugForUser } = require("../../../controllers/configPages/events/annuallyMainPage");
+const uploadAWS = require("@middlewares/s3Config");
+const {
+  createOrUpdateAnnuallyEventPageConfig,
+  getAnnuallyEventPageConfig,
+  getAnnuallyEventConfigBasedOnSlugForUser,
+} = require("@controllers/configPages/events/annuallyMainPage");
 
 const router = express.Router();
 
@@ -13,6 +17,8 @@ router
   .post(uploadFields, createOrUpdateAnnuallyEventPageConfig);
 router.route("/get/:eventId").get(getAnnuallyEventPageConfig);
 
-router.route("/user/get/:eventSlug").get(getAnnuallyEventConfigBasedOnSlugForUser);
+router
+  .route("/user/get/:eventSlug")
+  .get(getAnnuallyEventConfigBasedOnSlugForUser);
 
 module.exports = router;

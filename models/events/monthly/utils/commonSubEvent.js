@@ -1,39 +1,43 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("../../../../utils/schema");
+const { languageSchema } = require("@utils/schema");
 
-
-const commonSubEventSchema = new mongoose.Schema({
+const commonSubEventSchema = new mongoose.Schema(
+  {
     name: {
-        type: String,
-        require: [true, "Name field is required"]
-
+      type: String,
+      require: [true, "Name field is required"],
     },
     sequence: {
-        type: Number,
-        default:0
+      type: Number,
+      default: 0,
     },
     thumbnailImage: {
-        type: String,
+      type: String,
     },
     content: {
-        title: languageSchema,
-        shortDescription: languageSchema,
+      title: languageSchema,
+      shortDescription: languageSchema,
     },
     eventId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "MonthlyEvent"
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "MonthlyEvent",
     },
     active: {
-        type: Boolean,
-        default: false,
-    }
-}, {
-    timestamps: true
-})
+      type: Boolean,
+      default: false,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
 
 const commonSubEventModel =
-    mongoose.models.commonSubEventModel ||
-    mongoose.model("commonSubEventModel", commonSubEventSchema, "common_sub_event_list");
+  mongoose.models.commonSubEventModel ||
+  mongoose.model(
+    "commonSubEventModel",
+    commonSubEventSchema,
+    "common_sub_event_list"
+  );
 
 module.exports = { commonSubEventModel };
-
