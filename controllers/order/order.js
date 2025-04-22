@@ -14,6 +14,8 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
     let { user } = req;
     const { order } = req.body;
 
+    console.log("The order value is:", order);
+
     if (!order) {
       return res.status(400).json({ message: "Invalid request data" });
     }
@@ -65,9 +67,7 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
       }
     }
 
-
     let cartAmount = 0;
-
 
     // 🔹 Calculate cart total amount
     for (const product of products) {
@@ -95,7 +95,6 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
         });
       }
     }
-
 
     // 🔹 Fetch last order to generate order ID
     const lastOrder = await Order.findOne().sort({ createdAt: -1 });
@@ -154,7 +153,6 @@ const createOrder = catchAsyncErrors(async (req, res, next) => {
             email: user?.email || guestUser?.email,
           },
         });
-
 
         // Save payment initiation response in `gatewayDetails`
         newOrder.gatewayDetails.intitatePaymentRespone = paymentResponse;
