@@ -106,7 +106,7 @@ const getAllHeaderList = catchAsyncErrors(async (req, res, next) => {
 
 const getSingleHeaderList = catchAsyncErrors(async (req, res, next) => {
   const url = req.protocol + "://" + req.get("host");
-  const eventId = req.params.eventId;
+  const eventId = req.params.entityId;
 
   let existingHeader = await headerEventModel.findById(eventId).lean();
 
