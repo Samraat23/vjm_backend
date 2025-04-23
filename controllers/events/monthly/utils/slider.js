@@ -7,16 +7,28 @@ const { getFullS3Url } = require("@utils/generateS3FullURL");
 //Controller to Create the Slider Event List
 const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
   let { name, sequence, eventId, active, title } = req.body;
-
+  
   let sliderImageURL;
-
+  let appImageURL;
+  let webAppImageURL;
   if (req.files) {
-    const { sliderImage } = req.files;
+    const { sliderImage, appImage, webAppImage } = req.files;
 
     if (sliderImage) {
       sliderImageURL = sliderImage[0]?.key;
     }
+    if (appImage) {
+      appImageURL = appImage[0]?.key;
+    }
+    if (webAppImage) {
+      webAppImageURL = webAppImage[0]?.key;
+    }
   }
+
+
+  console.log("sliderImage, appImage, webAppImage", sliderImageURL, appImageURL, webAppImageURL)
+
+
 
   const existingSliderEvent = await SliderEventModel.findOne({
     name: name,
@@ -30,6 +42,8 @@ const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
   const sliderEvent = await SliderEventModel.create({
     name: name,
     sliderImage: sliderImageURL,
+    appImage: appImageURL,
+    webAppImage: webAppImageURL,
     sequence: sequence,
     eventId: eventId,
     active: active,
@@ -89,6 +103,18 @@ const getSliderEventList = catchAsyncErrors(async (req, res, next) => {
     }
   }
 
+  for (let SliderData of sliderEventList) {
+    if (SliderData?.appImage) {
+      SliderData.appImage = await getFullS3Url(SliderData.appImage);
+    }
+  }
+
+  for (let SliderData of sliderEventList) {
+    if (SliderData?.webAppImage) {
+      SliderData.webAppImage = await getFullS3Url(SliderData.webAppImage);
+    }
+  }
+
   res.status(200).json({
     success: true,
     message: "All Slider Event List is Fetched Successfully",
@@ -118,6 +144,18 @@ const getSingleSliderEvent = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
+  if (existingSliderEvent?.appImage) {
+    existingSliderEvent.appImage = await getFullS3Url(
+      existingSliderEvent.appImage
+    );
+  }
+
+  if (existingSliderEvent?.webAppImage) {
+    existingSliderEvent.webAppImage = await getFullS3Url(
+      existingSliderEvent.webAppImage
+    );
+  }
+
   res.status(200).json({
     success: true,
     message: "Slider Event is Fetched Successfully",
@@ -141,6 +179,16 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
     sliderImageURL = req.files[0]?.key;
   }
 
+  let appImageURL = existingSliderEvent.appImage;
+  if (req.files && req.files.length > 0) {
+    appImageURL = req.files[0]?.key;
+  }
+
+  let webAppImageURL = existingSliderEvent.webAppImage;
+  if (req.files && req.files.length > 0) {
+    webAppImageURL = req.files[0]?.key;
+  }
+
   // Update Slider Event Details
   if (name) existingSliderEvent.name = name;
   if (sequence) existingSliderEvent.sequence = sequence;
@@ -148,6 +196,8 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
   if (active !== null && active !== undefined)
     existingSliderEvent.active = active;
   if (sliderImageURL) existingSliderEvent.sliderImage = sliderImageURL;
+  if (appImageURL) existingSliderEvent.appImage = appImageURL;
+  if (webAppImageURL) existingSliderEvent.webAppImage = webAppImageURL;
   if (title) existingSliderEvent.title = JSON.parse(title);
 
   await existingSliderEvent.save();
@@ -191,6 +241,12 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
         ...slider,
         sliderImage: slider?.sliderImage
           ? await getFullS3Url(slider?.sliderImage)
+          : undefined,
+          appImage: slider?.appImage
+          ? await getFullS3Url(slider?.appImage)
+          : undefined,
+          webAppImage: slider?.webAppImage
+          ? await getFullS3Url(slider?.webAppImage)
           : undefined,
         title: slider?.title[selectedLanguage] || "",
       };

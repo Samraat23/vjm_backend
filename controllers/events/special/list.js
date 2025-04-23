@@ -12,15 +12,10 @@ const createSpecialEvent = catchAsyncErrors(async (req, res, next) => {
     title,
     slug,
     name,
-    links,
     sequence,
-    startDateTime,
-    endDateTime,
     metaTitle,
     metaDescription,
     metaKeywords,
-    shortDescription,
-    fullDescription,
   } = req.body;
 
   const existingspecialEvent = await SpecialEvent.findOne({ name, slug });
@@ -43,15 +38,10 @@ const createSpecialEvent = catchAsyncErrors(async (req, res, next) => {
     title: parsedTitle,
     slug,
     name,
-    links,
     metaTitle,
     metaDescription,
     metaKeywords,
-    startDateTime,
-    endDateTime,
     sequence,
-    shortDescription: parsedEventLocation,
-    fullDescription: fullDescription && JSON.parse(fullDescription),
   });
 
   res.status(200).json({
@@ -136,15 +126,10 @@ const updateSpecialEvent = catchAsyncErrors(async (req, res, next) => {
     title,
     slug,
     name,
-    links,
     sequence,
-    startDateTime,
-    endDateTime,
     metaTitle,
     metaDescription,
     metaKeywords,
-    shortDescription,
-    fullDescription,
     active,
   } = req.body;
 
@@ -157,7 +142,6 @@ const updateSpecialEvent = catchAsyncErrors(async (req, res, next) => {
   if (title)
     existingspecialEvent.title =
       typeof title === "string" ? JSON.parse(title) : title;
-  if (links) existingspecialEvent.links = links;
   if (active !== null && active !== undefined)
     existingspecialEvent.active = active;
   if (slug) existingspecialEvent.slug = slug;
@@ -165,15 +149,7 @@ const updateSpecialEvent = catchAsyncErrors(async (req, res, next) => {
   if (metaDescription) existingspecialEvent.metaDescription = metaDescription;
   if (metaKeywords) existingspecialEvent.metaKeywords = metaKeywords;
   if (sequence) existingspecialEvent.sequence = sequence;
-  if (fullDescription)
-    existingspecialEvent.fullDescription = JSON.parse(fullDescription);
-  if (shortDescription)
-    existingspecialEvent.shortDescription =
-      typeof shortDescription === "string"
-        ? JSON.parse(shortDescription)
-        : shortDescription;
-  if (startDateTime) existingspecialEvent.startDateTime = startDateTime;
-  if (endDateTime) existingspecialEvent.endDateTime = endDateTime;
+
 
   await existingspecialEvent.save();
 
@@ -225,16 +201,6 @@ const getSingleSpecialEventForUser = catchAsyncErrors(
       title:
         specialEvent?.title && specialEvent.title?.[selectedLanguage]
           ? specialEvent.title?.[selectedLanguage]
-          : "",
-      shortDescription:
-        specialEvent?.shortDescription &&
-        specialEvent.shortDescription?.[selectedLanguage]
-          ? specialEvent.shortDescription?.[selectedLanguage]
-          : "",
-      fullDescription:
-        specialEvent?.fullDescription &&
-        specialEvent.fullDescription?.[selectedLanguage]
-          ? specialEvent.fullDescription?.[selectedLanguage]
           : "",
     };
 

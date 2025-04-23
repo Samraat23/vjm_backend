@@ -14,17 +14,8 @@ const annuallyEventSchema = new mongoose.Schema({
     en: String,
     hi: String,
   },
-  shortDescription: {
-    type: String,
-  },
   sequence: {
     type: Number,
-  },
-  startDateTime: {
-    type: Date,
-  },
-  endDateTime: {
-    type: Date,
   },
   metaTitle: {
     type: String,
@@ -35,7 +26,6 @@ const annuallyEventSchema = new mongoose.Schema({
   metaKeywords: {
     type: String,
   },
-  eventLocation: languageSchema,
   active: {
     type: Boolean,
     default: false,

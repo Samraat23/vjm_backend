@@ -9,6 +9,12 @@ const sliderSubEventSchema = new mongoose.Schema(
     sliderImage: {
       type: String,
     },
+    appImage:{
+      type: String,
+    },
+    webMobImage:{
+      type: String,
+    },
     sequence: {
       type: Number,
       default: 0,

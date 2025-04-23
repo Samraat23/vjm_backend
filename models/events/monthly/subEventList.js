@@ -59,6 +59,7 @@ const monthlySubEventListSchema = new mongoose.Schema(
       date: languageSchema,
       time: languageSchema,
       about: languageSchema,
+      video: languageSchema,
     },
   },
   {

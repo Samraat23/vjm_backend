@@ -5,9 +5,16 @@ const sliderEventSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      require: [true, "Name field is required"],
+      require: [true, "Name field is required"],        
+     
     },
     sliderImage: {
+      type: String,
+    },
+    appImage:{
+      type: String,
+    },
+    webAppImage:{
       type: String,
     },
     sequence: {
