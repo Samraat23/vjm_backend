@@ -192,22 +192,39 @@ const getSettingForUser = catchAsyncErrors(async (req, res, next) => {
 const getCheckAllSlugForHeader = catchAsyncErrors(async (req, res, next) => {
   const annuallyHeader = await AnnuallyEventConfigModel.find({ headerType: "self" }).populate("eventId");
   const medationHeader = await MeditationEventConfigSchema.find({ headerType: "self" });
+  const language = req.query.selectedLanguage || "en";
 
   let returndata = [];
 
   // Handle annuallyHeader
   if (annuallyHeader?.length > 0) {
     const annuallyPromises = annuallyHeader.map(async (item) => {
-      const headerEvent = await headerEventModel.find({ eventId: item.eventId });
+      const headerEvents = await headerEventModel.find({ eventId: item.eventId });
+  
+      if (!headerEvents || headerEvents.length === 0) {
+        return next(new ErrorHandler("No Header Event Found", 400));
+      }
+  
+      const formattedHeaderEvents = headerEvents.map((event) => {
+        const formattedEvent = { ...event._doc };
+        formattedEvent.title = event?.title?.[language] || "";
+        formattedEvent.buttonText = event?.buttonText?.[language] || "";
+        return formattedEvent;
+      });
+  
       return {
         slug: item.eventId.slug,
-        header: headerEvent,
+        header: formattedHeaderEvents,
       };
     });
 
+
+    console.log("annuallyHeader", annuallyPromises);
+  
     const annuallyResults = await Promise.all(annuallyPromises);
     returndata.push(...annuallyResults);
   }
+  
 
   // Handle medationHeader
   if (medationHeader?.length > 0) {
