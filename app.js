@@ -101,6 +101,7 @@ const upcomingProgramRoutes = require("@routes/events/monthly/utils/upcomingProg
 const sliderEventRoutes = require("@routes/events/monthly/utils/slider");
 const commonSubEventRoutes = require("@routes/events/monthly/utils/commonSubEvent");
 const faqEventRoutes = require("@routes/events/monthly/utils/faqEvent");
+const faqSubEventRoutes = require("@routes/events/monthly/utils/subFaqEvent");
 const testimonialEventRoutes = require("@routes/events/monthly/utils/testimonialEvent");
 const socialImpactRoutes = require("@routes/events/monthly/utils/socialImpact");
 const galleyEventRoutes = require("@routes/events/monthly/utils/gallery");
@@ -264,6 +265,7 @@ app.use("/api/V1/slider-events", sliderEventRoutes);
 app.use("/api/V1/upcoming-program-events", upcomingProgramRoutes);
 app.use("/api/V1/common-sub-events", commonSubEventRoutes);
 app.use("/api/V1/faq-events", faqEventRoutes);
+app.use("/api/V1/faq-sub-events", faqSubEventRoutes);
 app.use("/api/V1/testimonial-events", testimonialEventRoutes);
 app.use("/api/V1/social-impact-events", socialImpactRoutes);
 app.use("/api/V1/gallery-events", galleyEventRoutes);
