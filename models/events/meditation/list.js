@@ -24,7 +24,6 @@ const meditationEventSchema = new mongoose.Schema({
   },
   content: {
     title: languageSchema,
-    eventLocation: languageSchema,
   },
   active: {
     type: Boolean,
