@@ -58,14 +58,14 @@ const wisdomPodcastEpisodeListSchema = new mongoose.Schema(
     metaKeywords: {
       type: String,
     },
-    customCode:{
-      type:String
+    customCode: {
+      type: String,
     },
-    seoImage:{
-      type:String
+    seoImage: {
+      type: String,
     },
-    mob_banner_image:{
-      type:String
+    mob_banner_image: {
+      type: String,
     },
     sequence: {
       type: Number,
@@ -85,7 +85,7 @@ const wisdomPodcastEpisodeListSchema = new mongoose.Schema(
       },
       hi: {
         type: String,
-      }
+      },
     },
     web: {
       title: {
@@ -153,7 +153,16 @@ const wisdomPodcastEpisodeListSchema = new mongoose.Schema(
   }
 );
 
+// Creating Indexes for Performance Optimization
+wisdomPodcastEpisodeListSchema.index({ title: 1 });
+wisdomPodcastEpisodeListSchema.index({ slug: 1 }, { unique: true });
+wisdomPodcastEpisodeListSchema.index({ active: 1 });
+
 const WisdomPodcastEpisodeList =
   mongoose.models.WisdomPodcastEpisodeList ||
-  mongoose.model("WisdomPodcastEpisodeList", wisdomPodcastEpisodeListSchema, "wisdom_podcast_episode_lists");
+  mongoose.model(
+    "WisdomPodcastEpisodeList",
+    wisdomPodcastEpisodeListSchema,
+    "wisdom_podcast_episode_lists"
+  );
 module.exports = WisdomPodcastEpisodeList;
