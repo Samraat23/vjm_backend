@@ -1,6 +1,6 @@
 const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
-const { SpecialEvent: SpecialEvent } = require("@models/events/special/list");
-const { HomeEventModel } = require("@models/events/special/utils/homeSlider");
+const { AnnuallyEvent } = require("@models/events/annually/list");
+const { HomeEventModel } = require("@models/events/annually/utils/homeSlider");
 const ErrorHandler = require("@utils/errorHandler");
 const { getFullS3Url } = require("@utils/generateS3FullURL");
 
@@ -236,9 +236,9 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
   const selectedLanguage = req.query.selectedLanguage || "en";
 
-  const existingSpecialEvent = await SpecialEvent.findOne({ slug: slug });
+  const existingAnnuallyEvent = await AnnuallyEvent.findOne({ slug: slug });
 
-  if (!existingSpecialEvent) {
+  if (!existingAnnuallyEvent) {
     return next(
       new ErrorHandler("No Special Event is Found with the Provided slug"),
       404
@@ -246,7 +246,7 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   }
 
   const query = {
-    eventId: existingSpecialEvent._id,
+    eventId: existingAnnuallyEvent._id,
     active: true,
   };
 

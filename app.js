@@ -141,6 +141,7 @@ const annuallyGalleryEventRoutes = require("@routes/events/annually/utils/galler
 const annuallySectionEventRoutes = require("@routes/events/annually/utils/sections");
 const annuallytestimonialEventRoutes = require("@routes/events/annually/utils/testimonial");
 const eventUtilRoutes = require("@routes/events/utils/event");
+const annuallyhomeSliderEventRoutes = require("@routes/events/annually/utils/homeSlider");
 
 //Setting Routes
 const settingRoutes = require("@routes/setting/setting");
@@ -309,6 +310,7 @@ app.use("/api/V1/annually-gallery-events", annuallyGalleryEventRoutes);
 app.use("/api/V1/annually-section", annuallySectionEventRoutes);
 app.use("/api/V1/annually-event-testimonial", annuallytestimonialEventRoutes);
 app.use("/api/V1/getcheckallslug", settingRoutes);
+app.use("/api/V1/annually-home-slider",annuallyhomeSliderEventRoutes);
 
 // contact form
 app.use("/api/V1/jeevanSanchetna-form", contactFormRoutes);

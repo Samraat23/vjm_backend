@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { languageSchema } = require("@utils/schema");
+const { languageSchema } = require("../../../utils/schema");
 
 const wisdomPageConfigSchema = new mongoose.Schema({
   metaTitle: {
@@ -11,11 +11,11 @@ const wisdomPageConfigSchema = new mongoose.Schema({
   metaKeyword: {
     type: String,
   },
-  customCode: {
-    type: String,
+  customCode:{
+    type:String
   },
-  seoImage: {
-    type: String,
+  seoImage:{
+    type:String
   },
 
   web: {
@@ -29,6 +29,7 @@ const wisdomPageConfigSchema = new mongoose.Schema({
     desk: {
       title: languageSchema,
       description: languageSchema,
+
     },
     mob: {
       title: languageSchema,
@@ -39,20 +40,33 @@ const wisdomPageConfigSchema = new mongoose.Schema({
       default: false,
     },
   },
-  app: {
-    app_images: {
-      app_banner_image: { type: String },
+ 
+  app:{
+    mainTopSection:{
+      thumbnailImage:{type : String},
+      videoLink:{type: String},
+      title: languageSchema,
     },
-    title: languageSchema,
-    description: languageSchema,
-  },
+    wantToExploreSection: [{
+      thumbnailImage: { type: String },
+      sequence: { type: Number },
+      contentType: { type: String },
+      sort: { type: String },
+      category: { type: String },
+    }], 
+    bookSection:{
+      thumbnailImage:{type : String},
+      title: languageSchema,
+    },
+    quoteSection:{
+      thumbnailImage:{type : String},
+      title: languageSchema,
+    },
+  }
+
 });
 
 const WisdomPageConfig =
   mongoose.models.WisdomPageConfig ||
-  mongoose.model(
-    "WisdomPageConfig",
-    wisdomPageConfigSchema,
-    "wisdom_page_configs"
-  );
+  mongoose.model("WisdomPageConfig", wisdomPageConfigSchema, "wisdom_page_configs");
 module.exports = WisdomPageConfig;

@@ -28,7 +28,7 @@ const homeEventSchema = new mongoose.Schema(
     time: String,
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "SpecialEvent",
+      ref: "AnnuallyEvent",
     },
   },
   {
@@ -38,6 +38,6 @@ const homeEventSchema = new mongoose.Schema(
 
 const HomeEventModel =
   mongoose.models.HomeEventModel ||
-  mongoose.model("HomeEventModel", homeEventSchema, "home_events_lists");
+  mongoose.model("HomeEventModel", homeEventSchema, "annually_hero_slider_lists");
 
 module.exports = { HomeEventModel };
