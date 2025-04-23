@@ -8,14 +8,10 @@ const createAnnuallyEvent = catchAsyncErrors(async (req, res, next) => {
     title,
     slug,
     name,
-    shortDescription,
     sequence,
-    startDateTime,
-    endDateTime,
     metaTitle,
     metaDescription,
     metaKeywords,
-    eventLocation,
   } = req.body;
 
   const existingAnnuallyEvent = await AnnuallyEvent.findOne({ name, slug });
@@ -38,14 +34,10 @@ const createAnnuallyEvent = catchAsyncErrors(async (req, res, next) => {
     title: parsedTitle,
     slug,
     name,
-    shortDescription,
     metaTitle,
     metaDescription,
     metaKeywords,
-    startDateTime,
-    endDateTime,
     sequence,
-    eventLocation: parsedEventLocation,
   });
 
   res.status(200).json({
@@ -130,14 +122,10 @@ const updateAnnuallyEvent = catchAsyncErrors(async (req, res, next) => {
     title,
     slug,
     name,
-    shortDescription,
     sequence,
-    startDateTime,
-    endDateTime,
     metaTitle,
     metaDescription,
     metaKeywords,
-    eventLocation,
     active,
   } = req.body;
 
@@ -150,8 +138,6 @@ const updateAnnuallyEvent = catchAsyncErrors(async (req, res, next) => {
   if (title)
     existingAnnuallyEvent.title =
       typeof title === "string" ? JSON.parse(title) : title;
-  if (shortDescription)
-    existingAnnuallyEvent.shortDescription = shortDescription;
   if (active !== null && active !== undefined)
     existingAnnuallyEvent.active = active;
   if (slug) existingAnnuallyEvent.slug = slug;
@@ -159,13 +145,6 @@ const updateAnnuallyEvent = catchAsyncErrors(async (req, res, next) => {
   if (metaDescription) existingAnnuallyEvent.metaDescription = metaDescription;
   if (metaKeywords) existingAnnuallyEvent.metaKeywords = metaKeywords;
   if (sequence) existingAnnuallyEvent.sequence = sequence;
-  if (eventLocation)
-    existingAnnuallyEvent.eventLocation =
-      typeof eventLocation === "string"
-        ? JSON.parse(eventLocation)
-        : eventLocation;
-  if (startDateTime) existingAnnuallyEvent.startDateTime = startDateTime;
-  if (endDateTime) existingAnnuallyEvent.endDateTime = endDateTime;
 
   await existingAnnuallyEvent.save();
 
@@ -197,7 +176,6 @@ const getAnnuallyEventListForUser = catchAsyncErrors(async (req, res, next) => {
     return {
       ...event._doc,
       title: event.title[language],
-      eventLocation: event.eventLocation[language],
     };
   });
 
