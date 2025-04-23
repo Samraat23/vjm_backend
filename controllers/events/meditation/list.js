@@ -184,7 +184,6 @@ const getMeditationEventListForUser = catchAsyncErrors(
       return {
         ...event._doc,
         title: event.title[language],
-        eventLocation: event.eventLocation[language],
       };
     });
 
