@@ -1486,6 +1486,7 @@ const updateAnnualEventSection = catchAsyncErrors(async (req, res) => {
     ...(heading5 && { heading5 }),
     ...(faq1 && { faq1 }),
     ...(faq2 && { faq2 }),
+    ...(faq3 && { faq3 }),
     ...(donation && { donation }),
     ...(overview && { overview }),
   };

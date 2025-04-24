@@ -1,7 +1,8 @@
 const catchAsyncErrors = require("../../../../middlewares/catchAsyncErrors");
-const { MeditationEvent } =require("../../../../models/events/meditation/list");
 const {
-  EventSectionModel,
+  MeditationEvent,
+} = require("../../../../models/events/meditation/list");
+const {
   MeditationEventSectionModel,
 } = require("../../../../models/events/meditation/utils/sections");
 const { cleanS3Path } = require("../../../../utils/configUtils/cleanPathURL");
@@ -19,6 +20,7 @@ const createMeditationEventSection = catchAsyncErrors(async (req, res) => {
     sequence,
     scrollCSSId,
     designState,
+    hero1,
     design1,
     design2,
     design3,
@@ -48,12 +50,24 @@ const createMeditationEventSection = catchAsyncErrors(async (req, res) => {
     design27,
     design28,
     design29,
+    design30,
+    design31,
+    design32,
+    design33,
+    design34,
+    design35,
+    design36,
+    design37,
+    design38,
+    design39,
     heading1,
     heading2,
     heading3,
     heading4,
+    heading5,
     faq1,
     faq2,
+    faq3,
     donation,
     overview,
   } = req.body;
@@ -63,6 +77,7 @@ const createMeditationEventSection = catchAsyncErrors(async (req, res) => {
   const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
 
   designState = parseJSON(designState);
+  hero1 = parseJSON(hero1);
   design1 = parseJSON(design1);
   design2 = parseJSON(design2);
   design3 = parseJSON(design3);
@@ -92,12 +107,24 @@ const createMeditationEventSection = catchAsyncErrors(async (req, res) => {
   design27 = parseJSON(design27);
   design28 = parseJSON(design28);
   design29 = parseJSON(design29);
+  design30 = parseJSON(design30);
+  design31 = parseJSON(design31);
+  design32 = parseJSON(design32);
+  design33 = parseJSON(design33);
+  design34 = parseJSON(design34);
+  design35 = parseJSON(design35);
+  design36 = parseJSON(design36);
+  design37 = parseJSON(design37);
+  design38 = parseJSON(design38);
+  design39 = parseJSON(design39);
   heading1 = parseJSON(heading1);
   heading2 = parseJSON(heading2);
   heading3 = parseJSON(heading3);
   heading4 = parseJSON(heading4);
+  heading5 = parseJSON(heading5);
   faq1 = parseJSON(faq1);
   faq2 = parseJSON(faq2);
+  faq3 = parseJSON(faq3);
   donation = parseJSON(donation);
   overview = parseJSON(overview);
 
@@ -367,6 +394,33 @@ const createMeditationEventSection = catchAsyncErrors(async (req, res) => {
       processImageFieldForClean(design29.featuredImageSection, "featuredImage");
     }
 
+    // Design 30
+    if (designState?.design30 && design30) {
+      processImageFieldForClean(design30.backgroundSection, "backgrondImage");
+    }
+
+    // Design 31
+    if (designState?.design31 && design31) {
+      processImageFieldForClean(design31.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design31.detailSection, "featuredImage");
+    }
+
+    // Design 33
+    if (designState?.design33 && design33) {
+      processImageFieldForClean(design33.featuredImageSection, "leftImage");
+      processImageFieldForClean(design33.featuredImageSection, "midTopImage");
+      processImageFieldForClean(
+        design33.featuredImageSection,
+        "midBottomImage"
+      );
+      processImageFieldForClean(design33.featuredImageSection, "rightImage");
+    }
+
+    // Design 39
+    if (designState?.design39 && design39) {
+      processImageFieldForClean(design39.featuredImageSection, "featuredImage");
+    }
+
     //Heading 1
     if (designState?.heading1 && heading1) {
       processImageFieldForClean(heading1.headerSection, "leftImage");
@@ -383,6 +437,12 @@ const createMeditationEventSection = catchAsyncErrors(async (req, res) => {
     //Heading 4
     if (designState?.heading4 && heading4) {
       processImageFieldForClean(heading4.headerSection, "bottomImage");
+    }
+
+    // Heading 5
+    if (designState?.heading5 && heading5) {
+      processImageFieldForClean(heading5.headerSection, "leftImage");
+      processImageFieldForClean(heading5.headerSection, "rightImage");
     }
   };
 
@@ -410,6 +470,7 @@ const createMeditationEventSection = catchAsyncErrors(async (req, res) => {
     sequence,
     scrollCSSId,
     designState,
+    hero1,
     design1,
     design2,
     design3,
@@ -439,12 +500,24 @@ const createMeditationEventSection = catchAsyncErrors(async (req, res) => {
     design27,
     design28,
     design29,
+    design30,
+    design31,
+    design32,
+    design33,
+    design34,
+    design35,
+    design36,
+    design37,
+    design38,
+    design39,
     heading1,
     heading2,
     heading3,
     heading4,
+    heading5,
     faq1,
     faq2,
+    faq3,
     donation,
     overview,
   });
@@ -774,22 +847,6 @@ const getMeditationEventSection = catchAsyncErrors(async (req, res) => {
     );
   }
 
-  // Heading 1
-  if (designState.heading1 && updatedData.heading1) {
-    await processImageField(updatedData.heading1.headerSection, "leftImage");
-
-    await processImageField(updatedData.heading1.headerSection, "rightImage");
-  }
-
-  // Heading 2
-  if (designState.heading2 && updatedData.heading2) {
-    await processImageField(updatedData.heading2.headerSection, "leftImage");
-
-    await processImageField(updatedData.heading2.headerSection, "rightImage");
-
-    await processImageField(updatedData.heading2.headerSection, "bottomImage");
-  }
-
   // Design 29
   if (designState?.design29 && updatedData?.design29) {
     await processImageField(
@@ -798,9 +855,76 @@ const getMeditationEventSection = catchAsyncErrors(async (req, res) => {
     );
   }
 
+  // Design 30
+  if (designState.design30 && updatedData.design30) {
+    await processImageField(
+      updatedData.design30.backgroundSection,
+      "backgroundImage"
+    );
+  }
+
+  // Design 31
+  if (designState.design31 && updatedData.design31) {
+    await processImageField(
+      updatedData.design31.backgroundSection,
+      "backgroundImage"
+    );
+    await processImageField(
+      updatedData.design31.detailSection,
+      "featuredImage"
+    );
+  }
+
+  // Design 33
+  if (designState.design33 && updatedData.design33) {
+    await processImageField(
+      updatedData.design33.featuredImageSection,
+      "leftImage"
+    );
+    await processImageField(
+      updatedData.design33.featuredImageSection,
+      "midTopImage"
+    );
+    await processImageField(
+      updatedData.design33.featuredImageSection,
+      "midBottomImage"
+    );
+    await processImageField(
+      updatedData.design33.featuredImageSection,
+      "rightImage"
+    );
+  }
+
+  // Design 39
+  if (designState.design39 && updatedData.design39) {
+    await processImageField(
+      updatedData.design39.featuredImageSection,
+      "featuredImage"
+    );
+  }
+
+  // Heading 1
+  if (designState.heading1 && updatedData.heading1) {
+    await processImageField(updatedData.heading1.headerSection, "leftImage");
+    await processImageField(updatedData.heading1.headerSection, "rightImage");
+  }
+
+  // Heading 2
+  if (designState.heading2 && updatedData.heading2) {
+    await processImageField(updatedData.heading2.headerSection, "leftImage");
+    await processImageField(updatedData.heading2.headerSection, "rightImage");
+    await processImageField(updatedData.heading2.headerSection, "bottomImage");
+  }
+
   // Heading 4
   if (designState.heading4 && updatedData.heading4) {
     await processImageField(updatedData.heading4.headerSection, "bottomImage");
+  }
+
+  // Heading 5
+  if (designState.heading5 && updatedData.heading5) {
+    await processImageField(updatedData.heading5.headerSection, "leftImage");
+    await processImageField(updatedData.heading5.headerSection, "rightImage");
   }
 
   res.status(200).json({
@@ -811,41 +935,43 @@ const getMeditationEventSection = catchAsyncErrors(async (req, res) => {
 });
 
 // Get an event section by ID
-const getMeditationEventSectionList = catchAsyncErrors(async (req, res, next) => {
-  const eventId = req.params.eventId;
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 5;
+const getMeditationEventSectionList = catchAsyncErrors(
+  async (req, res, next) => {
+    const eventId = req.params.eventId;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 5;
 
-  const skip = (page - 1) * limit;
+    const skip = (page - 1) * limit;
 
-  let query = {
-    eventId: eventId,
-  };
+    let query = {
+      eventId: eventId,
+    };
 
-  let sectionList = await MeditationEventSectionModel.find(query)
-    .limit(limit)
-    .skip(skip)
-    .sort({ createdAt: -1 });
+    let sectionList = await MeditationEventSectionModel.find(query)
+      .limit(limit)
+      .skip(skip)
+      .sort({ createdAt: -1 });
 
-  let totalCount = await MeditationEventSectionModel.find(
-    query
-  ).countDocuments();
+    let totalCount = await MeditationEventSectionModel.find(
+      query
+    ).countDocuments();
 
-  if (!sectionList) {
-    return next(new ErrorHandler("No FAQ Entries are Found or Fetched", 400));
+    if (!sectionList) {
+      return next(new ErrorHandler("No FAQ Entries are Found or Fetched", 400));
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "All FAQ Entries are Fetched Successfully",
+      sectionList: sectionList,
+      currentPage: page,
+      limit: limit,
+      skip: skip,
+      totalPage: Math.ceil(totalCount / limit),
+      totalSections: totalCount,
+    });
   }
-
-  res.status(200).json({
-    success: true,
-    message: "All FAQ Entries are Fetched Successfully",
-    sectionList: sectionList,
-    currentPage: page,
-    limit: limit,
-    skip: skip,
-    totalPage: Math.ceil(totalCount / limit),
-    totalSections: totalCount,
-  });
-});
+);
 
 // Update Meditation Event Section
 const updateMeditationEventSection = catchAsyncErrors(async (req, res) => {
@@ -856,6 +982,7 @@ const updateMeditationEventSection = catchAsyncErrors(async (req, res) => {
     sequence,
     active,
     scrollCSSId,
+    hero1,
     design1,
     design2,
     design3,
@@ -885,12 +1012,24 @@ const updateMeditationEventSection = catchAsyncErrors(async (req, res) => {
     design27,
     design28,
     design29,
+    design30,
+    design31,
+    design32,
+    design33,
+    design34,
+    design35,
+    design36,
+    design37,
+    design38,
+    design39,
     heading1,
     heading2,
     heading3,
     heading4,
+    heading5,
     faq1,
     faq2,
+    faq3,
     donation,
     overview,
   } = req.body;
@@ -901,6 +1040,7 @@ const updateMeditationEventSection = catchAsyncErrors(async (req, res) => {
   const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
 
   designState = parseJSON(designState);
+  hero1 = parseJSON(hero1);
   design1 = parseJSON(design1);
   design2 = parseJSON(design2);
   design3 = parseJSON(design3);
@@ -930,12 +1070,24 @@ const updateMeditationEventSection = catchAsyncErrors(async (req, res) => {
   design27 = parseJSON(design27);
   design28 = parseJSON(design28);
   design29 = parseJSON(design29);
+  design30 = parseJSON(design30);
+  design31 = parseJSON(design31);
+  design32 = parseJSON(design32);
+  design33 = parseJSON(design33);
+  design34 = parseJSON(design34);
+  design35 = parseJSON(design35);
+  design36 = parseJSON(design36);
+  design37 = parseJSON(design37);
+  design38 = parseJSON(design38);
+  design39 = parseJSON(design39);
   heading1 = parseJSON(heading1);
   heading2 = parseJSON(heading2);
   heading3 = parseJSON(heading3);
   heading4 = parseJSON(heading4);
+  heading5 = parseJSON(heading5);
   faq1 = parseJSON(faq1);
   faq2 = parseJSON(faq2);
+  faq3 = parseJSON(faq3);
   donation = parseJSON(donation);
   overview = parseJSON(overview);
 
@@ -1029,14 +1181,13 @@ const updateMeditationEventSection = catchAsyncErrors(async (req, res) => {
       );
     }
   };
+
   const cleanDesignImages = () => {
     if (designState?.design1 && design1) {
-      if (design1.featuredDataSection && design1.featuredDataSection.type === "image") {
+      if (design1.featuredDataSection.type === "image") {
         processImageFieldForClean(design1.featuredDataSection, "value");
       }
-      if (design1.detailSection) {
-        processImageFieldForClean(design1.detailSection, "buttonLogoImage");
-      }
+      processImageFieldForClean(design1.detailSection, "buttonLogoImage");
     }
 
     if (designState?.design2 && design2) {
@@ -1219,6 +1370,33 @@ const updateMeditationEventSection = catchAsyncErrors(async (req, res) => {
       processImageFieldForClean(design29.featuredImageSection, "featuredImage");
     }
 
+    // Design 30
+    if (designState?.design30 && design30) {
+      processImageFieldForClean(design30.backgroundSection, "backgrondImage");
+    }
+
+    // Design 31
+    if (designState?.design31 && design31) {
+      processImageFieldForClean(design31.backgroundSection, "backgroundImage");
+      processImageFieldForClean(design31.detailSection, "featuredImage");
+    }
+
+    // Design 33
+    if (designState?.design33 && design33) {
+      processImageFieldForClean(design33.featuredImageSection, "leftImage");
+      processImageFieldForClean(design33.featuredImageSection, "midTopImage");
+      processImageFieldForClean(
+        design33.featuredImageSection,
+        "midBottomImage"
+      );
+      processImageFieldForClean(design33.featuredImageSection, "rightImage");
+    }
+
+    // Design 39
+    if (designState?.design39 && design39) {
+      processImageFieldForClean(design39.featuredImageSection, "featuredImage");
+    }
+
     //Heading 1
     if (designState?.heading1 && heading1) {
       processImageFieldForClean(heading1.headerSection, "leftImage");
@@ -1235,6 +1413,12 @@ const updateMeditationEventSection = catchAsyncErrors(async (req, res) => {
     //Heading 4
     if (designState?.heading4 && heading4) {
       processImageFieldForClean(heading4.headerSection, "bottomImage");
+    }
+
+    //Heading 5
+    if (designState?.heading5 && heading5) {
+      processImageFieldForClean(heading5.headerSection, "leftImage");
+      processImageFieldForClean(heading5.headerSection, "rightImage");
     }
   };
 
@@ -1263,6 +1447,7 @@ const updateMeditationEventSection = catchAsyncErrors(async (req, res) => {
     ...(scrollCSSId && { scrollCSSId }),
     active,
     ...(designState && { designState }),
+    ...(hero1 && { hero1 }),
     ...(design1 && { design1 }),
     ...(design2 && { design2 }),
     ...(design3 && { design3 }),
@@ -1292,12 +1477,24 @@ const updateMeditationEventSection = catchAsyncErrors(async (req, res) => {
     ...(design27 && { design27 }),
     ...(design28 && { design28 }),
     ...(design29 && { design29 }),
+    ...(design30 && { design30 }),
+    ...(design31 && { design31 }),
+    ...(design32 && { design32 }),
+    ...(design33 && { design33 }),
+    ...(design34 && { design34 }),
+    ...(design35 && { design35 }),
+    ...(design36 && { design36 }),
+    ...(design37 && { design37 }),
+    ...(design38 && { design38 }),
+    ...(design39 && { design39 }),
     ...(heading1 && { heading1 }),
     ...(heading2 && { heading2 }),
     ...(heading3 && { heading3 }),
     ...(heading4 && { heading4 }),
+    ...(heading5 && { heading5 }),
     ...(faq1 && { faq1 }),
     ...(faq2 && { faq2 }),
+    ...(faq3 && { faq3 }),
     ...(donation && { donation }),
     ...(overview && { overview }),
   };
@@ -1379,7 +1576,9 @@ const getMeditationEventSectionForUser = catchAsyncErrors(
       rawSections.map(async (section) => {
         let selectedDesign = {};
 
-        if (section.designState?.design1) {
+        if (section.designState?.hero1) {
+          selectedDesign = { hero1: filterLanguageFields(section.hero1) };
+        } else if (section.designState?.design1) {
           selectedDesign = { design1: filterLanguageFields(section.design1) };
         } else if (section.designState?.design2) {
           selectedDesign = { design2: filterLanguageFields(section.design2) };
@@ -1437,6 +1636,26 @@ const getMeditationEventSectionForUser = catchAsyncErrors(
           selectedDesign = { design28: filterLanguageFields(section.design28) };
         } else if (section.designState?.design29) {
           selectedDesign = { design29: filterLanguageFields(section.design29) };
+        } else if (section.designState?.design30) {
+          selectedDesign = { design30: filterLanguageFields(section.design30) };
+        } else if (section.designState?.design31) {
+          selectedDesign = { design31: filterLanguageFields(section.design31) };
+        } else if (section.designState?.design32) {
+          selectedDesign = { design32: filterLanguageFields(section.design32) };
+        } else if (section.designState?.design33) {
+          selectedDesign = { design33: filterLanguageFields(section.design33) };
+        } else if (section.designState?.design34) {
+          selectedDesign = { design34: filterLanguageFields(section.design34) };
+        } else if (section.designState?.design35) {
+          selectedDesign = { design35: filterLanguageFields(section.design35) };
+        } else if (section.designState?.design36) {
+          selectedDesign = { design36: filterLanguageFields(section.design36) };
+        } else if (section.designState?.design37) {
+          selectedDesign = { design37: filterLanguageFields(section.design37) };
+        } else if (section.designState?.design38) {
+          selectedDesign = { design38: filterLanguageFields(section.design38) };
+        } else if (section.designState?.design39) {
+          selectedDesign = { design39: filterLanguageFields(section.design39) };
         } else if (section.designState?.heading1) {
           selectedDesign = { heading1: filterLanguageFields(section.heading1) };
         } else if (section.designState?.heading2) {
@@ -1445,10 +1664,14 @@ const getMeditationEventSectionForUser = catchAsyncErrors(
           selectedDesign = { heading3: filterLanguageFields(section.heading3) };
         } else if (section.designState?.heading4) {
           selectedDesign = { heading4: filterLanguageFields(section.heading4) };
+        } else if (section.designState?.heading5) {
+          selectedDesign = { heading5: filterLanguageFields(section.heading5) };
         } else if (section.designState?.faq1) {
           selectedDesign = { faq1: filterLanguageFields(section.faq1) };
         } else if (section.designState?.faq2) {
           selectedDesign = { faq2: filterLanguageFields(section.faq2) };
+        } else if (section.designState?.faq3) {
+          selectedDesign = { faq3: filterLanguageFields(section.faq3) };
         } else if (section.designState?.donation) {
           selectedDesign = { donation: filterLanguageFields(section.donation) };
         } else if (section.designState?.overview) {
