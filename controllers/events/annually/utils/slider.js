@@ -1,83 +1,48 @@
 const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
 const { AnnuallyEvent } = require("@models/events/annually/list");
-const { HomeEventModel } = require("@models/events/annually/utils/homeSlider");
+const { AnnuallySliderModel } = require("@models/events/annually/utils/slider");
 const ErrorHandler = require("@utils/errorHandler");
 const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 //Controller to Create the Slider Event List
 const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
-  let {
-    name,
-    sequence,
-    active,
-    title,
-    description,
-    date,
-    location,
-    time,
-    eventId,
-  } = req.body;
+  let { name, sequence, eventId, active, title } = req.body;
 
-  let sliderImageURL;
-
+  let deskSliderURL;
+  let mobSliderURL;
+  let appSliderURL;
   if (req.files) {
-    const { sliderImage } = req.files;
-    if (sliderImage) {
-      sliderImageURL = sliderImage[0]?.key;
+    const { deskSliderImage, mobSliderImage, appSliderImage } = req.files;
+
+    if (deskSliderImage) {
+      deskSliderURL = deskSliderImage[0]?.key;
+    }
+    if (mobSliderImage) {
+      mobSliderURL = mobSliderImage[0]?.key;
+    }
+    if (appSliderImage) {
+      appSliderURL = appSliderImage[0]?.key;
     }
   }
 
-  // Only parse if data is string
-  if (typeof location === "string") {
-    try {
-      location = JSON.parse(location);
-    } catch (err) {
-      return next(new ErrorHandler("Invalid JSON in location"));
-    }
-  }
-
-  if (typeof description === "string") {
-    try {
-      description = JSON.parse(description);
-    } catch (err) {
-      return next(new ErrorHandler("Invalid JSON in description"));
-    }
-  }
-
-  if (typeof title === "string") {
-    try {
-      title = JSON.parse(title);
-    } catch (err) {
-      return next(new ErrorHandler("Invalid JSON in title"));
-    }
-  }
-
-  if (typeof date === "string") {
-    try {
-      date = JSON.parse(date);
-    } catch (err) {
-      return next(new ErrorHandler("Invalid JSON in date"));
-    }
-  }
-
-  const existingSliderEvent = await HomeEventModel.findOne({ name });
+  const existingSliderEvent = await AnnuallySliderModel.findOne({
+    name: name,
+  });
   if (existingSliderEvent) {
     return next(
-      new ErrorHandler("Slider Event already exists with provided name")
+      new ErrorHandler("Slider Event is Already Exists with Provided Name")
     );
   }
 
-  const sliderEvent = await HomeEventModel.create({
-    name,
-    sliderImage: sliderImageURL,
-    sequence,
-    eventId,
-    active,
-    title,
-    description,
-    date,
-    location,
-    time,
+  const sliderEvent = await AnnuallySliderModel.create({
+    name: name,
+    deskSliderImage: deskSliderURL,
+    mobSliderImage: mobSliderURL,
+    appSliderImage: appSliderURL,
+    sequence: sequence,
+    eventId: eventId,
+    active: active,
+    title: title && JSON.parse(title),
   });
 
   res.status(200).json({
@@ -90,9 +55,9 @@ const createSliderEvent = catchAsyncErrors(async (req, res, next) => {
 // Controller To Get Slider Event List
 const getSliderEventList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
+  const eventId = req.params.eventId;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
-  const eventId = req.params.eventId;
 
   const skip = (page - 1) * limit;
 
@@ -110,16 +75,16 @@ const getSliderEventList = catchAsyncErrors(async (req, res, next) => {
 
   let sliderEventList;
   if (req.query.exportData === "true") {
-    sliderEventList = await HomeEventModel.find(query).sort({
+    sliderEventList = await AnnuallySliderModel.find(query).sort({
       createdAt: -1,
     });
   } else {
-    sliderEventList = await HomeEventModel.find(query)
+    sliderEventList = await AnnuallySliderModel.find(query)
       .limit(limit)
       .skip(skip)
       .sort({ createdAt: -1 });
   }
-  const totalCount = await HomeEventModel.find(query).countDocuments();
+  const totalCount = await AnnuallySliderModel.find(query).countDocuments();
 
   if (!sliderEventList) {
     return next(
@@ -128,8 +93,16 @@ const getSliderEventList = catchAsyncErrors(async (req, res, next) => {
   }
 
   for (let SliderData of sliderEventList) {
-    if (SliderData?.sliderImage) {
-      SliderData.sliderImage = await getFullS3Url(SliderData.sliderImage);
+    if (SliderData?.deskSliderImage) {
+      SliderData.deskSliderImage = await getFullS3Url(
+        SliderData.deskSliderImage
+      );
+    }
+    if (SliderData?.mobSliderImage) {
+      SliderData.mobSliderImage = await getFullS3Url(SliderData.mobSliderImage);
+    }
+    if (SliderData?.appSliderImage) {
+      SliderData.appSliderImage = await getFullS3Url(SliderData.appSliderImage);
     }
   }
 
@@ -150,15 +123,27 @@ const getSingleSliderEvent = catchAsyncErrors(async (req, res, next) => {
   const url = req.protocol + "://" + req.get("host");
   const sliderId = req.params.sliderId;
 
-  let existingSliderEvent = await HomeEventModel.findById(sliderId).lean();
+  let existingSliderEvent = await AnnuallySliderModel.findById(sliderId).lean();
 
   if (!existingSliderEvent) {
     return next(new ErrorHandler("Slider Event Doesn't Exist or Found", 404));
   }
 
-  if (existingSliderEvent?.sliderImage) {
-    existingSliderEvent.sliderImage = await getFullS3Url(
-      existingSliderEvent.sliderImage
+  if (existingSliderEvent?.deskSliderImage) {
+    existingSliderEvent.deskSliderImage = await getFullS3Url(
+      existingSliderEvent.deskSliderImage
+    );
+  }
+
+  if (existingSliderEvent?.mobSliderImage) {
+    existingSliderEvent.mobSliderImage = await getFullS3Url(
+      existingSliderEvent.mobSliderImage
+    );
+  }
+
+  if (existingSliderEvent?.appSliderImage) {
+    existingSliderEvent.appSliderImage = await getFullS3Url(
+      existingSliderEvent.appSliderImage
     );
   }
 
@@ -172,56 +157,35 @@ const getSingleSliderEvent = catchAsyncErrors(async (req, res, next) => {
 //Controller To Update Slider Event
 const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
   const sliderId = req.params.sliderId;
-  let {
-    name,
-    sequence,
-    eventId,
-    active,
-    title,
-    description,
-    date,
-    location,
-    time,
-  } = req.body;
+  let { name, sequence, eventId, active, title } = req.body;
 
-  const existingSliderEvent = await HomeEventModel.findById(sliderId);
+  const existingSliderEvent = await AnnuallySliderModel.findById(sliderId);
   if (!existingSliderEvent) {
     return next(new ErrorHandler("Existing Slider Event is Not Found", 400));
   }
 
+  if (req.files) {
+    const { deskSliderImage, mobSliderImage, appSliderImage } = req.files;
+
+    if (deskSliderImage) {
+      existingSliderEvent.deskSliderImage = deskSliderImage[0]?.key;
+    }
+    if (mobSliderImage) {
+      existingSliderEvent.mobSliderImage = mobSliderImage[0]?.key;
+    }
+    if (appSliderImage) {
+      existingSliderEvent.appSliderImage = appSliderImage[0]?.key;
+    }
+  }
+
+  // Update Slider Event Details
   if (name) existingSliderEvent.name = name;
   if (sequence) existingSliderEvent.sequence = sequence;
   if (eventId) existingSliderEvent.eventId = eventId;
   if (active !== null && active !== undefined)
     existingSliderEvent.active = active;
 
-  if (req.files) {
-    const { sliderImage } = req.files;
-    if (sliderImage) {
-      existingSliderEvent.sliderImage = sliderImage[0]?.key;
-    }
-  }
-
-  // Safely parse or assign values
-  if (title) {
-    existingSliderEvent.title =
-      typeof title === "string" ? JSON.parse(title) : title;
-  }
-  if (description) {
-    existingSliderEvent.description =
-      typeof description === "string" ? JSON.parse(description) : description;
-  }
-  if (location) {
-    existingSliderEvent.location =
-      typeof location === "string" ? JSON.parse(location) : location;
-  }
-  if (date) {
-    existingSliderEvent.date =
-      typeof date === "string" ? JSON.parse(date) : date;
-  }
-  if (time) {
-    existingSliderEvent.time = time;
-  }
+  if (title) existingSliderEvent.title = JSON.parse(title);
 
   await existingSliderEvent.save();
 
@@ -232,25 +196,29 @@ const updateSliderEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+
+
 const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
-  const selectedLanguage = req.query.selectedLanguage || "en";
 
-  const existingAnnuallyEvent = await AnnuallyEvent.findOne({ slug: slug });
+  const existingMonthlyEvent = await AnnuallyEvent.findOne({ slug: slug });
 
-  if (!existingAnnuallyEvent) {
+  if (!existingMonthlyEvent) {
     return next(
-      new ErrorHandler("No Special Event is Found with the Provided slug"),
+      new ErrorHandler("No Monthly Event is Found with the Provided slug"),
       404
     );
   }
 
+  const selectedLanguage = req.query.selectedLanguage || "en";
+  // const evendId = "67ecc794d5397fca82dad310"
+
   const query = {
-    eventId: existingAnnuallyEvent._id,
+    eventId: existingMonthlyEvent?._id,
     active: true,
   };
 
-  const sliders = await HomeEventModel.find(query).lean();
+  const sliders = await AnnuallySliderModel.find(query).lean();
 
   if (!sliders) {
     return next(new ErrorHandler("NO Slider is Found or Fetched", 404));
@@ -260,14 +228,16 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
     sliders?.map(async (slider) => {
       const formattedData = {
         ...slider,
-        sliderImage: slider?.sliderImage
-          ? await getFullS3Url(slider?.sliderImage)
+        deskSliderImage: slider?.deskSliderImage
+          ? await getFullS3Url(slider?.deskSliderImage)
+          : undefined,
+        mobSliderImage: slider?.mobSliderImage
+          ? await getFullS3Url(slider?.mobSliderImage)
+          : undefined,
+        appSliderImage: slider?.appSliderImage
+          ? await getFullS3Url(slider?.appSliderImage)
           : undefined,
         title: slider?.title[selectedLanguage] || "",
-        description: slider?.description[selectedLanguage] || "",
-        date: slider?.date[selectedLanguage] || "",
-        address: slider?.location?.Address[selectedLanguage] || "",
-        city: slider?.location?.city[selectedLanguage] || "",
       };
       return formattedData;
     })
@@ -276,7 +246,7 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   res.status(200).json({
     success: true,
     message: "Sliders fetched for User Succesfully",
-    data: formattedSlider,
+    Sliders: formattedSlider,
   });
 });
 

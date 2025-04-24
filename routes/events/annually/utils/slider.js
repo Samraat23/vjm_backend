@@ -1,15 +1,21 @@
 const express = require("express");
-
-const uploadAWS = require("@middlewares/s3Config");
-const { createSliderEvent, getSliderEventList,
+const {
+  createSliderEvent,
   getSingleSliderEvent,
   updateSliderEvent,
-  getUserSliderEvent } = require("@controllers/events/annually/utils/homeSlider");
+  getSliderEventList,
+  getUserSliderEvent,
+} = require("@controllers/events/annually/utils/slider");
+const uploadAWS = require("@middlewares/s3Config");
 // const uploadAWS = require("@middlewares/s3Config");
 
 const router = express.Router();
 
-const uploadFields = uploadAWS.fields([{ name: "sliderImage", maxCount: 5 }]);
+const uploadFields = uploadAWS.fields([
+  { name: "deskSliderImage", maxCount: 5 },
+  { name: "mobSliderImage", maxCount: 5 },
+  { name: "appSliderImage", maxCount: 5 },
+]);
 
 // Slider Event List routes
 router.route("/create").post(uploadFields, createSliderEvent);

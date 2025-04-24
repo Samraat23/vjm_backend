@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const { languageSchema } = require("@utils/schema");
 
-const competitionSchema = new mongoose.Schema(
+const annuallyCompetitionSchema = new mongoose.Schema(
   {
     name: {
       type: String,
@@ -38,7 +38,7 @@ const competitionSchema = new mongoose.Schema(
     },
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "SpecialEvent",
+      ref: "AnnuallyEvent",
     },
   },
   {
@@ -46,12 +46,12 @@ const competitionSchema = new mongoose.Schema(
   }
 );
 
-const SpecialCompetitionModel =
-  mongoose.models.SpecialCompetitionModel ||
+const AnnuallyCompetitionModel =
+  mongoose.models.AnnuallyCompetitionModel ||
   mongoose.model(
-    "SpecialCompetitionModel",
-    competitionSchema,
-    "special_competition_event_list"
+    "AnnuallyCompetitionModel",
+    annuallyCompetitionSchema,
+    "annually_competition_event_list"
   );
 
-module.exports = { SpecialCompetitionModel };
+module.exports = { AnnuallyCompetitionModel };
