@@ -9,7 +9,7 @@ const cleanLocalPath = (filePath) => {
 
 // Function to clean S3 file URLs
 const cleanS3Path = (fileURL) => {
-    if (!fileURL || fileURL.trim() === "") return "";
+    if ( typeof fileURL !== "string" || fileURL.trim() === "") return "";
 
     const bucketName = process.env.S3_BUCKET_NAME;
     const region = process.env.AWS_REGION;
