@@ -232,6 +232,7 @@ const getMonthlySubEventListBasedOnEventId = catchAsyncErrors(
           location: event.content.location[selectedLanguage],
           date: event.content.date[selectedLanguage],
           time: event.content.time[selectedLanguage],
+          video: event.content.video[selectedLanguage],
         },
       };
 
@@ -288,6 +289,11 @@ const getSingleSubEventCompleteDataForUser = catchAsyncErrors(
           existingMonthlySubEvent?.content?.about &&
           existingMonthlySubEvent.content.about[selectedLanguage]
             ? existingMonthlySubEvent.content.about[selectedLanguage]
+            : "",
+        video:
+          existingMonthlySubEvent?.content?.video &&
+          existingMonthlySubEvent.content.video[selectedLanguage]
+            ? existingMonthlySubEvent.content.video[selectedLanguage]
             : "",
       },
     };

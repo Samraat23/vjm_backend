@@ -192,9 +192,32 @@ const updateSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+
+const deleteSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
+  const sliderId = req.params.id;
+
+  console.log("sliderID", sliderId)
+  // Check if the sliderId is a valid ObjectId
+
+  const existingSliderSubEvent = await SliderSubEventModel.findById(sliderId);
+
+
+  if (!existingSliderSubEvent) {
+    return next(new ErrorHandler("No Sub Event Slider found", 404));
+  }
+
+  await existingSliderSubEvent.deleteOne();
+
+  res.status(200).json({
+    success: true,
+    massage: "Slider Deleted Succefully",
+  });
+});
+
 module.exports = {
   createSliderSubEvent,
   getSliderSubEventList,
   getSingleSliderSubEvent,
   updateSliderSubEvent,
+  deleteSliderSubEvent
 };
