@@ -129,6 +129,9 @@ const headerMeditationEventRoutes = require("@routes/events/meditation/utils/hea
 const overviewMeditationRoutes = require("@routes/events/meditation/utils/overview");
 const giftMeditationRoutes = require("@routes/events/meditation/utils/giftSlider");
 const meditationMainPage = require("./routes/configPages/events/meditationMainPage");
+const meditationSliderRoutes = require("@routes/events/meditation/utils/slider");
+const meditationCompetitionRoutes = require("@routes/events/meditation/utils/competiton");
+const meditationCulturalRoutes = require("@routes/events/meditation/utils/cultural");
 
 // Event Annually Routes
 const overviewAnnualRoutes = require("@routes/events/annually/utils/overview");
@@ -302,6 +305,9 @@ app.use("/api/V1/meditation-events", headerMeditationEventRoutes);
 app.use("/api/V1/overview-meditation", overviewMeditationRoutes);
 app.use("/api/V1/gift-slider-meditation", giftMeditationRoutes);
 app.use("/api/V1/meditation-main-page", meditationMainPage);
+app.use("/api/V1/meditation-slider", meditationSliderRoutes);
+app.use("/api/V1/meditation-competition", meditationCompetitionRoutes);
+app.use("/api/V1/meditation-cultural", meditationCulturalRoutes);
 
 // Event Annually Routes
 app.use("/api/V1/faq-annually", faqAnnuallyRoutes);
