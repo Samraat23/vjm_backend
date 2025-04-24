@@ -48,6 +48,15 @@ const featuredStoriesSchema = new mongoose.Schema(
     readMore: {
       type: Boolean,
     },
+    media: {
+      type: Boolean,
+    },
+    interview: {
+      type: Boolean,
+    },
+    collabrativeProgram: {
+      type: Boolean,
+    },
     thumbnailImage: {
       type: String,
     },
