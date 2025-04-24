@@ -19,16 +19,16 @@ const createHeaderEvent = catchAsyncErrors(async (req, res, next) => {
     active,
   } = req.body;
 
-  const existingButton = await headerEventModel.findOne({
-    eventId: eventId,
-  });
+  // const existingButton = await headerEventModel.findOne({
+  //   title: title,
+  // });
 
-  if (existingButton) {
-    return res.status(400).json({
-      success: false,
-      message: "A button header already exists for this event.",
-    });
-  }
+  // if (existingButton) {
+  //   return res.status(400).json({
+  //     success: false,
+  //     message: "A button header already exists for this event.",
+  //   });
+  // }
 
   const newHeaderEvent = await headerEventModel.create({
     title: title && JSON.parse(title),

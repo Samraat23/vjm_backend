@@ -199,7 +199,7 @@ const getCheckAllSlugForHeader = catchAsyncErrors(async (req, res, next) => {
   // Handle annuallyHeader
   if (annuallyHeader?.length > 0) {
     const annuallyPromises = annuallyHeader.map(async (item) => {
-      const headerEvents = await headerEventModel.find({ eventId: item.eventId });
+      const headerEvents = await headerEventModel.find({ eventId: item.eventId }).populate("parentId");
   
       if (!headerEvents || headerEvents.length === 0) {
         return next(new ErrorHandler("No Header Event Found", 400));
