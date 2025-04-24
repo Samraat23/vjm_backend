@@ -124,7 +124,7 @@ const updateFAQSubEvent = catchAsyncErrors(async (req, res, next) => {
 //Controller For User of FAQ Events
 const getUserFAQSubEvent = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
-
+console.log("QDKDJHBADB", slug)
   const existingMonthlyEvent = await MonthlyEvent.findOne({ slug: slug });
 
   if (!existingMonthlyEvent) {
@@ -135,6 +135,7 @@ const getUserFAQSubEvent = catchAsyncErrors(async (req, res, next) => {
   }
 
   const selectedLanguage = req.query.selectedLanguage || "en";
+  console.log("existingMonthlyEvent?._id", existingMonthlyEvent?._id);
   // const evendId = "67ecc794d5397fca82dad310"
 
   const query = {
