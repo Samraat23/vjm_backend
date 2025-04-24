@@ -217,10 +217,6 @@ const getCheckAllSlugForHeader = catchAsyncErrors(async (req, res, next) => {
         header: formattedHeaderEvents,
       };
     });
-
-
-    console.log("annuallyHeader", annuallyPromises);
-  
     const annuallyResults = await Promise.all(annuallyPromises);
     returndata.push(...annuallyResults);
   }
