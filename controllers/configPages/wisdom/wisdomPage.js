@@ -15,6 +15,8 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
       app,
     } = req.body;
 
+    console.log("req bosy data is coming" ,req.body )
+
     if (web) {
       web = JSON.parse(web);
     }
@@ -58,20 +60,18 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
               description: web?.mob?.description,
             },
             bannerStatus: web?.bannerStatus,
-          },
-
-         
+          }, 
           app: {
             mainTopSection: {
-              thumbnailImage: app?.mainTopSection?.thumbnailImage?.path
-                ? cleanS3Path(app.mainTopSection.thumbnailImage.path)
+              thumbnailImage: app?.mainTopSection?.thumbnailImage?.preview
+                ? cleanS3Path(app?.mainTopSection?.thumbnailImage?.preview)
                 : null,
               videoLink: app?.mainTopSection?.videoLink,
               title: app?.mainTopSection?.title,
             },
             wantToExploreSection: app?.wantToExploreSection?.map((item) => ({
               thumbnailImage: item?.thumbnailImage
-                ? cleanS3Path(item.thumbnailImage)
+                ? cleanS3Path(item?.thumbnailImage?.preview)
                 : null,
               sequence: item?.sequence,
               contentType: item?.contentType,
@@ -79,14 +79,14 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
               category: item?.category,
             })),
             bookSection: {
-              thumbnailImage: app?.bookSection?.thumbnailImage
-                ? cleanS3Path(app.bookSection.thumbnailImage)
+              thumbnailImage: app?.bookSection?.thumbnailImage?.preview
+                ? cleanS3Path(app?.bookSection?.thumbnailImage?.preview)
                 : null,
               title: app?.bookSection?.title,
             },
             quoteSection: {
-              thumbnailImage: app?.quoteSection?.thumbnailImage
-                ? cleanS3Path(app.quoteSection.thumbnailImage)
+              thumbnailImage: app?.quoteSection?.thumbnailImage?.preview
+                ? cleanS3Path(app?.quoteSection?.thumbnailImage?.preview)
                 : null,
               title: app?.quoteSection?.title,
             },
