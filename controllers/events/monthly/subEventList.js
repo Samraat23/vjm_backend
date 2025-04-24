@@ -232,7 +232,7 @@ const getMonthlySubEventListBasedOnEventId = catchAsyncErrors(
           location: event.content.location[selectedLanguage],
           date: event.content.date[selectedLanguage],
           time: event.content.time[selectedLanguage],
-          video: event.content.video[selectedLanguage],
+          video: event.content.video?.[selectedLanguage],
         },
       };
 

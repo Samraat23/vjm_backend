@@ -5,7 +5,7 @@ const { MonthlyEvent } = require("@models/events/monthly/list");
 
 // Controller to Create the FAQ
 const createFAQSubEvent = catchAsyncErrors(async (req, res, next) => {
-  let { name, sequence, content, eventId, subEventId, active } = req.body;
+  let { name, sequence, content, eventId, subEventId } = req.body;
 
   const existingFAQEvent = await FAQSubEventModel.findOne({
     name: name,
@@ -20,7 +20,6 @@ const createFAQSubEvent = catchAsyncErrors(async (req, res, next) => {
     content: content && JSON.parse(content),
     subEventId: subEventId,
     eventId: eventId,
-    active: active,
   });
 
   res.status(200).json({
