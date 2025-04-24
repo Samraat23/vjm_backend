@@ -420,16 +420,22 @@ const getAllFeaturedStoriesListForUser = catchAsyncErrors(
   }
 );
 
+
 const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(
   async (req, res, next) => {
     const url = process.env.SERVER_URL;
     const StorySlug = req.params.storyId;
     const selectedLanguage = req.query.selectedLanguage || "en";
     const type = req.query.type || "web";
+    const nextSlug = req.query.nextSlug;
+    const prevSlug = req.query.prevSlug;
     let formatedVJMLinks = [];
 
+    // If nextSlug or prevSlug is provided, use that instead of storyId
+    const targetSlug = nextSlug || prevSlug || StorySlug;
+
     const existingFeaturedStories = await FeaturedStoriesModel.findOne({
-      slug: StorySlug,
+      slug: targetSlug,
     });
 
     let formattedData = null;
@@ -438,6 +444,51 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(
       return next(
         new ErrorHandler("News featured stories Doesn't Existing or Found", 404)
       );
+    }
+
+    // Find previous and next stories based on creation date
+    const previousStory = await FeaturedStoriesModel.findOne({
+      active: true,
+      [`${type}.active`]: true,
+      createdAt: { $lt: existingFeaturedStories.createdAt }
+    })
+    .sort({ createdAt: -1 }) // Sort in descending order to get the most recent previous story
+    .select('slug thumbnailImage createdAt web app');
+
+    const nextStory = await FeaturedStoriesModel.findOne({
+      active: true,
+      [`${type}.active`]: true,
+      createdAt: { $gt: existingFeaturedStories.createdAt }
+    })
+    .sort({ createdAt: 1 }) // Sort in ascending order to get the oldest next story
+    .select('slug thumbnailImage createdAt web app');
+
+    // Format previous and next story data
+    let prevStoryData = null;
+    let nextStoryData = null;
+
+    if (previousStory) {
+      prevStoryData = {
+        slug: previousStory.slug,
+        thumbnailImage: previousStory.thumbnailImage 
+          ? await getFullS3Url(previousStory.thumbnailImage) 
+          : "",
+        title: type === "web" 
+          ? previousStory.web?.title?.[selectedLanguage] || ""
+          : previousStory.app?.title?.[selectedLanguage] || ""
+      };
+    }
+
+    if (nextStory) {
+      nextStoryData = {
+        slug: nextStory.slug,
+        thumbnailImage: nextStory.thumbnailImage 
+          ? await getFullS3Url(nextStory.thumbnailImage) 
+          : "",
+        title: type === "web" 
+          ? nextStory.web?.title?.[selectedLanguage] || ""
+          : nextStory.app?.title?.[selectedLanguage] || ""
+      };
     }
 
     if (
@@ -554,6 +605,8 @@ const getSingleFeaturedStoriesForUserBasedOnSlug = catchAsyncErrors(
       message: "News featured stories is Fetched Successfully",
       featuredStoriesData: formattedData || {},
       vjmLinks: formatedVJMLinks || [],
+      previousStory: prevStoryData,
+      nextStory: nextStoryData
     });
   }
 );
@@ -714,6 +767,11 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(
     });
   }
 );
+
+// Next and prev api
+const splitFeaturedStories = catchAsyncErrors(async(req, res,next)=> {
+  
+})
 
 module.exports = {
   createFeaturedStoriesList,

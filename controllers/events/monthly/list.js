@@ -8,14 +8,10 @@ const createMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
     title,
     slug,
     name,
-    shortDescription,
     sequence,
-    startDateTime,
-    endDateTime,
     metaTitle,
     metaDescription,
     metaKeywords,
-    eventLocation,
   } = req.body;
 
   const existingMonthlyEvent = await MonthlyEvent.findOne({
@@ -34,14 +30,10 @@ const createMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
     title: title && JSON.parse(title),
     slug: slug,
     name: name,
-    shortDescription: shortDescription,
     metaTitle: metaTitle,
     metaDescription: metaDescription,
     metaKeywords: metaKeywords,
-    startDateTime: startDateTime,
-    endDateTime: endDateTime,
     sequence: sequence,
-    eventLocation: eventLocation && JSON.parse(eventLocation),
   });
 
   res.status(200).json({
@@ -126,14 +118,10 @@ const updateMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
     title,
     slug,
     name,
-    shortDescription,
     sequence,
-    startDateTime,
-    endDateTime,
     metaTitle,
     metaDescription,
     metaKeywords,
-    eventLocation,
     active,
   } = req.body;
 
@@ -146,8 +134,6 @@ const updateMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
   // Update Pooja List Details
   if (name) existingMonthlyEvent.name = name;
   if (title) existingMonthlyEvent.title = JSON.parse(title);
-  if (shortDescription)
-    existingMonthlyEvent.shortDescription = shortDescription;
   if (active !== null && active !== undefined)
     existingMonthlyEvent.active = active;
   if (slug) existingMonthlyEvent.slug = slug;
@@ -155,10 +141,6 @@ const updateMonthlyEvent = catchAsyncErrors(async (req, res, next) => {
   if (metaDescription) existingMonthlyEvent.metaDescription = metaDescription;
   if (metaKeywords) existingMonthlyEvent.metaKeywords = metaKeywords;
   if (sequence) existingMonthlyEvent.sequence = sequence;
-  if (eventLocation)
-    existingMonthlyEvent.eventLocation = JSON.parse(eventLocation);
-  if (startDateTime) existingMonthlyEvent.startDateTime = startDateTime;
-  if (endDateTime) existingMonthlyEvent.endDateTime = endDateTime;
 
   await existingMonthlyEvent.save();
 
@@ -186,7 +168,6 @@ const getMonthlyEventListForUser = catchAsyncErrors(async (req, res, next) => {
     return {
       ...event._doc,
       title: event.title[language],
-      eventLocation: event.eventLocation[language],
     };
   });
 

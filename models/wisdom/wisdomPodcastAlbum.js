@@ -52,11 +52,11 @@ const wisdomPodcastAlbumList = new mongoose.Schema(
     metaKeywords: {
       type: String,
     },
-    customCode:{
-      type:String
+    customCode: {
+      type: String,
     },
-    seoImage:{
-      type:String
+    seoImage: {
+      type: String,
     },
     sequence: {
       type: Number,
@@ -140,8 +140,17 @@ const wisdomPodcastAlbumList = new mongoose.Schema(
   }
 );
 
+// Creating Indexes for Performance Optimization
+wisdomPodcastAlbumList.index({ title: 1 });
+wisdomPodcastAlbumList.index({ slug: 1 }, { unique: true });
+wisdomPodcastAlbumList.index({ active: 1 });
+
 const WisdomPodcastAlbumList =
   mongoose.models.WisdomPodcastAlbumList ||
-  mongoose.model("WisdomPodcastAlbumList", wisdomPodcastAlbumList, "wisdom_podcast_album_lists");
+  mongoose.model(
+    "WisdomPodcastAlbumList",
+    wisdomPodcastAlbumList,
+    "wisdom_podcast_album_lists"
+  );
 
 module.exports = WisdomPodcastAlbumList;

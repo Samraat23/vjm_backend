@@ -9,7 +9,10 @@ const uploadAWS = require("@middlewares/s3Config");
 
 const router = express.Router();
 
-const uploadFields = uploadAWS.fields([{ name: "sliderImage", maxCount: 5 }]);
+const uploadFields = uploadAWS.fields([{ name: "sliderImage", maxCount: 5 },
+  { name: "appImage", maxCount: 5 },
+  { name: "webMobImage", maxCount: 5 }
+]);
 
 // Slider Sub Event List routes
 router.route("/create").post(uploadFields, createSliderSubEvent);

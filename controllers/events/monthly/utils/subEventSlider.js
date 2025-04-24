@@ -10,14 +10,24 @@ const createSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
   let { name, sequence, eventId, subEventId } = req.body;
 
   let sliderImageURL;
+  let appImageURL;
+  let webMobImageURL;
 
   if (req.files) {
-    const { sliderImage } = req.files;
+    const { sliderImage, appImage, webMobImage } = req.files;
 
     if (sliderImage) {
       sliderImageURL = sliderImage[0]?.key;
     }
+    if (appImage) {
+      appImageURL = appImage[0]?.key;
+    }
+    if (webMobImage) {
+      webMobImageURL = webMobImage[0]?.key;
+    }
   }
+
+  console.log("sliderImage, appImage, webMobImage", sliderImageURL, appImageURL, webMobImageURL)
 
   const existingSliderSubEvent = await SliderSubEventModel.findOne({
     name: name,
@@ -31,6 +41,8 @@ const createSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
   const sliderSubEvent = await SliderSubEventModel.create({
     name: name,
     sliderImage: sliderImageURL,
+    appImage: appImageURL,
+    webMobImage: webMobImageURL,
     sequence: sequence,
     eventId: eventId,
     subEventId: subEventId,
@@ -73,6 +85,18 @@ const getSliderSubEventList = catchAsyncErrors(async (req, res, next) => {
     }
   }
 
+  for (let SliderData of sliderSubEventList) {
+    if (SliderData?.appImage) {
+      SliderData.appImage = await getFullS3Url(SliderData.appImage);
+    }
+  }
+
+  for (let SliderData of sliderSubEventList) {
+    if (SliderData?.webMobImage) {
+      SliderData.webMobImage = await getFullS3Url(SliderData.webMobImage);
+    }
+  }
+
   res.status(200).json({
     success: true,
     message: "All Slider Sub Event List is Fetched Successfully",
@@ -103,6 +127,18 @@ const getSingleSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
     );
   }
 
+  if (existingSliderSubEvent?.appImage) {
+    existingSliderSubEvent.appImage = await getFullS3Url(
+      existingSliderSubEvent.appImage
+    );
+  }
+
+  if (existingSliderSubEvent?.webMobImage) {
+    existingSliderSubEvent.webMobImage = await getFullS3Url(
+      existingSliderSubEvent.webMobImage
+    );
+  }
+
   res.status(200).json({
     success: true,
     message: "Slider Sub Event is Fetched Successfully",
@@ -120,6 +156,25 @@ const updateSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Existing Slider Event is Not Found", 400));
   }
 
+  // Handle file upload if exists
+  let sliderImageURL = existingSliderSubEvent.sliderImage;
+  let appImageURL = existingSliderSubEvent.appImage;
+  let webMobImageURL = existingSliderSubEvent.webMobImage;
+  
+  if (req.files) {
+    const { sliderImage, appImage, webMobImage } = req.files;
+    
+    if (sliderImage) {
+      existingSliderSubEvent.sliderImage = sliderImage[0]?.key;
+    }
+    if (appImage) {
+      existingSliderSubEvent.appImage = appImage[0]?.key;
+    }
+    if (webMobImage) {
+      existingSliderSubEvent.webMobImage = webMobImage[0]?.key;
+    }
+  }
+
   // Update Slider Event Details
   if (name) existingSliderSubEvent.name = name;
   if (sequence) existingSliderSubEvent.sequence = sequence;
@@ -127,13 +182,6 @@ const updateSliderSubEvent = catchAsyncErrors(async (req, res, next) => {
   if (eventId) existingSliderSubEvent.eventId = eventId;
   if (active !== null && active !== undefined)
     existingSliderSubEvent.active = active;
-
-  if (req.files) {
-    const { sliderImage } = req.files;
-    if (sliderImage) {
-      existingSliderSubEvent.sliderImage = sliderImage[0]?.key;
-    }
-  }
 
   await existingSliderSubEvent.save();
 
