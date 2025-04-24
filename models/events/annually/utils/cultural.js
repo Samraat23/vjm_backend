@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const { languageSchema } = require("@utils/schema");
 
-const culturalSchema = new mongoose.Schema(
+const annuallyCulturalSchema = new mongoose.Schema(
   {
     name: {
       type: String,
@@ -25,7 +25,7 @@ const culturalSchema = new mongoose.Schema(
     },
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "SpecialEvent",
+      ref: "AnnuallyEvent",
     },
   },
   {
@@ -33,12 +33,12 @@ const culturalSchema = new mongoose.Schema(
   }
 );
 
-const SpecialCulturalModel =
-  mongoose.models.SpecialCulturalModel ||
+const AnnuallyCulturalModel =
+  mongoose.models.AnnuallyCulturalModel ||
   mongoose.model(
-    "SpecialCulturalModel",
-    culturalSchema,
-    "special_cultural_event_list"
+    "AnnuallyCulturalModel",
+    annuallyCulturalSchema,
+    "annually_cultural_event_list"
   );
 
-module.exports = { SpecialCulturalModel };
+module.exports = { AnnuallyCulturalModel };

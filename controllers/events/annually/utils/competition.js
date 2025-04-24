@@ -1,13 +1,14 @@
 const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
-const { SpecialEvent } = require("@models/events/special/list");
+const { AnnuallyEvent } = require("@models/events/annually/list");
 const {
-  SpecialCompetitionModel,
-} = require("@models/events/special/utils/competition");
+  AnnuallyCompetitionModel,
+} = require("@models/events/annually/utils/competition");
+
 const ErrorHandler = require("@utils/errorHandler");
 const { getFullS3Url } = require("@utils/generateS3FullURL");
 
-// Create Special Competiton
-const createSpecialCompetition = catchAsyncErrors(async (req, res, next) => {
+// Create Annually Competiton
+const createAnnuallyCompetition = catchAsyncErrors(async (req, res, next) => {
   let { name, sequence, content, links, buttonStatus, eventId } = req.body;
 
   let competitionImageURL;
@@ -26,16 +27,16 @@ const createSpecialCompetition = catchAsyncErrors(async (req, res, next) => {
     }
   }
 
-  const existingSpecialCompetition = await SpecialCompetitionModel.findOne({
+  const existingAnnuallyCompetition = await AnnuallyCompetitionModel.findOne({
     name: name,
   });
-  if (existingSpecialCompetition) {
+  if (existingAnnuallyCompetition) {
     return next(
       new ErrorHandler("Competion is Already Exists with Provided Name")
     );
   }
 
-  const eventCompetition = await SpecialCompetitionModel.create({
+  const eventCompetition = await AnnuallyCompetitionModel.create({
     name,
     sequence,
     content: content && JSON.parse(content),
@@ -48,13 +49,13 @@ const createSpecialCompetition = catchAsyncErrors(async (req, res, next) => {
 
   res.status(201).json({
     success: true,
-    message: "Special Competition created successfully",
+    message: "Annually Competition created successfully",
     data: eventCompetition,
   });
 });
 
 // Get All Competition
-const getSpecialCompetitionList = catchAsyncErrors(async (req, res, next) => {
+const getAnnuallyCompetitionList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
@@ -76,27 +77,27 @@ const getSpecialCompetitionList = catchAsyncErrors(async (req, res, next) => {
 
   let competitionList;
   if (req.query.exportData === "true") {
-    competitionList = await SpecialCompetitionModel.find(query).sort({
+    competitionList = await AnnuallyCompetitionModel.find(query).sort({
       createdAt: -1,
     });
   } else {
-    competitionList = await SpecialCompetitionModel.find(query)
+    competitionList = await AnnuallyCompetitionModel.find(query)
       .limit(limit)
       .skip(skip)
       .sort({ createdAt: -1 });
   }
 
-  const totalCount = await SpecialCompetitionModel.countDocuments(query);
+  const totalCount = await AnnuallyCompetitionModel.countDocuments(query);
 
   if (!competitionList) {
     return next(
-      new ErrorHandler("No Special Competitions Found or Fetched", 400)
+      new ErrorHandler("No Annually Competitions Found or Fetched", 400)
     );
   }
 
   res.status(200).json({
     success: true,
-    message: "All Special Competitions Fetched Successfully",
+    message: "All Annually Competitions Fetched Successfully",
     competitionList,
     currentPage: page,
     limit,
@@ -107,55 +108,57 @@ const getSpecialCompetitionList = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Get Single Competion
-const getSingleSpecialCompetition = catchAsyncErrors(async (req, res, next) => {
-  const competitionId = req.params.competitionId;
+const getSingleAnnuallyCompetition = catchAsyncErrors(
+  async (req, res, next) => {
+    const competitionId = req.params.competitionId;
 
-  let existingCompetition = await SpecialCompetitionModel.findById(
-    competitionId
-  ).lean();
+    let existingCompetition = await AnnuallyCompetitionModel.findById(
+      competitionId
+    ).lean();
 
-  if (!existingCompetition) {
-    return next(
-      new ErrorHandler(
-        "Special Competition doesn't exist or was not found",
-        404
-      )
-    );
+    if (!existingCompetition) {
+      return next(
+        new ErrorHandler(
+          "Annually Competition doesn't exist or was not found",
+          404
+        )
+      );
+    }
+
+    // Handle S3 URLs for icon and competitionImage
+    if (existingCompetition?.iconImage) {
+      existingCompetition.iconImage = await getFullS3Url(
+        existingCompetition.iconImage
+      );
+    }
+
+    if (existingCompetition?.competitionImage) {
+      existingCompetition.competitionImage = await getFullS3Url(
+        existingCompetition.competitionImage
+      );
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Annually Competition fetched successfully",
+      competitionData: existingCompetition,
+    });
   }
+);
 
-  // Handle S3 URLs for icon and competitionImage
-  if (existingCompetition?.iconImage) {
-    existingCompetition.iconImage = await getFullS3Url(
-      existingCompetition.iconImage
-    );
-  }
-
-  if (existingCompetition?.competitionImage) {
-    existingCompetition.competitionImage = await getFullS3Url(
-      existingCompetition.competitionImage
-    );
-  }
-
-  res.status(200).json({
-    success: true,
-    message: "Special Competition fetched successfully",
-    competitionData: existingCompetition,
-  });
-});
-
-// Updated Special
-const updateSpecialCompetition = catchAsyncErrors(async (req, res, next) => {
+// Updated Annually
+const updateAnnuallyCompetition = catchAsyncErrors(async (req, res, next) => {
   const competitionId = req.params.competitionId;
 
   let { name, sequence, content, links, active, buttonStatus, eventId } =
     req.body;
 
-  const existingCompetition = await SpecialCompetitionModel.findById(
+  const existingCompetition = await AnnuallyCompetitionModel.findById(
     competitionId
   );
   if (!existingCompetition) {
     return next(
-      new ErrorHandler("Existing Special Competition not found", 400)
+      new ErrorHandler("Existing Annually Competition not found", 400)
     );
   }
 
@@ -183,38 +186,38 @@ const updateSpecialCompetition = catchAsyncErrors(async (req, res, next) => {
 
   res.status(200).json({
     success: true,
-    message: "Special Competition updated successfully",
+    message: "Annually Competition updated successfully",
     updatedCompetition: existingCompetition,
   });
 });
 
-// User Special
-const getForUSerSpecialCompetition = catchAsyncErrors(
+// User Annually
+const getForUserAnnuallyCompetition = catchAsyncErrors(
   async (req, res, next) => {
     const slug = req.params.slug;
     const selectedLanguage = req.query.selectedLanguage || "en";
     console.log("slug", slug);
 
-    const existingSpecialEvent = await SpecialEvent.findOne({ slug: slug });
+    const existingAnnuallyEvent = await AnnuallyEvent.findOne({ slug: slug });
 
-    if (!existingSpecialEvent) {
+    if (!existingAnnuallyEvent) {
       return next(
-        new ErrorHandler("No Special Event is Found with the Provided slug"),
+        new ErrorHandler("No Annually Event is Found with the Provided slug"),
         404
       );
     }
 
     const query = {
-      eventId: existingSpecialEvent._id,
+      eventId: existingAnnuallyEvent._id,
       active: true,
     };
 
-    let existingCompetition = await SpecialCompetitionModel.find(query).lean();
+    let existingCompetition = await AnnuallyCompetitionModel.find(query).lean();
 
     if (!existingCompetition) {
       return next(
         new ErrorHandler(
-          "Special Competition doesn't exist or was not found",
+          "Annually Competition doesn't exist or was not found",
           404
         )
       );
@@ -255,16 +258,16 @@ const getForUSerSpecialCompetition = catchAsyncErrors(
 
     res.status(200).json({
       success: true,
-      message: "Special Competition fetched successfully",
+      message: "Annually Competition fetched successfully",
       data: formattedCompetition,
     });
   }
 );
 
 module.exports = {
-  createSpecialCompetition,
-  getSpecialCompetitionList,
-  getSingleSpecialCompetition,
-  updateSpecialCompetition,
-  getForUSerSpecialCompetition,
+  createAnnuallyCompetition,
+  getAnnuallyCompetitionList,
+  getSingleAnnuallyCompetition,
+  updateAnnuallyCompetition,
+  getForUserAnnuallyCompetition,
 };
