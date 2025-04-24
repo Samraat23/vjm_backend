@@ -15,6 +15,9 @@ const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     metaDescription,
     contentItems,
     readMore,
+    media,
+    interview,
+    collabrativeProgram,
     metaKeyword,
     customCode,
     active,
@@ -46,6 +49,9 @@ const createFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     slug,
     metaDescription,
     readMore,
+    media,
+    interview,
+    collabrativeProgram,
     metaKeyword,
     customCode,
     seoImage: seoImgURL,
@@ -190,6 +196,9 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     metaDescription,
     contentItems,
     readMore,
+    media,
+    interview,
+    collabrativeProgram,
     customCode,
     metaKeyword,
     active,
@@ -225,6 +234,9 @@ const updateFeaturedStoriesList = catchAsyncErrors(async (req, res, next) => {
     existingFeaturedStories.metaDescription = metaDescription;
   if (contentItems) existingFeaturedStories.contentItems = contentItems;
   if (readMore) existingFeaturedStories.readMore = readMore;
+  if(media) existingFeaturedStories.media = media;
+  if(interview) existingFeaturedStories.interview = interview;
+  if(collabrativeProgram) existingFeaturedStories.collabrativeProgram = collabrativeProgram;
   if (metaKeyword) existingFeaturedStories.metaKeyword = metaKeyword;
   if (customCode) existingFeaturedStories.customCode = customCode;
   if (active) existingFeaturedStories.active = active;
@@ -377,6 +389,9 @@ const getAllFeaturedStoriesListForUser = catchAsyncErrors(
           formattedData.metaDescription = story?.metaDescription;
           formattedData.metaKeyword = story?.metaKeyword;
           formattedData.readMore = story?.readMore;
+          formattedData.media = story?.media;
+          formattedData.interview = story?.interview;
+          formattedData.collabrativeProgram = story?.collabrativeProgram;
           if (story?.web?.active) {
             formattedData.web = {
               title: story.web.title?.[selectedLanguage] || "",
@@ -392,6 +407,9 @@ const getAllFeaturedStoriesListForUser = catchAsyncErrors(
           formattedData.metaDescription = story?.metaDescription;
           formattedData.metaKeyword = story?.metaKeyword;
           formattedData.readMore = story?.readMore;
+          formattedData.media = story?.media;
+          formattedData.interview = story?.interview;
+          formattedData.collabrativeProgram = story?.collabrativeProgram;
           if (story?.app?.active) {
             formattedData.app = {
               title: story.app.title?.[selectedLanguage] || "",
@@ -654,6 +672,9 @@ const getCombinedFeaturedAndPressContent = catchAsyncErrors(
           formattedData.metaTitle = story?.metaTitle;
           formattedData.metaDescription = story?.metaDescription;
           formattedData.readmore = story?.readMore;
+          formattedData.media = story?.media;
+          formattedData.interview = story?.interview;
+          formattedData.collabrativeProgram = story?.collabrativeProgram;
 
           if (story?.web?.active) {
             formattedData.content = {
