@@ -2,6 +2,7 @@ const { FAQSubEventModel } = require("@models/events/monthly/utils/subFaqEvent")
 const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
 const ErrorHandler = require("@utils/errorHandler");
 const { MonthlyEvent } = require("@models/events/monthly/list");
+const { MonthlySubEventListModel } = require("@models/events/monthly/subEventList");
 
 // Controller to Create the FAQ
 const createFAQSubEvent = catchAsyncErrors(async (req, res, next) => {
@@ -124,8 +125,10 @@ const updateFAQSubEvent = catchAsyncErrors(async (req, res, next) => {
 //Controller For User of FAQ Events
 const getUserFAQSubEvent = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
-console.log("QDKDJHBADB", slug)
-  const existingMonthlyEvent = await MonthlyEvent.findOne({ slug: slug });
+  const selectedLanguage = req.query.selectedLanguage || "en";
+
+  console.log("Test case 1 faq", slug)
+  const existingMonthlyEvent = await MonthlySubEventListModel.findOne({ slug: slug });
 
   if (!existingMonthlyEvent) {
     return next(
@@ -134,12 +137,12 @@ console.log("QDKDJHBADB", slug)
     );
   }
 
-  const selectedLanguage = req.query.selectedLanguage || "en";
-  console.log("existingMonthlyEvent?._id", existingMonthlyEvent?._id);
+  
+  console.log("Test case 1 faq", existingMonthlyEvent?._id);
   // const evendId = "67ecc794d5397fca82dad310"
 
   const query = {
-    eventId: existingMonthlyEvent?._id,
+    subEventId: existingMonthlyEvent?._id,
     active: true,
   };
 
