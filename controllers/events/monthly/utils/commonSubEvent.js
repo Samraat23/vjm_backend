@@ -8,7 +8,7 @@ const { MonthlyEvent } = require("@models/events/monthly/list");
 
 //Controller to Create the Common Sub Event
 const createCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
-  let { name, sequence, eventId, active, content } = req.body;
+  let { name, sequence, link, eventId, active, content } = req.body;
 
   let thumbnailImageURL;
 
@@ -32,6 +32,7 @@ const createCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
   const commonSubEvent = await commonSubEventModel.create({
     name: name,
     sequence: sequence,
+    link: link,
     thumbnailImage: thumbnailImageURL,
     eventId: eventId,
     active: active,
@@ -137,7 +138,7 @@ const getSingleCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
 //Controller To Update Common Sub Event
 const updateCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
   const commonId = req.params.commonId;
-  let { name, sequence, eventId, active, content } = req.body;
+  let { name, sequence, link, eventId, active, content } = req.body;
 
   const existingCommonSubEvent = await commonSubEventModel.findById(commonId);
   if (!existingCommonSubEvent) {
@@ -158,6 +159,7 @@ const updateCommonSubEvent = catchAsyncErrors(async (req, res, next) => {
   // Update Common Sub Event Details
   if (name) existingCommonSubEvent.name = name;
   if (sequence) existingCommonSubEvent.sequence = sequence;
+  if (link) existingCommonSubEvent.link = link;
   if (eventId) existingCommonSubEvent.eventId = eventId;
   if (active !== null && active !== undefined)
     existingCommonSubEvent.active = active;
