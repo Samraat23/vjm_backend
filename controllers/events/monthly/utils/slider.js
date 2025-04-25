@@ -259,10 +259,33 @@ const getUserSliderEvent = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
+
+const deleteSliderEvent = catchAsyncErrors(async (req, res, next) => {
+  const sliderId = req.params.id;
+
+  console.log("sliderID", sliderId)
+  // Check if the sliderId is a valid ObjectId
+
+  const existingSliderEvent = await SliderEventModel.findById(sliderId);
+
+
+  if (!existingSliderEvent) {
+    return next(new ErrorHandler("No  Event Slider found", 404));
+  }
+
+  await existingSliderEvent.deleteOne();
+
+  res.status(200).json({
+    success: true,
+    massage: "Slider Deleted Succefully",
+  });
+});
+
 module.exports = {
   createSliderEvent,
   getSliderEventList,
   getSingleSliderEvent,
   updateSliderEvent,
   getUserSliderEvent,
+  deleteSliderEvent
 };

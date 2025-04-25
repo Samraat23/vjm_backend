@@ -1,23 +1,21 @@
 const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
-const { MeditationEventConfigSchema } = require("../../../models/configPages/event/meditationMainPage");
+const {
+  MeditationEventConfigSchema,
+} = require("../../../models/configPages/event/meditationMainPage");
 const { MeditationEvent } = require("../../../models/events/meditation/list");
 const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
-const { replaceImagePathsWithFullUrl } = require("../../../utils/configUtils/generateFullURL");
+const {
+  replaceImagePathsWithFullUrl,
+} = require("../../../utils/configUtils/generateFullURL");
 const { getFullS3Url } = require("../../../utils/generateS3FullURL");
-
 
 const createOrUpdateMeditationEventPageConfig = catchAsyncErrors(
   async (req, res, next) => {
     const eventId = req.params.eventId;
-    let { 
-          mainVideoSection,
-          headerType
-
-     } = req.body;
+    let { mainVideoSection, headerType } = req.body;
 
     const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
 
-  
     mainVideoSection = parseJSON(mainVideoSection);
 
     const meditationEventPageDetail =
@@ -26,11 +24,13 @@ const createOrUpdateMeditationEventPageConfig = catchAsyncErrors(
         {
           $set: {
             headerType,
-            mainVideoSection
+            mainVideoSection,
           },
         },
         {
-          new: true, upsert: true, setDefaultsOnInsert: true
+          new: true,
+          upsert: true,
+          setDefaultsOnInsert: true,
         }
       );
     res.status(200).json({
@@ -41,27 +41,29 @@ const createOrUpdateMeditationEventPageConfig = catchAsyncErrors(
   }
 );
 
-const getMeditationEventPageConfig = catchAsyncErrors(async (req, res, next) => {
-  const eventId = req.params.eventId;
-  console.log("eventid", eventId)
-  const meditationEventConfig = await MeditationEventConfigSchema.findOne({
-    eventId: eventId,
-  });
+const getMeditationEventPageConfig = catchAsyncErrors(
+  async (req, res, next) => {
+    const eventId = req.params.eventId;
+    console.log("eventid", eventId);
+    const meditationEventConfig = await MeditationEventConfigSchema.findOne({
+      eventId: eventId,
+    });
 
-  if (!meditationEventConfig) {
-    return res.status(200).json({
+    if (!meditationEventConfig) {
+      return res.status(200).json({
+        success: true,
+        message: "No Meditation Event Config Found",
+        data: {},
+      });
+    }
+
+    res.status(200).json({
       success: true,
-      message: "No Meditation Event Config Found",
-      data: {},
+      message: "Meditation Event Config is fetched Successfully",
+      data: meditationEventConfig || {},
     });
   }
-
-  res.status(200).json({
-    success: true,
-    message: "Meditation Event Config is fetched Successfully",
-    data: meditationEventConfig || {},
-  });
-});
+);
 
 const getMeditationEventConfigBasedOnSlugForUser = catchAsyncErrors(
   async (req, res, next) => {
@@ -85,34 +87,32 @@ const getMeditationEventConfigBasedOnSlugForUser = catchAsyncErrors(
       eventId: existingEvent?._id,
     });
 
-    
     const isLanguageSchema = (field) =>
       field &&
       typeof field === "object" &&
       Object.keys(field).some((key) => ["en", "hi"].includes(key));
 
-      const filterLanguageFields = (obj) => {
-        if (Array.isArray(obj)) {
-          return obj.map(filterLanguageFields);
-        }
+    const filterLanguageFields = (obj) => {
+      if (Array.isArray(obj)) {
+        return obj.map(filterLanguageFields);
+      }
 
-        if (typeof obj === "object" && obj !== null) {
-          const newObj = {};
-          for (const [key, value] of Object.entries(obj)) {
-            if (isLanguageSchema(value)) {
-              newObj[key] = value[selectedLanguage] || "";
-            } else if (typeof value === "object") {
-              newObj[key] = filterLanguageFields(value);
-            } else {
-              newObj[key] = value;
-            }
+      if (typeof obj === "object" && obj !== null) {
+        const newObj = {};
+        for (const [key, value] of Object.entries(obj)) {
+          if (isLanguageSchema(value)) {
+            newObj[key] = value[selectedLanguage] || "";
+          } else if (typeof value === "object") {
+            newObj[key] = filterLanguageFields(value);
+          } else {
+            newObj[key] = value;
           }
-          return newObj;
         }
-  
-        return obj;
-      };
+        return newObj;
+      }
 
+      return obj;
+    };
 
     const transformedData = Object.entries(
       MeditationEventConfigData.toObject()
@@ -139,5 +139,5 @@ const getMeditationEventConfigBasedOnSlugForUser = catchAsyncErrors(
 module.exports = {
   createOrUpdateMeditationEventPageConfig,
   getMeditationEventPageConfig,
-  getMeditationEventConfigBasedOnSlugForUser
-}
+  getMeditationEventConfigBasedOnSlugForUser,
+};
