@@ -122,13 +122,16 @@ const specailEventRoutes = require("@routes/events/special/list");
 const meditationEventRoutes = require("@routes/events/meditation/list");
 const faqMeditationEventRoutes = require("@routes/events/meditation/utils/faqEvents");
 const testimonialMeditationEventRoutes = require("@routes/events/meditation/utils/testimonialEvent");
-const benefitsMeditationRoutes =require("./routes/events/meditation/utils/benefits");
-const meditationGalleryEventRoutes =require("./routes/events/meditation/utils/gallery");
-const meditationSectionEventRoutes = require ("./routes/events/meditation/utils/sections");
+const benefitsMeditationRoutes = require("./routes/events/meditation/utils/benefits");
+const meditationGalleryEventRoutes = require("./routes/events/meditation/utils/gallery");
+const meditationSectionEventRoutes = require("./routes/events/meditation/utils/sections");
 const headerMeditationEventRoutes = require("@routes/events/meditation/utils/header");
 const overviewMeditationRoutes = require("@routes/events/meditation/utils/overview");
 const giftMeditationRoutes = require("@routes/events/meditation/utils/giftSlider");
-const meditationMainPage = require("./routes/configPages/events/meditationMainPage")
+const meditationMainPage = require("./routes/configPages/events/meditationMainPage");
+const meditationSliderRoutes = require("@routes/events/meditation/utils/slider");
+const meditationCompetitionRoutes = require("@routes/events/meditation/utils/competiton");
+const meditationCulturalRoutes = require("@routes/events/meditation/utils/cultural");
 
 // Event Annually Routes
 const overviewAnnualRoutes = require("@routes/events/annually/utils/overview");
@@ -141,7 +144,9 @@ const annuallyGalleryEventRoutes = require("@routes/events/annually/utils/galler
 const annuallySectionEventRoutes = require("@routes/events/annually/utils/sections");
 const annuallytestimonialEventRoutes = require("@routes/events/annually/utils/testimonial");
 const eventUtilRoutes = require("@routes/events/utils/event");
-const annuallyhomeSliderEventRoutes = require("@routes/events/annually/utils/homeSlider");
+const annuallySliderRoutes = require("@routes/events/annually/utils/slider");
+const annuallyCompetitionRoutes = require("@routes/events/annually/utils/competiton");
+const annuallyCulturalRoutes = require("@routes/events/annually/utils/cultural");
 
 //Setting Routes
 const settingRoutes = require("@routes/setting/setting");
@@ -293,13 +298,16 @@ app.use(
   "/api/V1/meditation-event-testimonial",
   testimonialMeditationEventRoutes
 );
-app.use("/api/V1/benefits-slider-meditation",benefitsMeditationRoutes);
-app.use("/api/V1/meditation-gallery-events",meditationGalleryEventRoutes);
-app.use("/api/V1/meditation-section/",meditationSectionEventRoutes);
+app.use("/api/V1/benefits-slider-meditation", benefitsMeditationRoutes);
+app.use("/api/V1/meditation-gallery-events", meditationGalleryEventRoutes);
+app.use("/api/V1/meditation-section/", meditationSectionEventRoutes);
 app.use("/api/V1/meditation-events", headerMeditationEventRoutes);
 app.use("/api/V1/overview-meditation", overviewMeditationRoutes);
 app.use("/api/V1/gift-slider-meditation", giftMeditationRoutes);
 app.use("/api/V1/meditation-main-page", meditationMainPage);
+app.use("/api/V1/meditation-slider", meditationSliderRoutes);
+app.use("/api/V1/meditation-competition", meditationCompetitionRoutes);
+app.use("/api/V1/meditation-cultural", meditationCulturalRoutes);
 
 // Event Annually Routes
 app.use("/api/V1/faq-annually", faqAnnuallyRoutes);
@@ -310,7 +318,9 @@ app.use("/api/V1/annually-gallery-events", annuallyGalleryEventRoutes);
 app.use("/api/V1/annually-section", annuallySectionEventRoutes);
 app.use("/api/V1/annually-event-testimonial", annuallytestimonialEventRoutes);
 app.use("/api/V1/getcheckallslug", settingRoutes);
-app.use("/api/V1/annually-home-slider",annuallyhomeSliderEventRoutes);
+app.use("/api/V1/annually-slider", annuallySliderRoutes);
+app.use("/api/V1/annually-competition", annuallyCompetitionRoutes);
+app.use("/api/V1/annually-cultural", annuallyCulturalRoutes);
 
 // contact form
 app.use("/api/V1/jeevanSanchetna-form", contactFormRoutes);
@@ -321,8 +331,8 @@ app.use(
   yougrishiYourPanditRoutes
 );
 app.use("/api/V1/newsletter-forms", newsLetterRoutes);
-app.use("/api/V1/specialEvent-forms", specialEventFormRoutes),
-  app.use("/api/V1/meditation-forms", meditationEventFormRoutes);
+app.use("/api/V1/specialEvent-forms", specialEventFormRoutes);
+app.use("/api/V1/meditation-forms", meditationEventFormRoutes);
 app.use("/api/V1/annuallyEvent-form", annuallyEventFormRoutes);
 
 // Middle ware for Errors

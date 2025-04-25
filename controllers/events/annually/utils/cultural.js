@@ -1,13 +1,14 @@
 const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
-const { SpecialEvent } = require("@models/events/special/list");
+const { AnnuallyEvent } = require("@models/events/annually/list");
 const {
-  SpecialCulturalModel,
-} = require("@models/events/special/utils/cultural");
+  AnnuallyCulturalModel,
+} = require("@models/events/annually/utils/cultural");
+
 const ErrorHandler = require("@utils/errorHandler");
 const { getFullS3Url } = require("@utils/generateS3FullURL");
 
-// Create Special
-const createSpecialCultural = catchAsyncErrors(async (req, res, next) => {
+// Create Annually
+const createAnnuallyCultural = catchAsyncErrors(async (req, res, next) => {
   console.log("req.body", req.body);
   let { name, sequence, content, eventId } = req.body;
 
@@ -26,16 +27,16 @@ const createSpecialCultural = catchAsyncErrors(async (req, res, next) => {
     }
   }
 
-  const existingSpecialCultural = await SpecialCulturalModel.findOne({
+  const existingAnnuallyCultural = await AnnuallyCulturalModel.findOne({
     name: name,
   });
-  if (existingSpecialCultural) {
+  if (existingAnnuallyCultural) {
     return next(
       new ErrorHandler("Cultural is Already Exists with Provided Name")
     );
   }
 
-  const eventCultural = await SpecialCulturalModel.create({
+  const eventCultural = await AnnuallyCulturalModel.create({
     name,
     sequence,
     content: content && JSON.parse(content),
@@ -45,13 +46,13 @@ const createSpecialCultural = catchAsyncErrors(async (req, res, next) => {
 
   res.status(201).json({
     success: true,
-    message: "Special Cultural Created Successfully",
+    message: "Annually Cultural Created Successfully",
     data: eventCultural,
   });
 });
 
 // Get All
-const getSpecialCulturalList = catchAsyncErrors(async (req, res, next) => {
+const getAnnuallyCulturalList = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 5;
@@ -73,25 +74,25 @@ const getSpecialCulturalList = catchAsyncErrors(async (req, res, next) => {
 
   let culturalList;
   if (req.query.exportData === "true") {
-    culturalList = await SpecialCulturalModel.find(query).sort({
+    culturalList = await AnnuallyCulturalModel.find(query).sort({
       createdAt: -1,
     });
   } else {
-    culturalList = await SpecialCulturalModel.find(query)
+    culturalList = await AnnuallyCulturalModel.find(query)
       .limit(limit)
       .skip(skip)
       .sort({ createdAt: -1 });
   }
 
-  const totalCount = await SpecialCulturalModel.countDocuments(query);
+  const totalCount = await AnnuallyCulturalModel.countDocuments(query);
 
   if (!culturalList) {
-    return next(new ErrorHandler("No Special Culturals Found or Fetched", 400));
+    return next(new ErrorHandler("No Annually Culturals Found or Fetched", 400));
   }
 
   res.status(200).json({
     success: true,
-    message: "All Special Culturals Fetched Successfully",
+    message: "All Annually Culturals Fetched Successfully",
     culturalList,
     currentPage: page,
     limit,
@@ -102,14 +103,16 @@ const getSpecialCulturalList = catchAsyncErrors(async (req, res, next) => {
 });
 
 // Get Single
-const getSingleSpecialCultural = catchAsyncErrors(async (req, res, next) => {
+const getSingleAnnuallyCultural = catchAsyncErrors(async (req, res, next) => {
   const culturalId = req.params.culturalId;
 
-  let existingCultural = await SpecialCulturalModel.findById(culturalId).lean();
+  let existingCultural = await AnnuallyCulturalModel.findById(
+    culturalId
+  ).lean();
 
   if (!existingCultural) {
     return next(
-      new ErrorHandler("Special Cultural doesn't exist or was not found", 404)
+      new ErrorHandler("Annually Cultural doesn't exist or was not found", 404)
     );
   }
 
@@ -122,20 +125,20 @@ const getSingleSpecialCultural = catchAsyncErrors(async (req, res, next) => {
 
   res.status(200).json({
     success: true,
-    message: "Special Cultural fetched successfully",
+    message: "Annually Cultural fetched successfully",
     culturalData: existingCultural,
   });
 });
 
-// Updated Special
-const updateSpecialCultural = catchAsyncErrors(async (req, res, next) => {
+// Updated Annually
+const updateAnnuallyCultural = catchAsyncErrors(async (req, res, next) => {
   const culturalId = req.params.culturalId;
 
   let { name, sequence, content, active, eventId } = req.body;
 
-  const existingCultural = await SpecialCulturalModel.findById(culturalId);
+  const existingCultural = await AnnuallyCulturalModel.findById(culturalId);
   if (!existingCultural) {
-    return next(new ErrorHandler("Existing Special Cultural not found", 400));
+    return next(new ErrorHandler("Existing Annually Cultural not found", 400));
   }
 
   // Update base fields
@@ -156,36 +159,36 @@ const updateSpecialCultural = catchAsyncErrors(async (req, res, next) => {
 
   res.status(200).json({
     success: true,
-    message: "Special Cultural updated successfully",
+    message: "Annually Cultural updated successfully",
     updatedCultural: existingCultural,
   });
 });
 
-// User Special
-const getForUSerSpecialCultural = catchAsyncErrors(async (req, res, next) => {
+// User Annually
+const getForUserAnnuallyCultural = catchAsyncErrors(async (req, res, next) => {
   const slug = req.params.slug;
   const selectedLanguage = req.query.selectedLanguage || "en";
   console.log("slug", slug);
 
-  const existingSpecialEvent = await SpecialEvent.findOne({ slug: slug });
+  const existingAnnuallyEvent = await AnnuallyEvent.findOne({ slug: slug });
 
-  if (!existingSpecialEvent) {
+  if (!existingAnnuallyEvent) {
     return next(
-      new ErrorHandler("No Special Event is Found with the Provided slug"),
+      new ErrorHandler("No Annually Event is Found with the Provided slug"),
       404
     );
   }
 
   const query = {
-    eventId: existingSpecialEvent._id,
+    eventId: existingAnnuallyEvent._id,
     active: true,
   };
 
-  let existingCultural = await SpecialCulturalModel.find(query).lean();
+  let existingCultural = await AnnuallyCulturalModel.find(query).lean();
 
   if (!existingCultural) {
     return next(
-      new ErrorHandler("Special Cultural doesn't exist or was not found", 404)
+      new ErrorHandler("Annually Cultural doesn't exist or was not found", 404)
     );
   }
 
@@ -211,15 +214,15 @@ const getForUSerSpecialCultural = catchAsyncErrors(async (req, res, next) => {
 
   res.status(200).json({
     success: true,
-    message: "Special Cultural fetched successfully",
+    message: "Annually Cultural fetched successfully",
     data: formattedCultural,
   });
 });
 
 module.exports = {
-  createSpecialCultural,
-  getSpecialCulturalList,
-  getSingleSpecialCultural,
-  updateSpecialCultural,
-  getForUSerSpecialCultural,
+  createAnnuallyCultural,
+  getAnnuallyCulturalList,
+  getSingleAnnuallyCultural,
+  updateAnnuallyCultural,
+  getForUserAnnuallyCultural,
 };
