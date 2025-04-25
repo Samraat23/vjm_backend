@@ -1,8 +1,5 @@
 const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
 const { SpecialEvent: SpecialEvent } = require("@models/events/special/list");
-const { AboutEventModel } = require("@models/events/special/utils/About");
-const { HomeEventModel } = require("@models/events/special/utils/homeSlider");
-const { SpecialWhyJoinModel } = require("@models/events/special/utils/whyJoin");
 const ErrorHandler = require("@utils/errorHandler");
 const { getFullS3Url } = require("@utils/generateS3FullURL");
 
@@ -149,7 +146,6 @@ const updateSpecialEvent = catchAsyncErrors(async (req, res, next) => {
   if (metaDescription) existingspecialEvent.metaDescription = metaDescription;
   if (metaKeywords) existingspecialEvent.metaKeywords = metaKeywords;
   if (sequence) existingspecialEvent.sequence = sequence;
-
 
   await existingspecialEvent.save();
 

@@ -1,59 +1,38 @@
-const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const catchAsyncErrors = require("../../../middlewares/catchAsyncErrors");
 const {
-  SpecialEventConfigModel,
-} = require("@models/configPages/event/specialMainPage");
-const { SpecialEvent } = require("@models/events/special/list");
+  SpecialEventConfigSchema,
+} = require("../../../models/configPages/event/specialMainPage");
+const { SpecialEvent } = require("../../../models/events/special/list");
+const { cleanS3Path } = require("../../../utils/configUtils/cleanPathURL");
 const {
   replaceImagePathsWithFullUrl,
-} = require("@utils/configUtils/generateFullURL");
+} = require("../../../utils/configUtils/generateFullURL");
+const { getFullS3Url } = require("../../../utils/generateS3FullURL");
 
-const createOrUpdateSpecialMainPageConfig = catchAsyncErrors(
+const createOrUpdateSpecialEventPageConfig = catchAsyncErrors(
   async (req, res, next) => {
     const eventId = req.params.eventId;
-    let {
-      specialMidSection,
-      aboutSpecialEvent,
-      competitionSpecialEventSection,
-      specialCulturalSection,
-      specialExtraDetailsSection,
-      mainVideoSection,
-      whyJoinEventSection,
-      gallerySection,
-      faqSection,
-    } = req.body;
+    let { mainVideoSection, headerType } = req.body;
 
     const parseJSON = (section) => (section ? JSON.parse(section) : undefined);
 
-    specialMidSection = parseJSON(specialMidSection);
-    specialCulturalSection = parseJSON(specialCulturalSection);
-    specialExtraDetailsSection = parseJSON(specialExtraDetailsSection);
-    aboutSpecialEvent = parseJSON(aboutSpecialEvent);
-    competitionSpecialEventSection = parseJSON(competitionSpecialEventSection);
     mainVideoSection = parseJSON(mainVideoSection);
-    whyJoinEventSection = parseJSON(whyJoinEventSection);
-    gallerySection = parseJSON(gallerySection);
-    faqSection = parseJSON(faqSection);
 
     const specialEventPageDetail =
-      await SpecialEventConfigModel.findOneAndUpdate(
+      await SpecialEventConfigSchema.findOneAndUpdate(
         { eventId: eventId },
         {
           $set: {
-            eventId,
-            specialMidSection,
-            specialExtraDetailsSection,
-            specialCulturalSection,
-            aboutSpecialEvent,
-            competitionSpecialEventSection,
+            headerType,
             mainVideoSection,
-            whyJoinEventSection,
-            gallerySection,
-            faqSection,
           },
         },
-        { new: true, upsert: true, setDefaultsOnInsert: true }
+        {
+          new: true,
+          upsert: true,
+          setDefaultsOnInsert: true,
+        }
       );
-
     res.status(200).json({
       success: true,
       message: "Special Event Page Details Updated Successfully",
@@ -62,46 +41,49 @@ const createOrUpdateSpecialMainPageConfig = catchAsyncErrors(
   }
 );
 
-// Get
-const getSpecialEventPageConfig = catchAsyncErrors(async (req, res, next) => {
-  const eventId = req.params.eventId;
-  const specialEventConfig = await SpecialEventConfigModel.findOne({
-    eventId: eventId,
-  });
+const getSpecialEventPageConfig = catchAsyncErrors(
+  async (req, res, next) => {
+    const eventId = req.params.eventId;
+    console.log("eventid", eventId);
+    const specialEventConfig = await SpecialEventConfigSchema.findOne({
+      eventId: eventId,
+    });
 
-  if (!specialEventConfig) {
-    return res.status(200).json({
+    if (!specialEventConfig) {
+      return res.status(200).json({
+        success: true,
+        message: "No Special Event Config Found",
+        data: {},
+      });
+    }
+
+    res.status(200).json({
       success: true,
-      message: "No Special Event Config Found",
-      data: {},
+      message: "Special Event Config is fetched Successfully",
+      data: specialEventConfig || {},
     });
   }
+);
 
-  res.status(200).json({
-    success: true,
-    message: "Special Event Config is Fetched Successfully",
-    data: specialEventConfig || {},
-  });
-});
-
-// Get Special Page Config For the User
 const getSpecialEventConfigBasedOnSlugForUser = catchAsyncErrors(
   async (req, res, next) => {
     const selectedLanguage = req.query.selectedLanguage ?? "en";
-    const eventSlug = req.params.slug;
+    const eventSlug = req.params.eventSlug;
 
     const existingEvent = await SpecialEvent.findOne({
       slug: eventSlug,
       active: true,
     });
 
+    console.log("The existingEvent value is:", existingEvent);
+
     if (!existingEvent) {
       return new ErrorHandler("No Event is Found with Provided Slug");
     }
 
-    // Found the mainPage Special Event Config
+    // Found the mainPage Monthly Event Config
 
-    const specialEventConfigData = await SpecialEventConfigModel.findOne({
+    const SpecialEventConfigData = await SpecialEventConfigModel.findOne({
       eventId: existingEvent?._id,
     });
 
@@ -133,7 +115,7 @@ const getSpecialEventConfigBasedOnSlugForUser = catchAsyncErrors(
     };
 
     const transformedData = Object.entries(
-      specialEventConfigData.toObject()
+      SpecialEventConfigData.toObject()
     ).reduce((acc, [key, value]) => {
       if (value?.active === false) {
         acc[key] = { active: false };
@@ -143,9 +125,9 @@ const getSpecialEventConfigBasedOnSlugForUser = catchAsyncErrors(
       return acc;
     }, {});
 
-    // ✅ Replace image paths with full URLs
     const finalData = await replaceImagePathsWithFullUrl(transformedData);
 
+    // Send response
     return res.status(200).json({
       success: true,
       message: "Event Config Page Details are Fetched Successfully",
@@ -155,7 +137,7 @@ const getSpecialEventConfigBasedOnSlugForUser = catchAsyncErrors(
 );
 
 module.exports = {
-  createOrUpdateSpecialMainPageConfig,
+  createOrUpdateSpecialEventPageConfig,
   getSpecialEventPageConfig,
   getSpecialEventConfigBasedOnSlugForUser,
 };

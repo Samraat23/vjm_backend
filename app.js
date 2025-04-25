@@ -111,12 +111,16 @@ const monthlyEventConfigRoutes = require("@routes/configPages/events/monthlyMain
 const faqSpecialEventRoutes = require("@routes/events/special/utils/faqEvent");
 const specialEventConfigRoutes = require("@routes/configPages/events/specialMainPage");
 const homeSliderEventRoutes = require("@routes/events/special/utils/homeSlider");
-const AboutSpecialEventRoutes = require("@routes/events/special/utils/About");
-const whyJoinSpecialRoutes = require("@routes/events/special/utils/whyJoin");
 const specialGalleryRoutes = require("@routes/events/special/utils/gallery");
 const specialCompetitonRoutes = require("@routes/events/special/utils/competiton");
 const specialCulturalRoutes = require("@routes/events/special/utils/cultural");
 const specailEventRoutes = require("@routes/events/special/list");
+const specialBenefitRoutes = require("@routes/events/special/utils/benefits");
+const specialGiftSliderRoutes = require("@routes/events/special/utils/giftSlider");
+const specialHeaderRoutes = require("@routes/events/special/utils/header");
+const specialOverviewRoutes = require("@routes/events/special/utils/overview");
+const specialSectionsRoutes = require("@routes/events/special/utils/sections");
+const specialTestimonialRoutes = require("@routes/events/special/utils/testimonialEvent");
 
 // Event Meditation Routes
 const meditationEventRoutes = require("@routes/events/meditation/list");
@@ -282,14 +286,18 @@ app.use("/api/V1/overview-annual", overviewAnnualRoutes);
 
 app.use("/api/V1/event-utils", eventUtilRoutes);
 // Event Special
-app.use("/api/V1/why-join", whyJoinSpecialRoutes);
 app.use("/api/V1/special-event-faq", faqSpecialEventRoutes);
 app.use("/api/V1/special-gallery", specialGalleryRoutes);
 app.use("/api/V1/special-competiton", specialCompetitonRoutes);
 app.use("/api/V1/special-cultural", specialCulturalRoutes);
-app.use("/api/V1/about-events", AboutSpecialEventRoutes);
 app.use("/api/V1/special-event-config", specialEventConfigRoutes);
 app.use("/api/V1/special-events", specailEventRoutes);
+app.use("/api/V1/benefits-slider-special", specialBenefitRoutes);
+app.use("/api/V1/gift-slider-special", specialGiftSliderRoutes);
+app.use("/api/V1/special-section", specialSectionsRoutes);
+app.use("/api/V1/special-header", specialHeaderRoutes);
+app.use("/api/V1/special-event-testimonial", specialTestimonialRoutes);
+app.use("/api/V1/overview-special", overviewMeditationRoutes);
 
 // Event Meditation Routes
 app.use("/api/V1/meditation-events-list", meditationEventRoutes);
@@ -300,11 +308,11 @@ app.use(
 );
 app.use("/api/V1/benefits-slider-meditation", benefitsMeditationRoutes);
 app.use("/api/V1/meditation-gallery-events", meditationGalleryEventRoutes);
-app.use("/api/V1/meditation-section/", meditationSectionEventRoutes);
-app.use("/api/V1/meditation-events", headerMeditationEventRoutes);
+app.use("/api/V1/meditation-section", meditationSectionEventRoutes);
+app.use("/api/V1/meditation-header", headerMeditationEventRoutes);
 app.use("/api/V1/overview-meditation", overviewMeditationRoutes);
 app.use("/api/V1/gift-slider-meditation", giftMeditationRoutes);
-app.use("/api/V1/meditation-main-page", meditationMainPage);
+app.use("/api/V1/meditation-event-config", meditationMainPage);
 app.use("/api/V1/meditation-slider", meditationSliderRoutes);
 app.use("/api/V1/meditation-competition", meditationCompetitionRoutes);
 app.use("/api/V1/meditation-cultural", meditationCulturalRoutes);
