@@ -1,4 +1,5 @@
 const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
+const { MonthlyEvent } = require("@models/events/monthly/list");
 const {
   SubGalleryModel,
 } = require("@models/events/monthly/utils/subGalleryEvent");
@@ -154,7 +155,7 @@ const getUserSubGallery = catchAsyncErrors(async (req, res, next) => {
     active: true,
   };
 
-  const galleries = await subGalleryModel.find(query).lean();
+  const galleries = await SubGalleryModel.find(query).lean();
 
   if (!galleries) {
     return next(
