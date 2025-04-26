@@ -52,29 +52,38 @@ const cartRoutes = require("@routes/cartRoutes");
 // const yugrishiPoojaRoutes = require("@routes/yugrishiPoojaRoutes");
 const featuredStoriesRoutes = require("@routes/news/featuredStories");
 const pressReleaseRoutes = require("@routes/news/pressRelease");
-const wisdomCategoryRoutes = require("@routes/wisdom/wisdomCategory");
-const wisdomListRoutes = require("@routes/wisdom/wisdomList");
-const youtubeShortRoutes = require("@routes/wisdom/youtubeShorts");
-const podcastAlbumRoutes = require("@routes/wisdom/wisdomPodcastAlbum");
-const podcastEpisodeRoutes = require("@routes/wisdom/wisdomPodcastAlbumEpisode");
+// const wisdomCategoryRoutes = require("@routes/wisdom/wisdomCategory");
+// const wisdomListRoutes = require("@routes/wisdom/wisdomList");
+// const youtubeShortRoutes = require("@routes/wisdom/youtubeShorts");
+// const podcastAlbumRoutes = require("@routes/wisdom/wisdomPodcastAlbum");
+// const podcastEpisodeRoutes = require("@routes/wisdom/wisdomPodcastAlbumEpisode");
+const wisdomRoutes = require("@routes/wisdom/route");
+
 const awsRoutes = require("@routes/awsRoutes");
-const wisdomPodcastPageRoutes = require("@routes/configPages/wisdom/wisdomPodcastPage");
-const wisdomPrayerRoutes = require("@routes/configPages/wisdom/wisdomPrayer");
-const wisdomPageRoutes = require("@routes/configPages/wisdom/wisdomPage");
-const wisdomDetailRoutes = require("@routes/configPages/wisdom/wisdomDetail");
-const wisdomCategoryPageRoutes = require("@routes/configPages/wisdom/wisdomCategory");
-const publicationAuthorRoutes = require("@routes/publication/books/author");
-const publicationCategoryRoutes = require("@routes/publication/books/publicationCategory");
-const publicationPublisherRoutes = require("@routes/publication/books/publisher");
-const publicationBookRoutes = require("@routes/publication/books/bookList");
-const publicationBookListFAQRoutes = require("@routes/publication/books/bookListFaq");
-const publicationEbookPageRotues = require("@routes/configPages/publication/ebook");
-const publicationSpiritualPageRotues = require("@routes/configPages/publication/spiritual");
-const publicationJeevanPageRotues = require("@routes/configPages/publication/jeevanSanchetna");
-const publicationNewsLetterPageRotues = require("@routes/configPages/publication/newsLetter");
-const publicationMainPageRoutes = require("@routes/configPages/publication/publication");
-const jeevanSanchetnaListRoutes = require("@routes/publication/jeevanSanchetnaList/jeevanSanchetna");
-const publicationEnewsListRoutes = require("@routes/publication/enews/enewsList");
+// configPages --> wisdom
+// const wisdomPodcastPageRoutes = require("@routes/configPages/wisdom/wisdomPodcastPage");
+// const wisdomPrayerRoutes = require("@routes/configPages/wisdom/wisdomPrayer");
+// const wisdomPageRoutes = require("@routes/configPages/wisdom/wisdomPage");
+// const wisdomDetailRoutes = require("@routes/configPages/wisdom/wisdomDetail");
+// const wisdomCategoryPageRoutes = require("@routes/configPages/wisdom/wisdomCategory");
+const wisdomConfigPageRoutes = require("@routes/configPages/wisdom/route");
+
+// const publicationAuthorRoutes = require("@routes/publication/books/author");
+// const publicationCategoryRoutes = require("@routes/publication/books/publicationCategory");
+// const publicationPublisherRoutes = require("@routes/publication/books/publisher");
+// const publicationBookRoutes = require("@routes/publication/books/bookList");
+// const publicationBookListFAQRoutes = require("@routes/publication/books/bookListFaq");
+// const jeevanSanchetnaListRoutes = require("@routes/publication/jeevanSanchetnaList/jeevanSanchetna");
+// const publicationEnewsListRoutes = require("@routes/publication/enews/enewsList");
+const publicationRoutes = require("@routes/publication/route");
+
+// configPages --> publication
+// const publicationEbookPageRotues = require("@routes/configPages/publication/ebook");
+// const publicationSpiritualPageRotues = require("@routes/configPages/publication/spiritual");
+// const publicationJeevanPageRotues = require("@routes/configPages/publication/jeevanSanchetna");
+// const publicationNewsLetterPageRotues = require("@routes/configPages/publication/newsLetter");
+// const publicationMainPageRoutes = require("@routes/configPages/publication/publication");
+const publicationConfigPageRoutes = require("@routes/configPages/publication/route");
 
 //Yugrishi Pooja Center Routes
 const poojaCategoryRoutes = require("@routes/yugrishiPoojaCenter/category");
@@ -214,28 +223,38 @@ app.use("/api/V1/privacy-policy", privacyPolicyRoutes);
 app.use("/api/V1/user", userRoutes);
 app.use("/api/V1/featured-stories", featuredStoriesRoutes);
 app.use("/api/V1/press-release", pressReleaseRoutes);
-app.use("/api/V1/wisdom-category", wisdomCategoryRoutes);
-app.use("/api/V1/wisdom-list", wisdomListRoutes);
-app.use("/api/V1/wisdom-podcast-page", wisdomPodcastPageRoutes);
-app.use("/api/V1/wisdom-prayer", wisdomPrayerRoutes);
-app.use("/api/V1/wisdom-page", wisdomPageRoutes);
-app.use("/api/V1/youtube-short", youtubeShortRoutes);
-app.use("/api/V1/podcast-album", podcastAlbumRoutes);
-app.use("/api/V1/podcast-episode", podcastEpisodeRoutes);
-app.use("/api/V1/wisdom-detail", wisdomDetailRoutes);
-app.use("/api/V1/wisdom-category-page", wisdomCategoryPageRoutes);
-app.use("/api/V1/author", publicationAuthorRoutes);
-app.use("/api/V1/publication-category", publicationCategoryRoutes);
-app.use("/api/V1/publisher", publicationPublisherRoutes);
-app.use("/api/V1/book", publicationBookRoutes);
-app.use("/api/V1/book-faq", publicationBookListFAQRoutes);
-app.use("/api/V1/ebook", publicationEbookPageRotues);
-app.use("/api/V1/spiritual", publicationSpiritualPageRotues);
-app.use("/api/V1/jeevan-sanchetna", publicationJeevanPageRotues);
-app.use("/api/V1/news-letter", publicationNewsLetterPageRotues);
-app.use("/api/V1/publication-main", publicationMainPageRoutes);
-app.use("/api/V1/jeevan-sanchetna-list", jeevanSanchetnaListRoutes);
-app.use("/api/V1/enews-list", publicationEnewsListRoutes);
+
+// app.use("/api/V1/wisdom-category", wisdomCategoryRoutes);
+// app.use("/api/V1/wisdom-list", wisdomListRoutes);
+// app.use("/api/V1/youtube-short", youtubeShortRoutes);
+// app.use("/api/V1/podcast-album", podcastAlbumRoutes);
+// app.use("/api/V1/podcast-episode", podcastEpisodeRoutes);
+app.use("/api/V1/wisdom", wisdomRoutes);
+
+// wisdom configPage api
+// app.use("/api/V1/wisdom-podcast-page", wisdomPodcastPageRoutes);
+// app.use("/api/V1/wisdom-prayer", wisdomPrayerRoutes);
+// app.use("/api/V1/wisdom-page", wisdomPageRoutes);
+// app.use("/api/V1/wisdom-detail", wisdomDetailRoutes);
+// app.use("/api/V1/wisdom-category-page", wisdomCategoryPageRoutes);
+app.use("/api/V1/wisdom-config-page", wisdomConfigPageRoutes);
+
+// app.use("/api/V1/author", publicationAuthorRoutes);
+// app.use("/api/V1/publication-category", publicationCategoryRoutes);
+// app.use("/api/V1/publisher", publicationPublisherRoutes);
+// app.use("/api/V1/book", publicationBookRoutes);
+// app.use("/api/V1/book-faq", publicationBookListFAQRoutes);
+// app.use("/api/V1/jeevan-sanchetna-list", jeevanSanchetnaListRoutes);
+// app.use("/api/V1/enews-list", publicationEnewsListRoutes);
+app.use("/api/V1/publication", publicationRoutes);
+
+// app.use("/api/V1/ebook", publicationEbookPageRotues);
+// app.use("/api/V1/spiritual", publicationSpiritualPageRotues);
+// app.use("/api/V1/jeevan-sanchetna", publicationJeevanPageRotues);
+// app.use("/api/V1/news-letter", publicationNewsLetterPageRotues);
+// app.use("/api/V1/publication-main", publicationMainPageRoutes);
+app.use("/api/V1/publication-config-page", publicationConfigPageRoutes);
+
 app.use("/api/V1/pooja-category", poojaCategoryRoutes);
 app.use("/api/V1/pooja-items", poojaItemRoutes);
 app.use("/api/V1/pooja-list", poojaListRoutes);
