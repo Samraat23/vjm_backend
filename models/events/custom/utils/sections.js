@@ -250,7 +250,7 @@ const design1Schema = new mongoose.Schema(
       },
     },
     detailSection: detailSectionSchema,
-    featuredImageSection: featuredImageSchema,
+    featuredDataSection: featuredDataSchema,
   },
   { _id: false }
 );
