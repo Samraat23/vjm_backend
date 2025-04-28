@@ -1527,7 +1527,7 @@ const getCustomEventSectionForUser = catchAsyncErrors(
 
     if (!existingCustomEvent) {
       return next(
-        new ErrorHandler("No Annual Event Found with Provided Slug", 404)
+        new ErrorHandler("No Custom Event Found with Provided Slug", 404)
       );
     }
 
