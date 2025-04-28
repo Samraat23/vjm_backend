@@ -5,17 +5,10 @@ const { getFullS3Url } = require("@utils/generateS3FullURL");
 
 const createOrUpdateWisdomPageConfig = catchAsyncErrors(
   async (req, res, next) => {
-    let {
-      metaTitle,
-      metaDescription,
-      metaKeyword,
-      customCode,
-      bannerStatus,
-      web,
-      app,
-    } = req.body;
+    let { metaTitle, metaDescription, metaKeyword, customCode, web, app } =
+      req.body;
 
-    console.log("req bosy data is coming" ,req.body )
+    console.log("req bosy data is coming", req.body);
 
     if (web) {
       web = JSON.parse(web);
@@ -25,7 +18,7 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
     }
 
     const cleanedWebImages = {
-      desk_banner_image:  cleanS3Path(web?.web_images?.desk_banner_image),
+      desk_banner_image: cleanS3Path(web?.web_images?.desk_banner_image),
       mob_banner_image: cleanS3Path(web?.web_images?.mob_banner_image),
       advertisement_image: cleanS3Path(web?.web_images?.advertisement_image),
     };
@@ -35,7 +28,50 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
       const { seoImage } = req.files;
       if (seoImage) seoImgURL = seoImage[0]?.key;
     }
-    
+
+    // Handle mainTopSection thumbnail cleaning
+    if (app?.mainTopSection?.thumbnailImage) {
+      app.mainTopSection.thumbnailImage = cleanS3Path(
+        app.mainTopSection.thumbnailImage
+      );
+    }
+
+    if (
+      app?.wantToExploreSection &&
+      typeof app?.wantToExploreSection === "object"
+    ) {
+      app.wantToExploreSection = Object.values(app.wantToExploreSection);
+    }
+
+    // Handle wantToExploreSection properly
+    const cleanedWantToExploreSection = Array.isArray(app?.wantToExploreSection)
+      ? app.wantToExploreSection.map((item) => ({
+          thumbnailImage: item?.thumbnailImage
+            ? cleanS3Path(item.thumbnailImage)
+            : null,
+          sequence: item?.sequence,
+          contentType: item?.contentType,
+          sort: item?.sort,
+          category: item?.category,
+        }))
+      : [];
+
+    // Sort wantToExploreSection based on sequence
+    cleanedWantToExploreSection.sort((a, b) => a.sequence - b.sequence);
+
+    // Handle bookSection thumbnail cleaning
+    if (app?.bookSection?.thumbnailImage) {
+      app.bookSection.thumbnailImage = cleanS3Path(
+        app.bookSection.thumbnailImage
+      );
+    }
+
+    // Handle quoteSection thumbnail cleaning
+    if (app?.quoteSection?.thumbnailImage) {
+      app.quoteSection.thumbnailImage = cleanS3Path(
+        app.quoteSection.thumbnailImage
+      );
+    }
 
     const wisdomPageConfig = await WisdomPageConfig.findOneAndUpdate(
       {},
@@ -60,47 +96,27 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
               description: web?.mob?.description,
             },
             bannerStatus: web?.bannerStatus,
-          }, 
+          },
           app: {
             mainTopSection: {
-              thumbnailImage: app?.mainTopSection?.thumbnailImage?.preview
-                ? cleanS3Path(app?.mainTopSection?.thumbnailImage?.preview)
-                : null,
+              thumbnailImage: app?.mainTopSection?.thumbnailImage ?? null,
               videoLink: app?.mainTopSection?.videoLink,
               title: app?.mainTopSection?.title,
             },
-            wantToExploreSection: app?.wantToExploreSection?.map((item) => ({
-              thumbnailImage: item?.thumbnailImage
-                ? cleanS3Path(item?.thumbnailImage?.preview)
-                : null,
-              sequence: item?.sequence,
-              contentType: item?.contentType,
-              sort: item?.sort,
-              category: item?.category,
-            })),
+            wantToExploreSection: cleanedWantToExploreSection,
             bookSection: {
-              thumbnailImage: app?.bookSection?.thumbnailImage?.preview
-                ? cleanS3Path(app?.bookSection?.thumbnailImage?.preview)
-                : null,
+              thumbnailImage: app?.bookSection?.thumbnailImage ?? null,
               title: app?.bookSection?.title,
             },
             quoteSection: {
-              thumbnailImage: app?.quoteSection?.thumbnailImage?.preview
-                ? cleanS3Path(app?.quoteSection?.thumbnailImage?.preview)
-                : null,
+              thumbnailImage: app?.quoteSection?.thumbnailImage ?? null,
               title: app?.quoteSection?.title,
             },
-            
-          }
-          
-          
+          },
         },
       },
       { new: true, upsert: true, setDefaultsOnInsert: true }
     );
-
-
-    console.log("Wisdom config data Was Come 3", wisdomPageConfig)
 
     res.status(200).json({
       success: true,
@@ -110,19 +126,24 @@ const createOrUpdateWisdomPageConfig = catchAsyncErrors(
   }
 );
 
-
-
 const getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
 
-  const wisdomPage = await WisdomPageConfig.findOne({});
+  // 👉 Populate wantToExploreSection.category
+  const wisdomPage = await WisdomPageConfig.findOne({}).lean().populate({
+    path: "app.wantToExploreSection.category",
+    model: "WisdomCategory",
+    select: "name _id", // Select only fields you need (adjust if needed)
+  });
+
   if (!wisdomPage) {
     return next(
       new ErrorHandler("NO Wisdom Page Config is Found or Fetched", 404)
     );
   }
 
-  if (wisdomPage.web.web_images) {
+  // 👉 Now process images
+  if (wisdomPage.web?.web_images) {
     if (wisdomPage.web.web_images.desk_banner_image) {
       wisdomPage.web.web_images.desk_banner_image = await getFullS3Url(
         wisdomPage.web.web_images.desk_banner_image
@@ -140,17 +161,12 @@ const getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
     }
   }
 
-  if (wisdomPage.app.app_images.app_banner_image) {
-    wisdomPage.app.app_images.app_banner_image = await getFullS3Url(
-      wisdomPage.app.app_images.app_banner_image
-    );
-  }
-
   if (wisdomPage.app?.mainTopSection?.thumbnailImage) {
     wisdomPage.app.mainTopSection.thumbnailImage = await getFullS3Url(
       wisdomPage.app.mainTopSection.thumbnailImage
     );
   }
+
   if (wisdomPage.app?.bookSection?.thumbnailImage) {
     wisdomPage.app.bookSection.thumbnailImage = await getFullS3Url(
       wisdomPage.app.bookSection.thumbnailImage
@@ -184,10 +200,6 @@ const getWisdomPageConfig = catchAsyncErrors(async (req, res, next) => {
     wisdomPageData: wisdomPage,
   });
 });
- 
-
-
-
 
 // const getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
 //   const type = req.query.type || "web";
@@ -315,10 +327,6 @@ const getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
   }
 
   // APP Section Images
-  const appBannerImage = wisdomPage.app.app_images?.app_banner_image
-    ? await getFullS3Url(wisdomPage.app.app_images.app_banner_image)
-    : null;
-
   const mainTopThumbnail = wisdomPage.app?.mainTopSection?.thumbnailImage
     ? await getFullS3Url(wisdomPage.app.mainTopSection.thumbnailImage)
     : null;
@@ -331,7 +339,9 @@ const getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
     ? await getFullS3Url(wisdomPage.app.quoteSection.thumbnailImage)
     : null;
 
-  const wantToExploreSection = Array.isArray(wisdomPage.app?.wantToExploreSection)
+  const wantToExploreSection = Array.isArray(
+    wisdomPage.app?.wantToExploreSection
+  )
     ? await Promise.all(
         wisdomPage.app.wantToExploreSection.map(async (section) => {
           if (section.thumbnailImage) {
@@ -384,11 +394,6 @@ const getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
         keyword: wisdomPage.metaKeyword,
       },
       app: {
-        title: wisdomPage.app.title?.[language],
-        description: wisdomPage.app.description?.[language],
-        images: {
-          appBannerImage,
-        },
         mainTopSection: {
           thumbnailImage: mainTopThumbnail,
           videoLink: wisdomPage.app.mainTopSection?.videoLink,
@@ -413,7 +418,6 @@ const getWisdomPageConfigForUser = catchAsyncErrors(async (req, res, next) => {
     data: formattedData,
   });
 });
-
 
 module.exports = {
   createOrUpdateWisdomPageConfig,

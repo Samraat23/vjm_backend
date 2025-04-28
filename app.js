@@ -54,8 +54,11 @@ const cartRoutes = require("@routes/cartRoutes");
 const eventRoutes = require("@routes/events/route");
 
 // const yugrishiPoojaRoutes = require("@routes/yugrishiPoojaRoutes");
-const featuredStoriesRoutes = require("@routes/news/featuredStories");
-const pressReleaseRoutes = require("@routes/news/pressRelease");
+
+// const featuredStoriesRoutes = require("@routes/news/featuredStories");
+// const pressReleaseRoutes = require("@routes/news/pressRelease");
+const vjmNewsRoutes = require("@routes/news/route");
+
 // const wisdomCategoryRoutes = require("@routes/wisdom/wisdomCategory");
 // const wisdomListRoutes = require("@routes/wisdom/wisdomList");
 // const youtubeShortRoutes = require("@routes/wisdom/youtubeShorts");
@@ -230,8 +233,10 @@ app.use("/api/V1/intro-screen", introScreenRoutes);
 app.use("/api/V1/terms-conditions", termsConditionRoutes);
 app.use("/api/V1/privacy-policy", privacyPolicyRoutes);
 app.use("/api/V1/user", userRoutes);
-app.use("/api/V1/featured-stories", featuredStoriesRoutes);
-app.use("/api/V1/press-release", pressReleaseRoutes);
+
+// app.use("/api/V1/featured-stories", featuredStoriesRoutes);
+// app.use("/api/V1/press-release", pressReleaseRoutes);
+app.use("/api/V1/news", vjmNewsRoutes);
 
 // app.use("/api/V1/wisdom-category", wisdomCategoryRoutes);
 // app.use("/api/V1/wisdom-list", wisdomListRoutes);

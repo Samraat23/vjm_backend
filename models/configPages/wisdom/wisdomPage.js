@@ -1,6 +1,21 @@
 const mongoose = require("mongoose");
 const { languageSchema } = require("../../../utils/schema");
 
+// Want To Explore Section
+const wantToExploreSchema = new mongoose.Schema(
+  {
+    thumbnailImage: { type: String },
+    sequence: { type: Number },
+    contentType: { type: String },
+    sort: { type: String },
+    category: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "WisdomCategory",
+    },
+  },
+  { _id: false }
+);
+
 const wisdomPageConfigSchema = new mongoose.Schema({
   metaTitle: {
     type: String,
@@ -11,11 +26,11 @@ const wisdomPageConfigSchema = new mongoose.Schema({
   metaKeyword: {
     type: String,
   },
-  customCode:{
-    type:String
+  customCode: {
+    type: String,
   },
-  seoImage:{
-    type:String
+  seoImage: {
+    type: String,
   },
 
   web: {
@@ -29,7 +44,6 @@ const wisdomPageConfigSchema = new mongoose.Schema({
     desk: {
       title: languageSchema,
       description: languageSchema,
-
     },
     mob: {
       title: languageSchema,
@@ -40,33 +54,30 @@ const wisdomPageConfigSchema = new mongoose.Schema({
       default: false,
     },
   },
- 
-  app:{
-    mainTopSection:{
-      thumbnailImage:{type : String},
-      videoLink:{type: String},
-      title: languageSchema,
-    },
-    wantToExploreSection: [{
-      thumbnailImage: { type: String },
-      sequence: { type: Number },
-      contentType: { type: String },
-      sort: { type: String },
-      category: { type: String },
-    }], 
-    bookSection:{
-      thumbnailImage:{type : String},
-      title: languageSchema,
-    },
-    quoteSection:{
-      thumbnailImage:{type : String},
-      title: languageSchema,
-    },
-  }
 
+  app: {
+    mainTopSection: {
+      thumbnailImage: { type: String },
+      videoLink: { type: String },
+      title: languageSchema,
+    },
+    wantToExploreSection: [wantToExploreSchema],
+    bookSection: {
+      thumbnailImage: { type: String },
+      title: languageSchema,
+    },
+    quoteSection: {
+      thumbnailImage: { type: String },
+      title: languageSchema,
+    },
+  },
 });
 
 const WisdomPageConfig =
   mongoose.models.WisdomPageConfig ||
-  mongoose.model("WisdomPageConfig", wisdomPageConfigSchema, "wisdom_page_configs");
+  mongoose.model(
+    "WisdomPageConfig",
+    wisdomPageConfigSchema,
+    "wisdom_page_configs"
+  );
 module.exports = WisdomPageConfig;
