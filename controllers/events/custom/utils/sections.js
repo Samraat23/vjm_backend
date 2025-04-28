@@ -947,7 +947,7 @@ const getCustomEventSectionList = catchAsyncErrors(async (req, res, next) => {
   let sectionList = await SectionCustomEventModel.find(query)
     .limit(limit)
     .skip(skip)
-    .sort({ createdAt: -1 });
+    .sort({ sequence: 1 });
 
   let totalCount = await SectionCustomEventModel.find(query).countDocuments();
 

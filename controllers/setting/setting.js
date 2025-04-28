@@ -1,14 +1,10 @@
 const catchAsyncErrors = require("@middlewares/catchAsyncErrors");
-const { AnnuallyEventConfigModel } = require("../../models/configPages/event/annuallyMainPage");
-const { MeditationEventConfigSchema } = require("../../models/configPages/event/meditationMainPage");
-const { MonthlyEventConfigModel } = require("../../models/configPages/event/monthlyMainPage");
-const { AnnuallyEvent } = require("../../models/events/annually/list");
-const { headerEventModel } = require("../../models/events/annually/utils/header");
-const { MeditationHeaderEventModel } = require("../../models/events/meditation/utils/header");
 const SettingModel = require("@models/setting/setting");
 const { cleanS3Path } = require("@utils/configUtils/cleanPathURL");
 const ErrorHandler = require("@utils/errorHandler");
 const { getFullS3Url } = require("@utils/generateS3FullURL");
+const { CustomEventConfigModel } = require("@models/configPages/event/customMainPage");
+const { HeaderCustomEventModel } = require("@models/events/custom/utils/header");
 
 const createOrUpdateSetting = catchAsyncErrors(async (req, res, next) => {
   let { img, general, app, social_links, seo, contactUs } = req.body;
@@ -190,8 +186,7 @@ const getSettingForUser = catchAsyncErrors(async (req, res, next) => {
 
 
 const getCheckAllSlugForHeader = catchAsyncErrors(async (req, res, next) => {
-  const annuallyHeader = await AnnuallyEventConfigModel.find({ headerType: "self" }).populate("eventId");
-  const medationHeader = await MeditationEventConfigSchema.find({ headerType: "self" });
+  const annuallyHeader = await CustomEventConfigModel.find({ headerType: "self" }).populate("eventId");
   const language = req.query.selectedLanguage || "en";
 
   let returndata = [];
@@ -199,7 +194,7 @@ const getCheckAllSlugForHeader = catchAsyncErrors(async (req, res, next) => {
   // Handle annuallyHeader
   if (annuallyHeader?.length > 0) {
     const annuallyPromises = annuallyHeader.map(async (item) => {
-      const headerEvents = await headerEventModel.find({ eventId: item.eventId }).populate("parentId");
+      const headerEvents = await HeaderCustomEventModel.find({ eventId: item.eventId }).populate("parentId");
   
       if (!headerEvents || headerEvents.length === 0) {
         return next(new ErrorHandler("No Header Event Found", 400));
@@ -219,21 +214,6 @@ const getCheckAllSlugForHeader = catchAsyncErrors(async (req, res, next) => {
     });
     const annuallyResults = await Promise.all(annuallyPromises);
     returndata.push(...annuallyResults);
-  }
-  
-
-  // Handle medationHeader
-  if (medationHeader?.length > 0) {
-    const meditationPromises = medationHeader.map(async (item) => {
-      const headerEvent = await MeditationHeaderEventModel.find({ eventId: item?.eventId });
-      return {
-        slug: item?.slug,
-        header: headerEvent,
-      };
-    });
-
-    const meditationResults = await Promise.all(meditationPromises);
-    returndata.push(...meditationResults);
   }
 
   res.status(200).json({
