@@ -8,7 +8,7 @@ const { MonthlyEvent } = require("@models/events/monthly/list");
 
 // Controller to Create the Social Impact
 const createSocialImpact = catchAsyncErrors(async (req, res, next) => {
-  let { name, sequence, eventId, active, content } = req.body;
+  let { name, sequence, link, eventId, active, content } = req.body;
 
   let thumbnailImageURL;
 
@@ -33,6 +33,7 @@ const createSocialImpact = catchAsyncErrors(async (req, res, next) => {
     name: name,
     thumbnailImage: thumbnailImageURL,
     sequence: sequence,
+    link: link,
     eventId: eventId,
     active: active,
     content: content && JSON.parse(content),
@@ -133,7 +134,7 @@ const getSingleSocialImpact = catchAsyncErrors(async (req, res, next) => {
 // Controller To Update Social Impact
 const updateSocialImpact = catchAsyncErrors(async (req, res, next) => {
   const impactId = req.params.impactId;
-  let { name, sequence, eventId, active, content } = req.body;
+  let { name, sequence, link, eventId, active, content } = req.body;
 
   const existingSocialImpact = await socialImpactModel.findById(impactId);
   if (!existingSocialImpact) {
@@ -152,6 +153,7 @@ const updateSocialImpact = catchAsyncErrors(async (req, res, next) => {
   // Update Social Impact Details
   if (name) existingSocialImpact.name = name;
   if (sequence) existingSocialImpact.sequence = sequence;
+  if (link) existingSocialImpact.link = link;
   if (eventId) existingSocialImpact.eventId = eventId;
   if (active !== null && active !== undefined)
     existingSocialImpact.active = active;

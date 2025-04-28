@@ -10,10 +10,14 @@ const socialImpactSchema = new mongoose.Schema(
     thumbnailImage: {
       type: String,
     },
+    link: {
+      type: String,
+    },
     sequence: {
       type: Number,
       default: 0,
     },
+
     content: {
       title: languageSchema,
     },

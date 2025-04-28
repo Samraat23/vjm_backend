@@ -14,6 +14,9 @@ const commonSubEventSchema = new mongoose.Schema(
     thumbnailImage: {
       type: String,
     },
+    link: {
+      type: String,
+    },
     content: {
       title: languageSchema,
       shortDescription: languageSchema,
