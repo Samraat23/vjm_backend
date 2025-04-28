@@ -90,13 +90,14 @@ const publicationRoutes = require("@routes/publication/route");
 const publicationConfigPageRoutes = require("@routes/configPages/publication/route");
 
 //Yugrishi Pooja Center Routes
-const poojaCategoryRoutes = require("@routes/yugrishiPoojaCenter/category");
-const poojaItemRoutes = require("@routes/yugrishiPoojaCenter/items");
-const poojaListRoutes = require("@routes/yugrishiPoojaCenter/list");
-const poojaEventRoutes = require("@routes/yugrishiPoojaCenter/event");
-const poojaPurnimaRoutes = require("@routes/yugrishiPoojaCenter/purnima");
-const poojaFAQRoutes = require("@routes/yugrishiPoojaCenter/faq");
-const poojaPageSliderRoutes = require("@routes/yugrishiPoojaCenter/slider");
+// const poojaCategoryRoutes = require("@routes/yugrishiPoojaCenter/category");
+// const poojaItemRoutes = require("@routes/yugrishiPoojaCenter/items");
+// const poojaListRoutes = require("@routes/yugrishiPoojaCenter/list");
+// const poojaEventRoutes = require("@routes/yugrishiPoojaCenter/event");
+// const poojaPurnimaRoutes = require("@routes/yugrishiPoojaCenter/purnima");
+// const poojaFAQRoutes = require("@routes/yugrishiPoojaCenter/faq");
+// const poojaPageSliderRoutes = require("@routes/yugrishiPoojaCenter/slider");
+const yugrishiPoojaCenterRoutes = require("@routes/yugrishiPoojaCenter/route");
 const poojaConfigPageRoutes = require("@routes/configPages/yugrishiPoojaCenter/config");
 
 //calendar Route
@@ -263,13 +264,15 @@ app.use("/api/V1/publication", publicationRoutes);
 // app.use("/api/V1/publication-main", publicationMainPageRoutes);
 app.use("/api/V1/publication-config-page", publicationConfigPageRoutes);
 
-app.use("/api/V1/pooja-category", poojaCategoryRoutes);
-app.use("/api/V1/pooja-items", poojaItemRoutes);
-app.use("/api/V1/pooja-list", poojaListRoutes);
-app.use("/api/V1/pooja-event", poojaEventRoutes);
-app.use("/api/V1/pooja-purnima", poojaPurnimaRoutes);
-app.use("/api/V1/pooja-faq", poojaFAQRoutes);
-app.use("/api/V1/pooja-slider", poojaPageSliderRoutes);
+// all yugrishi-Pooja-Center Routes
+// app.use("/api/V1/pooja-category", poojaCategoryRoutes);
+// app.use("/api/V1/pooja-items", poojaItemRoutes);
+// app.use("/api/V1/pooja-list", poojaListRoutes);
+// app.use("/api/V1/pooja-event", poojaEventRoutes);
+// app.use("/api/V1/pooja-purnima", poojaPurnimaRoutes);
+// app.use("/api/V1/pooja-faq", poojaFAQRoutes);
+// app.use("/api/V1/pooja-slider", poojaPageSliderRoutes);
+app.use("/api/V1/yugrishi-pooja", yugrishiPoojaCenterRoutes);
 app.use("/api/V1/pooja-config", poojaConfigPageRoutes);
 
 //authentication
