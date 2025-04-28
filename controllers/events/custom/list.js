@@ -161,7 +161,7 @@ const updateCustomEventList = catchAsyncErrors(async (req, res, next) => {
 //For User End
 const getCustomEventListForUser = catchAsyncErrors(async (req, res, next) => {
   const url = process.env.SERVER_URL;
-  const language = req.query.selectedLanguage || "en";
+  const selectedLanguage = req.query.selectedLanguage || "en";
 
   const query = { active: true };
 
@@ -176,7 +176,7 @@ const getCustomEventListForUser = catchAsyncErrors(async (req, res, next) => {
   const formattedData = CustomEventList.map((event) => {
     return {
       ...event._doc,
-      title: event.title[language],
+      title: event.title[selectedLanguage],
     };
   });
 
