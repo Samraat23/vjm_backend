@@ -38,7 +38,6 @@ const employeeRoutes = require("@routes/employeeRoutes");
 const departmentRoutes = require("@routes/departmentRoutes");
 const moduleRoutes = require("@routes/moduleRoutes");
 const courseRoutes = require("@routes/courseRoutes");
-const eventRoutes = require("@routes/eventRoutes");
 const wallpaperRoutes = require("@routes/wallpaperRoutes");
 // const wisdomRoutes = require("@routes/wisdomRoutes");
 const tagsRoutes = require("@routes/tagsRoutes");
@@ -49,6 +48,11 @@ const uploadFileRoutes = require("@routes/uploadFileRoutes");
 const pagesRoutes = require("@routes/pagesRoutes");
 // const newsRoutes = require("@routes/newsRoutes");
 const cartRoutes = require("@routes/cartRoutes");
+
+// Custom Event Routes
+
+const eventRoutes = require("@routes/events/route");
+
 // const yugrishiPoojaRoutes = require("@routes/yugrishiPoojaRoutes");
 const featuredStoriesRoutes = require("@routes/news/featuredStories");
 const pressReleaseRoutes = require("@routes/news/pressRelease");
@@ -190,12 +194,16 @@ const specialEventFormRoutes = require("@routes/forms/specialEvent/nari");
 const meditationEventFormRoutes = require("@routes/forms/meditation/manali");
 const annuallyEventFormRoutes = require("@routes/forms/annually/ganesh");
 const introScreenRoutes = require("@routes/setting/introScreen");
+const customEventConfigRoutes = require("@routes/configPages/events/customMainPage");
+
+// Event Routes
+app.use("/api/V1/events", eventRoutes);
+app.use("/api/V1/custom-config", customEventConfigRoutes);
 
 app.use("/api/V1", employeeRoutes);
 app.use("/api/V1", departmentRoutes);
 app.use("/api/V1", moduleRoutes);
 app.use("/api/V1", courseRoutes);
-app.use("/api/V1", eventRoutes);
 app.use("/api/V1", wallpaperRoutes);
 // app.use("/api/V1/wisdom", wisdomRoutes);
 app.use("/api/V1/tags", tagsRoutes);
